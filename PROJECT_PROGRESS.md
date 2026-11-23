@@ -1,0 +1,242 @@
+# TIẾN ĐỘ DỰ ÁN – NNKB FOOTBALL SHOP
+
+## 1. Thông tin dự án
+
+- **Tên dự án:** Website quản lý và kinh doanh áo bóng đá tích hợp AI
+- **Mã dự án:** NNKB-Football-Shop
+- **Loại dự án:** Website thương mại điện tử
+- **Số lượng thành viên:** 3
+- **Trạng thái hiện tại:** Phân tích yêu cầu
+- **Giai đoạn hiện tại:** Giai đoạn 1 – Phân tích yêu cầu hệ thống
+
+## 2. Công nghệ đã thống nhất
+
+| Thành phần | Công nghệ |
+|---|---|
+| Giao diện người dùng | React + Vite + Bootstrap 5 |
+| Backend | Node.js + Express.js |
+| Ngôn ngữ lập trình | JavaScript |
+| Cơ sở dữ liệu | PostgreSQL |
+| ORM | Prisma |
+| Dịch vụ AI | Python + FastAPI |
+| Mô hình AI | CLIP được huấn luyện sẵn |
+| Tìm kiếm vector | pgvector |
+| Xác thực | express-session + bcrypt |
+| Kiểu API | REST API – `/api/v1` |
+| Kiến trúc | Modular Monolith kết hợp dịch vụ AI riêng biệt |
+
+## 3. Phạm vi dự án
+
+### 3.1. Các chức năng thuộc phạm vi thực hiện
+- Đăng ký, đăng nhập, đăng xuất và quản lý tài khoản.
+- Phân quyền Admin và Customer.
+- Quản lý Category, Team và Season.
+- Quản lý sản phẩm, hình ảnh và biến thể kích thước.
+- Quản lý đầy đủ 11 chức năng Product Management đã thống nhất.
+- Quản lý tồn kho.
+- Hiển thị, tìm kiếm và lọc sản phẩm.
+- Quản lý giỏ hàng Guest và Customer.
+- Quản lý đơn hàng và hủy đơn theo điều kiện.
+- Thanh toán COD.
+- Quản lý Coupon.
+- Quản lý khách hàng.
+- Dashboard thống kê kinh doanh.
+- Tìm kiếm sản phẩm bằng hình ảnh tích hợp AI.
+
+### 3.2. Các chức năng không thực hiện trong phiên bản MVP
+
+- Tích hợp thanh toán trực tuyến thực tế.
+- Tự huấn luyện mô hình AI từ đầu.
+- Xác minh tính chính hãng của sản phẩm.
+- Hỗ trợ nhiều cửa hàng hoặc nhiều người bán.
+- Tích hợp API vận chuyển thực tế.
+- Phát triển ứng dụng di động riêng.
+- Chatbot tư vấn và tìm kiếm bằng giọng nói.
+- Quên/khôi phục mật khẩu Customer.
+- Admin đặt lại mật khẩu Customer.
+- Khóa/mở khóa tài khoản Customer.
+- Ảnh đại diện Customer.
+
+## 4. Phân công công việc
+
+| Thành viên | Nhiệm vụ chính |
+|---|---|
+| Thành viên 1 | Backend Core, xác thực, người dùng, hồ sơ cá nhân, địa chỉ và phân quyền |
+| Thành viên 2 | Danh mục, đội bóng, mùa giải, quản lý sản phẩm và quản lý tồn kho |
+| Thành viên 3 | Giỏ hàng, đơn hàng, COD, mã giảm giá, dashboard và tìm kiếm hình ảnh AI |
+
+Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử lý quy trình đặt hàng và kiểm thử tổng thể.
+
+## 5. Tiến độ thực hiện dự án
+
+### Giai đoạn 1 – Phân tích yêu cầu hệ thống
+
+| Bước | Nội dung công việc | Trạng thái |
+|---|---|---|
+| 1.1 | Xác định mục tiêu, vấn đề và phạm vi dự án | Hoàn thành |
+| 1.2 | Xác định Actor, vai trò và quyền hạn | Hoàn thành |
+| 1.3 | Phân tích tổng quan chức năng hệ thống | Hoàn thành |
+| 1.4 | Phân tích chi tiết chức năng Admin | Hoàn thành |
+| 1.5 | Phân tích chi tiết chức năng Customer | Chưa thực hiện |
+| 1.6 | Phân tích 11 chức năng quản lý sản phẩm | Chưa thực hiện |
+| 1.7 | Phân tích giỏ hàng, đơn hàng, thanh toán và tồn kho | Chưa thực hiện |
+| 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Chưa thực hiện |
+| 1.9 | Xác định yêu cầu phi chức năng | Chưa thực hiện |
+| 1.10 | Xây dựng Use Case và đặc tả chi tiết | Chưa thực hiện |
+| 1.11 | Xây dựng tiêu chí nghiệm thu | Chưa thực hiện |
+| 1.12 | Tổng hợp, rà soát và hoàn thiện Giai đoạn 1 | Chưa thực hiện |
+
+### Giai đoạn 2 – Thiết kế hệ thống
+
+**Trạng thái:** Chưa thực hiện.
+
+Dự kiến bao gồm:
+- Thiết kế kiến trúc hệ thống.
+- Thiết kế cơ sở dữ liệu chi tiết.
+- Thiết kế API.
+- Thiết kế giao diện người dùng.
+- Thiết kế luồng xử lý nghiệp vụ.
+
+### Giai đoạn 3 – Thiết lập môi trường và cấu trúc dự án
+
+**Trạng thái:** Chưa thực hiện.
+
+### Giai đoạn 4 – Phát triển Backend
+
+**Trạng thái:** Chưa thực hiện.
+
+### Giai đoạn 5 – Phát triển Frontend
+
+**Trạng thái:** Chưa thực hiện.
+
+### Giai đoạn 6 – Phát triển dịch vụ AI
+
+**Trạng thái:** Chưa thực hiện.
+
+### Giai đoạn 7 – Tích hợp và kiểm thử
+
+**Trạng thái:** Chưa thực hiện.
+
+### Giai đoạn 8 – Triển khai và hoàn thiện tài liệu
+
+**Trạng thái:** Chưa thực hiện.
+
+## 6. Các quy tắc nghiệp vụ đã thống nhất
+
+| Mã | Quy tắc |
+|---|---|
+| ASM-01 | Hệ thống chỉ phục vụ một cửa hàng duy nhất. |
+| ASM-02 | Khách hàng phải đăng nhập trước khi đặt hàng. |
+| ASM-03 | Quy trình giao hàng chỉ mô phỏng để phục vụ trình diễn. |
+| ASM-04 | Các kích thước của cùng một sản phẩm sử dụng chung một mức giá. |
+| ASM-05 | Phí vận chuyển là khoản phí cố định do Admin cấu hình. |
+| ASM-06 | Tài khoản Admin ban đầu được tạo thủ công khi thiết lập hệ thống. |
+| ASM-07 | Guest được thêm sản phẩm vào giỏ hàng và lưu tạm bằng localStorage. |
+| ASM-08 | Khi Guest đăng nhập hoặc đăng ký, giỏ hàng tạm được đồng bộ với giỏ hàng Customer. |
+
+Các quy tắc nghiệp vụ chi tiết còn lại về đồng bộ giỏ hàng Guest, vòng đời đơn hàng, xử lý tồn kho khi đặt/hủy đơn, điều kiện thanh toán COD và tính toán giá trị đơn hàng sẽ được tiếp tục phân tích tại Step 1.7.
+
+## 7. Các quyết định đã chốt
+
+### Step 1.2 – Actor, Role và quyền
+- Có 3 Actors: Guest, Customer và Admin.
+- Chỉ có 2 Roles trong database: Admin và Customer.
+- Tài khoản Admin ban đầu được tạo thủ công.
+- Không cho phép đăng ký công khai với quyền Admin.
+- Guest được thêm sản phẩm vào giỏ hàng bằng localStorage.
+- Khi đăng nhập/đăng ký, giỏ Guest được đồng bộ với giỏ Customer.
+- Phải đăng nhập trước khi hoàn tất đặt hàng.
+- Backend xác minh quyền truy cập, sản phẩm, biến thể, giá và tồn kho.
+
+### Step 1.3 – Tổng quan module
+- Có 10 module nghiệp vụ chính.
+- Backend dùng Modular Monolith với Node.js + Express.js.
+- AI Service dùng Python + FastAPI và triển khai riêng.
+- Không tách 10 module thành 10 ứng dụng Backend độc lập.
+- Tìm kiếm thường theo tên sản phẩm, đội bóng, mùa giải, danh mục; bộ lọc gồm danh mục, đội bóng, mùa giải, loại áo, size và khoảng giá.
+- AI Visual Search tìm sản phẩm có hình ảnh tương đồng; không có chatbot hoặc voice search trong MVP.
+- Dashboard gồm 6 nhóm: tổng doanh thu, tổng số đơn, đơn theo trạng thái, sản phẩm bán chạy, tồn kho thấp, doanh thu theo thời gian.
+- Thành viên 1 phụ trách Authentication & User; Thành viên 2 phụ trách Catalog, Product, Inventory; Thành viên 3 phụ trách Cart, Order/COD, Coupon, Dashboard, AI; Customer Management do Thành viên 1 và 3 phối hợp.
+
+### Step 1.4 – Phân tích Admin
+- Category, Team và Season đang được sử dụng không được xóa cứng; Admin có thể ngừng sử dụng.
+- Ngưỡng cảnh báo tồn kho mặc định: ≤ 5 sản phẩm cho mỗi biến thể kích thước; Admin có thể thay đổi.
+- Admin chỉ cập nhật trạng thái đơn theo luồng hợp lệ.
+- COD có hai trạng thái thanh toán: Chưa thanh toán và Đã thanh toán.
+- MVP chưa triển khai chức năng khóa/mở khóa tài khoản Customer.
+- Không chuyển đơn đã giao (Delivered) trở lại trạng thái đang xử lý.
+- Admin có thể cập nhật phí vận chuyển; đơn cũ giữ phí đã lưu tại thời điểm tạo đơn.
+
+### CUS-01 – Quản lý tài khoản Customer
+- Đăng ký thành công tự động đăng nhập.
+- Không hỗ trợ quên/khôi phục mật khẩu trong MVP.
+- Email đăng nhập không thay đổi trong MVP.
+- Số điện thoại không bắt buộc trong hồ sơ cá nhân.
+- Không hỗ trợ ảnh đại diện Customer.
+- Đổi mật khẩu yêu cầu xác minh mật khẩu hiện tại.
+- Sau khi đổi mật khẩu, hủy session khác và giữ session hiện tại.
+- Họ tên bắt buộc khi đăng ký.
+- Mật khẩu tối thiểu 8 ký tự, có ít nhất một chữ cái và một chữ số.
+- Admin không có chức năng đặt lại mật khẩu Customer.
+- Hồ sơ cá nhân và địa chỉ giao hàng chi tiết thuộc CUS-02.
+
+### CUS-02 – Quản lý hồ sơ cá nhân và địa chỉ giao hàng
+**Phạm vi chức năng:**
+- Xem hồ sơ cá nhân.
+- Cập nhật hồ sơ cá nhân.
+- Xem danh sách địa chỉ giao hàng.
+- Thêm địa chỉ giao hàng.
+- Chỉnh sửa địa chỉ giao hàng.
+- Xóa địa chỉ giao hàng.
+- Thiết lập địa chỉ giao hàng mặc định.
+
+**Các quy tắc nghiệp vụ đã thống nhất:**
+- Mỗi Customer được lưu tối đa 5 địa chỉ giao hàng.
+- Mỗi Customer có tối đa một địa chỉ mặc định.
+- Địa chỉ đầu tiên được thêm tự động trở thành địa chỉ mặc định.
+- Khi thêm địa chỉ tiếp theo, Customer được lựa chọn đặt địa chỉ mới làm mặc định.
+- Danh sách địa chỉ được sắp xếp theo thời gian tạo tăng dần.
+- Khi xóa địa chỉ mặc định và vẫn còn địa chỉ khác, hệ thống chọn địa chỉ được tạo sớm nhất trong danh sách còn lại làm mặc định.
+- Hồ sơ cá nhân cho phép bỏ trống số điện thoại.
+- Khi thêm địa chỉ, tên và số điện thoại người nhận là bắt buộc.
+- Thông tin người nhận mặc định lấy từ hồ sơ cá nhân nếu có, nhưng Customer được phép chỉnh sửa riêng cho từng địa chỉ.
+- Số điện thoại chỉ chấp nhận định dạng số điện thoại Việt Nam.
+- Không cho phép xóa địa chỉ đang được sử dụng trong đơn hàng chưa hoàn tất.
+- Thông tin giao hàng đã được lưu trong đơn hàng không thay đổi khi Customer chỉnh sửa hoặc xóa địa chỉ sau đó.
+- Customer chỉ được quản lý hồ sơ và địa chỉ giao hàng của chính mình.
+
+**Phạm vi phân tích CUS-02:** Không bao gồm thiết kế database, API hoặc triển khai code.
+
+## 8. Tài liệu dự án
+- `docs/requirements.md`
+- `docs/functional-requirements.md`
+- `docs/use-case.md`
+- `docs/non-functional-requirements.md`
+- `docs/acceptance-criteria.md`
+- `PROJECT_PROGRESS.md`
+
+## 9. Nguyên tắc thực hiện
+- Không bắt đầu lập trình trước khi hoàn thành và phê duyệt các giai đoạn phân tích/thiết kế tương ứng.
+- Không tự ý thay đổi kiến trúc hoặc công nghệ đã thống nhất khi chưa đánh giá ảnh hưởng và được chấp thuận.
+- Cả 11 chức năng quản lý sản phẩm phải hoạt động thực tế, không chỉ là giao diện minh họa.
+- Việc tạo đơn hàng và cập nhật tồn kho phải đảm bảo tính nhất quán dữ liệu.
+- Chi tiết sản phẩm, kích thước và giá bán tại thời điểm đặt hàng phải được lưu lại trong đơn hàng.
+- AI Visual Product Search chỉ tìm sản phẩm có hình ảnh tương đồng, không xác minh hàng chính hãng.
+- Mỗi bước phải được rà soát và xác nhận trước khi chuyển bước tiếp theo.
+
+## 10. Công việc hiện tại
+- [x] Tạo thư mục gốc dự án và thư mục `docs/`.
+- [x] Hoàn thành Step 1.1.
+- [x] Hoàn thành Step 1.2.
+- [x] Hoàn thành Step 1.3.
+- [x] Hoàn thành Step 1.4.
+- [x] Phân tích và chốt các quyết định nghiệp vụ CUS-01.
+- [x] Rà soát, chuẩn hóa bản dự thảo các tài liệu Markdown trong gói docs.
+- [x] Xác nhận bộ tiêu chí nghiệm thu CUS-01.
+- [x] Hoàn thành phần còn lại của Step 1.5 (CUS-02 và các nhóm Customer còn lại).
+- [ ] Hoàn thành các bước còn lại của Giai đoạn 1.
+
+## 11. Các vấn đề còn chờ xác nhận
+- Các tiêu chí nghiệm thu chi tiết cho 11 chức năng Product Management sẽ được xây dựng tại Step 1.6.
+- Các chi tiết nghiệp vụ giỏ hàng, đặt hàng, tồn kho và COD sẽ được chốt tại Step 1.7.
+- NFR tổng thể sẽ được phân tích và chốt tại Step 1.9.

@@ -1,0 +1,439 @@
+# Tài liệu yêu cầu hệ thống – NNKB Football Shop
+
+## 1. Giả định và quyết định nghiệp vụ đã thống nhất
+
+| Mã | Nội dung | Quyết định |
+|---|---|---|
+| ASM-01 | Mô hình kinh doanh | Một cửa hàng duy nhất quản lý toàn bộ hoạt động kinh doanh. |
+| ASM-02 | Hình thức đặt hàng | Customer phải đăng nhập trước khi hoàn tất đặt hàng. |
+| ASM-03 | Phạm vi giao hàng | Chỉ mô phỏng quy trình giao hàng để trình diễn; không tích hợp đơn vị vận chuyển thực tế. |
+| ASM-04 | Giá bán | Các biến thể kích thước của cùng sản phẩm sử dụng chung một giá bán. |
+| ASM-05 | Phí vận chuyển | Admin cấu hình một mức phí vận chuyển cố định cho cửa hàng. |
+| ASM-06 | Tài khoản Admin | Tài khoản Admin ban đầu được tạo thủ công trong quá trình thiết lập hệ thống. |
+| ASM-07 | Giỏ hàng Guest | Guest được thêm sản phẩm vào giỏ; giỏ được lưu tạm bằng localStorage. |
+| ASM-08 | Đồng bộ giỏ hàng | Khi Guest đăng nhập hoặc đăng ký, giỏ tạm được đồng bộ với giỏ hàng Customer. |
+
+### 1.1. Quy tắc nghiệp vụ bổ sung
+
+**Đặt hàng và tài khoản**
+- Guest có thể xem sản phẩm, tìm kiếm, lọc và sử dụng AI Visual Search mà không cần đăng nhập.
+- Guest phải đăng nhập trước khi hoàn tất đặt hàng.
+- Đăng ký thành công tự động đăng nhập Customer.
+- Không hỗ trợ quên hoặc khôi phục mật khẩu trong MVP.
+- Email đăng nhập không được thay đổi trong MVP.
+- Số điện thoại không bắt buộc trong hồ sơ cá nhân; thông tin số điện thoại người nhận được xử lý trong luồng đặt hàng tại Step 1.7.
+- Không hỗ trợ ảnh đại diện Customer trong MVP.
+- Sau khi Customer đổi mật khẩu thành công, các session khác bị vô hiệu hóa; session hiện tại được giữ lại.
+
+**Giao hàng**
+- Khi đặt hàng, Customer cung cấp thông tin người nhận, số điện thoại và địa chỉ giao hàng.
+- Hệ thống lưu thông tin giao hàng trong đơn hàng.
+- Admin cập nhật trạng thái xử lý và giao hàng thủ công.
+- Không tích hợp API của đơn vị vận chuyển.
+- Không hỗ trợ tạo vận đơn hoặc theo dõi vị trí giao hàng thực tế.
+
+**Giá sản phẩm**
+- Giá bán được quản lý ở cấp sản phẩm.
+- Các biến thể kích thước sử dụng chung giá bán.
+- Đơn hàng lưu giá sản phẩm tại thời điểm đặt hàng.
+
+**Phí vận chuyển**
+- Admin cấu hình mức phí vận chuyển mặc định.
+- Phí vận chuyển được tính vào tổng thanh toán.
+- Mỗi đơn hàng lưu lại mức phí tại thời điểm tạo đơn.
+- Thay đổi mức phí mới không ảnh hưởng đến đơn hàng đã tạo.
+
+**Công thức tính tiền**
+
+`Total Amount = Subtotal - Discount + Shipping Fee`
+
+### 1.2. Giới hạn giao hàng
+Hệ thống chỉ mô phỏng nghiệp vụ giao hàng trong MVP. Việc cập nhật trạng thái giao hàng phục vụ quản lý và trình diễn, không khẳng định sản phẩm đã được bàn giao cho đơn vị vận chuyển thực tế.
+
+### 1.3. Giới hạn thanh toán
+- Chỉ hỗ trợ thanh toán COD.
+- Không kết nối cổng thanh toán trực tuyến.
+- Trạng thái thanh toán độc lập với trạng thái xử lý đơn hàng.
+- Việc xác nhận đã thu tiền COD được ghi nhận thủ công trong hệ thống.
+- COD có hai trạng thái thanh toán đã thống nhất: Chưa thanh toán và Đã thanh toán.
+
+## 2. Actors, Roles và Permissions
+
+### 2.1. Actors
+
+| Actor | Mô tả |
+|---|---|
+| Guest | Người truy cập website chưa đăng nhập. |
+| Customer | Khách hàng đã đăng ký và đăng nhập. |
+| Admin | Người quản trị hệ thống. |
+
+### 2.2. Roles
+Database chỉ quản lý hai Role:
+- `Admin`: Quản trị viên.
+- `Customer`: Khách hàng.
+
+Guest là Actor/trạng thái truy cập chưa xác thực, không phải Role được lưu trong database.
+
+### 2.3. Quyền của từng Actor
+
+**Guest**
+- Xem danh sách và chi tiết sản phẩm.
+- Xem Category, Team và Season.
+- Tìm kiếm và lọc sản phẩm.
+- Sử dụng AI Visual Product Search.
+- Thêm, xem, cập nhật và xóa sản phẩm trong giỏ tạm trên trình duyệt.
+- Đăng ký và đăng nhập.
+- Không được hoàn tất đặt hàng nếu chưa đăng nhập.
+- Không được truy cập trang quản trị hoặc dữ liệu cá nhân của Customer khác.
+
+**Customer**
+- Sử dụng các chức năng công khai của Guest.
+- Quản lý tài khoản, hồ sơ và địa chỉ giao hàng của mình.
+- Quản lý giỏ hàng đã đăng nhập.
+- Áp dụng coupon hợp lệ.
+- Tạo đơn hàng và chọn phương thức COD.
+- Xem đơn hàng và trạng thái đơn hàng của mình.
+- Hủy đơn hàng nếu đơn hàng đang ở trạng thái cho phép hủy.
+- Không được quản lý sản phẩm, tồn kho, khách hàng khác hoặc truy cập dashboard quản trị.
+
+**Admin**
+- Quản lý sản phẩm và các chức năng Product Management.
+- Quản lý Category, Team và Season.
+- Quản lý hình ảnh và biến thể sản phẩm.
+- Quản lý tồn kho và lịch sử biến động kho.
+- Quản lý đơn hàng và cập nhật trạng thái đơn hàng.
+- Ghi nhận việc thu tiền COD.
+- Quản lý Coupon.
+- Xem danh sách, tìm kiếm, xem thông tin và lịch sử mua hàng của Customer.
+- Xem Dashboard.
+- Cấu hình phí vận chuyển.
+- Quản lý thông tin tài khoản Admin của mình.
+- Không được xem mật khẩu gốc hoặc mật khẩu đã băm của người dùng.
+- Không có chức năng khóa/mở khóa tài khoản Customer trong MVP.
+
+### 2.4. Quy tắc xác thực và phân quyền
+
+| Mã | Quy tắc |
+|---|---|
+| AUTH-01 | Backend phải xác thực và kiểm tra quyền truy cập đối với các API được bảo vệ. |
+| AUTH-02 | Customer chỉ được xem và chỉnh sửa dữ liệu thuộc tài khoản của mình. |
+| AUTH-03 | Đăng ký công khai chỉ cấp Role Customer; không cho phép tự đăng ký hoặc tự nâng quyền Admin. |
+| AUTH-04 | API được bảo vệ phải kiểm tra session và quyền truy cập; khi đăng xuất, session hiện tại phải kết thúc. |
+| AUTH-05 | Mật khẩu phải được băm bằng bcrypt; không lưu mật khẩu dạng văn bản và không cung cấp mật khẩu gốc cho Admin. |
+| AUTH-06 | Guest được sử dụng giỏ hàng tạm nhưng phải đăng nhập trước khi hoàn tất đặt hàng. |
+| AUTH-07 | Khi đồng bộ giỏ hàng, Backend phải kiểm tra lại sản phẩm, biến thể, giá và tồn kho. |
+
+### 2.5. Quyết định về tài khoản Admin
+- Tài khoản Admin ban đầu được tạo thủ công trong quá trình thiết lập hệ thống.
+- Không có chức năng đăng ký Admin công khai.
+- Không lưu mật khẩu mặc định hoặc thông tin bí mật trực tiếp trong mã nguồn/Git.
+- Mật khẩu được xử lý bằng bcrypt.
+
+### 2.6. Quyết định về giỏ hàng Guest
+- Guest được thêm sản phẩm vào giỏ mà không cần đăng nhập.
+- Giỏ Guest được lưu tạm bằng localStorage trên trình duyệt.
+- Khi Guest đăng nhập hoặc đăng ký, hệ thống đồng bộ giỏ tạm với giỏ hàng Customer.
+- Nếu hai giỏ có cùng biến thể sản phẩm, hệ thống gộp số lượng.
+- Backend phải xác minh lại sản phẩm, biến thể, giá và tồn kho.
+- Guest phải đăng nhập trước khi đặt hàng.
+- Chi tiết quy tắc đồng bộ, xử lý số lượng và kiểm tra tồn kho được đặc tả tại Step 1.7.
+
+## 3. Phân chia module chức năng tổng thể
+
+Hệ thống có 10 module nghiệp vụ chính. Các module Backend được tổ chức trong cùng một ứng dụng Node.js + Express.js theo kiến trúc Modular Monolith. AI Service là dịch vụ riêng sử dụng Python + FastAPI.
+
+### 3.1. Danh sách module
+
+| Mã | Module | Trách nhiệm | Thành viên |
+|---|---|---|---|
+| MOD-01 | Authentication & User Management | Xác thực, tài khoản, hồ sơ, địa chỉ và phân quyền | Thành viên 1 |
+| MOD-02 | Catalog Management | Quản lý Category, Team và Season | Thành viên 2 |
+| MOD-03 | Product Management | Quản lý sản phẩm, hình ảnh, biến thể và 11 chức năng quản lý sản phẩm | Thành viên 2 |
+| MOD-04 | Inventory Management | Quản lý tồn kho và lịch sử biến động kho | Thành viên 2 |
+| MOD-05 | Cart Management | Quản lý giỏ hàng Guest và Customer | Thành viên 3 |
+| MOD-06 | Order & COD Management | Đặt hàng, xử lý đơn hàng và thanh toán COD | Thành viên 3 |
+| MOD-07 | Coupon Management | Quản lý và áp dụng mã giảm giá | Thành viên 3 |
+| MOD-08 | Customer Management | Quản lý thông tin khách hàng và lịch sử mua hàng | Thành viên 1 phối hợp Thành viên 3 |
+| MOD-09 | Dashboard & Statistics | Thống kê hoạt động kinh doanh | Thành viên 3 |
+| MOD-10 | AI Visual Product Search | Tìm kiếm sản phẩm tương đồng bằng hình ảnh | Thành viên 3 |
+
+### 3.2. Mô tả trách nhiệm từng module
+
+**MOD-01 – Authentication & User Management**
+- Đăng ký, đăng nhập, đăng xuất.
+- Quản lý session và phân quyền.
+- Quản lý hồ sơ cá nhân và địa chỉ giao hàng.
+- Bảo vệ các chức năng yêu cầu xác thực.
+
+**MOD-02 – Catalog Management**
+- Quản lý Category, Team và Season.
+- Cung cấp dữ liệu phân loại cho chức năng tìm kiếm và lọc.
+
+**MOD-03 – Product Management**
+- Quản lý thông tin sản phẩm.
+- Quản lý hình ảnh và biến thể sản phẩm.
+- Thực hiện đầy đủ 11 chức năng Product Management đã thống nhất; chi tiết được phân tích tại Step 1.6.
+
+**MOD-04 – Inventory Management**
+- Theo dõi tồn kho theo từng biến thể.
+- Ghi nhận nhập kho và điều chỉnh kho.
+- Lưu lịch sử biến động kho.
+- Kiểm tra tồn kho phục vụ đặt hàng.
+- Phối hợp cập nhật kho khi đơn hàng được tạo hoặc hủy theo quy tắc nghiệp vụ.
+
+**MOD-05 – Cart Management**
+- Quản lý giỏ hàng Guest và Customer.
+- Thêm, sửa, xóa sản phẩm trong giỏ.
+- Tính tạm tính.
+- Đồng bộ giỏ Guest khi đăng nhập hoặc đăng ký.
+- Gộp các sản phẩm cùng biến thể.
+- Kiểm tra lại dữ liệu giỏ hàng trước khi đặt hàng.
+
+**MOD-06 – Order & COD Management**
+- Tạo và quản lý đơn hàng.
+- Lưu thông tin người nhận và chi tiết sản phẩm tại thời điểm đặt.
+- Tính tiền hàng, giảm giá và phí vận chuyển.
+- Quản lý trạng thái đơn hàng.
+- Hỗ trợ hủy đơn theo điều kiện.
+- Ghi nhận thanh toán COD.
+
+**MOD-07 – Coupon Management**
+- Tạo, sửa và quản lý Coupon.
+- Cấu hình và kiểm tra điều kiện giảm giá.
+- Áp dụng Coupon vào đơn hàng.
+- Ghi nhận lịch sử sử dụng Coupon.
+
+**MOD-08 – Customer Management**
+- Xem và tìm kiếm khách hàng.
+- Xem thông tin khách hàng.
+- Theo dõi lịch sử mua hàng.
+- Không bao gồm chức năng khóa/mở khóa tài khoản Customer trong MVP.
+
+**MOD-09 – Dashboard & Statistics**
+- Thống kê doanh thu.
+- Thống kê đơn hàng.
+- Thống kê đơn hàng theo trạng thái.
+- Thống kê sản phẩm bán chạy.
+- Thống kê sản phẩm tồn kho thấp.
+- Thống kê doanh thu theo thời gian.
+
+**MOD-10 – AI Visual Product Search**
+- Tiếp nhận ảnh từ người dùng.
+- Kiểm tra ảnh đầu vào.
+- Gửi ảnh đến AI Service.
+- Sử dụng CLIP pretrained để tạo embedding.
+- Tìm kiếm vector tương đồng bằng pgvector.
+- Trả về danh sách sản phẩm có hình ảnh tương đồng.
+- Không xác minh tính chính hãng của sản phẩm.
+
+### 3.3. Chức năng tìm kiếm sản phẩm
+Hệ thống cung cấp ba phương thức:
+1. Tìm kiếm thông thường theo tên sản phẩm, đội bóng, mùa giải và danh mục.
+2. Lọc sản phẩm theo danh mục, đội bóng, mùa giải, loại áo, size và khoảng giá.
+3. Tìm kiếm sản phẩm tương đồng bằng hình ảnh thông qua AI Visual Search.
+
+Không thuộc phạm vi MVP:
+- Tìm kiếm bằng giọng nói.
+- Chatbot tư vấn sản phẩm.
+
+### 3.4. Phạm vi Dashboard MVP
+
+| Mã | Nhóm thống kê |
+|---|---|
+| DASH-01 | Tổng doanh thu |
+| DASH-02 | Tổng số đơn hàng |
+| DASH-03 | Số đơn hàng theo trạng thái |
+| DASH-04 | Sản phẩm bán chạy |
+| DASH-05 | Sản phẩm tồn kho thấp |
+| DASH-06 | Doanh thu theo thời gian |
+
+Quy tắc tính toán cụ thể sẽ được xác định trong quá trình phân tích chi tiết chức năng và nghiệp vụ.
+
+### 3.5. Quan hệ phụ thuộc giữa các module
+
+| Module | Module liên quan | Nội dung phối hợp |
+|---|---|---|
+| MOD-03 | MOD-02 | Gắn sản phẩm với Category, Team và Season |
+| MOD-04 | MOD-03 | Quản lý tồn kho theo biến thể |
+| MOD-05 | MOD-01, MOD-03, MOD-04 | Xác định người dùng, sản phẩm và tồn kho |
+| MOD-06 | MOD-01, MOD-03, MOD-04, MOD-05, MOD-07 | Tạo đơn, kiểm tra tồn kho và tính giá |
+| MOD-08 | MOD-01, MOD-06 | Quản lý thông tin khách hàng và lịch sử mua hàng |
+| MOD-09 | MOD-03, MOD-04, MOD-06, MOD-08 | Tổng hợp dữ liệu thống kê |
+| MOD-10 | MOD-03 | Sử dụng hình ảnh sản phẩm để tìm kiếm tương đồng |
+
+### 3.6. Nguyên tắc phối hợp module
+- Mỗi module có trách nhiệm nghiệp vụ riêng.
+- Không chia 10 module nghiệp vụ thành 10 ứng dụng Backend độc lập.
+- Các module nghiệp vụ trao đổi trong ứng dụng Modular Monolith.
+- AI Service hoạt động riêng và giao tiếp với Backend thông qua API.
+- Việc tạo đơn hàng và cập nhật tồn kho phải đảm bảo tính nhất quán dữ liệu.
+- Dashboard chỉ tổng hợp dữ liệu, không tự ý thay đổi dữ liệu nghiệp vụ.
+- Các module phải phối hợp kiểm thử toàn bộ luồng mua hàng trước khi nghiệm thu.
+
+## 4. Phân hệ quản trị Admin
+
+Admin chịu trách nhiệm quản lý và vận hành cửa hàng NNKB Football Shop.
+
+### ADM-01. Quản lý tài khoản và bảo mật
+- Đăng nhập, đăng xuất.
+- Xem và cập nhật thông tin cá nhân.
+- Đổi mật khẩu.
+- Không cho phép đăng ký Admin công khai.
+- Không hiển thị mật khẩu dạng văn bản thuần.
+
+### ADM-02. Quản lý dữ liệu phân loại
+- Quản lý Category, Team và Season.
+- Hỗ trợ thêm, xem, cập nhật và ngừng sử dụng.
+- Không cho phép xóa cứng dữ liệu phân loại đang được sản phẩm sử dụng.
+
+### ADM-03. Quản lý sản phẩm
+- Quản lý thông tin sản phẩm, hình ảnh và các phiên bản kích thước.
+- Quản lý trạng thái hiển thị sản phẩm.
+- Các chức năng quản lý sản phẩm nâng cao được phân tích riêng tại Step 1.6.
+
+### ADM-04. Quản lý kho hàng
+- Theo dõi tồn kho theo từng phiên bản kích thước.
+- Nhập hàng, điều chỉnh số lượng và xem lịch sử biến động kho.
+- Không cho phép tồn kho âm.
+- Mặc định cảnh báo khi tồn kho của một phiên bản kích thước nhỏ hơn hoặc bằng 5.
+- Ngưỡng cảnh báo có thể được Admin thay đổi.
+
+### ADM-05. Quản lý đơn hàng và COD
+- Xem danh sách và chi tiết đơn hàng.
+- Cập nhật trạng thái đơn hàng theo luồng nghiệp vụ hợp lệ.
+- Ghi nhận trạng thái thanh toán COD.
+- Trạng thái thanh toán độc lập với trạng thái xử lý đơn hàng.
+- Không chuyển đơn đã giao trở lại trạng thái đang xử lý.
+
+### ADM-06. Quản lý Coupon
+- Tạo, xem, cập nhật, bật và tắt mã giảm giá.
+- Thiết lập thời gian hiệu lực, số lượng sử dụng và điều kiện áp dụng.
+- Backend kiểm tra tính hợp lệ của Coupon khi khách đặt hàng.
+
+### ADM-07. Quản lý khách hàng
+- Xem danh sách và thông tin chi tiết khách hàng.
+- Tìm kiếm khách hàng.
+- Xem lịch sử đơn hàng.
+- MVP chưa triển khai chức năng khóa hoặc mở khóa tài khoản khách hàng.
+
+### ADM-08. Dashboard và thống kê
+Dashboard gồm 6 nhóm: tổng doanh thu; tổng số đơn hàng; số lượng đơn hàng theo trạng thái; sản phẩm bán chạy; sản phẩm tồn kho thấp; doanh thu theo thời gian. Các thống kê phải được tính toán từ dữ liệu thực tế.
+
+### ADM-09. Cấu hình phí vận chuyển
+- Xem và cập nhật phí vận chuyển cố định.
+- Phí vận chuyển mới áp dụng cho các đơn hàng được tạo sau khi cấu hình thay đổi.
+- Đơn hàng cũ giữ nguyên phí vận chuyển tại thời điểm đặt hàng.
+
+## 5. Phân hệ Customer – CUS-01 Quản lý tài khoản
+
+### 5.1. Phạm vi
+CUS-01 tập trung vào xác thực, định danh tài khoản và bảo mật tài khoản Customer. Quản lý hồ sơ cá nhân và địa chỉ giao hàng chi tiết thuộc CUS-02.
+
+### 5.2. Chức năng thuộc MVP
+- Đăng ký Customer.
+- Đăng nhập và đăng xuất.
+- Đổi mật khẩu.
+- Xem thông tin tài khoản ở mức tổng quan; chi tiết hồ sơ thuộc CUS-02.
+
+### 5.3. Quy tắc nghiệp vụ CUS-01
+
+| Mã | Quy tắc |
+|---|---|
+| CUS-BR-01 | Guest được phép đăng ký tài khoản Customer. |
+| CUS-BR-02 | Họ và tên là thông tin bắt buộc khi đăng ký. |
+| CUS-BR-03 | Email bắt buộc, đúng định dạng và không được trùng. |
+| CUS-BR-04 | Email là định danh đăng nhập và không được thay đổi trong MVP. |
+| CUS-BR-05 | Mật khẩu tối thiểu 8 ký tự, có ít nhất một chữ cái và một chữ số; không bắt buộc chữ hoa hoặc ký tự đặc biệt. |
+| CUS-BR-06 | Mật khẩu phải được băm bằng bcrypt trước khi lưu. |
+| CUS-BR-07 | Đăng ký thành công tự động đăng nhập Customer. |
+| CUS-BR-08 | Tài khoản đăng ký công khai được Backend gán Role Customer. |
+| CUS-BR-09 | Không hỗ trợ quên hoặc khôi phục mật khẩu trong MVP. |
+| CUS-BR-10 | Admin không có chức năng đặt lại mật khẩu Customer trong MVP. |
+| CUS-BR-11 | Số điện thoại không bắt buộc trong hồ sơ cá nhân. |
+| CUS-BR-12 | Không hỗ trợ ảnh đại diện Customer trong MVP. |
+| CUS-BR-13 | Đổi mật khẩu yêu cầu xác minh mật khẩu hiện tại. |
+| CUS-BR-14 | Đổi mật khẩu thành công hủy các session khác và giữ session hiện tại. |
+| CUS-BR-15 | Customer chỉ được truy cập và quản lý tài khoản của chính mình. |
+
+### 5.4. Phân định với CUS-02
+- Họ tên và số điện thoại cập nhật trong hồ sơ thuộc CUS-02.
+- Quản lý địa chỉ giao hàng thuộc CUS-02.
+- Email đăng nhập không được thay đổi trong MVP.
+- Đổi mật khẩu thuộc CUS-01.
+
+### 5.5. Ngoài phạm vi CUS-01 trong MVP
+- Quên mật khẩu và khôi phục mật khẩu.
+- Admin đặt lại mật khẩu Customer.
+- Thay đổi email đăng nhập.
+- Ảnh đại diện Customer.
+- Số điện thoại bắt buộc trong hồ sơ cá nhân.
+
+## 6. Phân hệ Customer – CUS-02 Quản lý hồ sơ cá nhân và địa chỉ giao hàng
+
+### 6.1. Phạm vi
+
+CUS-02 cho phép Customer quản lý thông tin hồ sơ cá nhân và các địa chỉ giao hàng được lưu trong tài khoản.
+
+Phân hệ bao gồm:
+- Xem và cập nhật hồ sơ cá nhân.
+- Xem danh sách địa chỉ giao hàng.
+- Thêm, chỉnh sửa và xóa địa chỉ giao hàng.
+- Thiết lập và thay đổi địa chỉ giao hàng mặc định.
+
+### 6.2. Chức năng thuộc MVP
+
+- CUS-02.01 – Xem hồ sơ cá nhân.
+- CUS-02.02 – Cập nhật hồ sơ cá nhân.
+- CUS-02.03 – Xem danh sách địa chỉ giao hàng.
+- CUS-02.04 – Thêm địa chỉ giao hàng.
+- CUS-02.05 – Chỉnh sửa địa chỉ giao hàng.
+- CUS-02.06 – Xóa địa chỉ giao hàng.
+- CUS-02.07 – Thiết lập địa chỉ giao hàng mặc định.
+
+### 6.3. Quy tắc nghiệp vụ CUS-02
+
+| Mã | Quy tắc |
+|---|---|
+| CUS-02-BR-01 | Mỗi Customer được lưu tối đa 5 địa chỉ giao hàng. |
+| CUS-02-BR-02 | Mỗi Customer có tối đa một địa chỉ mặc định. Khi thêm địa chỉ đầu tiên, hệ thống tự động đặt địa chỉ đó làm mặc định. |
+| CUS-02-BR-03 | Khi thêm địa chỉ, tên và số điện thoại người nhận mặc định lấy từ hồ sơ cá nhân nếu có. Customer có thể chỉnh sửa riêng hai thông tin này cho từng địa chỉ. |
+| CUS-02-BR-04 | Địa chỉ giao hàng gồm Tỉnh/Thành phố, Phường/Xã và Địa chỉ chi tiết. |
+| CUS-02-BR-05 | Không cho phép xóa địa chỉ đang được sử dụng trong đơn hàng chưa hoàn tất. |
+| CUS-02-BR-06 | Customer được cập nhật họ tên và số điện thoại trong hồ sơ. Họ tên bắt buộc, không được để trống hoặc chỉ chứa khoảng trắng. Số điện thoại không bắt buộc; nếu được cung cấp phải hợp lệ. Email không được thay đổi và không hỗ trợ ảnh đại diện trong MVP. |
+| CUS-02-BR-07 | Khi xóa địa chỉ mặc định và còn địa chỉ khác, hệ thống chọn địa chỉ được tạo sớm nhất trong danh sách còn lại làm mặc định. Danh sách địa chỉ được sắp xếp theo thời gian tạo tăng dần. |
+| CUS-02-BR-08 | Khi thêm địa chỉ tiếp theo, Customer được quyền lựa chọn đặt địa chỉ mới làm mặc định. Nếu không chọn, địa chỉ mặc định hiện tại được giữ nguyên. |
+| CUS-02-BR-09 | Hồ sơ cá nhân được phép không có số điện thoại. Khi thêm địa chỉ giao hàng, số điện thoại người nhận là bắt buộc. Chỉ chấp nhận số điện thoại Việt Nam.|
+
+### 6.4. Quy định về dữ liệu người nhận và địa chỉ
+
+- Tên và số điện thoại người nhận được điền mặc định từ hồ sơ cá nhân khi tạo địa chỉ nếu thông tin tương ứng đã có.
+- Customer có thể chỉnh sửa tên và số điện thoại người nhận mà không làm thay đổi hồ sơ cá nhân.
+- Khi cập nhật hồ sơ cá nhân, các địa chỉ đã lưu không tự động thay đổi thông tin người nhận.
+- Khi chỉnh sửa hoặc xóa địa chỉ, thông tin giao hàng đã lưu trong các đơn hàng trước đó phải được giữ nguyên.
+- Nếu địa chỉ mặc định bị xóa và còn địa chỉ khác, hệ thống chọn địa chỉ đứng đầu danh sách còn lại làm mặc định.
+- Nếu địa chỉ duy nhất bị xóa, Customer không còn địa chỉ mặc định.
+
+### 6.5. Phân quyền
+
+- Guest không được truy cập chức năng quản lý hồ sơ và địa chỉ của Customer.
+- Customer chỉ được xem và quản lý hồ sơ, địa chỉ thuộc tài khoản của chính mình.
+- Customer không được truy cập hoặc chỉnh sửa dữ liệu của Customer khác.
+- Các thao tác quản lý hồ sơ và địa chỉ phải được Backend kiểm tra quyền truy cập.
+
+### 6.6. Ngoài phạm vi CUS-02 trong MVP
+
+- Thay đổi email đăng nhập.
+- Ảnh đại diện Customer.
+- Lưu nhiều hơn 5 địa chỉ cho một Customer.
+- Quản lý địa chỉ của Customer bởi Admin trong phạm vi chức năng này.
+
+Các chi tiết về 11 chức năng Product Management (Step 1.6), giỏ hàng/đặt hàng/tồn kho (Step 1.7), AI (Step 1.8), NFR tổng thể (Step 1.9), đặc tả Use Case (Step 1.10) và nghiệm thu tổng thể (Step 1.11) sẽ được bổ sung tại các bước tương ứng.
+
+## 0. Tài liệu liên quan và nguyên tắc nhất quán
+- `functional-requirements.md`: danh sách mã FR và mô tả yêu cầu chức năng.
+- `use-case.md`: danh sách Actor và Use Case.
+- `non-functional-requirements.md`: yêu cầu bảo mật và các yêu cầu phi chức năng.
+- `acceptance-criteria.md`: tiêu chí kiểm thử nghiệm thu.
+- `PROJECT_PROGRESS.md`: trạng thái thực hiện và quyết định đã chốt.
+
+
