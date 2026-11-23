@@ -287,9 +287,27 @@ Admin chịu trách nhiệm quản lý và vận hành cửa hàng NNKB Football
 - Không cho phép xóa cứng dữ liệu phân loại đang được sản phẩm sử dụng.
 
 ### ADM-03. Quản lý sản phẩm
-- Quản lý thông tin sản phẩm, hình ảnh và các phiên bản kích thước.
-- Quản lý trạng thái hiển thị sản phẩm.
-- Các chức năng quản lý sản phẩm nâng cao được phân tích riêng tại Step 1.6.
+
+Admin được phép quản lý thông tin và dữ liệu sản phẩm áo bóng đá, bao gồm:
+
+- Hiển thị danh sách sản phẩm theo phân trang; mặc định 10 sản phẩm/trang, cho phép chọn 10 hoặc 15 sản phẩm/trang.
+- Thêm mới, cập nhật, xem chi tiết và xóa một hoặc nhiều sản phẩm theo quy tắc nghiệp vụ.
+- Tìm kiếm sản phẩm theo mã, tên, đội bóng, mùa giải, danh mục và trạng thái.
+- Sao chép một hoặc nhiều sản phẩm.
+- Nhập và xuất dữ liệu sản phẩm bằng Excel (`.xlsx`), JSON (`.json`) và XML (`.xml`).
+- Tùy chỉnh ẩn/hiện các cột trong bảng sản phẩm, khôi phục cấu hình mặc định và lưu cấu hình cho lần truy cập tiếp theo.
+- Sử dụng phím tắt để thực hiện các thao tác quản lý sản phẩm.
+- Quản lý thông tin hình ảnh và các biến thể kích thước thông qua các chức năng liên quan.
+
+**Quy tắc nghiệp vụ tổng quan:**
+- Mã sản phẩm do hệ thống tự động sinh, duy nhất và không cho phép Admin chỉnh sửa.
+- Giá bán được quản lý ở cấp sản phẩm và áp dụng thống nhất cho tất cả kích thước.
+- Sản phẩm được sao chép hoặc nhập mới có tồn kho ban đầu bằng 0.
+- Sản phẩm được sao chép mặc định ở trạng thái Ẩn.
+- Không cho phép xóa sản phẩm đã phát sinh trong đơn hàng để bảo toàn lịch sử giao dịch.
+- Khi Import, hệ thống xử lý độc lập từng bản ghi; lỗi ở một bản ghi không làm hủy các bản ghi hợp lệ khác.
+
+Chi tiết 11 chức năng được đặc tả tại `functional-requirements.md`, `use-case.md` và `acceptance-criteria.md` trong Step 1.6.
 
 ### ADM-04. Quản lý kho hàng
 - Theo dõi tồn kho theo từng phiên bản kích thước.
@@ -427,7 +445,13 @@ Phân hệ bao gồm:
 - Lưu nhiều hơn 5 địa chỉ cho một Customer.
 - Quản lý địa chỉ của Customer bởi Admin trong phạm vi chức năng này.
 
-Các chi tiết về 11 chức năng Product Management (Step 1.6), giỏ hàng/đặt hàng/tồn kho (Step 1.7), AI (Step 1.8), NFR tổng thể (Step 1.9), đặc tả Use Case (Step 1.10) và nghiệm thu tổng thể (Step 1.11) sẽ được bổ sung tại các bước tương ứng.
+Các nội dung chi tiết được quản lý trong những tài liệu liên quan:
+- Step 1.6 – Product Management: đã hoàn thành phân tích 11 chức năng; chi tiết được thể hiện trong `functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
+- Step 1.7 – Cart, Order, Payment và Inventory: tiếp tục bổ sung theo tiến độ phân tích.
+- Step 1.8 – AI Visual Product Search: tiếp tục bổ sung theo tiến độ phân tích.
+- Step 1.9 – Non-functional Requirements: tiếp tục rà soát và hoàn thiện.
+- Step 1.10 – Use Case và đặc tả chi tiết: tiếp tục hoàn thiện.
+- Step 1.11 – Acceptance Criteria: tiếp tục rà soát và hoàn thiện.
 
 ## 0. Tài liệu liên quan và nguyên tắc nhất quán
 - `functional-requirements.md`: danh sách mã FR và mô tả yêu cầu chức năng.

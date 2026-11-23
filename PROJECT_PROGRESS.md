@@ -77,8 +77,8 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 1.2 | Xác định Actor, vai trò và quyền hạn | Hoàn thành |
 | 1.3 | Phân tích tổng quan chức năng hệ thống | Hoàn thành |
 | 1.4 | Phân tích chi tiết chức năng Admin | Hoàn thành |
-| 1.5 | Phân tích chi tiết chức năng Customer | Chưa thực hiện |
-| 1.6 | Phân tích 11 chức năng quản lý sản phẩm | Chưa thực hiện |
+| 1.5 | Phân tích chi tiết chức năng Customer | Hoàn thành |
+| 1.6 | Phân tích 11 chức năng quản lý sản phẩm | Hoàn thành |
 | 1.7 | Phân tích giỏ hàng, đơn hàng, thanh toán và tồn kho | Chưa thực hiện |
 | 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Chưa thực hiện |
 | 1.9 | Xác định yêu cầu phi chức năng | Chưa thực hiện |
@@ -133,6 +133,7 @@ Dự kiến bao gồm:
 | ASM-06 | Tài khoản Admin ban đầu được tạo thủ công khi thiết lập hệ thống. |
 | ASM-07 | Guest được thêm sản phẩm vào giỏ hàng và lưu tạm bằng localStorage. |
 | ASM-08 | Khi Guest đăng nhập hoặc đăng ký, giỏ hàng tạm được đồng bộ với giỏ hàng Customer. |
+| ASM-09 | Mã sản phẩm do hệ thống tự động sinh, duy nhất và không cho phép Admin chỉnh sửa. |
 
 Các quy tắc nghiệp vụ chi tiết còn lại về đồng bộ giỏ hàng Guest, vòng đời đơn hàng, xử lý tồn kho khi đặt/hủy đơn, điều kiện thanh toán COD và tính toán giá trị đơn hàng sẽ được tiếp tục phân tích tại Step 1.7.
 
@@ -190,6 +191,20 @@ Các quy tắc nghiệp vụ chi tiết còn lại về đồng bộ giỏ hàng
 - Xóa địa chỉ giao hàng.
 - Thiết lập địa chỉ giao hàng mặc định.
 
+### Step 1.6 – Quản lý sản phẩm
+- Có 11 chức năng quản lý sản phẩm đã được phân tích và thống nhất.
+- Mã sản phẩm tự động sinh, duy nhất và không thể chỉnh sửa thủ công.
+- Giá sản phẩm áp dụng chung cho tất cả kích thước.
+- Không xóa sản phẩm đã phát sinh trong đơn hàng.
+- Sản phẩm sao chép có tồn kho bằng 0 và mặc định ở trạng thái Ẩn.
+- Sao chép nhiều sản phẩm cho phép xử lý các sản phẩm hợp lệ ngay cả khi có sản phẩm không thể sao chép.
+- Import hỗ trợ .xlsx, .json và .xml.
+- Import kiểm tra độc lập từng bản ghi; bản ghi hợp lệ được lưu, bản ghi lỗi được báo cáo riêng.
+- Sản phẩm Import có mã tự sinh và tồn kho ban đầu bằng 0.
+- Admin được tùy chỉnh ẩn/hiện cột bảng, khôi phục cấu hình mặc định và lưu cấu hình.
+- Hệ thống hỗ trợ các phím tắt CRUD đã thống nhất, chỉ hoạt động tại trang quản lý sản phẩm và không kích hoạt khi nhập liệu.
+Chi tiết từng chức năng và phím tắt được quản lý tại functional-requirements.md, use-case.md và acceptance-criteria.md.
+
 **Các quy tắc nghiệp vụ đã thống nhất:**
 - Mỗi Customer được lưu tối đa 5 địa chỉ giao hàng.
 - Mỗi Customer có tối đa một địa chỉ mặc định.
@@ -226,17 +241,19 @@ Các quy tắc nghiệp vụ chi tiết còn lại về đồng bộ giỏ hàng
 
 ## 10. Công việc hiện tại
 - [x] Tạo thư mục gốc dự án và thư mục `docs/`.
-- [x] Hoàn thành Step 1.1.
-- [x] Hoàn thành Step 1.2.
-- [x] Hoàn thành Step 1.3.
-- [x] Hoàn thành Step 1.4.
-- [x] Phân tích và chốt các quyết định nghiệp vụ CUS-01.
-- [x] Rà soát, chuẩn hóa bản dự thảo các tài liệu Markdown trong gói docs.
-- [x] Xác nhận bộ tiêu chí nghiệm thu CUS-01.
-- [x] Hoàn thành phần còn lại của Step 1.5 (CUS-02 và các nhóm Customer còn lại).
+- [x] Hoàn thành Step 1.1 – Xác định mục tiêu và phạm vi.
+- [x] Hoàn thành Step 1.2 – Actor, Role và quyền hạn.
+- [x] Hoàn thành Step 1.3 – Tổng quan chức năng hệ thống.
+- [x] Hoàn thành Step 1.4 – Phân tích chi tiết chức năng Admin.
+- [x] Hoàn thành Step 1.5 – Phân tích chi tiết chức năng Customer, bao gồm CUS-01 và CUS-02.
+- [x] Hoàn thành Step 1.6 – Phân tích 11 chức năng quản lý sản phẩm.
+- [x] Cập nhật dự thảo các tài liệu liên quan đến Step 1.6.
 - [ ] Hoàn thành các bước còn lại của Giai đoạn 1.
 
 ## 11. Các vấn đề còn chờ xác nhận
-- Các tiêu chí nghiệm thu chi tiết cho 11 chức năng Product Management sẽ được xây dựng tại Step 1.6.
-- Các chi tiết nghiệp vụ giỏ hàng, đặt hàng, tồn kho và COD sẽ được chốt tại Step 1.7.
-- NFR tổng thể sẽ được phân tích và chốt tại Step 1.9.
+- Các quy tắc nghiệp vụ giỏ hàng, đồng bộ giỏ hàng Guest và Customer, đặt hàng, hủy đơn, tồn kho, COD và tính toán giá trị đơn hàng sẽ được phân tích tại Step 1.7.
+- Chi tiết AI Visual Product Search sẽ được phân tích tại Step 1.8.
+- Các nhóm yêu cầu phi chức năng tổng thể sẽ được phân tích tại Step 1.9.
+- Use Case và đặc tả chi tiết toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.10.
+- Bộ Acceptance Criteria toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.11.
+- Giai đoạn 1 sẽ được tổng hợp và kiểm tra tính nhất quán tại Step 1.12.

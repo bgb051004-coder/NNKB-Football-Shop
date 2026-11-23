@@ -60,8 +60,29 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | FR-PROD-04 | Admin có thể thực hiện đầy đủ 11 chức năng Product Management đã thống nhất. |
 | FR-PROD-05 | Customer và Guest có thể xem danh sách và chi tiết sản phẩm. |
 | FR-PROD-06 | Customer và Guest có thể tìm kiếm và lọc sản phẩm. |
-
-Chi tiết và tiêu chí nghiệm thu cho 11 chức năng sẽ được phân rã tại Step 1.6. Không tự diễn giải hoặc cắt giảm phạm vi 11 chức năng đã thống nhất.
+| FR-PROD-07 | Admin xem danh sách sản phẩm theo phân trang; mặc định 10 sản phẩm/trang và cho phép chọn 10 hoặc 15 sản phẩm/trang. |
+| FR-PROD-08 | Admin thêm sản phẩm với tên, danh mục, đội bóng, loại áo, giá bán, hình ảnh và kích cỡ bắt buộc; mô tả và mùa giải không bắt buộc. |
+| FR-PROD-09 | Hệ thống tự động sinh mã duy nhất khi tạo sản phẩm thành công; Admin không được nhập hoặc chỉnh sửa mã. |
+| FR-PROD-10 | Admin cập nhật thông tin sản phẩm nhưng không được thay đổi mã sản phẩm. |
+| FR-PROD-11 | Hệ thống kiểm tra tính hợp lệ của dữ liệu trước khi lưu sản phẩm hoặc cập nhật sản phẩm. |
+| FR-PROD-12 | Admin xem chi tiết sản phẩm, bao gồm thông tin chung, giá bán, kích cỡ, tồn kho từng kích cỡ, hình ảnh, trạng thái, ngày tạo và ngày cập nhật. |
+| FR-PROD-13 | Admin xóa một hoặc nhiều sản phẩm bằng checkbox và phải xác nhận trước khi xóa. |
+| FR-PROD-14 | Hệ thống không cho phép xóa sản phẩm đã phát sinh đơn hàng; Admin có thể chuyển sản phẩm sang trạng thái ngừng kinh doanh. |
+| FR-PROD-15 | Admin tìm kiếm sản phẩm theo mã, tên, đội bóng, mùa giải, danh mục và trạng thái. |
+| FR-PROD-16 | Tìm kiếm không phân biệt chữ hoa/chữ thường và dấu tiếng Việt. |
+| FR-PROD-17 | Admin sao chép một sản phẩm; hệ thống sinh mã mới, sao chép thông tin và hình ảnh, đặt tồn kho tất cả kích cỡ bằng 0, trạng thái mặc định là Ẩn. |
+| FR-PROD-18 | Admin sao chép nhiều sản phẩm; mỗi sản phẩm được tạo thành một bản sao riêng với mã mới, tồn kho bằng 0 và trạng thái mặc định là Ẩn. |
+| FR-PROD-19 | Khi sao chép nhiều sản phẩm, hệ thống thông báo cụ thể sản phẩm không thể sao chép nhưng vẫn xử lý các sản phẩm hợp lệ. |
+| FR-PROD-20 | Admin Import/Export dữ liệu sản phẩm bằng Excel (.xlsx), JSON (.json) và XML (.xml). |
+| FR-PROD-21 | Hệ thống kiểm tra từng bản ghi khi Import; bản ghi hợp lệ được lưu, bản ghi lỗi không được lưu. |
+| FR-PROD-22 | Khi Import có lỗi, hệ thống thông báo số lượng thành công, thất bại và nguyên nhân lỗi cụ thể. |
+| FR-PROD-23 | Admin có thể tải file chứa các bản ghi lỗi, chỉnh sửa và Import lại. |
+| FR-PROD-24 | Hệ thống tự sinh mã sản phẩm mới khi Import; không cho phép ghi đè mã sản phẩm hiện có. Tồn kho sản phẩm Import mặc định bằng 0. |
+| FR-PROD-25 | Admin cấu hình ẩn/hiện các cột trong bảng sản phẩm, khôi phục cấu hình mặc định và lưu lựa chọn cho lần truy cập sau. |
+| FR-PROD-26 | Hệ thống không cho phép ẩn cột checkbox và cột thao tác. |
+| FR-PROD-27 | Admin sử dụng các phím tắt đã thống nhất để thực hiện chức năng quản lý sản phẩm. |
+| FR-PROD-28 | Phím tắt chỉ hoạt động trong trang quản lý sản phẩm và không kích hoạt khi Admin đang nhập liệu trong Input/Textarea. |
+| FR-PROD-29 | Hệ thống cung cấp danh sách phím tắt để Admin tra cứu; thao tác xóa vẫn yêu cầu xác nhận. |
 
 ### 2.4. Inventory Management
 
@@ -167,7 +188,7 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 - `ADM-FR-11`: MVP không bao gồm khóa hoặc mở khóa tài khoản Customer.
 - `ADM-FR-13`: thay đổi phí vận chuyển không làm thay đổi các đơn hàng đã được tạo trước đó.
 
-Lưu ý: `ADM-FR-05` sẽ được phân rã chi tiết hơn tại Step 1.6.
+Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `FR-PROD-07` đến `FR-PROD-29`.
 
 ## 4. Functional Requirements – CUS-01: Quản lý tài khoản Customer
 
@@ -209,37 +230,34 @@ Lưu ý: `ADM-FR-05` sẽ được phân rã chi tiết hơn tại Step 1.6.
 
 | Mã | Yêu cầu chức năng | Mức độ |
 |---|---|---|
-| FR-CUS-21 | Hệ thống cho phép Customer không cung cấp số điện thoại trong hồ sơ cá nhân. | Must |
 | FR-CUS-22 | Hệ thống cho phép Customer xem thông tin hồ sơ cá nhân của mình. | Must |
 | FR-CUS-23 | Hệ thống cho phép Customer cập nhật họ và tên trong hồ sơ cá nhân. | Must |
 | FR-CUS-24 | Hệ thống yêu cầu họ và tên không được để trống hoặc chỉ chứa khoảng trắng. | Must |
 | FR-CUS-25 | Hệ thống cho phép Customer cập nhật số điện thoại trong hồ sơ cá nhân. | Must |
 | FR-CUS-26 | Nếu Customer cung cấp số điện thoại trong hồ sơ, hệ thống phải kiểm tra tính hợp lệ của số điện thoại. | Must |
-| FR-CUS-27 | Hệ thống không cho phép Customer thay đổi email đăng nhập trong MVP. | Must |
-| FR-CUS-28 | Hệ thống không hỗ trợ tải lên hoặc thay đổi ảnh đại diện Customer trong MVP. | Out of Scope |
 
 ### 5.2. Quản lý địa chỉ giao hàng
 
 | Mã | Yêu cầu chức năng | Mức độ |
 |---|---|---|
-| FR-CUS-29 | Hệ thống cho phép Customer xem danh sách địa chỉ giao hàng của mình. | Must |
-| FR-CUS-30 | Hệ thống cho phép Customer thêm địa chỉ giao hàng mới. | Must |
-| FR-CUS-31 | Hệ thống giới hạn tối đa 5 địa chỉ giao hàng cho mỗi Customer. | Must |
-| FR-CUS-32 | Hệ thống yêu cầu tên người nhận và số điện thoại người nhận khi thêm địa chỉ giao hàng. | Must |
-| FR-CUS-33 | Hệ thống cho phép địa chỉ giao hàng lấy mặc định tên và số điện thoại người nhận từ hồ sơ cá nhân nếu có. | Must |
-| FR-CUS-34 | Hệ thống cho phép Customer chỉnh sửa riêng tên và số điện thoại người nhận tại từng địa chỉ giao hàng. | Must |
-| FR-CUS-35 | Hệ thống yêu cầu địa chỉ giao hàng có đầy đủ Tỉnh/Thành phố, Phường/Xã và Địa chỉ chi tiết. | Must |
-| FR-CUS-36 | Hệ thống cho phép Customer chỉnh sửa địa chỉ giao hàng của mình. | Must |
-| FR-CUS-37 | Hệ thống cho phép Customer xóa địa chỉ giao hàng của mình nếu địa chỉ đó không bị ràng buộc bởi đơn hàng chưa hoàn tất. | Must |
-| FR-CUS-38 | Hệ thống không cho phép Customer xóa địa chỉ đang được sử dụng trong đơn hàng chưa hoàn tất. | Must |
-| FR-CUS-39 | Hệ thống tự động đặt địa chỉ đầu tiên được thêm làm địa chỉ mặc định. | Must |
-| FR-CUS-40 | Hệ thống cho phép Customer lựa chọn đặt địa chỉ mới làm địa chỉ mặc định khi thêm địa chỉ tiếp theo. | Must |
-| FR-CUS-41 | Nếu Customer không chọn địa chỉ mới làm mặc định, hệ thống giữ nguyên địa chỉ mặc định hiện tại. | Must |
-| FR-CUS-42 | Hệ thống chỉ cho phép mỗi Customer có tối đa một địa chỉ giao hàng mặc định. | Must |
-| FR-CUS-43 | Hệ thống cho phép Customer thay đổi địa chỉ giao hàng mặc định. | Must |
-| FR-CUS-44 | Khi Customer xóa địa chỉ mặc định và vẫn còn địa chỉ khác, hệ thống tự động chọn địa chỉ đứng đầu danh sách còn lại làm mặc định. | Must |
-| FR-CUS-45 | Khi Customer xóa địa chỉ duy nhất, hệ thống không yêu cầu phải duy trì địa chỉ mặc định. | Must |
-| FR-CUS-46 | Hệ thống chỉ cho phép Customer xem và quản lý địa chỉ giao hàng thuộc tài khoản của mình. | Must |
+| FR-CUS-27 | Hệ thống cho phép Customer xem danh sách địa chỉ giao hàng của mình. | Must |
+| FR-CUS-28 | Hệ thống cho phép Customer thêm địa chỉ giao hàng mới. | Must |
+| FR-CUS-29 | Hệ thống giới hạn tối đa 5 địa chỉ giao hàng cho mỗi Customer. | Must |
+| FR-CUS-30 | Hệ thống yêu cầu tên người nhận và số điện thoại người nhận khi thêm địa chỉ giao hàng. | Must |
+| FR-CUS-31 | Hệ thống cho phép địa chỉ giao hàng lấy mặc định tên và số điện thoại người nhận từ hồ sơ cá nhân nếu có. | Must |
+| FR-CUS-32 | Hệ thống cho phép Customer chỉnh sửa riêng tên và số điện thoại người nhận tại từng địa chỉ giao hàng. | Must |
+| FR-CUS-33 | Hệ thống yêu cầu địa chỉ giao hàng có đầy đủ Tỉnh/Thành phố, Phường/Xã và Địa chỉ chi tiết. | Must |
+| FR-CUS-34 | Hệ thống cho phép Customer chỉnh sửa địa chỉ giao hàng của mình. | Must |
+| FR-CUS-35 | Hệ thống cho phép Customer xóa địa chỉ giao hàng của mình nếu địa chỉ đó không bị ràng buộc bởi đơn hàng chưa hoàn tất. | Must |
+| FR-CUS-36 | Hệ thống không cho phép Customer xóa địa chỉ đang được sử dụng trong đơn hàng chưa hoàn tất. | Must |
+| FR-CUS-37 | Hệ thống tự động đặt địa chỉ đầu tiên được thêm làm địa chỉ mặc định. | Must |
+| FR-CUS-38 | Hệ thống cho phép Customer lựa chọn đặt địa chỉ mới làm địa chỉ mặc định khi thêm địa chỉ tiếp theo. | Must |
+| FR-CUS-39 | Nếu Customer không chọn địa chỉ mới làm mặc định, hệ thống giữ nguyên địa chỉ mặc định hiện tại. | Must |
+| FR-CUS-40 | Hệ thống chỉ cho phép mỗi Customer có tối đa một địa chỉ giao hàng mặc định. | Must |
+| FR-CUS-41 | Hệ thống cho phép Customer thay đổi địa chỉ giao hàng mặc định. | Must |
+| FR-CUS-42 | Khi Customer xóa địa chỉ mặc định và vẫn còn địa chỉ khác, hệ thống tự động chọn địa chỉ đứng đầu danh sách còn lại làm mặc định. | Must |
+| FR-CUS-43 | Khi Customer xóa địa chỉ duy nhất, hệ thống không yêu cầu phải duy trì địa chỉ mặc định. | Must |
+| FR-CUS-44 | Hệ thống chỉ cho phép Customer xem và quản lý địa chỉ giao hàng thuộc tài khoản của mình. | Must |
 
 ### 5.3. Ghi chú CUS-02
 
@@ -254,7 +272,6 @@ Lưu ý: `ADM-FR-05` sẽ được phân rã chi tiết hơn tại Step 1.6.
 
 ## 0. Các nội dung chưa được đặc tả ở tài liệu này
 - CUS-02: quản lý hồ sơ cá nhân và địa chỉ giao hàng.
-- Step 1.6: phân rã và nghiệm thu 11 chức năng Product Management.
 - Step 1.7: chi tiết giỏ hàng, đồng bộ, đặt hàng, COD, coupon trong checkout, trạng thái đơn và tồn kho.
 - Step 1.8: chi tiết AI Visual Search.
 - Step 1.9: yêu cầu phi chức năng tổng thể.

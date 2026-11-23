@@ -17,10 +17,35 @@
 | ADM-AC-13 | Dashboard hiển thị đủ 6 nhóm thống kê đã thống nhất và sử dụng dữ liệu thực tế. |
 | ADM-AC-14 | Admin có thể cập nhật phí vận chuyển; đơn hàng cũ vẫn giữ nguyên phí đã lưu tại thời điểm đặt hàng. |
 | ADM-AC-15 | MVP không có chức năng khóa hoặc mở khóa tài khoản khách hàng. |
+### 1.1. Quản lý sản phẩm – 11 chức năng
+
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| ADM-AC-16 | Admin có thể xem danh sách sản phẩm theo phân trang. Mặc định hiển thị 10 sản phẩm/trang và cho phép chọn 10 hoặc 15 sản phẩm/trang. |
+| ADM-AC-17 | Admin có thể thêm sản phẩm mới khi cung cấp đầy đủ các thông tin bắt buộc: tên sản phẩm, danh mục, đội bóng, loại áo, giá, hình ảnh và kích thước. Mô tả và mùa giải không bắt buộc. |
+| ADM-AC-18 | Khi tạo sản phẩm thành công, hệ thống tự động sinh mã sản phẩm duy nhất. Admin không thể tự nhập hoặc chỉnh sửa mã sản phẩm. Giá bán được áp dụng thống nhất cho tất cả kích thước của sản phẩm. |
+| ADM-AC-19 | Admin có thể cập nhật thông tin sản phẩm, ngoại trừ mã sản phẩm. Hệ thống phải kiểm tra dữ liệu hợp lệ trước khi lưu và không lưu dữ liệu không hợp lệ. |
+| ADM-AC-20 | Admin có thể xem chi tiết sản phẩm, bao gồm thông tin chung, giá bán, kích thước, số lượng tồn kho từng kích thước, hình ảnh, trạng thái và thời gian tạo/cập nhật. |
+| ADM-AC-21 | Admin có thể chọn một hoặc nhiều sản phẩm bằng checkbox để thực hiện xóa. Hệ thống phải yêu cầu xác nhận trước khi thực hiện thao tác. |
+| ADM-AC-22 | Hệ thống không cho phép xóa sản phẩm đã phát sinh trong đơn hàng để bảo toàn lịch sử giao dịch. Admin có thể chuyển sản phẩm đó sang trạng thái ngừng kinh doanh. |
+| ADM-AC-23 | Admin có thể tìm kiếm sản phẩm theo mã sản phẩm, tên sản phẩm, đội bóng, mùa giải, danh mục và trạng thái sản phẩm. |
+| ADM-AC-24 | Chức năng tìm kiếm không phân biệt chữ hoa/chữ thường và dấu tiếng Việt. Phím tắt tìm kiếm là `Alt + Q`. |
+| ADM-AC-25 | Admin có thể sao chép một sản phẩm. Sản phẩm mới được sao chép thông tin và hình ảnh từ sản phẩm gốc, được sinh mã sản phẩm mới, có tồn kho bằng 0 ở tất cả kích thước và mặc định ở trạng thái Ẩn. |
+| ADM-AC-26 | Admin có thể chọn nhiều sản phẩm để sao chép. Mỗi sản phẩm được chọn phải tạo thành một sản phẩm mới độc lập, áp dụng quy tắc sinh mã mới, tồn kho bằng 0 và trạng thái mặc định là Ẩn. |
+| ADM-AC-27 | Khi sao chép nhiều sản phẩm, nếu có sản phẩm không thể sao chép, hệ thống phải thông báo cụ thể sản phẩm bị lỗi; các sản phẩm hợp lệ vẫn được xử lý. |
+| ADM-AC-28 | Admin có thể nhập và xuất dữ liệu sản phẩm bằng các định dạng Excel (`.xlsx`), JSON (`.json`) và XML (`.xml`). |
+| ADM-AC-29 | Khi nhập dữ liệu, hệ thống phải kiểm tra tính hợp lệ độc lập trên từng bản ghi. Bản ghi hợp lệ được lưu; bản ghi không hợp lệ không được lưu. Lỗi ở một bản ghi không làm hủy các bản ghi hợp lệ khác. |
+| ADM-AC-30 | Sau khi nhập dữ liệu, hệ thống phải thông báo số lượng bản ghi thành công, số lượng bản ghi thất bại và lý do lỗi tương ứng. |
+| ADM-AC-31 | Admin có thể tải xuống tệp chứa các bản ghi nhập thất bại để chỉnh sửa và thực hiện nhập lại. |
+| ADM-AC-32 | Khi nhập sản phẩm, hệ thống tự động sinh mã sản phẩm mới, không cho phép ghi đè mã sản phẩm hiện có và thiết lập tồn kho ban đầu bằng 0 cho các kích thước. |
+| ADM-AC-33 | Admin có thể ẩn/hiện các cột trong bảng sản phẩm, khôi phục cấu hình mặc định và hệ thống phải lưu cấu hình để sử dụng cho lần truy cập tiếp theo. Cột checkbox và cột thao tác không được phép ẩn. |
+| ADM-AC-34 | Admin có thể sử dụng các phím tắt sau trên trang quản lý sản phẩm: `Alt + N` (thêm), `Alt + E` (cập nhật), `Alt + V` (xem chi tiết), `Alt + D` (xóa), `Alt + Q` (tìm kiếm), `Alt + C` (sao chép), `Alt + I` (nhập), `Alt + X` (xuất), `Alt + S` (lưu biểu mẫu) và `Esc` (hủy thao tác). |
+| ADM-AC-35 | Phím tắt chỉ hoạt động trên trang quản lý sản phẩm và không được kích hoạt khi Admin đang nhập dữ liệu trong Input hoặc Textarea. Hệ thống phải cung cấp danh sách phím tắt để Admin tra cứu. Thao tác xóa bằng phím tắt vẫn phải yêu cầu xác nhận. |
 
 Ghi chú:
-- Tiêu chí nghiệm thu trên dùng để kiểm thử khi triển khai hệ thống.
-- Các tiêu chí liên quan đến 11 chức năng quản lý sản phẩm sẽ được bổ sung và chi tiết hóa tại Step 1.6.
+- Các tiêu chí ADM-AC-01 đến ADM-AC-35 là căn cứ kiểm thử nghiệm thu các chức năng thuộc phân hệ Admin đã được phân tích.
+- Các tiêu chí ADM-AC-16 đến ADM-AC-35 mô tả chi tiết 11 chức năng quản lý sản phẩm tại Step 1.6.
+- Các tiêu chí nghiệm thu cho Inventory, Cart, Order/COD, Coupon, AI Visual Search và NFR tổng thể sẽ được bổ sung sau khi hoàn thành các bước phân tích tương ứng.
 
 ## 2. Tiêu chí nghiệm thu – CUS-01 Quản lý tài khoản Customer
 
