@@ -34,7 +34,7 @@ Hệ thống chỉ lưu hai Role trong database: `Admin` và `Customer`.
 | UC-C04 | Sync Guest Cart | Đồng bộ giỏ Guest sau khi đăng nhập/đăng ký. |
 | UC-C05 | Apply Coupon | Áp dụng mã giảm giá hợp lệ. |
 | UC-C06 | Place Order | Tạo đơn hàng. |
-| UC-C07 | Select COD | Customer lựa chọn phương thức thanh toán khi nhận hàng (COD) trong quá trình đặt hàng. Hệ thống ghi nhận phương thức thanh toán và trạng thái thanh toán ban đầu là Chưa thanh toán. |
+| UC-C07 | View COD Payment Information | Vì COD là phương thức thanh toán duy nhất trong MVP, hệ thống thông báo phương thức COD và ghi nhận trạng thái thanh toán ban đầu là Chưa thanh toán; Customer không phải lựa chọn giữa nhiều phương thức thanh toán. |
 | UC-C08 | View My Orders | Xem danh sách đơn hàng của mình. |
 | UC-C09 | View Order Detail | Xem chi tiết đơn hàng của mình. |
 | UC-C10 | Track Order Status | Theo dõi trạng thái đơn hàng trong hệ thống. |
