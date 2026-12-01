@@ -449,8 +449,8 @@ Phân hệ bao gồm:
 
 Các nội dung chi tiết được quản lý trong những tài liệu liên quan:
 - Step 1.6 – Product Management: đã hoàn thành phân tích 11 chức năng; chi tiết được thể hiện trong `functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
-- Step 1.7 – Cart, Order, Payment và Inventory: tiếp tục bổ sung theo tiến độ phân tích.
-- Step 1.8 – AI Visual Product Search: tiếp tục bổ sung theo tiến độ phân tích.
+- Step 1.7 – Cart, Checkout, Order, Inventory, COD và Coupon: đã hoàn thành phân tích; quy tắc nghiệp vụ chi tiết nằm tại mục 7 của tài liệu này.
+- Step 1.8 – AI Visual Product Search: đang được phân tích; yêu cầu chi tiết sẽ được bổ sung sau khi thống nhất.
 - Step 1.9 – Non-functional Requirements: tiếp tục rà soát và hoàn thiện.
 - Step 1.10 – Use Case và đặc tả chi tiết: tiếp tục hoàn thiện.
 - Step 1.11 – Acceptance Criteria: tiếp tục rà soát và hoàn thiện.
