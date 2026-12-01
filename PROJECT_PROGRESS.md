@@ -79,7 +79,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 1.4 | Phân tích chi tiết chức năng Admin | Hoàn thành |
 | 1.5 | Phân tích chi tiết chức năng Customer | Hoàn thành |
 | 1.6 | Phân tích 11 chức năng quản lý sản phẩm | Hoàn thành |
-| 1.7 | Phân tích giỏ hàng, đơn hàng, thanh toán và tồn kho | Chưa thực hiện |
+| 1.7 | Phân tích giỏ hàng, đơn hàng, thanh toán và tồn kho | Hoàn thành phân tích và đồng bộ tài liệu |
 | 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Chưa thực hiện |
 | 1.9 | Xác định yêu cầu phi chức năng | Chưa thực hiện |
 | 1.10 | Xây dựng Use Case và đặc tả chi tiết | Chưa thực hiện |
@@ -135,7 +135,7 @@ Dự kiến bao gồm:
 | ASM-08 | Khi Guest đăng nhập hoặc đăng ký, giỏ hàng tạm được đồng bộ với giỏ hàng Customer. |
 | ASM-09 | Mã sản phẩm do hệ thống tự động sinh, duy nhất và không cho phép Admin chỉnh sửa. |
 
-Các quy tắc nghiệp vụ chi tiết còn lại về đồng bộ giỏ hàng Guest, vòng đời đơn hàng, xử lý tồn kho khi đặt/hủy đơn, điều kiện thanh toán COD và tính toán giá trị đơn hàng sẽ được tiếp tục phân tích tại Step 1.7.
+Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checkout, ORDER-40, Order lifecycle, Inventory, COD và Coupon đã được phân tích; nội dung được tổng hợp tại requirements.md, yêu cầu chức năng tại functional-requirements.md và tiêu chí nghiệm thu tại acceptance-criteria.md.
 
 ## 7. Các quyết định đã chốt
 
@@ -190,6 +190,19 @@ Các quy tắc nghiệp vụ chi tiết còn lại về đồng bộ giỏ hàng
 - Chỉnh sửa địa chỉ giao hàng.
 - Xóa địa chỉ giao hàng.
 - Thiết lập địa chỉ giao hàng mặc định.
+
+
+### Step 1.7 – Cart, Checkout, Order, Inventory, COD và Coupon
+- Customer Cart lưu ở Backend; Guest Cart lưu localStorage và đồng bộ idempotent sau đăng nhập/đăng ký.
+- Cart không giữ chỗ tồn kho; chỉ xóa Cart Line thuộc Order tạo thành công.
+- Khi Customer nhấn “Đặt hàng”, Frontend tạo Request từ bộ dữ liệu đã xác nhận. Request được giữ nguyên trong suốt quá trình gửi, Backend tiếp nhận và xử lý; thay đổi sau thời điểm nhấn nút chỉ áp dụng cho yêu cầu tiếp theo.
+- Backend vẫn kiểm tra tồn kho thực tế và giới hạn Coupon trong transaction. Nếu không đủ điều kiện, từ chối toàn bộ Request, không tạo Order một phần, không tự đổi tổng tiền và giữ Cart.
+- Tạo Order, trừ tồn kho và ghi nhận lượt Coupon phải nguyên tử; Request đặt hàng dùng Idempotency Key.
+- Order lưu snapshot sản phẩm, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng.
+- Luồng Order: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Admin có 24 giờ xử lý; quá hạn không tự động hủy/từ chối.
+- COD bắt đầu Unpaid; Admin chỉ ghi nhận COD khi Delivered và số tiền thực thu phải khớp tổng tiền Order.
+- Coupon tối đa một mã/Order; không áp dụng nếu có sản phẩm đang giảm giá; lượt sử dụng kiểm soát trong transaction và khôi phục đúng một lần khi hủy/từ chối.
+- Chi tiết CART-01..19, SYNC-01..09, PRICE-01..10, ORDER-01..40, INV-01..12, COD-01..06 và COUPON-01..20 được lưu tại docs/requirements.md.
 
 ### Step 1.6 – Quản lý sản phẩm
 - Có 11 chức năng quản lý sản phẩm đã được phân tích và thống nhất.
@@ -248,10 +261,11 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Hoàn thành Step 1.5 – Phân tích chi tiết chức năng Customer, bao gồm CUS-01 và CUS-02.
 - [x] Hoàn thành Step 1.6 – Phân tích 11 chức năng quản lý sản phẩm.
 - [x] Cập nhật dự thảo các tài liệu liên quan đến Step 1.6.
+- [x] Hoàn thành Step 1.7 – Phân tích Cart, Checkout, Order, Inventory, COD và Coupon; đồng bộ tài liệu liên quan.
 - [ ] Hoàn thành các bước còn lại của Giai đoạn 1.
 
 ## 11. Các vấn đề còn chờ xác nhận
-- Các quy tắc nghiệp vụ giỏ hàng, đồng bộ giỏ hàng Guest và Customer, đặt hàng, hủy đơn, tồn kho, COD và tính toán giá trị đơn hàng sẽ được phân tích tại Step 1.7.
+- Step 1.7 đã hoàn thành phân tích nghiệp vụ và đồng bộ tài liệu; tiếp tục rà soát chéo trong Step 1.12.
 - Chi tiết AI Visual Product Search sẽ được phân tích tại Step 1.8.
 - Các nhóm yêu cầu phi chức năng tổng thể sẽ được phân tích tại Step 1.9.
 - Use Case và đặc tả chi tiết toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.10.
