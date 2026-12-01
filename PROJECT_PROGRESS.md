@@ -80,7 +80,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 1.5 | Phân tích chi tiết chức năng Customer | Hoàn thành |
 | 1.6 | Phân tích 11 chức năng quản lý sản phẩm | Hoàn thành |
 | 1.7 | Phân tích giỏ hàng, đơn hàng, thanh toán và tồn kho | Hoàn thành phân tích và đồng bộ tài liệu |
-| 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Chưa thực hiện |
+| 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Đang thực hiện |
 | 1.9 | Xác định yêu cầu phi chức năng | Chưa thực hiện |
 | 1.10 | Xây dựng Use Case và đặc tả chi tiết | Chưa thực hiện |
 | 1.11 | Xây dựng tiêu chí nghiệm thu | Chưa thực hiện |
@@ -266,7 +266,7 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 
 ## 11. Các vấn đề còn chờ xác nhận
 - Step 1.7 đã hoàn thành phân tích nghiệp vụ và đồng bộ tài liệu; tiếp tục rà soát chéo trong Step 1.12.
-- Chi tiết AI Visual Product Search sẽ được phân tích tại Step 1.8.
+- Đang thực hiện Step 1.8 – Phân tích AI Visual Product Search; các quyết định và yêu cầu chi tiết sẽ được cập nhật sau khi thống nhất.
 - Các nhóm yêu cầu phi chức năng tổng thể sẽ được phân tích tại Step 1.9.
 - Use Case và đặc tả chi tiết toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.10.
 - Bộ Acceptance Criteria toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.11.
