@@ -352,8 +352,8 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 - Khi Customer cập nhật hồ sơ cá nhân, thông tin người nhận tại các địa chỉ đã lưu không tự động thay đổi.
 - Khi Customer chỉnh sửa hoặc xóa địa chỉ giao hàng, thông tin giao hàng đã được lưu trong đơn hàng trước đó không bị thay đổi.
 - Việc xóa địa chỉ đang được sử dụng trong đơn hàng chưa hoàn tất phải bị từ chối.
-- Quy tắc xác định trạng thái đơn hàng được xem là chưa hoàn tất sẽ được đối chiếu và thống nhất tại Step 1.7.
-- Quy tắc định dạng số điện thoại cụ thể sẽ được xác định tại giai đoạn đặc tả validation.
+- Địa chỉ đang được sử dụng trong Order có trạng thái Pending Confirmation, Confirmed hoặc Shipping được xem là đang được sử dụng trong đơn hàng chưa hoàn tất và không thể xóa.
+- Số điện thoại người nhận phải tuân theo định dạng số điện thoại Việt Nam đã thống nhất.
 
 ## 0. Các nội dung chưa được đặc tả ở tài liệu này
 - CUS-02: quản lý hồ sơ cá nhân và địa chỉ giao hàng.
