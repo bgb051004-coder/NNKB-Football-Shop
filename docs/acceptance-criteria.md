@@ -45,7 +45,7 @@
 Ghi chú:
 - Các tiêu chí ADM-AC-01 đến ADM-AC-35 là căn cứ kiểm thử nghiệm thu các chức năng thuộc phân hệ Admin đã được phân tích.
 - Các tiêu chí ADM-AC-16 đến ADM-AC-35 mô tả chi tiết 11 chức năng quản lý sản phẩm tại Step 1.6.
-- Các tiêu chí nghiệm thu cho Inventory, Cart, Order/COD, Coupon, AI Visual Search và NFR tổng thể sẽ được bổ sung sau khi hoàn thành các bước phân tích tương ứng.
+- Tiêu chí cho Cart, Checkout, Order/COD, Inventory và Coupon đã được bổ sung tại mục 4 theo Step 1.7. Tiêu chí AI Visual Search và NFR tổng thể sẽ được bổ sung sau Step 1.8 và Step 1.9.
 
 ## 2. Tiêu chí nghiệm thu – CUS-01 Quản lý tài khoản Customer
 
@@ -174,7 +174,7 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | ORDER-AC-01 | Guest không thể hoàn tất đặt hàng và được yêu cầu đăng nhập. |
-| ORDER-AC-02 | Giá hiển thị trong Cart chỉ tham khảo; Backend không tin giá do Client tự ý gửi nếu không khớp dữ liệu đã xác nhận hợp lệ. |
+| ORDER-AC-02 | Giá hiển thị trong Cart chỉ mang tính tham khảo; Backend chỉ chấp nhận dữ liệu giá nằm trong bộ thông tin Checkout đã được hệ thống xác nhận và Customer đồng ý, đồng thời không đọc lại giá cấu hình mới để ghi đè Request sau thời điểm nhấn “Đặt hàng”. |
 | ORDER-AC-03 | Giá sản phẩm thay đổi trước khi Customer nhấn “Đặt hàng” phải được thông báo và yêu cầu xác nhận lại. |
 | ORDER-AC-04 | Phí vận chuyển thay đổi trước khi Customer nhấn “Đặt hàng” phải được tính lại và yêu cầu xác nhận. |
 | ORDER-AC-05 | Coupon/mức giảm thay đổi hoặc không hợp lệ trước khi Customer nhấn “Đặt hàng” phải được thông báo, tính lại tổng tiền và yêu cầu xác nhận. |
