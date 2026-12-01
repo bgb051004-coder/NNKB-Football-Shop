@@ -32,7 +32,7 @@
 | FR-CART-05 | Backend phải xác minh sản phẩm, biến thể, giá và tồn kho trước khi chấp nhận giỏ hàng để đặt hàng. | Customer |
 | FR-CART-06 | Người dùng phải đăng nhập trước khi hoàn tất đặt hàng. | Customer |
 
-Lưu ý: Đây là các yêu cầu nền tảng đã thống nhất ở Step 1.2. Quy tắc chi tiết về đồng bộ giỏ, số lượng, kiểm tra tồn kho và đặt hàng sẽ được đặc tả ở Step 1.7.
+Lưu ý: FR-CART-01 đến FR-CART-06 là yêu cầu nền tảng. Các yêu cầu chi tiết Step 1.7 được bổ sung tại mục 2.11.
 
 ## 2. Yêu cầu chức năng tổng quan theo module
 
@@ -94,7 +94,7 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | FR-INV-04 | Hệ thống kiểm tra tồn kho khi đặt hàng. |
 | FR-INV-05 | Hệ thống cập nhật tồn kho theo các quy tắc xử lý đơn hàng đã thống nhất. |
 
-Quy tắc đã chốt: không cho phép tồn kho âm; mọi lần nhập hoặc điều chỉnh kho phải có lịch sử; ngưỡng cảnh báo mặc định là 5 sản phẩm cho mỗi biến thể kích thước và Admin được phép thay đổi.
+Quy tắc đã chốt: không cho phép tồn kho âm; mọi lần nhập hoặc điều chỉnh kho phải có lịch sử; ngưỡng cảnh báo mặc định là 5 sản phẩm cho mỗi biến thể kích thước và Admin được phép thay đổi. Chi tiết xử lý transaction được bổ sung tại mục 2.11.
 
 ### 2.5. Cart Management
 Module này triển khai `FR-CART-01` đến `FR-CART-06`. Customer có thể quản lý giỏ hàng tài khoản; Guest cart được lưu localStorage; giỏ được đồng bộ sau đăng nhập/đăng ký và gộp số lượng theo cùng biến thể. Chi tiết xử lý thuộc Step 1.7.
@@ -113,7 +113,7 @@ Module này triển khai `FR-CART-01` đến `FR-CART-06`. Customer có thể qu
 | FR-ORD-08 | Admin có thể cập nhật trạng thái đơn hàng theo luồng hợp lệ. |
 | FR-ORD-09 | Admin có thể ghi nhận trạng thái thanh toán COD độc lập với trạng thái đơn hàng. |
 
-Công thức: `Total Amount = Subtotal - Discount + Shipping Fee`. Phí vận chuyển và thông tin sản phẩm/giá được lưu snapshot tại thời điểm tạo đơn. MVP chỉ hỗ trợ COD; giao hàng được mô phỏng và cập nhật thủ công. Chi tiết vòng đời đơn, điều kiện hủy và tồn kho thuộc Step 1.7.
+Công thức: `Total Amount = Subtotal - Discount + Shipping Fee`. Order lưu snapshot dữ liệu Customer đã xác nhận trong Request. MVP chỉ hỗ trợ COD; giao hàng được mô phỏng và cập nhật thủ công. Yêu cầu chi tiết được bổ sung tại mục 2.11.
 
 ### 2.7. Coupon Management
 
@@ -160,6 +160,91 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 | FR-AI-05 | Hệ thống tìm kiếm embedding tương đồng bằng pgvector. |
 | FR-AI-06 | Hệ thống trả về danh sách sản phẩm theo mức độ tương đồng. |
 | FR-AI-07 | AI Visual Search không được mô tả là chức năng xác minh hàng chính hãng. |
+
+
+### 2.11. Yêu cầu chức năng chi tiết – Step 1.7
+
+#### Cart và đồng bộ Guest Cart
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-CART-07 | Cart hỗ trợ nhiều Cart Line; mỗi dòng xác định một Product Variant và Quantity. | Must |
+| FR-CART-08 | Mỗi Variant chỉ có một Cart Line; thêm lại cùng Variant làm tăng Quantity. | Must |
+| FR-CART-09 | Customer Cart lưu tại Backend, gắn Customer và dùng chung giữa các thiết bị. | Must |
+| FR-CART-10 | Cart không giữ chỗ tồn kho; logout không xóa Customer Cart hoặc tự chuyển thành Guest Cart. | Must |
+| FR-CART-11 | Đồng bộ Guest Cart gộp Quantity cùng Variant và chỉ xóa Guest Cart sau khi Backend xác nhận thành công. | Must |
+| FR-CART-12 | Đồng bộ Guest Cart idempotent; retry cùng Request ID không merge nhiều lần. | Must |
+| FR-CART-13 | Quantity vượt tồn kho khi đồng bộ được giữ nguyên và cảnh báo; không tự giảm. | Must |
+| FR-CART-14 | Variant ngừng kinh doanh được giữ trong Cart nhưng chặn Checkout; Product/Variant đã xóa hợp lệ được bỏ qua riêng lẻ và thông báo. | Must |
+| FR-CART-15 | Cập nhật Quantity đồng thời được xử lý theo thứ tự Backend; request set Quantity sau cùng quyết định giá trị cuối; delete lặp lại idempotent. | Must |
+| FR-CART-16 | Checkout cùng Request từ nhiều thiết bị không tạo nhiều Order hoặc cập nhật kho/Coupon nhiều lần. | Must |
+| FR-CART-17 | Khi Customer nhấn “Đặt hàng”, Request chứa đúng Cart Line và Quantity đã xác nhận tại thời điểm nhấn; thay đổi Cart sau đó không làm đổi Request. | Must |
+| FR-CART-18 | Khi Order thành công, chỉ xóa Cart Line thuộc Request; Cart Line thêm hoặc thay đổi sau thời điểm gửi Request phải được giữ. | Must |
+
+#### Checkout, giá và tạo Order
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-ORD-10 | Frontend tạo Request từ bộ thông tin Checkout Customer đã xác nhận khi nhấn “Đặt hàng”. | Must |
+| FR-ORD-11 | Backend xử lý đúng dữ liệu Request; thay đổi sau thời điểm nhấn nút không được ghi đè dữ liệu Request. | Must |
+| FR-ORD-12 | Trước khi nhấn “Đặt hàng”, nếu giá, phí ship hoặc Coupon thay đổi, hệ thống thông báo tổng tiền mới và yêu cầu xác nhận lại. | Must |
+| FR-ORD-13 | Order lưu snapshot Product, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng theo Request đã xác nhận. | Must |
+| FR-ORD-14 | Backend kiểm tra tồn kho và giới hạn Coupon trong transaction tạo Order; không tạo Order một phần. | Must |
+| FR-ORD-15 | Nếu tồn kho hoặc giới hạn Coupon không đáp ứng, từ chối toàn bộ Request, thông báo lý do, giữ Cart; không tự đổi tổng tiền hoặc bỏ Coupon. | Must |
+| FR-ORD-16 | Tạo Order, trừ tồn kho và ghi nhận lượt Coupon phải nguyên tử trong một transaction. | Must |
+| FR-ORD-17 | Request đặt hàng dùng Idempotency Key; retry cùng Request trả kết quả trước đó và không tạo Order trùng. | Must |
+| FR-ORD-18 | Session hết hạn trước khi Backend tiếp nhận Request thì từ chối, không tạo Order/trừ kho và giữ Customer Cart. | Must |
+| FR-ORD-19 | Tổng tiền = Subtotal - Discount + Shipping Fee; giá trị tiền tệ là số nguyên VND. | Must |
+
+#### Inventory
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-INV-06 | Backend kiểm tra và trừ tồn kho theo từng Variant một cách nguyên tử khi tạo Order. | Must |
+| FR-INV-07 | Nếu bất kỳ Variant nào thiếu tồn kho, toàn bộ yêu cầu tạo Order thất bại và không trừ kho bất kỳ Variant nào. | Must |
+| FR-INV-08 | Xử lý đồng thời giữa tạo Order và điều chỉnh kho phải ngăn oversell, tồn kho âm và lost update. | Must |
+| FR-INV-09 | Điều chỉnh kho không làm thay đổi snapshot hoặc Quantity của Order đã tạo. | Must |
+| FR-INV-10 | Mọi điều chỉnh kho lưu số lượng trước/sau, Admin, thời điểm và lý do; lịch sử bất biến. | Must |
+| FR-INV-11 | Giảm tồn kho yêu cầu Admin xác nhận; tăng tồn kho cũng phải có ghi chú và lịch sử. | Must |
+| FR-INV-12 | Variant đã sử dụng trong Order không được xóa cứng; có thể ngừng kinh doanh. | Must |
+| FR-INV-13 | MVP không có module nhập hàng riêng; tăng kho được ghi nhận bằng điều chỉnh kho có audit history. | Must |
+
+#### Order lifecycle và COD
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-ORD-20 | Order mới tạo có trạng thái Pending Confirmation và thanh toán Unpaid. | Must |
+| FR-ORD-21 | Admin xác nhận hoặc từ chối Order Pending Confirmation; từ chối bắt buộc có lý do. | Must |
+| FR-ORD-22 | Admin có 24 giờ xử lý; quá hạn không tự động từ chối, hủy hoặc hoàn kho. | Must |
+| FR-ORD-23 | Customer chỉ tự hủy Order Pending Confirmation và phải cung cấp lý do. | Must |
+| FR-ORD-24 | Hoàn kho và khôi phục Coupon khi hủy/từ chối phải nguyên tử, idempotent và chỉ một lần. | Must |
+| FR-ORD-25 | Luồng trạng thái: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered; không chuyển ngược. | Must |
+| FR-ORD-26 | Mỗi lần chuyển trạng thái lưu lịch sử bất biến gồm trạng thái cũ/mới, tác nhân, thời điểm và lý do nếu có. | Must |
+| FR-ORD-27 | Giao hàng MVP được Admin cập nhật thủ công; giao thất bại vẫn Shipping và được ghi nhận từng lần. | Must |
+| FR-ORD-28 | Customer hủy đồng thời Admin xác nhận/từ chối: chuyển trạng thái hợp lệ đầu tiên thành công; không hoàn kho/Coupon hai lần. | Must |
+| FR-ORD-29 | Order đã tạo giữ nguyên snapshot sản phẩm, số lượng, giá, phí ship, Coupon và thông tin giao hàng. | Must |
+| FR-ORD-30 | Chỉ cho phép Customer yêu cầu xóa tài khoản khi không còn Order Pending Confirmation, Confirmed hoặc Shipping; lịch sử giao dịch được giữ. | Must |
+| FR-ORD-31 | Lưu và gửi thông báo khi Order được xác nhận, từ chối, hủy thành công, Shipping hoặc Delivered. | Must |
+| FR-ORD-32 | Customer chỉ được xem Cart và Order thuộc tài khoản mình. | Must |
+
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-COD-01 | Order tạo thành công bắt đầu Unpaid; trạng thái thanh toán độc lập với trạng thái Order. | Must |
+| FR-COD-02 | Admin chỉ ghi nhận COD khi Order Delivered. | Must |
+| FR-COD-03 | Số tiền COD thực thu phải khớp tổng tiền Order; sai lệch không được đánh dấu Paid. | Must |
+| FR-COD-04 | Mỗi Order có tối đa một bản ghi COD thành công; không sửa/xóa bản ghi thành công trong MVP. | Must |
+| FR-COD-05 | Order Delivered nhưng Unpaid vẫn hợp lệ và có thể ghi nhận COD sau. | Must |
+| FR-COD-06 | Ghi nhận COD idempotent; retry không tạo bản ghi thu tiền trùng. | Must |
+
+#### Coupon
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-COUPON-06 | Mỗi Order tối đa một Coupon; Coupon chỉ giảm trên Subtotal sản phẩm, không giảm phí ship. | Must |
+| FR-COUPON-07 | Discount không vượt Subtotal; Coupon 100% có thể đưa tiền hàng về 0 nhưng vẫn trả phí ship COD. | Must |
+| FR-COUPON-08 | Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá. | Must |
+| FR-COUPON-09 | Coupon đã xác nhận trong Request không bị thay đổi bởi cập nhật sau thời điểm Customer nhấn “Đặt hàng”. | Must |
+| FR-COUPON-10 | Xác nhận Coupon không giữ chỗ lượt; Backend kiểm tra và cập nhật lượt trong transaction tạo Order. | Must |
+| FR-COUPON-11 | Nếu Coupon hết lượt hoặc Customer đạt giới hạn tại thời điểm transaction, từ chối toàn bộ Request, không tự bỏ Coupon/đổi tổng tiền và giữ Cart. | Must |
+| FR-COUPON-12 | Lượt Coupon chỉ ghi nhận khi Order tạo thành công. | Must |
+| FR-COUPON-13 | Khi Order dùng Coupon bị hủy/từ chối thành công, khôi phục lượt tổng và quyền sử dụng của Customer đúng một lần. | Must |
+| FR-COUPON-14 | Coupon từng được sử dụng trong Order không được xóa cứng; chỉ vô hiệu hóa. | Must |
+| FR-COUPON-15 | Admin có thể kích hoạt lại Coupon nếu còn hạn, còn lượt và điều kiện hợp lệ; chỉ áp dụng cho Request mới. | Must |
 
 ## 3. Yêu cầu chức năng – Admin
 
@@ -272,6 +357,6 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 
 ## 0. Các nội dung chưa được đặc tả ở tài liệu này
 - CUS-02: quản lý hồ sơ cá nhân và địa chỉ giao hàng.
-- Step 1.7: chi tiết giỏ hàng, đồng bộ, đặt hàng, COD, coupon trong checkout, trạng thái đơn và tồn kho.
+- Step 1.7: yêu cầu chức năng chi tiết đã được bổ sung tại mục 2.11; quy tắc nghiệp vụ gốc nằm trong requirements.md.
 - Step 1.8: chi tiết AI Visual Search.
 - Step 1.9: yêu cầu phi chức năng tổng thể.
