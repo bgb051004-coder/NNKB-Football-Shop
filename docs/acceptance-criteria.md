@@ -49,7 +49,7 @@ Ghi chú:
 
 ## 2. Tiêu chí nghiệm thu – CUS-01 Quản lý tài khoản Customer
 
-Các tiêu chí dưới đây được xây dựng từ các quyết định CUS-01 đã thống nhất. Bộ tiêu chí này cần người dùng rà soát và xác nhận trước khi xem là bộ nghiệm thu chính thức.
+Các tiêu chí dưới đây được xây dựng từ các quyết định CUS-01 đã thống nhất và là căn cứ nghiệm thu CUS-01.
 
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
@@ -145,5 +145,108 @@ Các tiêu chí dưới đây được xây dựng từ các quy tắc nghiệp 
 - Không cho phép xóa địa chỉ đang được sử dụng trong đơn hàng chưa hoàn tất.
 - Việc thay đổi hồ sơ hoặc địa chỉ giao hàng không làm thay đổi thông tin giao hàng đã được lưu trong đơn hàng trước đó.
 
+
+## 4. Tiêu chí nghiệm thu – Step 1.7: Cart, Checkout, Order, Inventory, COD và Coupon
+
+Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; không thay thế việc hoàn thiện bộ Acceptance Criteria toàn hệ thống tại Step 1.11.
+
+### 4.1. Cart và đồng bộ Guest Cart
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| CART-AC-01 | Một Cart có thể chứa nhiều Variant; mỗi Variant chỉ có một Cart Line. |
+| CART-AC-02 | Thêm lại cùng Variant làm tăng Quantity của Cart Line hiện có, không tạo dòng trùng. |
+| CART-AC-03 | Customer Cart được lưu Backend, gắn tài khoản và hiển thị nhất quán trên các thiết bị. |
+| CART-AC-04 | Guest Cart lưu localStorage; logout không xóa Customer Cart hoặc tự chuyển thành Guest Cart. |
+| CART-AC-05 | Khi Guest đăng nhập/đăng ký, chỉ các Cart Line còn tồn tại tại thời điểm đồng bộ được merge; sản phẩm đã xóa không được đồng bộ. |
+| CART-AC-06 | Guest Cart trống không làm thay đổi Customer Cart hiện có. |
+| CART-AC-07 | Đồng bộ Guest Cart idempotent; retry cùng Request ID không cộng Quantity lần thứ hai. |
+| CART-AC-08 | Quantity vượt tồn kho khi đồng bộ được giữ nguyên và cảnh báo; không tự giảm. |
+| CART-AC-09 | Variant ngừng kinh doanh vẫn được giữ trong Cart, có cảnh báo và không thể Checkout. |
+| CART-AC-10 | Product/Variant đã xóa hợp lệ được bỏ qua riêng lẻ; các dòng hợp lệ vẫn đồng bộ. Nếu lỗi hệ thống khiến đồng bộ không thể hoàn tất, toàn bộ transaction rollback và Guest Cart được giữ. |
+| CART-AC-11 | Cập nhật Quantity đồng thời được xử lý theo thứ tự Backend; request set Quantity được xử lý sau cùng quyết định giá trị cuối. |
+| CART-AC-12 | Xóa lặp lại cùng Cart Line là idempotent và không tạo lại dòng. |
+| CART-AC-13 | Checkout cùng Request từ nhiều thiết bị không tạo nhiều Order hoặc trừ kho/Coupon nhiều lần. |
+| CART-AC-14 | Cart Line được thêm sau khi Customer nhấn “Đặt hàng” không thuộc Request đang gửi/xử lý và vẫn được giữ trong Cart. |
+| CART-AC-15 | Quantity trong Request không đổi khi Customer cập nhật Cart sau khi nhấn “Đặt hàng”; Cart Line đã thay đổi không bị xóa nhầm. |
+| CART-AC-16 | Order thành công chỉ xóa Cart Line thuộc Request; Order thất bại giữ nguyên Cart. |
+
+### 4.2. Checkout và nguyên tắc ORDER-40
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| ORDER-AC-01 | Guest không thể hoàn tất đặt hàng và được yêu cầu đăng nhập. |
+| ORDER-AC-02 | Giá hiển thị trong Cart chỉ tham khảo; Backend không tin giá do Client tự ý gửi nếu không khớp dữ liệu đã xác nhận hợp lệ. |
+| ORDER-AC-03 | Giá sản phẩm thay đổi trước khi Customer nhấn “Đặt hàng” phải được thông báo và yêu cầu xác nhận lại. |
+| ORDER-AC-04 | Phí vận chuyển thay đổi trước khi Customer nhấn “Đặt hàng” phải được tính lại và yêu cầu xác nhận. |
+| ORDER-AC-05 | Coupon/mức giảm thay đổi hoặc không hợp lệ trước khi Customer nhấn “Đặt hàng” phải được thông báo, tính lại tổng tiền và yêu cầu xác nhận. |
+| ORDER-AC-06 | Nếu Customer không xác nhận tổng tiền mới, hệ thống không tạo Order và giữ Cart. |
+| ORDER-AC-07 | Khi Customer nhấn “Đặt hàng”, Frontend tạo Request từ đúng bộ thông tin đã xác nhận; thay đổi sau đó không làm thay đổi Request trong lúc gửi, tiếp nhận hoặc xử lý. |
+| ORDER-AC-08 | Thay đổi địa chỉ trên thiết bị khác sau khi nhấn “Đặt hàng” không thay thế địa chỉ trong Request đang gửi/xử lý. |
+| ORDER-AC-09 | Thay đổi Coupon trên thiết bị khác sau khi nhấn “Đặt hàng” không thay thế Coupon trong Request đang gửi/xử lý. |
+| ORDER-AC-10 | Admin đổi giá hoặc phí vận chuyển sau khi Customer nhấn “Đặt hàng” không làm thay đổi dữ liệu Request đang xử lý. |
+| ORDER-AC-11 | Admin vô hiệu hóa hoặc thay đổi điều kiện Coupon sau khi Customer nhấn “Đặt hàng” không làm thay đổi Coupon đã xác nhận trong Request đang xử lý. |
+| ORDER-AC-12 | Nếu điều kiện toàn vẹn bắt buộc không đáp ứng, Backend từ chối toàn bộ Request, thông báo lý do, giữ Cart và không tự đổi tổng tiền/bỏ Coupon. |
+| ORDER-AC-13 | Order thành công lưu snapshot Product, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng theo Request đã xác nhận. |
+| ORDER-AC-14 | Tổng tiền = Subtotal - Discount + Shipping Fee; tiền tệ là số nguyên VND. |
+| ORDER-AC-15 | Session hết hạn trước khi Backend tiếp nhận Request thì không tạo Order/trừ kho và Customer Cart được giữ. |
+| ORDER-AC-16 | Nếu Order đã tạo nhưng mất phản hồi, retry cùng Idempotency Key trả về Order cũ, không tạo Order mới. |
+
+### 4.3. Order lifecycle
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| ORDER-AC-17 | Order mới có trạng thái Pending Confirmation và thanh toán Unpaid. |
+| ORDER-AC-18 | Admin có thể xác nhận Order Pending Confirmation. |
+| ORDER-AC-19 | Admin từ chối Order Pending Confirmation phải nhập lý do; lý do được lưu. |
+| ORDER-AC-20 | Order quá hạn 24 giờ vẫn Pending Confirmation; không tự động từ chối/hủy hoặc hoàn kho. |
+| ORDER-AC-21 | Customer chỉ tự hủy Order Pending Confirmation và phải cung cấp lý do. |
+| ORDER-AC-22 | Hủy/từ chối thành công hoàn kho và khôi phục Coupon (nếu có) đúng một lần. |
+| ORDER-AC-23 | Chỉ cho phép luồng Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. |
+| ORDER-AC-24 | Không cho phép chuyển trạng thái ngược hoặc chuyển khỏi Rejected, Cancelled, Delivered. |
+| ORDER-AC-25 | Mỗi lần chuyển trạng thái lưu lịch sử bất biến gồm trạng thái cũ/mới, tác nhân, thời điểm và lý do nếu có. |
+| ORDER-AC-26 | Nếu Customer hủy đồng thời Admin xác nhận/từ chối, chỉ chuyển trạng thái hợp lệ đầu tiên thành công được ghi nhận; không hoàn kho/Coupon hai lần. |
+| ORDER-AC-27 | Giao hàng thất bại không tự động hủy Order; Order vẫn Shipping và Admin ghi nhận từng lần thử. |
+| ORDER-AC-28 | Customer nhận thông báo khi Order được xác nhận, từ chối (kèm lý do), hủy thành công, Shipping hoặc Delivered. |
+| ORDER-AC-29 | Customer chỉ xem Order và dữ liệu giao hàng thuộc tài khoản mình. |
+| ORDER-AC-30 | Customer chỉ được yêu cầu xóa tài khoản khi không còn Order Pending Confirmation, Confirmed hoặc Shipping; lịch sử Order được bảo toàn. |
+
+### 4.4. Inventory
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| INV-AC-01 | Tồn kho được quản lý theo từng Variant và không bao giờ âm. |
+| INV-AC-02 | Nếu một Variant không đủ hàng, toàn bộ yêu cầu tạo Order thất bại; không tạo Order một phần và không trừ kho bất kỳ Variant nào. |
+| INV-AC-03 | Admin giảm tồn kho thấp hơn Quantity trong Cart không làm Cart tự thay đổi; khi đặt hàng, Backend kiểm tra tồn kho thực tế và thông báo số lượng có thể đặt nếu thiếu. |
+| INV-AC-04 | Tạo Order đồng thời với điều chỉnh kho không gây oversell, tồn kho âm hoặc lost update. |
+| INV-AC-05 | Nếu tồn kho không đủ trước khi transaction tạo Order hoàn tất, toàn bộ yêu cầu thất bại và không trừ kho một phần. |
+| INV-AC-06 | Điều chỉnh kho sau khi Order thành công không thay đổi snapshot hoặc Quantity của Order đó. |
+| INV-AC-07 | Điều chỉnh kho lưu số lượng trước/sau, Admin, thời điểm và lý do; lịch sử không được sửa/xóa. |
+| INV-AC-08 | Admin phải xác nhận khi giảm kho; tăng kho phải có ghi chú và lịch sử. |
+| INV-AC-09 | Variant đã được sử dụng trong Order không thể xóa cứng; có thể ngừng kinh doanh. |
+| INV-AC-10 | MVP không có module nhập hàng riêng; tăng kho được ghi nhận bằng điều chỉnh có lịch sử. |
+
+### 4.5. COD
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| COD-AC-01 | Order mới bắt đầu Unpaid; trạng thái thanh toán độc lập với trạng thái Order. |
+| COD-AC-02 | Admin chỉ ghi nhận COD khi Order Delivered. |
+| COD-AC-03 | Số tiền thực thu không khớp tổng tiền Order thì không được đánh dấu Paid. |
+| COD-AC-04 | Mỗi Order có tối đa một bản ghi COD thành công; bản ghi thành công không được sửa/xóa trong MVP. |
+| COD-AC-05 | Order Delivered nhưng Unpaid vẫn hợp lệ và có thể được ghi nhận COD sau. |
+| COD-AC-06 | Retry ghi nhận COD sau khi mất phản hồi không tạo bản ghi trùng. |
+
+### 4.6. Coupon
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| COUPON-AC-01 | Mỗi Order chỉ áp dụng tối đa một Coupon. |
+| COUPON-AC-02 | Coupon chỉ giảm trên Subtotal, không giảm phí ship; Discount không vượt Subtotal. |
+| COUPON-AC-03 | Coupon 100% có thể làm tiền hàng bằng 0 nhưng Customer vẫn trả phí ship COD. |
+| COUPON-AC-04 | Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá. |
+| COUPON-AC-05 | Backend kiểm tra giới hạn Coupon tổng thể và theo Customer trong transaction tạo Order. |
+| COUPON-AC-06 | Xác nhận Coupon không giữ chỗ lượt; khi hai Request tranh lượt cuối, tối đa một Request được dùng lượt đó. |
+| COUPON-AC-07 | Nếu Coupon hết lượt hoặc Customer đạt giới hạn tại transaction, từ chối toàn bộ Request, giữ Cart, không tự bỏ Coupon hoặc đổi tổng tiền. |
+| COUPON-AC-08 | Lượt Coupon chỉ ghi nhận khi Order tạo thành công; Request thất bại không tiêu thụ lượt. |
+| COUPON-AC-09 | Hủy/từ chối Order dùng Coupon khôi phục lượt tổng và quyền sử dụng Customer đúng một lần. |
+| COUPON-AC-10 | Coupon đã từng được sử dụng không được xóa cứng; chỉ vô hiệu hóa. |
+| COUPON-AC-11 | Admin có thể kích hoạt lại Coupon nếu còn hạn, còn lượt và điều kiện hợp lệ; không thay đổi Order cũ. |
+| COUPON-AC-12 | Khôi phục lượt Coupon giữ nguyên ngày hết hạn ban đầu; Coupon hết hạn không thể sử dụng lại. |
+
 ## 0. Tiêu chí nghiệm thu các module còn lại
-Các nhóm tiêu chí cho 11 chức năng Product Management, Inventory, Cart, Order/COD, Coupon, AI Visual Search và NFR tổng thể sẽ được bổ sung sau khi hoàn thành các bước phân tích tương ứng. Không xem việc chưa có tiêu chí trong tài liệu hiện tại là đã được nghiệm thu.
+Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 đến ADM-AC-35; tiêu chí Step 1.7 được bổ sung tại mục 4. Tiêu chí AI Visual Search và NFR tổng thể sẽ được bổ sung sau Step 1.8 và Step 1.9; nội dung chưa có không được xem là đã nghiệm thu.
