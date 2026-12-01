@@ -35,13 +35,15 @@
 **Giá sản phẩm**
 - Giá bán được quản lý ở cấp sản phẩm.
 - Các biến thể kích thước sử dụng chung giá bán.
-- Đơn hàng lưu giá sản phẩm tại thời điểm đặt hàng.
+- Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ thông tin Checkout Customer đã xác nhận. Bộ dữ liệu Request được giữ nguyên trong suốt quá trình gửi, Backend tiếp nhận và xử lý.
+- Mọi thay đổi từ Customer hoặc Admin phát sinh sau thời điểm nhấn nút không được ghi đè hoặc thay thế dữ liệu Request đang gửi/xử lý; chỉ áp dụng cho yêu cầu đặt hàng tiếp theo.
+- Backend vẫn kiểm tra tồn kho thực tế và giới hạn sử dụng Coupon. Nếu điều kiện toàn vẹn không đáp ứng, Backend từ chối toàn bộ yêu cầu, thông báo nguyên nhân và giữ Cart; không tạo đơn một phần, không tự bỏ Coupon hoặc thay đổi tổng tiền đã xác nhận.
 
 **Phí vận chuyển**
 - Admin cấu hình mức phí vận chuyển mặc định.
 - Phí vận chuyển được tính vào tổng thanh toán.
-- Mỗi đơn hàng lưu lại mức phí tại thời điểm tạo đơn.
-- Thay đổi mức phí mới không ảnh hưởng đến đơn hàng đã tạo.
+- Phí vận chuyển đã được Customer xác nhận trong Request được giữ nguyên cho yêu cầu đó; thay đổi cấu hình sau khi Customer nhấn “Đặt hàng” chỉ áp dụng cho yêu cầu tiếp theo.
+- Order tạo thành công lưu snapshot phí vận chuyển đã xác nhận.
 
 **Công thức tính tiền**
 
@@ -452,6 +454,90 @@ Các nội dung chi tiết được quản lý trong những tài liệu liên q
 - Step 1.9 – Non-functional Requirements: tiếp tục rà soát và hoàn thiện.
 - Step 1.10 – Use Case và đặc tả chi tiết: tiếp tục hoàn thiện.
 - Step 1.11 – Acceptance Criteria: tiếp tục rà soát và hoàn thiện.
+
+
+## 7. Phân hệ Customer – Step 1.7: Cart, Checkout, Order, Inventory, COD và Coupon
+
+### 7.1. Nguyên tắc cố định yêu cầu đặt hàng – ORDER-40
+Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ thông tin Checkout mà Customer đã xác nhận. Bộ dữ liệu này được giữ nguyên trong suốt quá trình gửi, Backend tiếp nhận và xử lý.
+- Dữ liệu cố định gồm Product, Variant/Size, Quantity, giá, phí vận chuyển, Coupon, mức giảm giá, người nhận và địa chỉ giao hàng.
+- Thay đổi từ Customer hoặc Admin sau thời điểm nhấn nút không được ghi đè, thay thế hoặc làm thay đổi Request đang gửi/xử lý; chỉ áp dụng cho yêu cầu đặt hàng tiếp theo.
+- Backend xử lý theo đúng dữ liệu Request, không đọc lại Cart hoặc cấu hình mới để thay thế dữ liệu đã gửi.
+- Việc cố định Request không giữ chỗ tồn kho hoặc lượt Coupon. Backend vẫn phải kiểm tra tồn kho thực tế và giới hạn Coupon.
+- Nếu điều kiện toàn vẹn không đáp ứng, Backend từ chối toàn bộ yêu cầu, thông báo nguyên nhân và giữ Cart; không tạo đơn một phần, không trừ kho một phần, không tự bỏ Coupon hoặc thay đổi tổng tiền đã xác nhận.
+- Khi tạo Order thành công, lưu snapshot theo dữ liệu đã xác nhận trong Request.
+
+### 7.2. Cart và đồng bộ Guest Cart – CART-01..CART-19, SYNC-01..SYNC-09
+- Cart có nhiều dòng; mỗi dòng xác định một Product Variant/Size và Quantity. Mỗi Variant chỉ có một dòng; thêm lại cùng Variant thì cộng Quantity.
+- Customer Cart lưu ở Backend, gắn tài khoản và dùng chung giữa các thiết bị. Guest Cart lưu localStorage. Cart không giữ chỗ tồn kho.
+- Logout không xóa Customer Cart và không tự chuyển Customer Cart thành Guest Cart.
+- Guest xóa sản phẩm trước khi đăng nhập thì sản phẩm đó không được đồng bộ. Guest Cart trống không làm thay đổi Customer Cart hiện có.
+- Khi đồng bộ, cùng Variant được gộp Quantity; thao tác đồng bộ idempotent. Chỉ xóa Guest Cart sau khi Backend xác nhận thành công.
+- Nếu Quantity vượt tồn kho, giữ nguyên Quantity và cảnh báo; không tự giảm.
+- Variant ngừng kinh doanh được giữ trong Cart nhưng cảnh báo và chặn Checkout. Product/Variant đã bị xóa hợp lệ được bỏ qua riêng lẻ và thông báo; lỗi hệ thống khiến đồng bộ không thể hoàn tất phải rollback toàn bộ.
+- Cập nhật Quantity đồng thời được xử lý theo thứ tự Backend; request set Quantity được xử lý sau cùng quyết định giá trị cuối. Xóa lặp lại cùng Cart Line phải idempotent.
+- Checkout đồng thời từ nhiều thiết bị dùng Idempotency Key; cùng Request không tạo nhiều Order hoặc trừ kho/Coupon nhiều lần.
+- CART-18: Request chỉ chứa Cart Line đã xác nhận khi Customer nhấn “Đặt hàng”. Sản phẩm thêm sau đó không thuộc Request và vẫn được giữ trong Cart.
+- CART-19: Quantity trong Request cố định tại thời điểm nhấn nút. Thay đổi Quantity sau đó không làm thay đổi Request; khi Order thành công chỉ xóa Cart Line còn tương ứng với dữ liệu đã gửi, giữ lại dòng đã được thay đổi sau đó.
+
+### 7.3. Giá và Checkout – PRICE-01..PRICE-10
+- Cart chỉ lưu Product, Variant và Quantity; giá trong Cart chỉ mang tính tham khảo.
+- Trước khi Customer nhấn “Đặt hàng”, nếu giá sản phẩm, phí vận chuyển hoặc Coupon/mức giảm thay đổi, hệ thống thông báo tổng tiền mới và yêu cầu xác nhận lại. Giá tăng hoặc giảm đều áp dụng quy tắc này.
+- Nếu Customer không xác nhận, không tạo Order và giữ Cart.
+- Sau khi Customer nhấn “Đặt hàng”, giá, phí ship, Coupon và mức giảm trong Request được cố định theo ORDER-40; cập nhật cấu hình sau đó không áp dụng cho Request đang xử lý.
+- Nếu Variant hết hàng hoặc không đủ số lượng khi kiểm tra tạo đơn, yêu cầu thất bại, Cart được giữ và Customer được thông báo số lượng có thể đặt.
+
+### 7.4. Order và vòng đời đơn hàng – ORDER-01..ORDER-40
+- Customer phải đăng nhập để đặt hàng. Backend kiểm tra Request, tồn kho, Coupon và thông tin giao hàng; tạo Order và cập nhật tồn kho/Coupon trong transaction.
+- Tổng tiền = Subtotal - Discount + Shipping Fee. Mọi giá trị tiền tệ là số nguyên VND.
+- Order lưu snapshot Product, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin người nhận/địa chỉ.
+- Địa chỉ mới chỉ lưu vào sổ địa chỉ nếu Customer chọn lưu và chưa vượt giới hạn 5 địa chỉ.
+- Admin có 24 giờ xử lý Order Pending Confirmation. Quá hạn không tự động hủy, từ chối hoặc hoàn kho.
+- Admin từ chối phải có lý do; từ chối thành công hoàn kho và lượt Coupon (nếu có) đúng một lần, cùng transaction cập nhật trạng thái.
+- Customer chỉ tự hủy khi Order Pending Confirmation và phải cung cấp lý do; hủy thành công hoàn kho và lượt Coupon đúng một lần.
+- Luồng trạng thái: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Không chuyển ngược; Rejected, Cancelled, Delivered là trạng thái kết thúc.
+- Mỗi lần đổi trạng thái lưu lịch sử bất biến gồm trạng thái cũ/mới, tác nhân, thời điểm và lý do nếu có.
+- MVP mô phỏng giao hàng; Admin cập nhật thủ công. Giao thất bại vẫn giữ Shipping, ghi nhận từng lần thử và không tự động hủy.
+- Khi Customer hủy đồng thời Admin xác nhận/từ chối, chuyển trạng thái hợp lệ đầu tiên thành công sẽ thắng; không hoàn kho/Coupon hai lần.
+- Request dùng Idempotency Key; gửi lại cùng Request sau thành công trả về Order đã tạo, không tạo trùng.
+- Session hết hạn trước khi Backend tiếp nhận Request thì từ chối, không tạo Order/trừ kho; Customer Cart được giữ.
+- Customer chỉ được yêu cầu xóa tài khoản khi không còn Order Pending Confirmation, Confirmed hoặc Shipping; lịch sử giao dịch được bảo toàn.
+- ORDER-38: thay đổi địa chỉ trên thiết bị khác trước khi nhấn nút có thể được xác nhận vào Request; sau khi nhấn nút, địa chỉ trong Request không đổi.
+- ORDER-39: thay đổi Coupon trước khi nhấn nút phải tính lại và yêu cầu xác nhận; sau khi nhấn nút, Coupon trong Request không bị thay thế.
+- ORDER-40: áp dụng nguyên tắc cố định toàn bộ dữ liệu Request nêu tại mục 7.1.
+
+### 7.5. Inventory – INV-01..INV-12
+- Tồn kho quản lý theo từng Variant; không cho phép tồn kho âm.
+- Nếu một Variant trong Order không đủ tồn kho, toàn bộ yêu cầu tạo Order thất bại; không tạo Order một phần và không trừ kho bất kỳ Variant nào.
+- Admin có thể giảm tồn kho thấp hơn Quantity trong Cart; Cart không tự đổi. Backend kiểm tra tồn kho thực tế khi tạo Order.
+- Tạo Order đồng thời với điều chỉnh tồn kho phải được xử lý an toàn, ngăn oversell, tồn kho âm và lost update. Nếu tồn kho không đủ trước khi transaction tạo Order hoàn tất, toàn bộ yêu cầu thất bại.
+- Điều chỉnh tồn kho không làm thay đổi snapshot hoặc Quantity của Order đã tạo.
+- Mọi điều chỉnh kho phải có lý do/ghi chú và lịch sử bất biến gồm số lượng trước/sau, Admin và thời điểm. Giảm kho yêu cầu xác nhận; tăng kho cũng phải có ghi chú.
+- Variant đã xuất hiện trong Order không được xóa cứng; có thể ngừng kinh doanh. Variant ngừng kinh doanh trong Cart được giữ lại nhưng không thể Checkout.
+- Product đã xuất hiện trong Order không được xóa cứng. Product chưa từng xuất hiện trong Order và đủ điều kiện xóa có thể xóa cùng Variant và dữ liệu tồn kho liên quan.
+- MVP không có module nhập hàng riêng; tăng kho thực hiện bằng điều chỉnh tồn kho có lịch sử. Ngưỡng cảnh báo mặc định là 5/Variant và Admin có thể thay đổi.
+
+### 7.6. COD – COD-01..COD-06
+- Order tạo thành công có trạng thái thanh toán Unpaid; trạng thái thanh toán độc lập với trạng thái Order.
+- Admin chỉ ghi nhận COD khi Order Delivered; số tiền thực thu phải khớp tổng tiền Order. Nếu không khớp, không đánh dấu Paid và phải xử lý chênh lệch.
+- Mỗi Order có tối đa một bản ghi COD thành công; bản ghi thành công không được sửa/xóa trong MVP.
+- Delivered nhưng Unpaid vẫn hợp lệ; Admin có thể ghi nhận sau.
+- Bản ghi COD lưu Order, số tiền, phương thức, Admin và thời điểm. Request ghi nhận COD phải idempotent để tránh ghi trùng.
+
+### 7.7. Coupon – COUPON-01..COUPON-20
+- Mỗi Order chỉ áp dụng tối đa một Coupon; Coupon chỉ giảm trên Subtotal sản phẩm, không giảm phí vận chuyển. Discount không vượt Subtotal; Coupon 100% có thể làm tiền hàng bằng 0 nhưng vẫn phải trả phí ship COD.
+- Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá.
+- Điều kiện, mức giảm và hiệu lực Coupon được xác nhận trước khi nhấn “Đặt hàng”. Cập nhật từ Admin/Customer sau thời điểm nhấn nút không thay đổi Coupon trong Request đang xử lý.
+- Xác nhận Coupon không giữ chỗ lượt sử dụng. Backend kiểm tra và tăng lượt trong transaction tạo Order, bảo đảm giới hạn tổng và giới hạn theo Customer.
+- Nếu không còn lượt hoặc Customer đạt giới hạn tại thời điểm transaction, từ chối toàn bộ yêu cầu, không tự bỏ Coupon/đổi tổng tiền và giữ Cart.
+- Lượt sử dụng chỉ ghi nhận khi Order tạo thành công; tạo Order thất bại không tiêu thụ lượt.
+- Nếu Order dùng Coupon bị hủy hoặc từ chối thành công, khôi phục lượt tổng và quyền sử dụng của Customer đúng một lần, cùng transaction cập nhật trạng thái.
+- Coupon đã từng được sử dụng không được xóa cứng; chỉ vô hiệu hóa. Admin có thể kích hoạt lại Coupon nếu còn hạn, còn lượt và điều kiện hợp lệ; chỉ ảnh hưởng yêu cầu mới.
+- Khi khôi phục lượt Coupon, giữ nguyên ngày hết hạn ban đầu; Coupon đã hết hạn không thể sử dụng lại.
+
+### 7.8. Thông báo và quyền truy cập
+- Customer nhận thông báo khi Order được xác nhận, từ chối (kèm lý do), Customer hủy thành công, chuyển Shipping hoặc Delivered; thông báo được lưu để xem lại.
+- Customer chỉ được xem Cart, Order và thông tin giao hàng thuộc tài khoản của mình.
 
 ## 0. Tài liệu liên quan và nguyên tắc nhất quán
 - `functional-requirements.md`: danh sách mã FR và mô tả yêu cầu chức năng.
