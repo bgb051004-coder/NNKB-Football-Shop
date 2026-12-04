@@ -413,3 +413,6 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-AUD-06 | Backend tạo Excel theo lô và gửi trực tiếp cho trình duyệt; không lưu file Excel tạm trên máy chủ. | Must |
 | FR-AUD-07 | Chỉ Admin có phiên hợp lệ được xem, lọc, xem chi tiết và xuất AuditLog. | Must |
 
+## 7. Ràng buộc phi chức năng áp dụng cho yêu cầu chức năng
+Các yêu cầu chức năng trong tài liệu này phải tuân thủ NFR tổng thể tại [docs/non-functional-requirements.md](non-functional-requirements.md), bao gồm hiệu năng, tải đồng thời, bảo mật, toàn vẹn dữ liệu, xử lý lỗi, tương thích, khả năng sử dụng, bảo trì/kiểm thử, sao lưu/khôi phục, ghi nhận lỗi và triển khai. Các giới hạn chuyên biệt của AI Visual Search và AuditLog cũng được giữ nguyên. Không sao chép các NFR vào từng FR để tránh trùng lặp và lệch phiên bản.
+
