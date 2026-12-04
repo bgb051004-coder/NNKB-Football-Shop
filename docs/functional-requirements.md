@@ -20,6 +20,7 @@
 | FR-AUTH-04 | Tài khoản Admin ban đầu được tạo thủ công trong quá trình thiết lập hệ thống. | Admin |
 | FR-AUTH-05 | Backend phải xác thực session và kiểm tra quyền trước khi thực hiện chức năng được bảo vệ. | Customer, Admin |
 | FR-AUTH-06 | Customer chỉ được truy cập dữ liệu thuộc tài khoản của mình. | Customer |
+| FR-AUTH-07 | Mỗi tài khoản Admin chỉ có một phiên đăng nhập hoạt động; khi Admin đăng nhập mới, phiên trước đó của cùng tài khoản bị vô hiệu hóa. | Admin |
 
 ### 1.2. Guest Cart
 
