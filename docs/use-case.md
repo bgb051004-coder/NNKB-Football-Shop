@@ -62,6 +62,7 @@ Hệ thống chỉ lưu hai Role trong database: `Admin` và `Customer`.
 | UC-A14 | View Dashboard | Xem dashboard. |
 | UC-A15 | Configure Shipping Fee | Cấu hình phí vận chuyển. |
 | UC-A16 | Manage Admin Account | Quản lý tài khoản Admin của mình. |
+| UC-A17 | Manage Audit Log | Xem, lọc, xem chi tiết và xuất nhật ký hoạt động quản trị. |
 
 ## 3. Quan hệ và giới hạn Actor
 - Guest có thể thực hiện UC-G01 đến UC-G07 theo điều kiện của từng chức năng.
@@ -181,7 +182,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Khi thay ảnh, giữ embedding cũ đến khi embedding mới thành công; nếu thất bại, giữ embedding cũ.
 - Khi xóa ảnh, xóa embedding và lịch sử tương ứng; kết quả xử lý đến muộn không được ghi nhận.
 
-### 6.3. UC-Axx: Quản lý Audit Log
+### 6.3. UC-A17: Quản lý Audit Log
 - **Actor chính:** Admin.
 - **Mục tiêu:** Theo dõi các hoạt động quản trị quan trọng trên toàn website.
 - **Tiền điều kiện:** Admin đã đăng nhập bằng phiên hợp lệ.
