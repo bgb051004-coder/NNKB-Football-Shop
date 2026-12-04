@@ -17,7 +17,6 @@
 | ADM-AC-13 | Dashboard hiển thị đủ 6 nhóm thống kê đã thống nhất và sử dụng dữ liệu thực tế. |
 | ADM-AC-14 | Admin có thể cập nhật phí vận chuyển; đơn hàng cũ vẫn giữ nguyên phí đã lưu tại thời điểm đặt hàng. |
 | ADM-AC-15 | MVP không có chức năng khóa hoặc mở khóa tài khoản khách hàng. |
-| ADM-AC-36 | Khi Admin đăng nhập mới bằng cùng tài khoản, phiên đăng nhập trước đó bị vô hiệu hóa và không thể tiếp tục truy cập chức năng dành riêng cho Admin. |
 ### 1.1. Quản lý sản phẩm – 11 chức năng
 
 | Mã | Tiêu chí nghiệm thu |
@@ -42,6 +41,7 @@
 | ADM-AC-33 | Admin có thể ẩn/hiện các cột trong bảng sản phẩm, khôi phục cấu hình mặc định và hệ thống phải lưu cấu hình để sử dụng cho lần truy cập tiếp theo. Cột checkbox và cột thao tác không được phép ẩn. |
 | ADM-AC-34 | Admin có thể sử dụng các phím tắt sau trên trang quản lý sản phẩm: `Alt + N` (thêm), `Alt + E` (cập nhật), `Alt + V` (xem chi tiết), `Alt + D` (xóa), `Alt + Q` (tìm kiếm), `Alt + C` (sao chép), `Alt + I` (nhập), `Alt + X` (xuất), `Alt + S` (lưu biểu mẫu) và `Esc` (hủy thao tác). |
 | ADM-AC-35 | Phím tắt chỉ hoạt động trên trang quản lý sản phẩm và không được kích hoạt khi Admin đang nhập dữ liệu trong Input hoặc Textarea. Hệ thống phải cung cấp danh sách phím tắt để Admin tra cứu. Thao tác xóa bằng phím tắt vẫn phải yêu cầu xác nhận. |
+| ADM-AC-36 | Khi Admin đăng nhập mới bằng cùng tài khoản, phiên đăng nhập trước đó bị vô hiệu hóa và không thể tiếp tục truy cập chức năng dành riêng cho Admin. |
 
 Ghi chú:
 - Các tiêu chí ADM-AC-01 đến ADM-AC-35 là căn cứ kiểm thử nghiệm thu các chức năng thuộc phân hệ Admin đã được phân tích.
