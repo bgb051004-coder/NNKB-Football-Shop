@@ -82,7 +82,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 1.7 | Phân tích giỏ hàng, đơn hàng, thanh toán và tồn kho | Hoàn thành phân tích và đồng bộ tài liệu |
 | 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Hoàn thành phân tích và đồng bộ yêu cầu nền tảng |
 | 1.9 | Xác định yêu cầu phi chức năng | Hoàn thành phân tích và thống nhất NFR |
-| 1.10 | Xây dựng Use Case và đặc tả chi tiết | Chưa thực hiện |
+| 1.10 | Xây dựng Use Case và đặc tả chi tiết | Đang thực hiện – rà soát chéo |
 | 1.11 | Xây dựng tiêu chí nghiệm thu | Chưa thực hiện |
 | 1.12 | Tổng hợp, rà soát và hoàn thiện Giai đoạn 1 | Chưa thực hiện |
 
@@ -200,7 +200,7 @@ Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checko
 - Tạo Order, trừ tồn kho và ghi nhận lượt Coupon phải nguyên tử; Request đặt hàng dùng Idempotency Key.
 - Order lưu snapshot sản phẩm, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng.
 - Luồng Order: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Admin có 24 giờ xử lý; quá hạn không tự động hủy/từ chối.
-- COD bắt đầu Unpaid; Admin chỉ ghi nhận COD khi Delivered và số tiền thực thu phải khớp tổng tiền Order.
+- COD bắt đầu Unpaid; Admin chỉ xác nhận đã thu tiền khi Order Delivered và Unpaid, không nhập số tiền; hệ thống tự ghi nhận theo tổng tiền COD trong snapshot Order.
 - Coupon tối đa một mã/Order; không áp dụng nếu có sản phẩm đang giảm giá; lượt sử dụng kiểm soát trong transaction và khôi phục đúng một lần khi hủy/từ chối.
 - Chi tiết CART-01..19, SYNC-01..09, PRICE-01..10, ORDER-01..40, INV-01..12, COD-01..06 và COUPON-01..20 được lưu tại docs/requirements.md.
 
@@ -294,3 +294,12 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - Đã thống nhất nguyên tắc đo lường: chỉ tiêu định lượng được kiểm thử bằng số liệu; yêu cầu định tính được đánh giá bằng checklist hoặc kiểm tra tài liệu.
 - Đã thống nhất không bổ sung Operational Log riêng, giám sát thời gian thực phức tạp, Kubernetes, CI/CD nâng cao hoặc cơ chế vận hành vượt phạm vi MVP.
 - **Trạng thái:** Hoàn thành phân tích Step 1.9. Step 1.10 – Use Case, Step 1.11 – Acceptance Criteria và Step 1.12 – Tổng hợp/rà soát vẫn chưa thực hiện.
+
+
+## 14. Cập nhật rà soát chéo Step 1.10 – COD (04/12/2026)
+- Đã thống nhất UC-A11: Admin chỉ nhấn **Xác nhận đã thu tiền**, không nhập số tiền thực thu.
+- Hệ thống lấy số tiền ghi nhận tự động từ tổng tiền COD trong snapshot Order; chỉ cho phép xác nhận khi Order Delivered và Unpaid.
+- Mỗi Order chỉ có một lần ghi nhận thành công; thao tác xác nhận phải idempotent và lưu Admin thực hiện cùng thời điểm.
+- Đã đồng bộ quy tắc này trong requirements.md, functional-requirements.md, use-case.md và acceptance-criteria.md.
+- non-functional-requirements.md được rà soát; không có NFR nghiệp vụ COD riêng cần thay đổi, chỉ bổ sung tham chiếu tới FR-COD và UC-A11.
+- **Trạng thái Step 1.10:** Đang rà soát chéo; chưa đánh dấu hoàn thành Step 1.10 hoặc toàn bộ Giai đoạn 1.
