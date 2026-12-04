@@ -450,7 +450,7 @@ Phân hệ bao gồm:
 Các nội dung chi tiết được quản lý trong những tài liệu liên quan:
 - Step 1.6 – Product Management: đã hoàn thành phân tích 11 chức năng; chi tiết được thể hiện trong `functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
 - Step 1.7 – Cart, Checkout, Order, Inventory, COD và Coupon: đã hoàn thành phân tích; quy tắc nghiệp vụ chi tiết nằm tại mục 7 của tài liệu này.
-- Step 1.8 – AI Visual Product Search: đang được phân tích; yêu cầu chi tiết sẽ được bổ sung sau khi thống nhất.
+- Step 1.8 – AI Visual Product Search: đã hoàn thành phân tích nghiệp vụ và đồng bộ yêu cầu nền tảng; Use Case chi tiết, NFR tổng thể và Acceptance Criteria chính thức tiếp tục được hoàn thiện tại Step 1.9–1.11.
 - Step 1.9 – Non-functional Requirements: tiếp tục rà soát và hoàn thiện.
 - Step 1.10 – Use Case và đặc tả chi tiết: tiếp tục hoàn thiện.
 - Step 1.11 – Acceptance Criteria: tiếp tục rà soát và hoàn thiện.
@@ -609,7 +609,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Khi xóa ảnh, xóa embedding và lịch sử xử lý tương ứng; kết quả AI đến muộn của ảnh đã xóa/thay thế không được lưu.
 - Khi sản phẩm ẩn hoặc ngừng kinh doanh, giữ ảnh và embedding nhưng không tham gia tìm kiếm; khi mở bán lại, embedding hợp lệ được dùng mà không cần tạo lại nếu ảnh không đổi. Thay đổi thông tin văn bản sản phẩm không yêu cầu tạo lại embedding.
 - Sản phẩm đã có đơn hàng liên quan không được xóa cứng; có thể ẩn/ngừng kinh doanh. Sản phẩm không có đơn hàng liên quan có thể xóa; dữ liệu ảnh, embedding và lịch sử được xử lý theo vòng đời ảnh.
-- Nếu xóa file ảnh cũ sau khi thay ảnh thất bại, ghi nhận lỗi trong log kỹ thuật; không tạo bảng quản lý dọn dẹp và không tự động retry. Admin có thể xóa lại thủ công. Lỗi xóa file cũ không làm mất khả năng sử dụng ảnh/embedding mới.
+- Nếu việc xóa file ảnh cũ trong quá trình dọn dẹp sau khi thay ảnh thành công gặp lỗi, ghi nhận lỗi trong log kỹ thuật; không tạo bảng quản lý dọn dẹp và không tự động retry. Admin có thể thực hiện xóa lại thủ công. Lỗi này không làm mất khả năng sử dụng ảnh/embedding mới.
 
 ### 8.7. Lịch sử embedding và thông báo Admin
 - EmbeddingHistory lưu lịch sử riêng theo ảnh: thời điểm bắt đầu, thời điểm kết thúc, kết quả Thành công/Thất bại, nguyên nhân lỗi nếu thất bại và nguồn kích hoạt (tự động khi lưu ảnh/Admin thử lại).
