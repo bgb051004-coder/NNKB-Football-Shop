@@ -360,3 +360,55 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 - Step 1.7: yêu cầu chức năng chi tiết đã được bổ sung tại mục 2.11; quy tắc nghiệp vụ gốc nằm trong requirements.md.
 - Step 1.8: chi tiết AI Visual Search.
 - Step 1.9: yêu cầu phi chức năng tổng thể.
+
+
+## 6. Functional Requirements – Step 1.8: AI Visual Search và quản trị embedding
+
+### 6.1. AI Visual Search cho Guest/Customer
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-AI-01 | Guest và Customer có thể mở và sử dụng AI Visual Search mà không cần đăng nhập. | Must |
+| FR-AI-02 | Người dùng có thể tải một ảnh JPG/JPEG hoặc PNG từ thiết bị; hệ thống hỗ trợ chụp ảnh tĩnh bằng camera nếu thiết bị/trình duyệt cho phép. | Must |
+| FR-AI-03 | Hệ thống từ chối ảnh không đúng định dạng, không đọc được hoặc vượt quá 10 MB; không tự nén ảnh trong MVP. | Must |
+| FR-AI-04 | Người dùng xem trước, thay ảnh và chỉ bắt đầu tìm kiếm khi nhấn nút Tìm kiếm. | Must |
+| FR-AI-05 | Hệ thống gửi ảnh từ Frontend tới Backend; Backend kiểm tra và chuyển ảnh hợp lệ tới AI Service riêng. | Must |
+| FR-AI-06 | Hệ thống chỉ trả tối đa 10 sản phẩm đang kinh doanh/được phép hiển thị và có điểm tương đồng đạt ngưỡng; sắp xếp giảm dần. | Must |
+| FR-AI-07 | Sản phẩm hết hàng vẫn có thể xuất hiện nếu còn kinh doanh và được phép hiển thị; sản phẩm ẩn/ngừng kinh doanh/đã xóa không được trả về. | Must |
+| FR-AI-08 | Kết quả hiển thị bằng Product Cards, không hiển thị điểm tương đồng; nhấn thẻ mở chi tiết sản phẩm. | Must |
+| FR-AI-09 | Lượt tìm kiếm mới thay thế kết quả cũ; không phân trang và không trộn kết quả nhiều ảnh. | Must |
+| FR-AI-10 | Khi không có kết quả đạt ngưỡng, hiển thị thông báo đã thống nhất và giữ ảnh đầu vào để thử lại/thay ảnh. | Must |
+| FR-AI-11 | Hệ thống giới hạn 5 lượt/phút; Guest định danh theo phiên ổn định, Customer theo tài khoản; chỉ tính khi Backend tiếp nhận yêu cầu tìm kiếm. | Must |
+| FR-AI-12 | Nút Tìm kiếm bị vô hiệu hóa trong lúc request đang xử lý để ngăn gửi trùng. | Must |
+| FR-AI-13 | Request tìm kiếm có thời gian xử lý tối đa ban đầu 30 giây; quá hạn kết thúc request, giải phóng dữ liệu tạm và cho phép thử lại. | Must |
+| FR-AI-14 | Khi AI Service lỗi hoặc timeout, hiển thị thông báo phù hợp, giữ ảnh trên giao diện, không trả kết quả không đầy đủ và không fallback sang từ khóa. | Must |
+| FR-AI-15 | Giao diện thể hiện trạng thái loading, hoàn thành hoặc thất bại; không hiển thị phần trăm tiến độ. | Must |
+| FR-AI-16 | Ảnh và embedding truy vấn chỉ được giữ tạm trong quá trình xử lý; không lưu Database, kho ảnh sản phẩm hoặc lịch sử tìm kiếm. | Must |
+| FR-AI-17 | Backend kiểm tra lại điều kiện hiển thị sản phẩm tại thời điểm trả kết quả. | Must |
+
+### 6.2. Quản lý embedding ảnh sản phẩm (mở rộng UC-A05)
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-AI-18 | Sau khi ảnh sản phẩm được lưu, hệ thống khởi tạo quy trình tạo embedding riêng; lỗi AI không làm thao tác lưu ảnh thất bại. | Must |
+| FR-AI-19 | Hệ thống quản lý trạng thái embedding riêng cho từng ProductImage: Chưa xử lý, Đang xử lý, Thành công, Thất bại. | Must |
+| FR-AI-20 | Admin xem danh sách ảnh, trạng thái embedding, lọc theo trạng thái và xem thời điểm xử lý gần nhất. | Must |
+| FR-AI-21 | Admin xem lịch sử xử lý embedding của từng ảnh, gồm thời điểm bắt đầu/kết thúc, kết quả, nguyên nhân lỗi và nguồn kích hoạt. | Must |
+| FR-AI-22 | Admin chủ động thử tạo embedding lại cho ảnh thất bại; mỗi lần thử tạo bản ghi lịch sử mới. | Must |
+| FR-AI-23 | Hệ thống không tự động retry tạo embedding; cùng một ảnh không có hai tác vụ tạo embedding hoạt động đồng thời. | Must |
+| FR-AI-24 | Khi thay ảnh, giữ embedding cũ đến khi embedding mới thành công; nếu thất bại, tiếp tục sử dụng embedding cũ. | Must |
+| FR-AI-25 | Mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý tại một thời điểm; Backend từ chối thao tác thay ảnh trùng/đồng thời. | Must |
+| FR-AI-26 | Khi xóa ảnh, xóa embedding và lịch sử liên quan; kết quả xử lý đến muộn không được tạo embedding cho ảnh đã xóa/thay thế. | Must |
+| FR-AI-27 | Khi Backend/AI Service restart, ảnh còn trạng thái Đang xử lý nhưng tác vụ không còn hoạt động được chuyển sang Thất bại để Admin chủ động retry. | Must |
+| FR-AI-28 | Khi embedding thất bại, hệ thống gửi In-app Notification cho Admin, xác định sản phẩm/ảnh và liên kết tới khu vực quản lý ảnh. | Must |
+| FR-AI-29 | Chỉ Admin được xem trạng thái, lịch sử, lỗi embedding và thực hiện retry; Guest/Customer không nhận dữ liệu kỹ thuật nội bộ. | Must |
+
+### 6.3. Audit Log quản trị
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-AUD-01 | Hệ thống ghi AuditLog thống nhất cho các thao tác quản trị quan trọng và thao tác bị từ chối/thất bại; không ghi thao tác xem thông thường. | Must |
+| FR-AUD-02 | Admin xem danh sách AuditLog mới nhất trước, lọc theo hành động/kết quả và tìm theo tên/mã sản phẩm. | Must |
+| FR-AUD-03 | Admin xem chi tiết bản ghi AuditLog; bản ghi không thể sửa hoặc xóa qua giao diện/API quản trị. | Must |
+| FR-AUD-04 | Danh sách AuditLog phân trang mặc định 10 bản ghi; Admin chọn 10 hoặc 15 bản ghi/trang. | Must |
+| FR-AUD-05 | Admin xuất Excel theo toàn bộ bộ lọc/từ khóa hiện tại, không giới hạn ở trang đang xem. | Must |
+| FR-AUD-06 | Backend tạo Excel theo lô và gửi trực tiếp cho trình duyệt; không lưu file Excel tạm trên máy chủ. | Must |
+| FR-AUD-07 | Chỉ Admin có phiên hợp lệ được xem, lọc, xem chi tiết và xuất AuditLog. | Must |
+
