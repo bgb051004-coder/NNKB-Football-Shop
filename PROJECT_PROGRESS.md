@@ -262,13 +262,13 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Hoàn thành Step 1.6 – Phân tích 11 chức năng quản lý sản phẩm.
 - [x] Cập nhật dự thảo các tài liệu liên quan đến Step 1.6.
 - [x] Hoàn thành Step 1.7 – Phân tích Cart, Checkout, Order, Inventory, COD và Coupon; đồng bộ tài liệu liên quan.
-- [x] Hoàn thành phân tích nghiệp vụ Step 1.8 và đồng bộ yêu cầu nền tảng vào sáu tài liệu (đặc tả chi tiết tiếp tục ở Step 1.9–1.11).
+- [x] Hoàn thành phân tích nghiệp vụ Step 1.8 và đồng bộ yêu cầu nền tảng vào sáu tài liệu; NFR tổng thể đã hoàn thành tại Step 1.9, Use Case và Acceptance Criteria tiếp tục ở Step 1.10–1.11.
 - [x] Hoàn thành Step 1.9 – Xác định và thống nhất yêu cầu phi chức năng tổng thể.
 - [ ] Hoàn thành các bước còn lại của Giai đoạn 1.
 
 ## 11. Các vấn đề còn chờ xác nhận
 - Step 1.7 đã hoàn thành phân tích nghiệp vụ và đồng bộ tài liệu; tiếp tục rà soát chéo trong Step 1.12.
-- Step 1.8 – Phân tích AI Visual Product Search: đã thống nhất và đồng bộ yêu cầu nền tảng; Use Case chi tiết, NFR tổng thể và Acceptance Criteria chính thức tiếp tục ở Step 1.9–1.11.
+- Step 1.8 – Phân tích AI Visual Product Search: đã thống nhất và đồng bộ yêu cầu nền tảng; Use Case chi tiết tiếp tục ở Step 1.10, Acceptance Criteria chính thức tiếp tục ở Step 1.11.
 - Step 1.9 – NFR tổng thể: đã thống nhất 11 nhóm NFR với 42 yêu cầu mới; giữ nguyên các ràng buộc bảo mật Customer, AI và AuditLog đã chốt ở Step 1.8.
 - Use Case và đặc tả chi tiết toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.10.
 - Bộ Acceptance Criteria toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.11.
@@ -281,8 +281,8 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - Mô hình dữ liệu AI ở mức yêu cầu giữ 3 bảng: ProductImage, ProductImageEmbedding, EmbeddingHistory; không tạo EmbeddingTask, bảng phiên bản embedding hoặc bảng thống kê AI.
 - Đã thống nhất AuditLog là nhật ký quản trị chung toàn website, tách biệt EmbeddingHistory và áp dụng phạm vi MVP đã thu gọn.
 - Đã thống nhất mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý tại một thời điểm; giữ embedding cũ đến khi embedding mới thành công.
-- Tài liệu yêu cầu, yêu cầu chức năng, Use Case và tiêu chí kiểm tra sơ bộ đã được bổ sung nội dung Step 1.8. NFR AI đã ghi nhận các ràng buộc đã chốt; NFR tổng thể vẫn thuộc Step 1.9.
-- **Trạng thái:** Hoàn thành phân tích nghiệp vụ Step 1.8 và đồng bộ yêu cầu nền tảng. Chưa đánh dấu hoàn thành toàn bộ Giai đoạn 1; còn Step 1.9, 1.10, 1.11 và 1.12.
+- Tài liệu yêu cầu, yêu cầu chức năng, Use Case và tiêu chí kiểm tra sơ bộ đã được bổ sung nội dung Step 1.8. Các ràng buộc NFR AI được giữ nguyên và NFR tổng thể đã hoàn thành tại Step 1.9.
+- **Trạng thái:** Hoàn thành phân tích nghiệp vụ Step 1.8 và đồng bộ yêu cầu nền tảng. Chưa đánh dấu hoàn thành toàn bộ Giai đoạn 1; còn Step 1.10, 1.11 và 1.12.
 - **Lưu ý:** UC-A17 đã được xác định là mã Use Case chính thức. Nội dung Use Case sẽ tiếp tục được đặc tả chi tiết tại Step 1.10; bộ Acceptance Criteria Step 1.8 hiện là tiêu chí kiểm tra sơ bộ và sẽ được chuẩn hóa/xác nhận tại Step 1.11.
 
 
