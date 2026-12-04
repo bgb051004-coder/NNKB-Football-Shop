@@ -293,7 +293,7 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - Đã thống nhất cho phép Docker/Docker Compose ở mức cơ bản; không bắt buộc container hóa toàn bộ hệ thống.
 - Đã thống nhất nguyên tắc đo lường: chỉ tiêu định lượng được kiểm thử bằng số liệu; yêu cầu định tính được đánh giá bằng checklist hoặc kiểm tra tài liệu.
 - Đã thống nhất không bổ sung Operational Log riêng, giám sát thời gian thực phức tạp, Kubernetes, CI/CD nâng cao hoặc cơ chế vận hành vượt phạm vi MVP.
-- **Trạng thái:** Hoàn thành phân tích Step 1.9. Step 1.10 – Use Case, Step 1.11 – Acceptance Criteria và Step 1.12 – Tổng hợp/rà soát vẫn chưa thực hiện.
+- **Trạng thái:** Hoàn thành phân tích Step 1.9. Step 1.10 – Use Case đang được thực hiện và rà soát chéo; Step 1.11 – Acceptance Criteria và Step 1.12 – Tổng hợp/rà soát chưa hoàn thành.
 
 
 ## 14. Cập nhật rà soát chéo Step 1.10 – COD (04/12/2026)
