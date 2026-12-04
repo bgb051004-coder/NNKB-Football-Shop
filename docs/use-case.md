@@ -56,7 +56,7 @@ Hệ thống chỉ lưu hai Role trong database: `Admin` và `Customer`.
 | UC-A08 | View Stock Movements | Xem lịch sử biến động kho. |
 | UC-A09 | Manage Orders | Xem danh sách đơn hàng, tìm kiếm, lọc và xem thông tin tổng quan đơn hàng. |
 | UC-A10 | Update Order Status | Cập nhật trạng thái đơn hàng theo luồng hợp lệ. |
-| UC-A11 | Record COD Collection | Ghi nhận thu tiền COD độc lập với trạng thái xử lý đơn hàng. |
+| UC-A11 | Record COD Collection | Admin xác nhận đã thu tiền COD, không cần nhập số tiền; hệ thống ghi nhận theo tổng tiền của Order. |
 | UC-A12 | Manage Coupons | Quản lý mã giảm giá. |
 | UC-A13 | Manage Customers | Xem/tìm kiếm khách hàng và lịch sử mua hàng; không khóa/mở khóa tài khoản trong MVP. |
 | UC-A14 | View Dashboard | Xem dashboard. |
@@ -194,6 +194,42 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
   5. Admin có thể xuất Excel theo bộ lọc/từ khóa hiện tại; Backend tạo theo lô và gửi trực tiếp cho trình duyệt.
 - **Ngoại lệ:** Phiên Admin không hợp lệ thì từ chối truy cập; lỗi/ngắt kết nối khi xuất thì thông báo và cho phép thử lại.
 - **Quy tắc:** Admin không được sửa/xóa AuditLog; chỉ ghi thao tác quản trị quan trọng và không ghi dữ liệu nhạy cảm.
+
+
+### 6.4. UC-A11: Record COD Collection
+
+- **Actor chính:** Admin.
+- **Mục tiêu:** Xác nhận đã thu tiền COD của một Order và cập nhật trạng thái thanh toán độc lập với trạng thái xử lý Order.
+- **Tiền điều kiện:** Admin đã đăng nhập; Order tồn tại, có trạng thái `Delivered` và thanh toán `Unpaid`.
+- **Hậu điều kiện:** Nếu thành công, trạng thái thanh toán chuyển thành `Paid`; hệ thống lưu bản ghi xác nhận gồm Order, số tiền lấy tự động từ tổng tiền Order, phương thức COD, Admin thực hiện và thời điểm xác nhận.
+
+**Luồng chính:**
+1. Admin mở chi tiết Order từ UC-A09.
+2. Hệ thống kiểm tra trạng thái Order và trạng thái thanh toán.
+3. Nếu Order ở trạng thái `Delivered` và `Unpaid`, hệ thống hiển thị tổng tiền COD và chức năng **Xác nhận đã thu tiền**.
+4. Admin kiểm tra thông tin và nhấn **Xác nhận đã thu tiền**; không phải nhập số tiền thực thu.
+5. Backend kiểm tra lại trạng thái Order và thanh toán trong thao tác ghi nhận.
+6. Backend tạo bản ghi COD; số tiền được lấy tự động từ tổng tiền COD đã lưu trong snapshot Order.
+7. Trạng thái thanh toán chuyển thành `Paid`; hệ thống lưu Admin thực hiện và thời điểm xác nhận.
+8. Hệ thống thông báo kết quả thành công.
+
+**Luồng thay thế/ngoại lệ:**
+- Order chưa ở trạng thái `Delivered`: không cho phép xác nhận; giữ nguyên trạng thái thanh toán.
+- Order đã ở trạng thái `Paid`: không cho phép ghi nhận lần thứ hai.
+- Hai Admin xác nhận đồng thời: chỉ một thao tác được ghi nhận thành công.
+- Transaction thất bại: rollback bản ghi và giữ trạng thái `Unpaid`.
+- Request được gửi lại sau khi mất phản hồi: xử lý idempotent, không tạo bản ghi xác nhận trùng.
+
+**Quy tắc nghiệp vụ:**
+- Admin chỉ xác nhận đã thu tiền, không nhập số tiền thực thu.
+- Số tiền được ghi nhận tự động bằng tổng tiền COD trong snapshot Order.
+- Chỉ xác nhận khi Order `Delivered` và thanh toán `Unpaid`.
+- Mỗi Order chỉ có tối đa một lần ghi nhận COD thành công.
+- Bản ghi xác nhận thành công không được sửa/xóa trong MVP.
+- Trạng thái thanh toán độc lập với trạng thái Order; Order `Delivered` nhưng `Unpaid` vẫn hợp lệ.
+- Không tự động chuyển trạng thái Order khi xác nhận COD.
+
+**Use Case liên quan:** UC-A09 – Manage Orders; UC-A10 – Update Order Status; UC-C07 – View COD Payment Information; UC-C08 – View My Orders; UC-A17 – Manage Audit Log.
 
 ## 7. Ràng buộc phi chức năng
 Tất cả Use Case trong tài liệu phải tuân thủ các yêu cầu phi chức năng đã thống nhất tại [docs/non-functional-requirements.md](non-functional-requirements.md). NFR quy định chất lượng và giới hạn vận hành của hệ thống, không tạo thêm Actor hoặc Use Case nghiệp vụ mới. Các luồng AI Visual Search và AuditLog tiếp tục tuân thủ những ràng buộc chuyên biệt đã xác định ở Step 1.8.
