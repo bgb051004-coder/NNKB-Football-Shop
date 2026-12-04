@@ -195,3 +195,6 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - **Ngoại lệ:** Phiên Admin không hợp lệ thì từ chối truy cập; lỗi/ngắt kết nối khi xuất thì thông báo và cho phép thử lại.
 - **Quy tắc:** Admin không được sửa/xóa AuditLog; chỉ ghi thao tác quản trị quan trọng và không ghi dữ liệu nhạy cảm.
 
+## 7. Ràng buộc phi chức năng
+Tất cả Use Case trong tài liệu phải tuân thủ các yêu cầu phi chức năng đã thống nhất tại [docs/non-functional-requirements.md](non-functional-requirements.md). NFR quy định chất lượng và giới hạn vận hành của hệ thống, không tạo thêm Actor hoặc Use Case nghiệp vụ mới. Các luồng AI Visual Search và AuditLog tiếp tục tuân thủ những ràng buộc chuyên biệt đã xác định ở Step 1.8.
+
