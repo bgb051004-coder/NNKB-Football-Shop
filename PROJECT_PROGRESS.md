@@ -80,7 +80,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 1.5 | Phân tích chi tiết chức năng Customer | Hoàn thành |
 | 1.6 | Phân tích 11 chức năng quản lý sản phẩm | Hoàn thành |
 | 1.7 | Phân tích giỏ hàng, đơn hàng, thanh toán và tồn kho | Hoàn thành phân tích và đồng bộ tài liệu |
-| 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Đang thực hiện |
+| 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Hoàn thành phân tích và đồng bộ yêu cầu nền tảng |
 | 1.9 | Xác định yêu cầu phi chức năng | Chưa thực hiện |
 | 1.10 | Xây dựng Use Case và đặc tả chi tiết | Chưa thực hiện |
 | 1.11 | Xây dựng tiêu chí nghiệm thu | Chưa thực hiện |
@@ -262,12 +262,23 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Hoàn thành Step 1.6 – Phân tích 11 chức năng quản lý sản phẩm.
 - [x] Cập nhật dự thảo các tài liệu liên quan đến Step 1.6.
 - [x] Hoàn thành Step 1.7 – Phân tích Cart, Checkout, Order, Inventory, COD và Coupon; đồng bộ tài liệu liên quan.
-- [ ] Hoàn thành các bước còn lại của Giai đoạn 1.
+- [x] Hoàn thành phân tích nghiệp vụ Step 1.8 và đồng bộ yêu cầu nền tảng vào sáu tài liệu (đặc tả chi tiết tiếp tục ở Step 1.9–1.11).\n- [ ] Hoàn thành các bước còn lại của Giai đoạn 1.
 
 ## 11. Các vấn đề còn chờ xác nhận
 - Step 1.7 đã hoàn thành phân tích nghiệp vụ và đồng bộ tài liệu; tiếp tục rà soát chéo trong Step 1.12.
-- Đang thực hiện Step 1.8 – Phân tích AI Visual Product Search; các quyết định và yêu cầu chi tiết sẽ được cập nhật sau khi thống nhất.
+- Step 1.8 – Phân tích AI Visual Product Search: đã thống nhất và đồng bộ yêu cầu nền tảng; Use Case chi tiết, NFR tổng thể và Acceptance Criteria chính thức tiếp tục ở Step 1.9–1.11.
 - Các nhóm yêu cầu phi chức năng tổng thể sẽ được phân tích tại Step 1.9.
 - Use Case và đặc tả chi tiết toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.10.
 - Bộ Acceptance Criteria toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.11.
 - Giai đoạn 1 sẽ được tổng hợp và kiểm tra tính nhất quán tại Step 1.12.
+
+
+## 12. Cập nhật Step 1.8 – AI Visual Search (04/12/2026)
+- Đã hoàn tất rà soát và thống nhất phạm vi nghiệp vụ AI Visual Search: đầu vào ảnh, tìm kiếm/kết quả, rate limit, timeout, trạng thái UI, kiến trúc Backend – AI Service.
+- Đã thống nhất quản lý embedding theo từng ProductImage; mở rộng UC-A05 để xem trạng thái, lọc, xem lịch sử, retry và nhận thông báo.
+- Mô hình dữ liệu AI ở mức yêu cầu giữ 3 bảng: ProductImage, ProductImageEmbedding, EmbeddingHistory; không tạo EmbeddingTask, bảng phiên bản embedding hoặc bảng thống kê AI.
+- Đã thống nhất AuditLog là nhật ký quản trị chung toàn website, tách biệt EmbeddingHistory và áp dụng phạm vi MVP đã thu gọn.
+- Đã thống nhất mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý tại một thời điểm; giữ embedding cũ đến khi embedding mới thành công.
+- Tài liệu yêu cầu, yêu cầu chức năng, Use Case và tiêu chí kiểm tra sơ bộ đã được bổ sung nội dung Step 1.8. NFR AI đã ghi nhận các ràng buộc đã chốt; NFR tổng thể vẫn thuộc Step 1.9.
+- **Trạng thái:** Hoàn thành phân tích nghiệp vụ Step 1.8 và đồng bộ yêu cầu nền tảng. Chưa đánh dấu hoàn thành toàn bộ Giai đoạn 1; còn Step 1.9, 1.10, 1.11 và 1.12.
+- **Lưu ý:** Mã Use Case Audit Log còn tạm (UC-Axx), cần đánh số chính thức ở Step 1.10. Bộ Acceptance Criteria Step 1.8 hiện là tiêu chí kiểm tra sơ bộ, cần chuẩn hóa/xác nhận tại Step 1.11.
