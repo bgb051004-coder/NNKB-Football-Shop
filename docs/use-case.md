@@ -143,3 +143,55 @@ Danh sách Use Case là danh sách tổng quan, có thể được bổ sung ho�
 - UC-A05 – Quản lý hình ảnh sản phẩm.
 - UC-A06 – Quản lý phiên bản kích thước.
 - UC-A07 – Quản lý tồn kho.
+
+
+## 6. Use Case bổ sung – Step 1.8 và Audit Log
+
+### 6.1. UC-G04: AI Visual Product Search
+- **Actor chính:** Guest, Customer.
+- **Mục tiêu:** Tìm sản phẩm có hình ảnh tương đồng với ảnh người dùng cung cấp.
+- **Tiền điều kiện:** Không yêu cầu đăng nhập; hệ thống và AI Service có thể tiếp nhận yêu cầu.
+- **Kích hoạt:** Người dùng mở chức năng AI Visual Search.
+- **Luồng chính:**
+  1. Người dùng tải một ảnh JPG/JPEG hoặc PNG không quá 10 MB, hoặc chụp ảnh tĩnh nếu thiết bị hỗ trợ.
+  2. Hệ thống kiểm tra định dạng, dung lượng và khả năng đọc ảnh.
+  3. Người dùng xem trước, có thể thay ảnh, sau đó chủ động nhấn Tìm kiếm.
+  4. Frontend gửi ảnh tới Backend; Backend kiểm tra giới hạn 5 lượt/phút và chuyển ảnh hợp lệ tới AI Service.
+  5. AI Service tạo embedding truy vấn và tìm các embedding ảnh sản phẩm phù hợp trong pgvector.
+  6. Backend kiểm tra lại trạng thái kinh doanh/hiển thị của sản phẩm, loại sản phẩm không còn hợp lệ và trả tối đa 10 kết quả đạt ngưỡng theo thứ tự tương đồng giảm dần.
+  7. Frontend hiển thị Product Cards; người dùng có thể mở trang chi tiết sản phẩm.
+  8. Hệ thống giải phóng ảnh và embedding truy vấn tạm sau xử lý.
+- **Luồng thay thế/ngoại lệ:**
+  - Ảnh sai định dạng, vượt 10 MB hoặc không đọc được: từ chối và thông báo; không gọi AI.
+  - Vượt rate limit: thông báo giới hạn và không xử lý tìm kiếm.
+  - Không có kết quả đạt ngưỡng: hiển thị thông báo không tìm thấy; giữ ảnh trên giao diện.
+  - AI Service lỗi: hiển thị thông báo lỗi đã thống nhất; giữ ảnh trên giao diện để thử lại; không fallback từ khóa.
+  - Quá 30 giây: kết thúc request, giải phóng dữ liệu tạm và cho phép thử lại.
+  - Người dùng nhấn liên tục: chỉ request đầu được gửi trong khi đang xử lý.
+- **Hậu điều kiện:** Không lưu ảnh/embedding truy vấn hoặc lịch sử tìm kiếm của người dùng; dữ liệu tạm được giải phóng.
+
+### 6.2. UC-A05: Manage Product Images – mở rộng quản lý embedding
+Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
+- Xem trạng thái embedding riêng của từng ảnh.
+- Lọc ảnh theo trạng thái Chưa xử lý/Đang xử lý/Thành công/Thất bại.
+- Xem lịch sử xử lý embedding của ảnh.
+- Chủ động thử tạo embedding lại khi thất bại.
+- Nhận và mở In-app Notification khi tạo embedding thất bại.
+- Mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý tại một thời điểm; thao tác trùng bị Backend từ chối.
+- Khi thay ảnh, giữ embedding cũ đến khi embedding mới thành công; nếu thất bại, giữ embedding cũ.
+- Khi xóa ảnh, xóa embedding và lịch sử tương ứng; kết quả xử lý đến muộn không được ghi nhận.
+
+### 6.3. UC-Axx: Quản lý Audit Log
+- **Actor chính:** Admin.
+- **Mục tiêu:** Theo dõi các hoạt động quản trị quan trọng trên toàn website.
+- **Tiền điều kiện:** Admin đã đăng nhập bằng phiên hợp lệ.
+- **Luồng chính:**
+  1. Admin mở khu vực Audit Log.
+  2. Hệ thống hiển thị bản ghi mới nhất trước, phân trang mặc định 10 bản ghi.
+  3. Admin lọc theo hành động/kết quả hoặc tìm theo tên/mã sản phẩm.
+  4. Admin mở một bản ghi để xem chi tiết.
+  5. Admin có thể xuất Excel theo bộ lọc/từ khóa hiện tại; Backend tạo theo lô và gửi trực tiếp cho trình duyệt.
+- **Ngoại lệ:** Phiên Admin không hợp lệ thì từ chối truy cập; lỗi/ngắt kết nối khi xuất thì thông báo và cho phép thử lại.
+- **Quy tắc:** Admin không được sửa/xóa AuditLog; chỉ ghi thao tác quản trị quan trọng và không ghi dữ liệu nhạy cảm.
+- **Ghi chú mã Use Case:** Mã UC-Axx là mã tạm; sẽ đánh số chính thức và đặc tả chi tiết trong Step 1.10 để tránh xung đột với danh sách UC hiện có.
+
