@@ -314,3 +314,44 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AUD-AC-10 | Lỗi/ngắt kết nối khi xuất được thông báo; Admin có thể thử lại; không lưu file Excel tạm trên máy chủ. |
 | AUD-AC-11 | AuditLog được giữ không giới hạn trong MVP; không triển khai hash chain, backup riêng hoặc cảnh báo đăng nhập theo ngưỡng. |
 
+## 6. Tiêu chí kiểm tra NFR tổng thể – Step 1.9
+Các tiêu chí dưới đây dùng để kiểm tra việc đáp ứng NFR tổng thể. Kết quả kiểm thử định lượng cần ghi nhận môi trường và bộ dữ liệu sử dụng; các yêu cầu định tính được đánh giá bằng checklist hoặc kiểm tra tài liệu.
+
+### 6.1. Hiệu năng và tải đồng thời
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| NFR-AC-01 | Trong điều kiện kiểm thử bình thường đã ghi nhận, API thông thường có thời gian phản hồi không quá 2 giây. |
+| NFR-AC-02 | Trong điều kiện kiểm thử bình thường đã ghi nhận, thao tác Dashboard, thống kê và xử lý nghiệp vụ phức tạp thông thường có thời gian phản hồi không quá 3 giây. |
+| NFR-AC-03 | Bộ kiểm thử tải có thể mô phỏng 20 người dùng đồng thời và 10 yêu cầu thông thường đang được xử lý đồng thời. |
+| NFR-AC-04 | Khi kiểm thử ít nhất 3 yêu cầu tạo đơn đồng thời trên lượng tồn kho giới hạn, không phát sinh oversell hoặc tồn kho âm; transaction thất bại không để lại thay đổi một phần. |
+| NFR-AC-05 | AI Service không xử lý quá 2 tác vụ tìm kiếm ảnh đồng thời trong cấu hình kiểm thử MVP; các chức năng mua sắm thông thường vẫn sử dụng được. |
+| NFR-AC-06 | AI Visual Search tuân thủ timeout tối đa 30 giây và các giới hạn AI đã nêu tại nhóm NFR-AI. |
+
+### 6.2. Bảo mật, toàn vẹn và xử lý lỗi
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| NFR-AC-07 | Repository không chứa mật khẩu Database, Session Secret, API Key hoặc thông tin bí mật; cấu hình nhạy cảm được cung cấp qua môi trường/tệp cấu hình không đưa lên GitHub. |
+| NFR-AC-08 | API/tài nguyên được bảo vệ từ chối truy cập không có quyền hợp lệ kể cả khi gọi trực tiếp, không phụ thuộc trạng thái hiển thị trên Frontend. |
+| NFR-AC-09 | Kiểm tra các thao tác ghi dữ liệu liên quan: transaction thất bại phải rollback các thay đổi thuộc transaction đó; các ràng buộc Database ngăn dữ liệu vi phạm. |
+| NFR-AC-10 | Thông báo lỗi cho người dùng không hiển thị stack trace, đường dẫn máy chủ, thông tin kết nối hoặc bí mật. |
+| NFR-AC-11 | Khi AI Service không khả dụng, các chức năng mua sắm thông thường vẫn hoạt động và không nhận kết quả tìm kiếm một phần. |
+| NFR-AC-12 | Log kỹ thuật không chứa mật khẩu, token, Session ID, API Key hoặc dữ liệu cá nhân nhạy cảm; AuditLog được quản lý tách biệt. |
+
+### 6.3. Tương thích và khả năng sử dụng
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| NFR-AC-13 | Kiểm thử các chức năng chính trên phiên bản ổn định gần đây của Chrome, Edge và Firefox. |
+| NFR-AC-14 | Giao diện được kiểm tra trên màn hình máy tính, máy tính bảng và điện thoại thông minh; nội dung và thao tác chính không bị che khuất hoặc tràn gây cản trở. |
+| NFR-AC-15 | Khi camera không được hỗ trợ hoặc người dùng từ chối quyền camera, chức năng tải ảnh lên vẫn sử dụng được. |
+| NFR-AC-16 | Các thao tác quan trọng có xác nhận/thông báo phù hợp; trạng thái xử lý và kết quả thành công/thất bại được hiển thị rõ. |
+| NFR-AC-17 | Biểu mẫu có hướng dẫn và chỉ rõ trường dữ liệu không hợp lệ để người dùng sửa. |
+
+### 6.4. Bảo trì, sao lưu và triển khai
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| NFR-AC-18 | Cấu trúc mã nguồn thể hiện module và trách nhiệm rõ ràng; các thành phần Frontend, Backend, Database và AI Service có ranh giới giao tiếp được mô tả. |
+| NFR-AC-19 | Có thể thực hiện kiểm thử độc lập các chức năng quan trọng: xác thực, phân quyền, tồn kho, đặt hàng và AI Visual Search. |
+| NFR-AC-20 | Có hướng dẫn sao lưu và khôi phục PostgreSQL; bản sao lưu không được đưa công khai vào repository. |
+| NFR-AC-21 | Có hướng dẫn cài đặt, cấu hình và khởi chạy các thành phần; nếu sử dụng Docker/Docker Compose thì có hướng dẫn lệnh và cấu hình cần thiết. |
+| NFR-AC-22 | Khi thiếu cấu hình hoặc dịch vụ phụ thuộc, thông báo lỗi đủ rõ để xác định thành phần cần kiểm tra nhưng không làm lộ bí mật. |
+
