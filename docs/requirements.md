@@ -519,10 +519,11 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 
 ### 7.6. COD – COD-01..COD-06
 - Order tạo thành công có trạng thái thanh toán Unpaid; trạng thái thanh toán độc lập với trạng thái Order.
-- Admin chỉ ghi nhận COD khi Order Delivered; số tiền thực thu phải khớp tổng tiền Order. Nếu không khớp, không đánh dấu Paid và phải xử lý chênh lệch.
-- Mỗi Order có tối đa một bản ghi COD thành công; bản ghi thành công không được sửa/xóa trong MVP.
-- Delivered nhưng Unpaid vẫn hợp lệ; Admin có thể ghi nhận sau.
-- Bản ghi COD lưu Order, số tiền, phương thức, Admin và thời điểm. Request ghi nhận COD phải idempotent để tránh ghi trùng.
+- Admin chỉ được xác nhận đã thu tiền COD khi Order ở trạng thái Delivered và thanh toán Unpaid; Admin không phải nhập số tiền thực thu.
+- Khi Admin xác nhận, hệ thống sử dụng tổng tiền COD đã lưu trong snapshot Order để ghi nhận khoản thu; số tiền trong bản ghi được hệ thống lấy từ Order, không do Admin nhập.
+- Mỗi Order có tối đa một lần ghi nhận COD thành công; bản ghi thành công không được sửa/xóa trong MVP.
+- Delivered nhưng Unpaid vẫn hợp lệ; Admin có thể xác nhận đã thu tiền sau.
+- Bản ghi COD lưu Order, số tiền lấy từ tổng tiền Order, phương thức COD, Admin xác nhận và thời điểm. Request xác nhận COD phải idempotent để tránh ghi nhận trùng.
 
 ### 7.7. Coupon – COUPON-01..COUPON-20
 - Mỗi Order chỉ áp dụng tối đa một Coupon; Coupon chỉ giảm trên Subtotal sản phẩm, không giảm phí vận chuyển. Discount không vượt Subtotal; Coupon 100% có thể làm tiền hàng bằng 0 nhưng vẫn phải trả phí ship COD.
