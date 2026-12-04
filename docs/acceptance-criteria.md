@@ -227,8 +227,8 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | COD-AC-01 | Order mới bắt đầu Unpaid; trạng thái thanh toán độc lập với trạng thái Order. |
-| COD-AC-02 | Admin chỉ ghi nhận COD khi Order Delivered. |
-| COD-AC-03 | Số tiền thực thu không khớp tổng tiền Order thì không được đánh dấu Paid. |
+| COD-AC-02 | Chỉ hiển thị/cho phép thao tác **Xác nhận đã thu tiền** khi Order ở trạng thái Delivered và Unpaid. |
+| COD-AC-03 | Admin không phải nhập số tiền; khi xác nhận thành công, hệ thống tự ghi nhận số tiền bằng tổng tiền COD đã lưu trong snapshot Order và chuyển trạng thái thanh toán sang Paid. |
 | COD-AC-04 | Mỗi Order có tối đa một bản ghi COD thành công; bản ghi thành công không được sửa/xóa trong MVP. |
 | COD-AC-05 | Order Delivered nhưng Unpaid vẫn hợp lệ và có thể được ghi nhận COD sau. |
 | COD-AC-06 | Retry ghi nhận COD sau khi mất phản hồi không tạo bản ghi trùng. |
