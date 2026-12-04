@@ -547,3 +547,101 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - `PROJECT_PROGRESS.md`: trạng thái thực hiện và quyết định đã chốt.
 
 
+
+
+## 8. Step 1.8 – Yêu cầu nghiệp vụ AI Visual Search
+
+### 8.1. Phạm vi và Actor
+- AI Visual Search cho phép Guest và Customer tìm sản phẩm bằng một ảnh mà không cần đăng nhập/đăng ký.
+- Guest và Customer có cùng quyền và giới hạn sử dụng chức năng này.
+- Chức năng chỉ tìm sản phẩm có hình ảnh tương đồng; không xác minh hàng chính hãng, không chatbot và không tìm kiếm bằng giọng nói.
+- Người dùng có thể tải ảnh từ thiết bị hoặc chụp ảnh tĩnh bằng camera nếu thiết bị/trình duyệt hỗ trợ. Nếu không có camera hoặc người dùng từ chối quyền camera, vẫn có thể tải ảnh.
+- Không hỗ trợ video.
+
+### 8.2. Đầu vào ảnh
+- Chỉ chấp nhận JPG/JPEG và PNG; không hỗ trợ WebP, HEIC/HEIF trong MVP.
+- Dung lượng tối đa 10 MB cho mỗi ảnh, áp dụng cho cả upload và camera.
+- Ảnh vượt giới hạn hoặc không đọc được/không phải dữ liệu ảnh hợp lệ bị từ chối với thông báo phù hợp; MVP không tự động nén ảnh.
+- Mỗi lượt tìm kiếm chỉ sử dụng một ảnh.
+- Sau khi chọn/chụp, người dùng được xem trước và thay ảnh. Chỉ gửi yêu cầu AI khi người dùng chủ động nhấn “Tìm kiếm”.
+- Kiểm tra nội dung ảnh ở mức kỹ thuật; không bắt buộc ảnh phải chứa áo bóng đá. Ảnh không liên quan vẫn được xử lý và có thể không có kết quả phù hợp.
+
+### 8.3. Quy tắc tìm kiếm và kết quả
+- Chỉ sản phẩm đang kinh doanh và được phép hiển thị cho khách hàng được tham gia tìm kiếm. Sản phẩm ẩn, ngừng kinh doanh hoặc đã xóa không được trả về.
+- Sản phẩm hết hàng vẫn có thể xuất hiện nếu còn kinh doanh và được phép hiển thị.
+- Chỉ ảnh sản phẩm hợp lệ đã có embedding mới tham gia tìm kiếm.
+- Mỗi ảnh sản phẩm có một embedding riêng. Khi sản phẩm có nhiều ảnh, hệ thống so sánh với tất cả embedding; điểm đại diện của sản phẩm là độ tương đồng cao nhất trong các ảnh.
+- Chỉ trả tối đa 10 sản phẩm có điểm đại diện đạt ngưỡng tương đồng tối thiểu; sắp xếp giảm dần theo điểm. Ngưỡng số cụ thể được xác định và kiểm thử ở giai đoạn thiết kế/triển khai AI.
+- Không hiển thị điểm hoặc phần trăm tương đồng trên giao diện; không diễn giải điểm tương đồng thành xác suất.
+- Kết quả hiển thị bằng Product Cards như danh sách sản phẩm thông thường; nhấn thẻ mở trang chi tiết sản phẩm.
+- Mỗi lượt tìm kiếm mới thay thế kết quả cũ, không trộn kết quả của nhiều ảnh; không phân trang trong MVP.
+- Nếu không có kết quả đạt ngưỡng, hiển thị: “Không tìm thấy sản phẩm phù hợp với hình ảnh của bạn.” và giữ ảnh đầu vào trên giao diện để người dùng thử lại hoặc thay ảnh.
+- Backend kiểm tra lại trạng thái sản phẩm tại thời điểm trả kết quả; sản phẩm không còn đủ điều kiện hiển thị phải bị loại.
+
+### 8.4. Kiến trúc và xử lý ảnh tìm kiếm
+- Frontend chỉ gửi yêu cầu tới Backend Node.js/Express; Backend kiểm tra ảnh và giới hạn lượt rồi chuyển ảnh hợp lệ tới AI Service Python/FastAPI.
+- AI Service không cung cấp API tìm kiếm trực tiếp cho người dùng; Frontend không gọi AI Service trực tiếp.
+- AI Service trả kết quả cho Backend; Backend kiểm tra điều kiện sản phẩm và trả kết quả cho Frontend.
+- Ảnh tìm kiếm của Guest/Customer chỉ được lưu tạm trong bộ nhớ hoặc khu vực tạm để kiểm tra/xử lý; sau khi xử lý thành công hoặc thất bại phải giải phóng/xóa dữ liệu tạm.
+- Embedding của ảnh tìm kiếm chỉ tồn tại trong bộ nhớ trong quá trình xử lý; không lưu vào Database, ProductImageEmbedding hoặc kho ảnh sản phẩm.
+- Không lưu ảnh tìm kiếm, lịch sử tìm kiếm hoặc lịch sử tìm kiếm thất bại gắn với Guest/Customer. Không xây dựng bảng thống kê hay Dashboard sử dụng AI Visual Search.
+
+### 8.5. Giới hạn sử dụng, trạng thái và lỗi
+- Tối đa 5 lượt tìm kiếm/phút/người dùng; áp dụng như nhau cho Guest và Customer.
+- Chỉ tính lượt khi người dùng nhấn Tìm kiếm và Backend tiếp nhận yêu cầu; chọn ảnh, chụp ảnh hoặc xem trước không tính.
+- Guest được nhận diện bằng mã phiên/định danh tạm ổn định; Customer được nhận diện theo tài khoản.
+- Khi vượt giới hạn, hiển thị: “Bạn đã thực hiện quá nhiều lượt tìm kiếm. Vui lòng thử lại sau.”
+- Sau lần nhấn đầu, nút Tìm kiếm chuyển sang trạng thái đang xử lý và bị vô hiệu hóa; không gửi request trùng khi request trước chưa hoàn tất. Khi hoàn tất hoặc thất bại, nút được kích hoạt lại.
+- Thời gian xử lý tối đa ban đầu là 30 giây. Quá thời gian, request kết thúc, dữ liệu tạm được giải phóng và hiển thị: “Tìm kiếm mất quá nhiều thời gian. Vui lòng thử lại sau.”
+- Backend và AI Service cùng kiểm soát timeout để tránh tác vụ tiếp tục chạy không cần thiết. MVP không có nút hủy thủ công.
+- Khi AI Service lỗi, hiển thị: “Hiện tại không thể thực hiện tìm kiếm bằng hình ảnh. Vui lòng thử lại sau.”; giữ ảnh trên giao diện để thử lại; không trả kết quả không đầy đủ và không tự động fallback sang tìm kiếm từ khóa.
+- Ba trạng thái giao diện: Đang xử lý (loading và thông báo “AI đang phân tích hình ảnh, vui lòng chờ...”); Hoàn thành (Product Cards hoặc trạng thái không có kết quả); Thất bại (thông báo lỗi/timeout và cho phép thử lại). Không hiển thị phần trăm tiến độ.
+
+### 8.6. Quản lý embedding ảnh sản phẩm
+- Embedding được tạo cho ảnh sản phẩm do Admin quản lý, không phải ảnh tìm kiếm của Guest/Customer.
+- Ngay sau khi ảnh sản phẩm được lưu thành công, hệ thống gửi ảnh tới AI Service tạo embedding. Khi thành công, lưu vector vào PostgreSQL/pgvector; khi thất bại, ảnh vẫn được lưu và hiển thị bình thường.
+- Trạng thái embedding được lưu trực tiếp trên ProductImage, gồm: Chưa xử lý, Đang xử lý, Thành công, Thất bại.
+- Mỗi ảnh có tối đa một embedding đang được sử dụng. Ảnh chưa có embedding hợp lệ không tham gia tìm kiếm.
+- ProductImageEmbedding lưu vector embedding và phiên bản mô hình AI; không lưu kích thước vector hoặc thời điểm tạo riêng. Kích thước vector được xác định từ cấu hình mô hình/kiểu vector.
+- Không lưu phiên bản embedding cũ sau khi thay thế; không tạo bảng EmbeddingTask, bảng phiên bản embedding, bảng metadata ảnh, bảng trạng thái cấp Product, bảng đếm embedding hoặc bảng thống kê AI.
+- Mỗi sản phẩm chỉ được có một thao tác thay ảnh đang xử lý tại một thời điểm. Backend phải kiểm tra và từ chối thao tác thay ảnh trùng/đồng thời trên cùng sản phẩm, thông báo ảnh của sản phẩm đang được xử lý.
+- Khi thay ảnh, giữ embedding đang dùng cho đến khi embedding của ảnh mới được tạo và lưu thành công; sau đó chuyển sang embedding mới và loại bỏ embedding cũ. Nếu tạo embedding mới thất bại, giữ ảnh/embedding cũ đang hoạt động.
+- Khi xóa ảnh, xóa embedding và lịch sử xử lý tương ứng; kết quả AI đến muộn của ảnh đã xóa/thay thế không được lưu.
+- Khi sản phẩm ẩn hoặc ngừng kinh doanh, giữ ảnh và embedding nhưng không tham gia tìm kiếm; khi mở bán lại, embedding hợp lệ được dùng mà không cần tạo lại nếu ảnh không đổi. Thay đổi thông tin văn bản sản phẩm không yêu cầu tạo lại embedding.
+- Sản phẩm đã có đơn hàng liên quan không được xóa cứng; có thể ẩn/ngừng kinh doanh. Sản phẩm không có đơn hàng liên quan có thể xóa; dữ liệu ảnh, embedding và lịch sử được xử lý theo vòng đời ảnh.
+- Nếu xóa file ảnh cũ sau khi thay ảnh thất bại, ghi nhận lỗi trong log kỹ thuật; không tạo bảng quản lý dọn dẹp và không tự động retry. Admin có thể xóa lại thủ công. Lỗi xóa file cũ không làm mất khả năng sử dụng ảnh/embedding mới.
+
+### 8.7. Lịch sử embedding và thông báo Admin
+- EmbeddingHistory lưu lịch sử riêng theo ảnh: thời điểm bắt đầu, thời điểm kết thúc, kết quả Thành công/Thất bại, nguyên nhân lỗi nếu thất bại và nguồn kích hoạt (tự động khi lưu ảnh/Admin thử lại).
+- Mỗi lần Admin thử lại tạo bản ghi lịch sử mới; không ghi đè lịch sử trước. Admin được retry nhiều lần, chỉ chủ động; không tự động retry tạo embedding.
+- Nếu Backend/AI Service khởi động lại và ảnh còn trạng thái Đang xử lý nhưng tác vụ không còn hoạt động, chuyển trạng thái sang Thất bại để Admin chủ động retry. Không cần bảng EmbeddingTask.
+- Admin được xem trạng thái, lọc ảnh theo trạng thái, xem lịch sử và thử tạo embedding lại đối với ảnh thất bại. Chỉ Admin được truy cập các chức năng này.
+- Khi embedding thất bại, gửi In-app Notification tại biểu tượng chuông; nội dung xác định sản phẩm và ảnh; thông báo có trạng thái đã đọc/chưa đọc và dẫn tới khu vực quản lý ảnh liên quan. Không yêu cầu email/SMS.
+- Thông tin lỗi hiển thị cho Admin phải dễ hiểu; chi tiết kỹ thuật cần thiết lưu trong lịch sử/log phù hợp. Không hiển thị stack trace, đường dẫn máy chủ, thông tin kết nối hoặc dữ liệu nhạy cảm.
+- Khi ảnh bị xóa, xóa EmbeddingHistory tương ứng. AuditLog không bị xóa theo ảnh/sản phẩm.
+
+### 8.8. Audit Log quản trị
+- Sử dụng một AuditLog thống nhất cho các hoạt động quản trị quan trọng trên toàn website; không tạo Audit Log riêng cho AI.
+- Ghi nhận thao tác làm thay đổi dữ liệu hoặc ảnh hưởng bảo mật/vận hành; không ghi thao tác xem thông thường.
+- Nhóm sự kiện gồm đăng nhập Admin thành công/thất bại, quản lý phiên, thay đổi dữ liệu quan trọng (sản phẩm, danh mục, đội bóng, mùa giải, ảnh, đơn hàng, cấu hình), thao tác embedding/retry và các thao tác bị từ chối/thất bại.
+- Bản ghi gồm người thực hiện, hành động, đối tượng liên quan, thời điểm, kết quả và nguyên nhân thất bại nếu có; với đăng nhập và thao tác quản trị quan trọng ghi IP và User-Agent cơ bản nếu xác định được.
+- Không ghi mật khẩu, token, session ID, thông tin thanh toán nhạy cảm hoặc toàn bộ dữ liệu cá nhân nhạy cảm. Khi cập nhật dữ liệu chỉ ghi trường và giá trị cần thiết, tránh dữ liệu nhạy cảm.
+- AuditLog được giữ không giới hạn thời gian trong MVP; Admin không được sửa/xóa bản ghi. Xóa ảnh/sản phẩm không xóa AuditLog.
+- Chỉ Admin có phiên hợp lệ được xem, lọc, xem chi tiết và xuất AuditLog. Giao diện sắp xếp mới nhất trước; lọc theo hành động/kết quả, tìm theo tên/mã sản phẩm; phân trang mặc định 10, cho chọn 10 hoặc 15 bản ghi.
+- Xuất Excel .xlsx theo toàn bộ bộ lọc/từ khóa hiện tại, không giới hạn ở trang đang xem. Backend tạo và gửi trực tiếp file cho trình duyệt, không lưu file tạm trên máy chủ. Tên file: admin-audit-log_YYYYMMDD_HHmmss.xlsx; múi giờ UTC+7. Các cột: STT, Admin thực hiện, Hành động, Đối tượng liên quan, Thời điểm, Kết quả, Nguyên nhân thất bại.
+- Backend xử lý xuất theo lô; giao diện hiển thị trạng thái đang xử lý. Khi lỗi/ngắt kết nối, thông báo và cho phép thử lại.
+- MVP không triển khai hash chain, kiểm tra tính toàn vẹn định kỳ, sao lưu AuditLog riêng, cảnh báo đăng nhập theo ngưỡng hoặc module nhật ký vận hành riêng. Backend vẫn có log kỹ thuật cơ bản phục vụ debug.
+- Mỗi tài khoản Admin chỉ có một phiên đăng nhập hoạt động; đăng nhập mới vô hiệu hóa phiên cũ.
+
+### 8.9. Mô hình dữ liệu AI ở mức yêu cầu
+| Bảng | Trách nhiệm |
+|---|---|
+| ProductImage | Ảnh sản phẩm, thứ tự/ảnh đại diện và trạng thái embedding |
+| ProductImageEmbedding | Vector embedding đang được sử dụng và phiên bản mô hình |
+| EmbeddingHistory | Lịch sử xử lý embedding theo từng ảnh |
+
+- Product có nhiều ProductImage; mỗi ProductImage có tối đa một ProductImageEmbedding đang hoạt động và nhiều EmbeddingHistory.
+- Không tạo bảng EmbeddingTask hoặc bảng quản lý phiên bản embedding.
+- Không lưu điểm tương đồng, embedding ảnh tìm kiếm, lịch sử tìm kiếm, thống kê tìm kiếm hoặc số lượng embedding hợp lệ ở cấp Product.
+- AuditLog là bảng dùng chung toàn website, tách biệt EmbeddingHistory.
+- Chi tiết kiểu dữ liệu, chỉ mục pgvector, transaction, API và thiết kế schema thuộc giai đoạn thiết kế/triển khai; không chốt trong tài liệu yêu cầu nghiệp vụ.
