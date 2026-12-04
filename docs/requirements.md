@@ -645,3 +645,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Không lưu điểm tương đồng, embedding ảnh tìm kiếm, lịch sử tìm kiếm, thống kê tìm kiếm hoặc số lượng embedding hợp lệ ở cấp Product.
 - AuditLog là bảng dùng chung toàn website, tách biệt EmbeddingHistory.
 - Chi tiết kiểu dữ liệu, chỉ mục pgvector, transaction, API và thiết kế schema thuộc giai đoạn thiết kế/triển khai; không chốt trong tài liệu yêu cầu nghiệp vụ.
+
+## 9. Yêu cầu phi chức năng tổng thể – Step 1.9
+Các yêu cầu phi chức năng tổng thể được quản lý tập trung tại [docs/non-functional-requirements.md](non-functional-requirements.md), gồm 11 nhóm: Performance, Load & Concurrency, Security, Data Integrity, Reliability, Compatibility, Usability, Maintainability & Testability, Backup & Recovery, Logging & Monitoring, Deployment & Configuration. Các ràng buộc AI Visual Search và AuditLog đã thống nhất ở Step 1.8 tiếp tục có hiệu lực. Không lặp lại các quy tắc nghiệp vụ chi tiết tại tài liệu này.
+
