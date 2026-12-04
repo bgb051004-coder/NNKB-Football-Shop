@@ -81,7 +81,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 1.6 | Phân tích 11 chức năng quản lý sản phẩm | Hoàn thành |
 | 1.7 | Phân tích giỏ hàng, đơn hàng, thanh toán và tồn kho | Hoàn thành phân tích và đồng bộ tài liệu |
 | 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Hoàn thành phân tích và đồng bộ yêu cầu nền tảng |
-| 1.9 | Xác định yêu cầu phi chức năng | Chưa thực hiện |
+| 1.9 | Xác định yêu cầu phi chức năng | Hoàn thành phân tích và thống nhất NFR |
 | 1.10 | Xây dựng Use Case và đặc tả chi tiết | Chưa thực hiện |
 | 1.11 | Xây dựng tiêu chí nghiệm thu | Chưa thực hiện |
 | 1.12 | Tổng hợp, rà soát và hoàn thiện Giai đoạn 1 | Chưa thực hiện |
@@ -263,12 +263,13 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Cập nhật dự thảo các tài liệu liên quan đến Step 1.6.
 - [x] Hoàn thành Step 1.7 – Phân tích Cart, Checkout, Order, Inventory, COD và Coupon; đồng bộ tài liệu liên quan.
 - [x] Hoàn thành phân tích nghiệp vụ Step 1.8 và đồng bộ yêu cầu nền tảng vào sáu tài liệu (đặc tả chi tiết tiếp tục ở Step 1.9–1.11).
+- [x] Hoàn thành Step 1.9 – Xác định và thống nhất yêu cầu phi chức năng tổng thể.
 - [ ] Hoàn thành các bước còn lại của Giai đoạn 1.
 
 ## 11. Các vấn đề còn chờ xác nhận
 - Step 1.7 đã hoàn thành phân tích nghiệp vụ và đồng bộ tài liệu; tiếp tục rà soát chéo trong Step 1.12.
 - Step 1.8 – Phân tích AI Visual Product Search: đã thống nhất và đồng bộ yêu cầu nền tảng; Use Case chi tiết, NFR tổng thể và Acceptance Criteria chính thức tiếp tục ở Step 1.9–1.11.
-- Các nhóm yêu cầu phi chức năng tổng thể sẽ được phân tích tại Step 1.9.
+- Step 1.9 – NFR tổng thể: đã thống nhất 11 nhóm NFR với 42 yêu cầu mới; giữ nguyên các ràng buộc bảo mật Customer, AI và AuditLog đã chốt ở Step 1.8.
 - Use Case và đặc tả chi tiết toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.10.
 - Bộ Acceptance Criteria toàn hệ thống sẽ được rà soát, hoàn thiện tại Step 1.11.
 - Giai đoạn 1 sẽ được tổng hợp và kiểm tra tính nhất quán tại Step 1.12.
@@ -283,3 +284,13 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - Tài liệu yêu cầu, yêu cầu chức năng, Use Case và tiêu chí kiểm tra sơ bộ đã được bổ sung nội dung Step 1.8. NFR AI đã ghi nhận các ràng buộc đã chốt; NFR tổng thể vẫn thuộc Step 1.9.
 - **Trạng thái:** Hoàn thành phân tích nghiệp vụ Step 1.8 và đồng bộ yêu cầu nền tảng. Chưa đánh dấu hoàn thành toàn bộ Giai đoạn 1; còn Step 1.9, 1.10, 1.11 và 1.12.
 - **Lưu ý:** UC-A17 đã được xác định là mã Use Case chính thức. Nội dung Use Case sẽ tiếp tục được đặc tả chi tiết tại Step 1.10; bộ Acceptance Criteria Step 1.8 hiện là tiêu chí kiểm tra sơ bộ và sẽ được chuẩn hóa/xác nhận tại Step 1.11.
+
+
+## 13. Cập nhật Step 1.9 – Yêu cầu phi chức năng (04/12/2026)
+- Đã thống nhất 11 nhóm NFR tổng thể: Performance, Load & Concurrency, Security, Data Integrity, Reliability, Compatibility, Usability, Maintainability & Testability, Backup & Recovery, Logging & Monitoring, Deployment & Configuration.
+- Có 42 yêu cầu NFR tổng thể mới; tiếp tục giữ các yêu cầu NFR Customer Account, AI Visual Search và AuditLog đã thống nhất trước đó.
+- Mục tiêu tải kiểm thử MVP: 20 người dùng đồng thời, 10 yêu cầu thông thường đồng thời, 3 yêu cầu tạo đơn đồng thời và tối đa 2 tác vụ AI Visual Search đồng thời.
+- Đã thống nhất cho phép Docker/Docker Compose ở mức cơ bản; không bắt buộc container hóa toàn bộ hệ thống.
+- Đã thống nhất nguyên tắc đo lường: chỉ tiêu định lượng được kiểm thử bằng số liệu; yêu cầu định tính được đánh giá bằng checklist hoặc kiểm tra tài liệu.
+- Đã thống nhất không bổ sung Operational Log riêng, giám sát thời gian thực phức tạp, Kubernetes, CI/CD nâng cao hoặc cơ chế vận hành vượt phạm vi MVP.
+- **Trạng thái:** Hoàn thành phân tích Step 1.9. Step 1.10 – Use Case, Step 1.11 – Acceptance Criteria và Step 1.12 – Tổng hợp/rà soát vẫn chưa thực hiện.
