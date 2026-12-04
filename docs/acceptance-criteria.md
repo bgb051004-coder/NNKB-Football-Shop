@@ -250,3 +250,66 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 
 ## 0. Tiêu chí nghiệm thu các module còn lại
 Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 đến ADM-AC-35; tiêu chí Step 1.7 được bổ sung tại mục 4. Tiêu chí AI Visual Search và NFR tổng thể sẽ được bổ sung sau Step 1.8 và Step 1.9; nội dung chưa có không được xem là đã nghiệm thu.
+
+## 5. Tiêu chí kiểm tra sơ bộ – Step 1.8: AI Visual Search
+
+> Đây là bộ tiêu chí kiểm tra được đồng bộ từ quyết định Step 1.8. Việc rà soát, chuẩn hóa mã và xác nhận bộ Acceptance Criteria chính thức toàn hệ thống vẫn thực hiện tại Step 1.11.
+
+### 5.1. Đầu vào ảnh và tìm kiếm
+| Mã | Tiêu chí |
+|---|---|
+| AI-AC-01 | Guest và Customer sử dụng AI Visual Search mà không cần đăng nhập. |
+| AI-AC-02 | Hệ thống chấp nhận JPG/JPEG và PNG, tối đa 10 MB; từ chối định dạng khác hoặc ảnh vượt giới hạn. |
+| AI-AC-03 | Người dùng có thể tải ảnh hoặc chụp ảnh tĩnh nếu thiết bị/trình duyệt hỗ trợ; nếu camera không khả dụng vẫn tải ảnh được. |
+| AI-AC-04 | Sau khi chọn/chụp ảnh, người dùng xem trước/thay ảnh; hệ thống chỉ tìm kiếm khi nhấn Tìm kiếm. |
+| AI-AC-05 | Mỗi lượt chỉ sử dụng một ảnh; ảnh không đọc được hoặc dữ liệu ảnh không hợp lệ bị từ chối. |
+| AI-AC-06 | Hệ thống chỉ trả tối đa 10 sản phẩm đang kinh doanh, được phép hiển thị và đạt ngưỡng tương đồng; hết hàng vẫn có thể xuất hiện nếu còn kinh doanh. |
+| AI-AC-07 | Sản phẩm ẩn, ngừng kinh doanh hoặc đã xóa không xuất hiện; Backend kiểm tra lại trạng thái trước khi trả kết quả. |
+| AI-AC-08 | Kết quả được sắp xếp giảm dần theo điểm tương đồng; không hiển thị điểm/phần trăm tương đồng. |
+| AI-AC-09 | Kết quả hiển thị Product Cards; nhấn thẻ mở trang chi tiết sản phẩm. |
+| AI-AC-10 | Tìm kiếm ảnh mới thay thế kết quả cũ; không trộn kết quả và không phân trang. |
+| AI-AC-11 | Không có kết quả đạt ngưỡng thì hiển thị thông báo đã thống nhất và giữ ảnh để thử lại/thay ảnh. |
+
+### 5.2. Giới hạn, trạng thái và lỗi
+| Mã | Tiêu chí |
+|---|---|
+| AI-AC-12 | Hệ thống giới hạn 5 lượt/phút cho mỗi Guest session ổn định hoặc Customer account; chỉ tính khi Backend tiếp nhận request. |
+| AI-AC-13 | Chọn/chụp/xem trước ảnh không tính lượt tìm kiếm. |
+| AI-AC-14 | Nút Tìm kiếm bị vô hiệu hóa trong lúc request đang xử lý; không gửi request trùng. |
+| AI-AC-15 | Request quá 30 giây kết thúc, giải phóng dữ liệu tạm, hiển thị thông báo timeout và cho phép thử lại. |
+| AI-AC-16 | AI Service lỗi hiển thị thông báo đã thống nhất; giữ ảnh trên giao diện, không trả kết quả một phần và không fallback tìm kiếm từ khóa. |
+| AI-AC-17 | Giao diện có trạng thái loading, hoàn thành và thất bại; không hiển thị phần trăm tiến độ. |
+| AI-AC-18 | Sau thành công hoặc thất bại, ảnh và embedding truy vấn tạm được giải phóng phía máy chủ; không lưu lịch sử tìm kiếm. |
+
+### 5.3. Embedding và quản lý ảnh
+| Mã | Tiêu chí |
+|---|---|
+| AI-AC-19 | Khi ảnh sản phẩm lưu thành công, hệ thống khởi tạo tạo embedding; lỗi AI không làm thao tác lưu ảnh thất bại. |
+| AI-AC-20 | Mỗi ProductImage có một trạng thái trong bốn trạng thái: Chưa xử lý, Đang xử lý, Thành công, Thất bại. |
+| AI-AC-21 | Ảnh chưa có embedding hợp lệ không tham gia tìm kiếm; sản phẩm có ít nhất một ảnh có embedding hợp lệ vẫn có thể tham gia nếu đủ điều kiện hiển thị. |
+| AI-AC-22 | Admin xem trạng thái từng ảnh, lọc theo trạng thái và xem lịch sử xử lý. |
+| AI-AC-23 | Admin retry ảnh thất bại; mỗi lần retry tạo lịch sử mới và không tự động retry. |
+| AI-AC-24 | Cùng một ảnh không có hai tác vụ tạo embedding đang hoạt động; request retry trùng bị từ chối. |
+| AI-AC-25 | Mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý; thao tác thay ảnh thứ hai bị từ chối cho đến khi thao tác trước kết thúc. |
+| AI-AC-26 | Khi thay ảnh, embedding cũ tiếp tục được dùng đến khi embedding mới thành công; nếu thất bại, embedding cũ vẫn hoạt động. |
+| AI-AC-27 | Kết quả tạo embedding đến muộn của ảnh đã xóa/thay thế không được lưu hoặc ghi đè embedding đang dùng. |
+| AI-AC-28 | Xóa ảnh sẽ xóa embedding và EmbeddingHistory tương ứng; AuditLog vẫn được bảo toàn. |
+| AI-AC-29 | Backend/AI Service restart khiến tác vụ không còn hoạt động: ảnh đang Đang xử lý được chuyển Thất bại để Admin chủ động retry. |
+| AI-AC-30 | Khi embedding thất bại, Admin nhận In-app Notification xác định sản phẩm/ảnh và có thể mở khu vực quản lý ảnh liên quan. |
+| AI-AC-31 | Guest/Customer không truy cập được trạng thái, lịch sử, nguyên nhân lỗi kỹ thuật hoặc chức năng retry embedding. |
+
+### 5.4. Audit Log
+| Mã | Tiêu chí |
+|---|---|
+| AUD-AC-01 | Hệ thống ghi nhận các thao tác quản trị quan trọng và thao tác bị từ chối/thất bại; không ghi thao tác xem thông thường. |
+| AUD-AC-02 | Bản ghi thể hiện người thực hiện, hành động, đối tượng, thời điểm, kết quả và nguyên nhân thất bại nếu có. |
+| AUD-AC-03 | Sự kiện đăng nhập và thao tác quản trị quan trọng ghi IP/User-Agent cơ bản nếu xác định được; không ghi mật khẩu/token/session ID. |
+| AUD-AC-04 | Admin xem danh sách mới nhất trước, lọc theo hành động/kết quả, tìm theo tên/mã sản phẩm và xem chi tiết. |
+| AUD-AC-05 | Danh sách mặc định 10 bản ghi/trang; Admin chọn 10 hoặc 15; thay bộ lọc/từ khóa quay về trang đầu. |
+| AUD-AC-06 | Chỉ Admin có phiên hợp lệ được xem/lọc/chi tiết/xuất; Admin không sửa/xóa bản ghi AuditLog. |
+| AUD-AC-07 | Xóa ảnh/sản phẩm không xóa AuditLog liên quan. |
+| AUD-AC-08 | Xuất Excel .xlsx theo toàn bộ bộ lọc/từ khóa hiện tại, không chỉ trang đang xem; Backend xử lý theo lô và gửi trực tiếp cho trình duyệt. |
+| AUD-AC-09 | File xuất có tên admin-audit-log_YYYYMMDD_HHmmss.xlsx, múi giờ UTC+7 và các cột đã thống nhất. |
+| AUD-AC-10 | Lỗi/ngắt kết nối khi xuất được thông báo; Admin có thể thử lại; không lưu file Excel tạm trên máy chủ. |
+| AUD-AC-11 | AuditLog được giữ không giới hạn trong MVP; không triển khai hash chain, backup riêng hoặc cảnh báo đăng nhập theo ngưỡng. |
+
