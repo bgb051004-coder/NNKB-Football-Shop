@@ -17,6 +17,7 @@
 | ADM-AC-13 | Dashboard hiển thị đủ 6 nhóm thống kê đã thống nhất và sử dụng dữ liệu thực tế. |
 | ADM-AC-14 | Admin có thể cập nhật phí vận chuyển; đơn hàng cũ vẫn giữ nguyên phí đã lưu tại thời điểm đặt hàng. |
 | ADM-AC-15 | MVP không có chức năng khóa hoặc mở khóa tài khoản khách hàng. |
+| ADM-AC-36 | Khi Admin đăng nhập mới bằng cùng tài khoản, phiên đăng nhập trước đó bị vô hiệu hóa và không thể tiếp tục truy cập chức năng dành riêng cho Admin. |
 ### 1.1. Quản lý sản phẩm – 11 chức năng
 
 | Mã | Tiêu chí nghiệm thu |
@@ -45,7 +46,7 @@
 Ghi chú:
 - Các tiêu chí ADM-AC-01 đến ADM-AC-35 là căn cứ kiểm thử nghiệm thu các chức năng thuộc phân hệ Admin đã được phân tích.
 - Các tiêu chí ADM-AC-16 đến ADM-AC-35 mô tả chi tiết 11 chức năng quản lý sản phẩm tại Step 1.6.
-- Tiêu chí cho Cart, Checkout, Order/COD, Inventory và Coupon đã được bổ sung tại mục 4 theo Step 1.7. Tiêu chí AI Visual Search và NFR tổng thể sẽ được bổ sung sau Step 1.8 và Step 1.9.
+- Tiêu chí cho Cart, Checkout, Order/COD, Inventory và Coupon đã được bổ sung tại mục 4 theo Step 1.7. Tiêu chí kiểm tra sơ bộ cho AI Visual Search và Audit Log đã được bổ sung tại mục 5 theo Step 1.8; NFR tổng thể tiếp tục được rà soát tại Step 1.9.
 
 ## 2. Tiêu chí nghiệm thu – CUS-01 Quản lý tài khoản Customer
 
@@ -249,7 +250,7 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | COUPON-AC-12 | Khôi phục lượt Coupon giữ nguyên ngày hết hạn ban đầu; Coupon hết hạn không thể sử dụng lại. |
 
 ## 0. Tiêu chí nghiệm thu các module còn lại
-Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 đến ADM-AC-35; tiêu chí Step 1.7 được bổ sung tại mục 4. Tiêu chí AI Visual Search và NFR tổng thể sẽ được bổ sung sau Step 1.8 và Step 1.9; nội dung chưa có không được xem là đã nghiệm thu.
+Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 đến ADM-AC-35; tiêu chí Step 1.7 được bổ sung tại mục 4. Tiêu chí kiểm tra sơ bộ cho AI Visual Search và Audit Log đã có tại mục 5; việc chuẩn hóa và xác nhận Acceptance Criteria chính thức toàn hệ thống vẫn thuộc Step 1.11. NFR tổng thể được rà soát tại Step 1.9.
 
 ## 5. Tiêu chí kiểm tra sơ bộ – Step 1.8: AI Visual Search
 
@@ -284,7 +285,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 ### 5.3. Embedding và quản lý ảnh
 | Mã | Tiêu chí |
 |---|---|
-| AI-AC-19 | Khi ảnh sản phẩm lưu thành công, hệ thống khởi tạo tạo embedding; lỗi AI không làm thao tác lưu ảnh thất bại. |
+| AI-AC-19 | Khi ảnh sản phẩm lưu thành công, hệ thống khởi tạo quy trình tạo embedding; lỗi AI không làm thao tác lưu ảnh thất bại. |
 | AI-AC-20 | Mỗi ProductImage có một trạng thái trong bốn trạng thái: Chưa xử lý, Đang xử lý, Thành công, Thất bại. |
 | AI-AC-21 | Ảnh chưa có embedding hợp lệ không tham gia tìm kiếm; sản phẩm có ít nhất một ảnh có embedding hợp lệ vẫn có thể tham gia nếu đủ điều kiện hiển thị. |
 | AI-AC-22 | Admin xem trạng thái từng ảnh, lọc theo trạng thái và xem lịch sử xử lý. |
