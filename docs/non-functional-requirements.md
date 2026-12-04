@@ -1,6 +1,6 @@
 # Non-Functional Requirements – NNKB Football Shop
 
-Tài liệu này tổng hợp các yêu cầu phi chức năng đã thống nhất đến hết Step 1.9. Các quy tắc nghiệp vụ chi tiết vẫn được đặc tả tại `requirements.md`, `functional-requirements.md` và `acceptance-criteria.md`; tài liệu này không thay thế các đặc tả đó.
+Tài liệu này tổng hợp các yêu cầu phi chức năng đã thống nhất đến hết Step 1.9. Các quy tắc nghiệp vụ chi tiết vẫn được đặc tả tại `requirements.md`, `functional-requirements.md` và `acceptance-criteria.md`; tài liệu này không thay thế các đặc tả đó. Đối với COD, điều kiện và thao tác xác nhận thu tiền được quy định tại FR-COD và UC-A11; NFR chỉ áp dụng các ràng buộc chung về bảo mật, toàn vẹn dữ liệu, độ tin cậy và ghi log.
 
 ## 1. Performance – Hiệu năng
 
