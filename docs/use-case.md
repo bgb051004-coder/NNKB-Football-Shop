@@ -151,7 +151,7 @@ Danh sách Use Case là danh sách tổng quan, có thể được bổ sung ho�
 ### 6.1. UC-G04: AI Visual Product Search
 - **Actor chính:** Guest, Customer.
 - **Mục tiêu:** Tìm sản phẩm có hình ảnh tương đồng với ảnh người dùng cung cấp.
-- **Tiền điều kiện:** Không yêu cầu đăng nhập; hệ thống và AI Service có thể tiếp nhận yêu cầu.
+- **Tiền điều kiện:** Không yêu cầu đăng nhập; website có thể tiếp nhận thao tác tìm kiếm. Tình trạng sẵn sàng của AI Service được kiểm tra trong quá trình xử lý và nếu dịch vụ lỗi/timeout thì áp dụng luồng ngoại lệ.
 - **Kích hoạt:** Người dùng mở chức năng AI Visual Search.
 - **Luồng chính:**
   1. Người dùng tải một ảnh JPG/JPEG hoặc PNG không quá 10 MB, hoặc chụp ảnh tĩnh nếu thiết bị hỗ trợ.
@@ -194,5 +194,4 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
   5. Admin có thể xuất Excel theo bộ lọc/từ khóa hiện tại; Backend tạo theo lô và gửi trực tiếp cho trình duyệt.
 - **Ngoại lệ:** Phiên Admin không hợp lệ thì từ chối truy cập; lỗi/ngắt kết nối khi xuất thì thông báo và cho phép thử lại.
 - **Quy tắc:** Admin không được sửa/xóa AuditLog; chỉ ghi thao tác quản trị quan trọng và không ghi dữ liệu nhạy cảm.
-- **Ghi chú mã Use Case:** Mã UC-Axx là mã tạm; sẽ đánh số chính thức và đặc tả chi tiết trong Step 1.10 để tránh xung đột với danh sách UC hiện có.
 
