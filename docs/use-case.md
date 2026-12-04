@@ -12,59 +12,67 @@ Hệ thống chỉ lưu hai Role trong database: `Admin` và `Customer`.
 
 ## 2. Danh sách Use Cases
 
-### 2.1. Guest
+Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản lý; **Actor** trong từng dòng mới là căn cứ xác định tác nhân được phép thực hiện Use Case.
 
-| Mã | Use Case | Mô tả |
+
+### 2.1. Nhóm UC-G
+
+| Mã | Use Case | Actor | Mô tả |
 |---|---|---|
-| UC-G01 | Browse Products | Xem danh sách sản phẩm. |
-| UC-G02 | View Product Detail | Xem chi tiết sản phẩm. |
-| UC-G03 | Search and Filter Products | Tìm kiếm và lọc sản phẩm. |
-| UC-G04 | AI Visual Product Search | Tìm sản phẩm tương tự bằng hình ảnh. |
-| UC-G05 | Manage Guest Cart | Thêm, xem, sửa, xóa sản phẩm trong giỏ tạm. |
-| UC-G06 | Register | Đăng ký tài khoản Customer. |
-| UC-G07 | Login | Đăng nhập. |
+| UC-G01 | Browse Products | Guest, Customer | Xem danh sách sản phẩm. |
+| UC-G02 | View Product Detail | Guest, Customer | Xem chi tiết sản phẩm. |
+| UC-G03 | Search and Filter Products | Guest, Customer | Tìm kiếm và lọc sản phẩm. |
+| UC-G04 | AI Visual Product Search | Guest, Customer | Tìm sản phẩm tương tự bằng hình ảnh. |
+| UC-G05 | Manage Guest Cart | Guest | Thêm, xem, sửa, xóa sản phẩm trong giỏ tạm. |
+| UC-G06 | Register | Guest | Đăng ký tài khoản Customer. |
+| UC-G07 | Login | Guest, Admin | Đăng nhập. |
 
-### 2.2. Customer
+### 2.2. Nhóm UC-C
 
-| Mã | Use Case | Mô tả |
+| Mã | Use Case | Actor | Mô tả |
 |---|---|---|
-| UC-C01 | Manage Profile | Quản lý thông tin cá nhân; chi tiết thuộc CUS-02. |
-| UC-C02 | Manage Addresses | Quản lý địa chỉ giao hàng; thuộc CUS-02. |
-| UC-C03 | Manage Cart | Quản lý giỏ hàng đã đăng nhập. |
-| UC-C04 | Sync Guest Cart | Đồng bộ giỏ Guest sau khi đăng nhập/đăng ký. |
-| UC-C05 | Apply Coupon | Áp dụng mã giảm giá hợp lệ. |
-| UC-C06 | Place Order | Tạo đơn hàng. |
-| UC-C07 | View COD Payment Information | Vì COD là phương thức thanh toán duy nhất trong MVP, hệ thống thông báo phương thức COD và ghi nhận trạng thái thanh toán ban đầu là Chưa thanh toán; Customer không phải lựa chọn giữa nhiều phương thức thanh toán. |
-| UC-C08 | View My Orders | Xem danh sách đơn hàng của mình. |
-| UC-C09 | View Order Detail | Xem chi tiết đơn hàng của mình. |
-| UC-C10 | Track Order Status | Theo dõi trạng thái đơn hàng trong hệ thống. |
-| UC-C11 | Cancel Order | Customer yêu cầu hủy đơn hàng khi đơn hàng đang ở trạng thái cho phép hủy theo quy tắc nghiệp vụ.|
-| UC-C12 | Logout | Đăng xuất. |
-| UC-C13 | Change Password | Đổi mật khẩu sau khi xác minh mật khẩu hiện tại. |
+| UC-C01 | Manage Profile | Customer | Quản lý thông tin cá nhân; chi tiết thuộc CUS-02. |
+| UC-C02 | Manage Addresses | Customer | Quản lý địa chỉ giao hàng; thuộc CUS-02. |
+| UC-C03 | Manage Cart | Customer | Quản lý giỏ hàng đã đăng nhập. |
+| UC-C04 | Sync Guest Cart | Customer | Đồng bộ giỏ Guest sau khi đăng nhập/đăng ký. |
+| UC-C05 | Apply Coupon | Customer | Áp dụng mã giảm giá hợp lệ. |
+| UC-C06 | Place Order | Customer | Tạo đơn hàng. |
+| UC-C07 | View COD Payment Information | Customer | Vì COD là phương thức thanh toán duy nhất trong MVP, hệ thống thông báo phương thức COD và ghi nhận trạng thái thanh toán ban đầu là Chưa thanh toán; Customer không phải lựa chọn giữa nhiều phương thức thanh toán. |
+| UC-C08 | View My Orders | Customer | Xem danh sách đơn hàng của mình. |
+| UC-C09 | View Order Detail | Customer | Xem chi tiết đơn hàng của mình. |
+| UC-C10 | Track Order Status | Customer | Theo dõi trạng thái đơn hàng trong hệ thống. |
+| UC-C11 | Cancel Order | Customer | Customer yêu cầu hủy đơn hàng khi đơn hàng đang ở trạng thái cho phép hủy theo quy tắc nghiệp vụ.|
+| UC-C12 | Logout | Customer, Admin | Đăng xuất. |
+| UC-C13 | Change Password | Customer | Đổi mật khẩu sau khi xác minh mật khẩu hiện tại. |
 
-### 2.3. Admin
+### 2.3. Nhóm UC-A
 
-| Mã | Use Case | Mô tả |
+| Mã | Use Case | Actor | Mô tả |
 |---|---|---|
-| UC-A01 | Manage Products | Quản lý sản phẩm. |
-| UC-A02 | Manage Categories | Quản lý danh mục. |
-| UC-A03 | Manage Teams | Quản lý đội bóng. |
-| UC-A04 | Manage Seasons | Quản lý mùa giải. |
-| UC-A05 | Manage Product Images | Quản lý hình ảnh sản phẩm. |
-| UC-A06 | Manage Product Variants | Quản lý biến thể và size. |
-| UC-A07 | Manage Inventory | Quản lý tồn kho. |
-| UC-A08 | View Stock Movements | Xem lịch sử biến động kho. |
-| UC-A09 | Manage Orders | Xem danh sách đơn hàng, tìm kiếm, lọc và xem thông tin tổng quan đơn hàng. |
-| UC-A10 | Update Order Status | Cập nhật trạng thái đơn hàng theo luồng hợp lệ. |
-| UC-A11 | Record COD Collection | Admin xác nhận đã thu tiền COD, không cần nhập số tiền; hệ thống ghi nhận theo tổng tiền của Order. |
-| UC-A12 | Manage Coupons | Quản lý mã giảm giá. |
-| UC-A13 | Manage Customers | Xem/tìm kiếm khách hàng và lịch sử mua hàng; không khóa/mở khóa tài khoản trong MVP. |
-| UC-A14 | View Dashboard | Xem dashboard. |
-| UC-A15 | Configure Shipping Fee | Cấu hình phí vận chuyển. |
-| UC-A16 | Manage Admin Account | Quản lý tài khoản Admin của mình. |
-| UC-A17 | Manage Audit Log | Xem, lọc, xem chi tiết và xuất nhật ký hoạt động quản trị. |
+| UC-A01 | Manage Products | Admin | Quản lý sản phẩm. |
+| UC-A02 | Manage Categories | Admin | Quản lý danh mục. |
+| UC-A03 | Manage Teams | Admin | Quản lý đội bóng. |
+| UC-A04 | Manage Seasons | Admin | Quản lý mùa giải. |
+| UC-A05 | Manage Product Images | Admin | Quản lý hình ảnh sản phẩm. |
+| UC-A06 | Manage Product Variants | Admin | Quản lý biến thể và size. |
+| UC-A07 | Manage Inventory | Admin | Quản lý tồn kho. |
+| UC-A08 | View Stock Movements | Admin | Xem lịch sử biến động kho. |
+| UC-A09 | Manage Orders | Admin | Xem danh sách đơn hàng, tìm kiếm, lọc và xem thông tin tổng quan đơn hàng. |
+| UC-A10 | Update Order Status | Admin | Cập nhật trạng thái đơn hàng theo luồng hợp lệ. |
+| UC-A11 | Record COD Collection | Admin | Admin xác nhận đã thu tiền COD, không cần nhập số tiền; hệ thống ghi nhận theo tổng tiền của Order. |
+| UC-A12 | Manage Coupons | Admin | Quản lý mã giảm giá. |
+| UC-A13 | Manage Customers | Admin | Xem/tìm kiếm khách hàng và lịch sử mua hàng; không khóa/mở khóa tài khoản trong MVP. |
+| UC-A14 | View Dashboard | Admin | Xem dashboard. |
+| UC-A15 | Configure Shipping Fee | Admin | Cấu hình phí vận chuyển. |
+| UC-A16 | Manage Admin Account | Admin | Quản lý tài khoản Admin của mình. |
+| UC-A17 | Manage Audit Log | Admin | Xem, lọc, xem chi tiết và xuất nhật ký hoạt động quản trị. |
 
 ## 3. Quan hệ và giới hạn Actor
+- Guest có thể thực hiện UC-G01 đến UC-G07 theo điều kiện của từng chức năng; riêng UC-G01 đến UC-G04 cũng do Customer thực hiện được.
+- Customer có thể thực hiện UC-G01 đến UC-G04 như Guest và các UC-C01 đến UC-C13 theo điều kiện tương ứng.
+- Guest và Admin đều có thể thực hiện UC-G07 Login; đây là Use Case đăng nhập dùng chung, không tạo Use Case đăng nhập riêng cho Admin.
+- Customer và Admin đều có thể thực hiện UC-C12 Logout; đây là Use Case đăng xuất dùng chung, không tạo Use Case đăng xuất riêng cho Admin.
+- Admin thực hiện UC-A01 đến UC-A17; UC-A16 chỉ cho phép Admin quản lý tài khoản của chính mình.
 - Guest có thể thực hiện UC-G01 đến UC-G07 theo điều kiện của từng chức năng.
 - Guest phải đăng nhập trước khi hoàn tất UC-C06 Place Order.
 - Khi Guest đăng nhập hoặc đăng ký, hệ thống thực hiện đồng bộ giỏ theo UC-C04.
