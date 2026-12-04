@@ -84,11 +84,12 @@ Guest là Actor/trạng thái truy cập chưa xác thực, không phải Role �
 - Tìm kiếm và lọc sản phẩm.
 - Sử dụng AI Visual Product Search.
 - Thêm, xem, cập nhật và xóa sản phẩm trong giỏ tạm trên trình duyệt.
-- Đăng ký và đăng nhập.
+- Đăng ký tài khoản Customer và đăng nhập.
 - Không được hoàn tất đặt hàng nếu chưa đăng nhập.
 - Không được truy cập trang quản trị hoặc dữ liệu cá nhân của Customer khác.
 
 **Customer**
+- Đăng nhập và đăng xuất tài khoản của mình.
 - Sử dụng các chức năng công khai của Guest.
 - Quản lý tài khoản, hồ sơ và địa chỉ giao hàng của mình.
 - Quản lý giỏ hàng đã đăng nhập.
@@ -99,6 +100,7 @@ Guest là Actor/trạng thái truy cập chưa xác thực, không phải Role �
 - Không được quản lý sản phẩm, tồn kho, khách hàng khác hoặc truy cập dashboard quản trị.
 
 **Admin**
+- Đăng nhập và đăng xuất tài khoản Admin của mình.
 - Quản lý sản phẩm và các chức năng Product Management.
 - Quản lý Category, Team và Season.
 - Quản lý hình ảnh và biến thể sản phẩm.
