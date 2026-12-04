@@ -73,7 +73,6 @@ Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản l
 - Guest và Admin đều có thể thực hiện UC-G07 Login; đây là Use Case đăng nhập dùng chung, không tạo Use Case đăng nhập riêng cho Admin.
 - Customer và Admin đều có thể thực hiện UC-C12 Logout; đây là Use Case đăng xuất dùng chung, không tạo Use Case đăng xuất riêng cho Admin.
 - Admin thực hiện UC-A01 đến UC-A17; UC-A16 chỉ cho phép Admin quản lý tài khoản của chính mình.
-- Guest có thể thực hiện UC-G01 đến UC-G07 theo điều kiện của từng chức năng.
 - Guest phải đăng nhập trước khi hoàn tất UC-C06 Place Order.
 - Khi Guest đăng nhập hoặc đăng ký, hệ thống thực hiện đồng bộ giỏ theo UC-C04.
 - Customer chỉ được xem và quản lý dữ liệu tài khoản, địa chỉ, giỏ hàng và đơn hàng của chính mình.
