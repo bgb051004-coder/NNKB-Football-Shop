@@ -53,3 +53,30 @@ Các nhóm sau chưa được đặc tả đầy đủ trong bộ tài liệu đ
 - Logging, monitoring và audit trail tổng thể.
 - Giới hạn file upload và an toàn xử lý ảnh cho AI Visual Search.
 - Yêu cầu triển khai, cấu hình môi trường và quản lý secrets.
+
+
+## 4. Các ràng buộc phi chức năng đã xác định trong Step 1.8
+
+> Các mục dưới đây ghi nhận giới hạn và nguyên tắc kỹ thuật đã được thống nhất riêng cho AI Visual Search. Việc hoàn thiện NFR tổng thể, mức đo kiểm và tiêu chí hiệu năng vẫn thuộc Step 1.9.
+
+### 4.1. An toàn đầu vào và dữ liệu tạm
+- NFR-AI-01: Chỉ chấp nhận JPG/JPEG và PNG, dung lượng tối đa 10 MB/ảnh; Backend phải kiểm tra định dạng thực tế, dung lượng và khả năng đọc ảnh trước khi chuyển AI Service.
+- NFR-AI-02: Ảnh tìm kiếm và embedding truy vấn chỉ tồn tại tạm trong quá trình xử lý; phải giải phóng/xóa dữ liệu tạm sau thành công hoặc thất bại.
+- NFR-AI-03: Không lưu ảnh tìm kiếm, embedding truy vấn hoặc lịch sử tìm kiếm của Guest/Customer vào Database/kho ảnh sản phẩm.
+- NFR-AI-04: Frontend không được gọi trực tiếp AI Service; Backend là điểm kiểm soát xác thực/giới hạn và giao tiếp AI.
+- NFR-AI-05: Không trả vector embedding, stack trace, đường dẫn máy chủ, thông tin kết nối hoặc dữ liệu nhạy cảm cho Guest/Customer.
+
+### 4.2. Giới hạn xử lý và tính ổn định
+- NFR-AI-06: Mỗi người dùng tối đa 5 lượt tìm kiếm trong một phút; định danh Guest phải ổn định theo phiên và Customer theo tài khoản.
+- NFR-AI-07: Một request tìm kiếm có thời gian xử lý tối đa ban đầu 30 giây; Backend và AI Service phải kiểm soát timeout và dừng/giải phóng xử lý không còn cần thiết.
+- NFR-AI-08: Giao diện ngăn gửi request tìm kiếm trùng khi request trước đang xử lý.
+- NFR-AI-09: Khi AI Service lỗi/timeout, hệ thống không trả kết quả một phần và không làm gián đoạn chức năng mua sắm khác.
+- NFR-AI-10: Tác vụ tạo embedding ảnh sản phẩm không được làm thao tác lưu/quản lý ảnh Admin thất bại chỉ vì AI Service tạm thời không khả dụng.
+
+### 4.3. Phân quyền và bảo vệ dữ liệu quản trị
+- NFR-AI-11: Backend kiểm tra quyền Admin đối với trạng thái, lịch sử, retry embedding và AuditLog; không dựa vào kiểm soát giao diện Frontend.
+- NFR-AI-12: Dữ liệu lỗi hiển thị cho Admin phải được giới hạn ở thông tin cần thiết; chi tiết kỹ thuật không được chứa bí mật hoặc thông tin xác thực.
+- NFR-AUD-01: AuditLog không cho phép Admin sửa/xóa bản ghi qua chức năng quản trị; chỉ Admin có phiên hợp lệ được truy cập.
+- NFR-AUD-02: AuditLog không ghi mật khẩu, token, session ID hoặc dữ liệu cá nhân/thanh toán nhạy cảm.
+- NFR-AUD-03: AuditLog được giữ không giới hạn thời gian trong phạm vi MVP; không triển khai hash chain, backup riêng hoặc quy trình kiểm toán nâng cao.
+
