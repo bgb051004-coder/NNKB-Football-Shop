@@ -228,7 +228,7 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 |---|---|---|
 | FR-COD-01 | Order tạo thành công bắt đầu Unpaid; trạng thái thanh toán độc lập với trạng thái Order. | Must |
 | FR-COD-02 | Admin chỉ ghi nhận COD khi Order Delivered. | Must |
-| FR-COD-03 | Số tiền COD thực thu phải khớp tổng tiền Order; sai lệch không được đánh dấu Paid. | Must |
+| FR-COD-03 | Admin xác nhận đã thu tiền COD bằng thao tác xác nhận, không phải nhập số tiền; hệ thống ghi nhận số tiền theo tổng tiền COD đã lưu trong Order. | Must |
 | FR-COD-04 | Mỗi Order có tối đa một bản ghi COD thành công; không sửa/xóa bản ghi thành công trong MVP. | Must |
 | FR-COD-05 | Order Delivered nhưng Unpaid vẫn hợp lệ và có thể ghi nhận COD sau. | Must |
 | FR-COD-06 | Ghi nhận COD idempotent; retry không tạo bản ghi thu tiền trùng. | Must |
