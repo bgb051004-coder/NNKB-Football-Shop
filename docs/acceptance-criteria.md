@@ -16,7 +16,7 @@
 | ADM-AC-12 | Admin có thể xem thông tin và lịch sử đơn hàng của khách hàng. |
 | ADM-AC-13 | Dashboard hiển thị đủ 6 nhóm thống kê đã thống nhất và sử dụng dữ liệu thực tế. |
 | ADM-AC-14 | Admin có thể cập nhật phí vận chuyển; đơn hàng cũ vẫn giữ nguyên phí đã lưu tại thời điểm đặt hàng. |
-| ADM-AC-15 | MVP không có chức năng khóa hoặc mở khóa tài khoản khách hàng. |
+| ADM-AC-15 | Admin có thể xem danh sách, tìm kiếm, xem thông tin, trạng thái và lịch sử mua hàng Customer; không được sửa hồ sơ, đặt lại mật khẩu hoặc xóa tài khoản Customer. |
 ### 1.1. Quản lý sản phẩm – 11 chức năng
 
 | Mã | Tiêu chí nghiệm thu |
@@ -42,11 +42,27 @@
 | ADM-AC-34 | Admin có thể sử dụng các phím tắt sau trên trang quản lý sản phẩm: `Alt + N` (thêm), `Alt + E` (cập nhật), `Alt + V` (xem chi tiết), `Alt + D` (xóa), `Alt + Q` (tìm kiếm), `Alt + C` (sao chép), `Alt + I` (nhập), `Alt + X` (xuất), `Alt + S` (lưu biểu mẫu) và `Esc` (hủy thao tác). |
 | ADM-AC-35 | Phím tắt chỉ hoạt động trên trang quản lý sản phẩm và không được kích hoạt khi Admin đang nhập dữ liệu trong Input hoặc Textarea. Hệ thống phải cung cấp danh sách phím tắt để Admin tra cứu. Thao tác xóa bằng phím tắt vẫn phải yêu cầu xác nhận. |
 | ADM-AC-36 | Khi Admin đăng nhập mới bằng cùng tài khoản, phiên đăng nhập trước đó bị vô hiệu hóa và không thể tiếp tục truy cập chức năng dành riêng cho Admin. |
+| ADM-AC-37 | Admin có phiên hợp lệ có thể khóa Customer đang Active; hệ thống bắt buộc nhập lý do và xác nhận trước khi thực hiện. |
+| ADM-AC-38 | Khi khóa thành công, toàn bộ session Customer bị thu hồi; Customer không thể đăng nhập hoặc quản lý hồ sơ, địa chỉ, Cart, đặt hàng và tài khoản. Dữ liệu/Cart được giữ và Order hiện có vẫn được Admin xử lý. |
+| ADM-AC-39 | Admin có thể mở khóa Customer đang bị khóa sau khi xác nhận; lý do mở khóa là tùy chọn. |
+| ADM-AC-40 | Khóa/mở khóa thành công phải ghi AuditLog và tạo thông báo In-app cho Customer và Admin; thao tác không thành công không tạo thông báo thành công. |
 
 Ghi chú:
 - Các tiêu chí ADM-AC-01 đến ADM-AC-35 là căn cứ kiểm thử nghiệm thu các chức năng thuộc phân hệ Admin đã được phân tích.
 - Các tiêu chí ADM-AC-16 đến ADM-AC-35 mô tả chi tiết 11 chức năng quản lý sản phẩm tại Step 1.6.
 - Tiêu chí cho Cart, Checkout, Order/COD, Inventory và Coupon đã được bổ sung tại mục 4 theo Step 1.7. Tiêu chí kiểm tra sơ bộ cho AI Visual Search và Audit Log đã được bổ sung tại mục 5 theo Step 1.8; NFR tổng thể tiếp tục được rà soát tại Step 1.9.
+
+### 1.2. Thông báo In-app dành cho Admin
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| ADM-AC-41 | Admin nhận thông báo In-app khi embedding ảnh sản phẩm thất bại và khi Customer được khóa/mở khóa thành công. |
+| ADM-AC-42 | Admin chỉ xem/quản lý thông báo thuộc phạm vi Admin; không thể xem hoặc xóa thông báo cá nhân của Customer. |
+| ADM-AC-43 | Danh sách thông báo Admin sắp xếp mới nhất trước, mặc định 10 thông báo/trang; số chưa đọc hiển thị tối đa 99+. |
+| ADM-AC-44 | Mở chi tiết thông báo đánh dấu thông báo đó đã đọc; chỉ xem danh sách không tự động đánh dấu đã đọc. |
+| ADM-AC-45 | Admin có thể đánh dấu một thông báo hoặc tất cả thông báo đã đọc. |
+| ADM-AC-46 | Admin có thể xóa một hoặc nhiều thông báo trong phạm vi Admin. |
+| ADM-AC-47 | Admin có thể lọc thông báo theo loại; dữ liệu lọc không hiển thị thông báo Customer. |
+| ADM-AC-48 | Thông báo Admin chỉ được tạo sau sự kiện tương ứng thành công, không tạo trùng khi retry; lỗi thông báo không rollback sự kiện và được xử lý retry lỗi tạm thời. |
 
 ## 2. Tiêu chí nghiệm thu – CUS-01 Quản lý tài khoản Customer
 
@@ -75,12 +91,38 @@ Các tiêu chí dưới đây được xây dựng từ các quyết định CUS
 | CUS-AC-19 | Customer chỉ có thể xem và quản lý dữ liệu tài khoản của chính mình. |
 | CUS-AC-20 | Mật khẩu được lưu dưới dạng bcrypt hash, không lưu plaintext. |
 
-### 2.1. Giới hạn phạm vi CUS-01 cần được kiểm tra khi nghiệm thu
+### 2.1. Xóa tài khoản Customer
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| CUS-AC-50 | Chỉ Customer đang Active và có session hợp lệ mới được bắt đầu yêu cầu tự xóa tài khoản; Customer bị khóa phải được Admin mở khóa trước. |
+| CUS-AC-51 | Hệ thống yêu cầu xác minh đúng mật khẩu hiện tại và xác nhận rõ ràng trước khi xóa. |
+| CUS-AC-52 | Nếu Customer còn Order Pending Confirmation, Confirmed hoặc Shipping, hệ thống từ chối xóa và giữ nguyên toàn bộ dữ liệu. |
+| CUS-AC-53 | Khi xóa thành công, một transaction xóa Customer, hồ sơ, địa chỉ, Cart, toàn bộ Order lịch sử và dữ liệu phụ thuộc gồm Order Detail, lịch sử trạng thái, COD/thanh toán liên quan. |
+| CUS-AC-54 | Nếu một thao tác xóa trong transaction thất bại, toàn bộ transaction rollback; không được xóa một phần dữ liệu. |
+| CUS-AC-55 | Sau khi xóa thành công, mọi session của Customer bị thu hồi; API dùng session cũ bị từ chối. |
+| CUS-AC-56 | Email đã xóa có thể được dùng để đăng ký tài khoản mới; tài khoản đã xóa không thể khôi phục. |
+| CUS-AC-57 | Sau khi xóa, chỉ còn số liệu thống kê kinh doanh tổng hợp không định danh; không còn lịch sử giao dịch có thể truy ngược về Customer. |
+| CUS-AC-58 | Thao tác Customer tự xóa không tạo AuditLog hoặc thông báo cho Customer/Admin. |
+
+### 2.2. Giới hạn phạm vi CUS-01 cần được kiểm tra khi nghiệm thu
 - Không có chức năng quên hoặc khôi phục mật khẩu trong MVP.
 - Admin không có chức năng đặt lại mật khẩu Customer trong MVP.
 - Không hỗ trợ ảnh đại diện Customer trong MVP.
 - Số điện thoại không bắt buộc trong hồ sơ cá nhân; phần kiểm tra chi tiết thuộc CUS-02.
 - Quản lý hồ sơ và địa chỉ giao hàng chi tiết thuộc CUS-02.
+
+### 2.3. Thông báo In-app dành cho Customer
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| CUS-AC-59 | Customer nhận thông báo In-app sau khi Order chuyển thành công sang Confirmed, Rejected, Cancelled (do Customer hủy), Shipping hoặc Delivered; thông báo từ chối có lý do. |
+| CUS-AC-60 | Customer nhận thông báo Account khi tài khoản được Admin khóa hoặc mở khóa thành công. |
+| CUS-AC-61 | Customer chỉ xem/quản lý thông báo của chính mình; thông báo hiện có vẫn được lưu khi tài khoản bị khóa. |
+| CUS-AC-62 | Hệ thống chỉ dùng thông báo In-app; không gửi Email, SMS, Push Notification, thông báo trình duyệt, âm thanh hoặc popup. |
+| CUS-AC-63 | Thông báo có loại, tiêu đề, nội dung, thời điểm tạo và trạng thái đọc; danh sách mới nhất trước, 10 thông báo/trang, số chưa đọc hiển thị tối đa 99+. |
+| CUS-AC-64 | Mở chi tiết thông báo đánh dấu thông báo đó đã đọc; chỉ xem danh sách không tự động đánh dấu đã đọc. |
+| CUS-AC-65 | Customer có thể đánh dấu một hoặc tất cả thông báo đã đọc. |
+| CUS-AC-66 | Customer có thể xóa một hoặc nhiều thông báo và lọc theo loại Order/Account trong phạm vi của mình. |
+| CUS-AC-67 | Thông báo chỉ tạo sau sự kiện thành công, không tạo trùng khi retry; lỗi thông báo không rollback sự kiện nghiệp vụ và được xử lý retry lỗi tạm thời. |
 
 ## 3. Tiêu chí nghiệm thu – CUS-02 Quản lý hồ sơ cá nhân và địa chỉ giao hàng
 
@@ -207,7 +249,7 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | ORDER-AC-27 | Giao hàng thất bại không tự động hủy Order; Order vẫn Shipping và Admin ghi nhận từng lần thử. |
 | ORDER-AC-28 | Customer nhận thông báo khi Order được xác nhận, từ chối (kèm lý do), hủy thành công, Shipping hoặc Delivered. |
 | ORDER-AC-29 | Customer chỉ xem Order và dữ liệu giao hàng thuộc tài khoản mình. |
-| ORDER-AC-30 | Customer chỉ được yêu cầu xóa tài khoản khi không còn Order Pending Confirmation, Confirmed hoặc Shipping; lịch sử Order được bảo toàn. |
+| ORDER-AC-30 | Backend chỉ chấp nhận yêu cầu xóa tài khoản từ Customer Active có session hợp lệ, đã xác minh mật khẩu hiện tại và xác nhận rõ ràng; từ chối nếu còn Order Pending Confirmation, Confirmed hoặc Shipping. Chi tiết xóa dữ liệu được kiểm tra tại CUS-AC-50 đến CUS-AC-58. |
 
 ### 4.4. Inventory
 | Mã | Tiêu chí nghiệm thu |

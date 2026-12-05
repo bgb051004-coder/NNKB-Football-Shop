@@ -133,9 +133,11 @@ Công thức: `Total Amount = Subtotal - Discount + Shipping Fee`. Order lưu sn
 | FR-CUSTOMER-01 | Admin có thể xem danh sách khách hàng. |
 | FR-CUSTOMER-02 | Admin có thể tìm kiếm khách hàng. |
 | FR-CUSTOMER-03 | Admin có thể xem thông tin chi tiết khách hàng. |
-| FR-CUSTOMER-04 | Admin có thể xem lịch sử mua hàng của khách hàng. |
+| FR-CUSTOMER-04 | Admin có thể xem lịch sử mua hàng của khách hàng khi dữ liệu lịch sử còn được lưu hợp lệ. |
+| FR-CUSTOMER-05 | Admin có thể khóa tài khoản Customer đang hoạt động; thao tác khóa bắt buộc có lý do và xác nhận. |
+| FR-CUSTOMER-06 | Admin có thể mở khóa tài khoản Customer đang bị khóa sau khi xác nhận; lý do mở khóa không bắt buộc. |
 
-Giới hạn MVP: không có chức năng khóa hoặc mở khóa tài khoản Customer.
+Quy tắc: Admin không được chỉnh sửa hồ sơ Customer, đặt lại mật khẩu Customer hoặc xóa tài khoản Customer; không được xem mật khẩu gốc hoặc mật khẩu đã băm. Khi khóa, hệ thống thu hồi toàn bộ session Customer; dữ liệu và Cart được giữ lại, các Order hiện có vẫn được Admin xử lý.
 
 ### 2.9. Dashboard & Statistics
 
@@ -220,9 +222,9 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 | FR-ORD-27 | Giao hàng MVP được Admin cập nhật thủ công; giao thất bại vẫn Shipping và được ghi nhận từng lần. | Must |
 | FR-ORD-28 | Customer hủy đồng thời Admin xác nhận/từ chối: chuyển trạng thái hợp lệ đầu tiên thành công; không hoàn kho/Coupon hai lần. | Must |
 | FR-ORD-29 | Order đã tạo giữ nguyên snapshot sản phẩm, số lượng, giá, phí ship, Coupon và thông tin giao hàng. | Must |
-| FR-ORD-30 | Chỉ cho phép Customer yêu cầu xóa tài khoản khi không còn Order Pending Confirmation, Confirmed hoặc Shipping; lịch sử giao dịch được giữ. | Must |
-| FR-ORD-31 | Lưu và gửi thông báo khi Order được xác nhận, từ chối, hủy thành công, Shipping hoặc Delivered. | Must |
-| FR-ORD-32 | Customer chỉ được xem Cart và Order thuộc tài khoản mình. | Must |
+| FR-ORD-30 | Chỉ cho phép Customer tự yêu cầu xóa tài khoản khi tài khoản Active, đã đăng nhập hợp lệ, xác minh mật khẩu hiện tại, xác nhận rõ ràng và không còn Order Pending Confirmation, Confirmed hoặc Shipping. | Must |
+| FR-ORD-31 | Tạo thông báo In-app cho Customer sau khi Order được xác nhận, từ chối, Customer hủy thành công, chuyển Shipping hoặc Delivered. | Must |
+| FR-ORD-32 | Customer chỉ được xem Cart, Order và dữ liệu giao hàng thuộc tài khoản mình. | Must |
 
 | Mã | Yêu cầu chức năng | Mức độ |
 |---|---|---|
@@ -261,9 +263,10 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 | ADM-FR-08 | Quản lý đơn hàng | Xem danh sách, tìm kiếm, xem chi tiết và cập nhật trạng thái đơn hàng theo quy tắc nghiệp vụ. |
 | ADM-FR-09 | Quản lý COD | Ghi nhận đơn hàng đã thu tiền hoặc chưa thu tiền. |
 | ADM-FR-10 | Quản lý Coupon | Tạo, xem, cập nhật, bật/tắt Coupon và thiết lập điều kiện sử dụng. |
-| ADM-FR-11 | Quản lý khách hàng | Xem danh sách, thông tin và lịch sử đơn hàng của khách hàng. |
+| ADM-FR-11 | Quản lý khách hàng | Xem danh sách, thông tin, trạng thái, lịch sử mua hàng và khóa/mở khóa tài khoản Customer theo quy tắc nghiệp vụ. |
 | ADM-FR-12 | Dashboard | Hiển thị 6 nhóm thống kê kinh doanh đã được phê duyệt. |
 | ADM-FR-13 | Cấu hình phí vận chuyển | Xem và cập nhật phí vận chuyển cố định. |
+| ADM-FR-14 | Quản lý thông báo Admin | Xem và quản lý thông báo vận hành dành riêng cho Admin. |
 
 ### 3.1. Quy tắc chức năng bổ sung
 - `ADM-FR-02`, `ADM-FR-03`, `ADM-FR-04`: không xóa cứng dữ liệu phân loại đang được sản phẩm sử dụng; thay vào đó cho phép ngừng sử dụng.
@@ -271,7 +274,8 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 - `ADM-FR-07`: ngưỡng cảnh báo mặc định là 5 sản phẩm cho mỗi biến thể kích thước; Admin được phép thay đổi.
 - `ADM-FR-08`: chỉ cập nhật trạng thái đơn theo luồng hợp lệ; không chuyển đơn đã giao trở lại trạng thái đang xử lý.
 - `ADM-FR-09`: trạng thái thanh toán độc lập với trạng thái xử lý đơn hàng.
-- `ADM-FR-11`: MVP không bao gồm khóa hoặc mở khóa tài khoản Customer.
+- `ADM-FR-11`: Admin được khóa/mở khóa Customer; khóa bắt buộc có lý do và xác nhận, mở khóa bắt buộc xác nhận và có thể có lý do tùy chọn. Cả hai thao tác khi thành công đều ghi AuditLog và tạo thông báo In-app theo phạm vi đã quy định.
+- Customer bị khóa không thể đăng nhập hoặc sử dụng chức năng quản lý hồ sơ, địa chỉ, Cart, đặt hàng và tài khoản; dữ liệu/Cart được giữ, Order hiện có vẫn được Admin xử lý. Mở khóa cho phép Customer đăng nhập lại.
 - `ADM-FR-13`: thay đổi phí vận chuyển không làm thay đổi các đơn hàng đã được tạo trước đó.
 
 Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `FR-PROD-07` đến `FR-PROD-29`.
@@ -301,6 +305,16 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-CUS-19 | Hệ thống chỉ cho phép Customer truy cập và quản lý tài khoản của chính mình. | Must |
 | FR-CUS-20 | Hệ thống không hỗ trợ ảnh đại diện Customer trong MVP. | Out of Scope |
 | FR-CUS-21 | Số điện thoại không bắt buộc trong hồ sơ cá nhân. | Must |
+
+| FR-CUS-45 | Hệ thống chỉ cho phép Customer đang Active, có session hợp lệ, xác minh đúng mật khẩu hiện tại và xác nhận rõ ràng để yêu cầu xóa tài khoản. | Must |
+| FR-CUS-46 | Backend tự xác định Customer từ session và kiểm tra lại điều kiện xóa; Customer bị khóa phải được Admin mở khóa trước khi có thể tự xóa. | Must |
+| FR-CUS-47 | Hệ thống từ chối xóa tài khoản nếu Customer còn Order Pending Confirmation, Confirmed hoặc Shipping. | Must |
+| FR-CUS-48 | Khi xóa tài khoản thành công, hệ thống xóa Customer, hồ sơ, địa chỉ, Cart, toàn bộ Order lịch sử và dữ liệu phụ thuộc gồm Order Detail, lịch sử trạng thái và bản ghi COD/thanh toán liên quan trong một transaction. | Must |
+| FR-CUS-49 | Nếu bất kỳ bước xóa dữ liệu nào thất bại, transaction rollback toàn bộ; không để lại trạng thái xóa một phần. | Must |
+| FR-CUS-50 | Sau khi xóa thành công, hệ thống thu hồi toàn bộ session; các request dùng session cũ bị từ chối. | Must |
+| FR-CUS-51 | Email của tài khoản đã xóa được phép đăng ký lại; không hỗ trợ khôi phục tài khoản đã xóa. | Must |
+| FR-CUS-52 | Chỉ giữ số liệu thống kê kinh doanh đã tổng hợp, không còn định danh cá nhân; không giữ lịch sử giao dịch có thể truy ngược về Customer. | Must |
+| FR-CUS-53 | Customer tự xóa tài khoản không tạo AuditLog và không tạo thông báo cho Customer hoặc Admin. | Must |
 
 ### 4.1. Ghi chú CUS-01
 - `FR-CUS-17`, `FR-CUS-18` và `FR-CUS-20` là giới hạn phạm vi, không phải chức năng cần triển khai.
@@ -408,6 +422,19 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-AUD-01 | Hệ thống ghi AuditLog thống nhất cho các thao tác quản trị quan trọng và thao tác bị từ chối/thất bại; không ghi thao tác xem thông thường. | Must |
 | FR-AUD-02 | Admin xem danh sách AuditLog mới nhất trước, lọc theo hành động/kết quả và tìm theo tên/mã sản phẩm. | Must |
 | FR-AUD-03 | Admin xem chi tiết bản ghi AuditLog; bản ghi không thể sửa hoặc xóa qua giao diện/API quản trị. | Must |
+
+### 6.4. In-app Notification
+| Mã | Yêu cầu chức năng | Mức độ |
+|---|---|---|
+| FR-NOTIF-01 | Hệ thống chỉ triển khai thông báo In-app trong MVP; không gửi Email, SMS, Push Notification, thông báo trình duyệt, âm thanh hoặc popup. | Must |
+| FR-NOTIF-02 | Hệ thống tách biệt phạm vi và giao diện thông báo Customer với thông báo Admin; mỗi Actor chỉ xem và quản lý thông báo thuộc phạm vi của mình. | Must |
+| FR-NOTIF-03 | Thông báo Customer có nhóm Order và Account; bao gồm các sự kiện Order tại FR-ORD-31 và sự kiện khóa/mở khóa tài khoản Customer thành công. | Must |
+| FR-NOTIF-04 | Thông báo Admin bao gồm sự kiện embedding ảnh sản phẩm thất bại và sự kiện khóa/mở khóa Customer thành công. | Must |
+| FR-NOTIF-05 | Mỗi thông báo lưu loại, tiêu đề, nội dung, thời điểm tạo và trạng thái đã đọc/chưa đọc; danh sách sắp xếp mới nhất trước, mặc định 10 thông báo/trang và số chưa đọc hiển thị tối đa 99+. | Must |
+| FR-NOTIF-06 | Người dùng có thể mở chi tiết để đánh dấu một thông báo đã đọc; chỉ xem danh sách không tự động đánh dấu đã đọc. | Must |
+| FR-NOTIF-07 | Người dùng có thể đánh dấu một/tất cả thông báo đã đọc, xóa một/nhiều thông báo và lọc theo loại trong phạm vi của mình. | Must |
+| FR-NOTIF-08 | Thông báo được giữ đến khi người sở hữu xóa hoặc tài khoản Customer bị xóa; thông báo hiện có vẫn được giữ khi Customer bị khóa. | Must |
+| FR-NOTIF-09 | Chỉ tạo thông báo sau sự kiện nghiệp vụ thành công; mỗi sự kiện chỉ tạo một thông báo, có cơ chế chống trùng khi retry. Lỗi thông báo không rollback sự kiện nghiệp vụ và phải được ghi nhận/xử lý retry lỗi tạm thời. | Must |
 | FR-AUD-04 | Danh sách AuditLog phân trang mặc định 10 bản ghi; Admin chọn 10 hoặc 15 bản ghi/trang. | Must |
 | FR-AUD-05 | Admin xuất Excel theo toàn bộ bộ lọc/từ khóa hiện tại, không giới hạn ở trang đang xem. | Must |
 | FR-AUD-06 | Backend tạo Excel theo lô và gửi trực tiếp cho trình duyệt; không lưu file Excel tạm trên máy chủ. | Must |
