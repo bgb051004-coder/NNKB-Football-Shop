@@ -63,7 +63,6 @@ Không yêu cầu Auto Scaling, Load Balancer, Kubernetes hoặc hệ thống đ
 - Backend phải kiểm tra quyền sở hữu tài nguyên trước khi trả hoặc thay đổi dữ liệu, kể cả khi Client tự thay ID trong URL hoặc request body.
 - Customer bị khóa không được đăng nhập hoặc gọi API quản lý hồ sơ, địa chỉ, giỏ hàng, đơn hàng và tài khoản.
 - Admin không được xem password hash, chỉnh sửa hồ sơ Customer, đặt lại mật khẩu Customer hoặc tự xóa tài khoản Customer.
-- Chỉ cho phép một Admin có phiên hoạt động tại một thời điểm.
 
 #### NFR-SEC-CUS-04: Customer Authorization
 - Customer chỉ được truy cập dữ liệu cá nhân của chính mình.
