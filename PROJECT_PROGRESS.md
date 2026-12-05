@@ -39,7 +39,7 @@
 - Quản lý đơn hàng và hủy đơn theo điều kiện.
 - Thanh toán COD.
 - Quản lý Coupon.
-- Quản lý khách hàng.
+- Quản lý khách hàng, bao gồm Admin xem thông tin và khóa/mở khóa tài khoản; Customer tự quản lý hồ sơ và yêu cầu xóa tài khoản khi đủ điều kiện.
 - Dashboard thống kê kinh doanh.
 - Tìm kiếm sản phẩm bằng hình ảnh tích hợp AI.
 
@@ -54,7 +54,6 @@
 - Chatbot tư vấn và tìm kiếm bằng giọng nói.
 - Quên/khôi phục mật khẩu Customer.
 - Admin đặt lại mật khẩu Customer.
-- Khóa/mở khóa tài khoản Customer.
 - Ảnh đại diện Customer.
 
 ## 4. Phân công công việc
@@ -164,7 +163,7 @@ Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checko
 - Ngưỡng cảnh báo tồn kho mặc định: ≤ 5 sản phẩm cho mỗi biến thể kích thước; Admin có thể thay đổi.
 - Admin chỉ cập nhật trạng thái đơn theo luồng hợp lệ.
 - COD có hai trạng thái thanh toán: Chưa thanh toán và Đã thanh toán.
-- MVP chưa triển khai chức năng khóa/mở khóa tài khoản Customer.
+- Admin có thể khóa/mở khóa tài khoản Customer theo điều kiện đã thống nhất; Customer bị khóa không thể đăng nhập hoặc quản lý tài khoản, nhưng dữ liệu/giỏ hàng được giữ và các đơn đã tạo vẫn được Admin xử lý.
 - Không chuyển đơn đã giao (Delivered) trở lại trạng thái đang xử lý.
 - Admin có thể cập nhật phí vận chuyển; đơn cũ giữ phí đã lưu tại thời điểm tạo đơn.
 
@@ -178,7 +177,8 @@ Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checko
 - Sau khi đổi mật khẩu, hủy session khác và giữ session hiện tại.
 - Họ tên bắt buộc khi đăng ký.
 - Mật khẩu tối thiểu 8 ký tự, có ít nhất một chữ cái và một chữ số.
-- Admin không có chức năng đặt lại mật khẩu Customer.
+- Admin không có chức năng đặt lại mật khẩu Customer, chỉnh sửa hồ sơ hoặc xóa tài khoản Customer.
+- Customer được tự yêu cầu xóa tài khoản khi xác minh mật khẩu hiện tại và không có đơn Pending Confirmation, Confirmed hoặc Shipping; dữ liệu lịch sử đơn hàng và dữ liệu liên quan bị xóa theo transaction, còn số liệu kinh doanh tổng hợp không định danh được giữ lại.
 - Hồ sơ cá nhân và địa chỉ giao hàng chi tiết thuộc CUS-02.
 
 ### CUS-02 – Quản lý hồ sơ cá nhân và địa chỉ giao hàng
@@ -303,3 +303,14 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - Đã đồng bộ quy tắc này trong requirements.md, functional-requirements.md, use-case.md và acceptance-criteria.md.
 - non-functional-requirements.md được rà soát; không có NFR nghiệp vụ COD riêng cần thay đổi, chỉ bổ sung tham chiếu tới FR-COD và UC-A11.
 - **Trạng thái Step 1.10:** Đang rà soát chéo; chưa đánh dấu hoàn thành Step 1.10 hoặc toàn bộ Giai đoạn 1.
+
+
+## 15. Cập nhật rà soát chéo Step 1.10 – Quyết định Use Case, bảo mật và NFR (06/12/2026)
+- Đã thống nhất UC-C01 bao gồm Customer tự quản lý hồ sơ và yêu cầu xóa tài khoản; không tạo Use Case xóa tài khoản riêng.
+- Đã thống nhất UC-A13 bao gồm Admin xem thông tin, lịch sử mua hàng và khóa/mở khóa Customer. Admin không được chỉnh sửa hồ sơ, đặt lại mật khẩu hoặc tự xóa tài khoản Customer.
+- Customer bị khóa không thể đăng nhập, đặt hàng hoặc quản lý hồ sơ, địa chỉ, giỏ hàng, tài khoản và thông báo; dữ liệu/giỏ hàng được giữ, đơn hàng đã tạo vẫn được Admin tiếp tục xử lý. Khóa tài khoản yêu cầu lý do và xác nhận; mở khóa yêu cầu xác nhận. Cả hai sự kiện được ghi AuditLog và tạo In-app Notification theo quy tắc đã thống nhất.
+- Customer chỉ được tự xóa tài khoản khi tài khoản Active, xác minh mật khẩu hiện tại và không có đơn Pending Confirmation, Confirmed hoặc Shipping. Xóa Customer và dữ liệu liên quan trong một transaction; thu hồi toàn bộ session. Giữ số liệu kinh doanh tổng hợp không định danh; không khôi phục tài khoản sau khi xóa.
+- Notification dùng chung một hệ thống In-app cho Order và Account; có retry và chống trùng, không làm rollback giao dịch nghiệp vụ. Admin có giao diện xem và quản lý Notification riêng của Admin; Customer chỉ truy cập Notification của chính mình.
+- Đã rà soát chéo nhóm NFR: cập nhật bảo mật xác thực/phân quyền/xóa tài khoản, tính nguyên tử dữ liệu, xử lý lỗi Notification, kiểm thử tranh chấp tồn kho và sao lưu PostgreSQL hằng ngày, giữ tối thiểu 7 bản sao lưu gần nhất.
+- Các nội dung NFR về bảo trì, khả năng sử dụng, tương thích và triển khai đã được bao phủ bởi các NFR hiện có; không tạo yêu cầu hoặc mã NFR/AC trùng lặp.
+- **Trạng thái:** Step 1.10 vẫn đang rà soát chéo; chưa đánh dấu hoàn thành. Step 1.11 và Step 1.12 chưa hoàn thành. Các quyết định đã thống nhất cần tiếp tục được đồng bộ vào các tài liệu FR, UC, AC và requirements tương ứng trong đợt cập nhật tài liệu tổng thể.
