@@ -113,7 +113,10 @@ Guest là Actor/trạng thái truy cập chưa xác thực, không phải Role �
 - Cấu hình phí vận chuyển.
 - Quản lý thông tin tài khoản Admin của mình.
 - Không được xem mật khẩu gốc hoặc mật khẩu đã băm của người dùng.
-- Không có chức năng khóa/mở khóa tài khoản Customer trong MVP.
+- Xem danh sách, tìm kiếm, xem thông tin, trạng thái và lịch sử mua hàng của Customer.
+- Khóa/mở khóa tài khoản Customer theo quy tắc nghiệp vụ; thao tác khóa phải có lý do và xác nhận, thao tác mở khóa phải được xác nhận.
+- Không được chỉnh sửa hồ sơ Customer, đặt lại mật khẩu Customer hoặc xóa tài khoản Customer.
+- Không được xem mật khẩu gốc hoặc mật khẩu đã băm của người dùng.
 
 ### 2.4. Quy tắc xác thực và phân quyền
 
@@ -211,7 +214,7 @@ Hệ thống có 10 module nghiệp vụ chính. Các module Backend được t�
 - Xem và tìm kiếm khách hàng.
 - Xem thông tin khách hàng.
 - Theo dõi lịch sử mua hàng.
-- Không bao gồm chức năng khóa/mở khóa tài khoản Customer trong MVP.
+- Khóa/mở khóa tài khoản Customer theo quyền Admin và quy tắc nghiệp vụ đã thống nhất; ghi AuditLog và gửi thông báo In-app cho Customer khi trạng thái thay đổi thành công.
 
 **MOD-09 – Dashboard & Statistics**
 - Thống kê doanh thu.
@@ -336,7 +339,9 @@ Chi tiết 11 chức năng được đặc tả tại `functional-requirements.m
 - Xem danh sách và thông tin chi tiết khách hàng.
 - Tìm kiếm khách hàng.
 - Xem lịch sử đơn hàng.
-- MVP chưa triển khai chức năng khóa hoặc mở khóa tài khoản khách hàng.
+- Admin được khóa/mở khóa tài khoản Customer. Khi khóa, bắt buộc nhập lý do và xác nhận; khi mở khóa, yêu cầu xác nhận và cho phép nhập lý do tùy chọn.
+- Khóa tài khoản làm vô hiệu hóa toàn bộ session Customer; Customer bị khóa không thể đăng nhập hoặc sử dụng chức năng quản lý hồ sơ, địa chỉ, giỏ hàng, đặt hàng và tài khoản. Dữ liệu và giỏ hàng được giữ lại; các Order đã tồn tại vẫn được Admin tiếp tục xử lý.
+- Mỗi lần khóa/mở khóa thành công phải ghi AuditLog và tạo In-app Notification cho Customer.
 
 ### ADM-08. Dashboard và thống kê
 Dashboard gồm 6 nhóm: tổng doanh thu; tổng số đơn hàng; số lượng đơn hàng theo trạng thái; sản phẩm bán chạy; sản phẩm tồn kho thấp; doanh thu theo thời gian. Các thống kê phải được tính toán từ dữ liệu thực tế.
@@ -503,7 +508,10 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Khi Customer hủy đồng thời Admin xác nhận/từ chối, chuyển trạng thái hợp lệ đầu tiên thành công sẽ thắng; không hoàn kho/Coupon hai lần.
 - Request dùng Idempotency Key; gửi lại cùng Request sau thành công trả về Order đã tạo, không tạo trùng.
 - Session hết hạn trước khi Backend tiếp nhận Request thì từ chối, không tạo Order/trừ kho; Customer Cart được giữ.
-- Customer chỉ được yêu cầu xóa tài khoản khi không còn Order Pending Confirmation, Confirmed hoặc Shipping; lịch sử giao dịch được bảo toàn.
+- Customer chỉ được tự yêu cầu xóa tài khoản khi tài khoản đang Active, đã đăng nhập hợp lệ, xác minh mật khẩu hiện tại và xác nhận rõ ràng; đồng thời không còn Order Pending Confirmation, Confirmed hoặc Shipping.
+- Khi xóa thành công, hệ thống xóa Customer cùng hồ sơ, địa chỉ, giỏ hàng, toàn bộ Order lịch sử và dữ liệu phụ thuộc (Order Detail, lịch sử trạng thái, bản ghi COD/thanh toán liên quan) trong một transaction. Nếu có lỗi, rollback toàn bộ.
+- Thu hồi toàn bộ session của Customer; Email được phép đăng ký lại sau khi xóa. Không hỗ trợ khôi phục tài khoản đã xóa.
+- Chỉ giữ lại số liệu thống kê kinh doanh đã tổng hợp và không còn định danh cá nhân (ví dụ tổng doanh thu, số đơn và số lượng sản phẩm đã bán); không giữ lịch sử giao dịch có thể truy ngược về Customer. Không gửi thông báo cho Customer/Admin và không tạo AuditLog cho thao tác Customer tự xóa tài khoản.
 - ORDER-38: thay đổi địa chỉ trên thiết bị khác trước khi nhấn nút có thể được xác nhận vào Request; sau khi nhấn nút, địa chỉ trong Request không đổi.
 - ORDER-39: thay đổi Coupon trước khi nhấn nút phải tính lại và yêu cầu xác nhận; sau khi nhấn nút, Coupon trong Request không bị thay thế.
 - ORDER-40: áp dụng nguyên tắc cố định toàn bộ dữ liệu Request nêu tại mục 7.1.
@@ -538,9 +546,16 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Coupon đã từng được sử dụng không được xóa cứng; chỉ vô hiệu hóa. Admin có thể kích hoạt lại Coupon nếu còn hạn, còn lượt và điều kiện hợp lệ; chỉ ảnh hưởng yêu cầu mới.
 - Khi khôi phục lượt Coupon, giữ nguyên ngày hết hạn ban đầu; Coupon đã hết hạn không thể sử dụng lại.
 
-### 7.8. Thông báo và quyền truy cập
-- Customer nhận thông báo khi Order được xác nhận, từ chối (kèm lý do), Customer hủy thành công, chuyển Shipping hoặc Delivered; thông báo được lưu để xem lại.
-- Customer chỉ được xem Cart, Order và thông tin giao hàng thuộc tài khoản của mình.
+### 7.8. Thông báo In-app và quyền truy cập
+- Hệ thống sử dụng thông báo In-app thống nhất trong website; không triển khai Email, SMS, Push Notification, thông báo trình duyệt, âm thanh hoặc popup thông báo trong MVP.
+- Có hai phạm vi thông báo và giao diện quản lý tách biệt: Customer chỉ xem/quản lý thông báo của chính mình; Admin chỉ xem/quản lý thông báo vận hành dành cho Admin. Admin không được xem hoặc xóa thông báo cá nhân của Customer.
+- Thông báo Customer gồm hai nhóm: Order và Account. Customer nhận thông báo khi Order được xác nhận, từ chối (kèm lý do), Customer hủy thành công, chuyển Shipping hoặc Delivered; đồng thời nhận thông báo khi tài khoản bị khóa hoặc được mở khóa thành công.
+- Thông báo Admin phục vụ sự kiện vận hành quan trọng, bao gồm thông báo khi embedding ảnh sản phẩm thất bại và khi Customer được khóa/mở khóa thành công. Không tạo thông báo cho thao tác Customer tự xóa tài khoản.
+- Mỗi thông báo lưu loại, tiêu đề, nội dung, thời điểm tạo và trạng thái đã đọc/chưa đọc. Danh sách sắp xếp mới nhất trước, phân trang mặc định 10 thông báo/trang; số thông báo chưa đọc hiển thị tối đa 99+.
+- Việc mở chi tiết thông báo mới đánh dấu thông báo đó đã đọc; xem danh sách không tự động đánh dấu đã đọc. Người dùng được đánh dấu đã đọc một thông báo hoặc tất cả, xóa một hoặc nhiều thông báo và lọc theo loại trong phạm vi thông báo của mình.
+- Thông báo được giữ cho đến khi người sở hữu xóa hoặc tài khoản Customer bị xóa. Khi Customer bị khóa, thông báo hiện có vẫn được lưu.
+- Chỉ tạo thông báo sau khi sự kiện nghiệp vụ tương ứng hoàn tất thành công; mỗi sự kiện chỉ tạo một thông báo, có cơ chế chống tạo trùng khi retry. Lỗi gửi/lưu thông báo không được rollback sự kiện nghiệp vụ đã thành công; hệ thống ghi nhận và retry lỗi tạm thời theo yêu cầu phi chức năng.
+- Customer chỉ được xem Cart, Order, thông tin giao hàng và thông báo thuộc tài khoản của mình.
 
 ## 0. Tài liệu liên quan và nguyên tắc nhất quán
 - `functional-requirements.md`: danh sách mã FR và mô tả yêu cầu chức năng.
