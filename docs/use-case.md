@@ -31,7 +31,7 @@ Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản l
 
 | Mã | Use Case | Actor | Mô tả |
 |---|---|---|
-| UC-C01 | Manage Profile | Customer | Quản lý thông tin cá nhân; chi tiết thuộc CUS-02. |
+| UC-C01 | Manage Profile & Account | Customer | Quản lý hồ sơ/tài khoản, bao gồm yêu cầu xóa tài khoản khi đáp ứng điều kiện; quản lý địa chỉ thuộc UC-C02. |
 | UC-C02 | Manage Addresses | Customer | Quản lý địa chỉ giao hàng; thuộc CUS-02. |
 | UC-C03 | Manage Cart | Customer | Quản lý giỏ hàng đã đăng nhập. |
 | UC-C04 | Sync Guest Cart | Customer | Đồng bộ giỏ Guest sau khi đăng nhập/đăng ký. |
@@ -44,6 +44,7 @@ Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản l
 | UC-C11 | Cancel Order | Customer | Customer yêu cầu hủy đơn hàng khi đơn hàng đang ở trạng thái cho phép hủy theo quy tắc nghiệp vụ.|
 | UC-C12 | Logout | Customer, Admin | Đăng xuất. |
 | UC-C13 | Change Password | Customer | Đổi mật khẩu sau khi xác minh mật khẩu hiện tại. |
+| UC-C14 | View and Manage Notifications | Customer | Xem, đánh dấu đã đọc/chưa đọc và xóa thông báo của chính mình. |
 
 ### 2.3. Nhóm UC-A
 
@@ -61,22 +62,26 @@ Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản l
 | UC-A10 | Update Order Status | Admin | Cập nhật trạng thái đơn hàng theo luồng hợp lệ. |
 | UC-A11 | Record COD Collection | Admin | Admin xác nhận đã thu tiền COD, không cần nhập số tiền; hệ thống ghi nhận theo tổng tiền của Order. |
 | UC-A12 | Manage Coupons | Admin | Quản lý mã giảm giá. |
-| UC-A13 | Manage Customers | Admin | Xem/tìm kiếm khách hàng và lịch sử mua hàng; không khóa/mở khóa tài khoản trong MVP. |
+| UC-A13 | Manage Customers | Admin | Xem/tìm kiếm khách hàng, xem lịch sử mua hàng và khóa/mở khóa tài khoản theo quy tắc nghiệp vụ. |
 | UC-A14 | View Dashboard | Admin | Xem dashboard. |
 | UC-A15 | Configure Shipping Fee | Admin | Cấu hình phí vận chuyển. |
 | UC-A16 | Manage Admin Account | Admin | Quản lý tài khoản Admin của mình. |
 | UC-A17 | Manage Audit Log | Admin | Xem, lọc, xem chi tiết và xuất nhật ký hoạt động quản trị. |
+| UC-A18 | View and Manage Notifications | Admin | Xem, đánh dấu đã đọc/chưa đọc và xóa các thông báo vận hành dành cho Admin. |
 
 ## 3. Quan hệ và giới hạn Actor
 - Guest có thể thực hiện UC-G01 đến UC-G07 theo điều kiện của từng chức năng; riêng UC-G01 đến UC-G04 cũng do Customer thực hiện được.
-- Customer có thể thực hiện UC-G01 đến UC-G04 như Guest và các UC-C01 đến UC-C13 theo điều kiện tương ứng.
+- Customer có thể thực hiện UC-G01 đến UC-G04 như Guest và các UC-C01 đến UC-C14 theo điều kiện tương ứng.
 - Guest và Admin đều có thể thực hiện UC-G07 Login; đây là Use Case đăng nhập dùng chung, không tạo Use Case đăng nhập riêng cho Admin.
 - Customer và Admin đều có thể thực hiện UC-C12 Logout; đây là Use Case đăng xuất dùng chung, không tạo Use Case đăng xuất riêng cho Admin.
-- Admin thực hiện UC-A01 đến UC-A17; UC-A16 chỉ cho phép Admin quản lý tài khoản của chính mình.
+- Admin thực hiện UC-A01 đến UC-A18; UC-A16 chỉ cho phép Admin quản lý tài khoản của chính mình.
 - Guest phải đăng nhập trước khi hoàn tất UC-C06 Place Order.
 - Khi Guest đăng nhập hoặc đăng ký, hệ thống thực hiện đồng bộ giỏ theo UC-C04.
-- Customer chỉ được xem và quản lý dữ liệu tài khoản, địa chỉ, giỏ hàng và đơn hàng của chính mình.
-- Admin không có chức năng đặt lại mật khẩu Customer hoặc khóa/mở khóa Customer trong MVP.
+- Customer chỉ được xem và quản lý dữ liệu tài khoản, địa chỉ, giỏ hàng, đơn hàng và thông báo của chính mình.
+- Admin chỉ xem và quản lý các thông báo thuộc phạm vi Admin; không được xem hoặc quản lý thông báo cá nhân của Customer.
+- UC-C01 bao gồm yêu cầu xóa tài khoản của Customer khi đáp ứng đầy đủ điều kiện đã thống nhất.
+- UC-A13 cho phép Admin khóa/mở khóa Customer theo điều kiện và quy trình đã thống nhất.
+- Admin không có chức năng đặt lại mật khẩu Customer, chỉnh sửa hồ sơ cá nhân hoặc xóa tài khoản Customer.
 - AI Visual Product Search không xác minh hàng chính hãng.
 
 ## 4. Các Use Case cần đặc tả chi tiết ở Step 1.10
