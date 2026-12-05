@@ -1,6 +1,6 @@
 # Non-Functional Requirements – NNKB Football Shop
 
-Tài liệu này tổng hợp các yêu cầu phi chức năng đã thống nhất đến hết Step 1.9. Các quy tắc nghiệp vụ chi tiết vẫn được đặc tả tại `requirements.md`, `functional-requirements.md` và `acceptance-criteria.md`; tài liệu này không thay thế các đặc tả đó. Đối với COD, điều kiện và thao tác xác nhận thu tiền được quy định tại FR-COD và UC-A11; NFR chỉ áp dụng các ràng buộc chung về bảo mật, toàn vẹn dữ liệu, độ tin cậy và ghi log.
+Tài liệu này tổng hợp các yêu cầu phi chức năng đã thống nhất tại Step 1.9 và các quyết định rà soát chéo Step 1.10 đã được phê duyệt. Các quy tắc nghiệp vụ chi tiết vẫn được đặc tả tại `requirements.md`, `functional-requirements.md` và `acceptance-criteria.md`; tài liệu này không thay thế các đặc tả đó. Đối với COD, điều kiện và thao tác xác nhận thu tiền được quy định tại FR-COD và UC-A11; NFR chỉ áp dụng các ràng buộc chung về bảo mật, toàn vẹn dữ liệu, độ tin cậy và ghi log.
 
 ## 1. Performance – Hiệu năng
 
@@ -9,7 +9,7 @@ Tài liệu này tổng hợp các yêu cầu phi chức năng đã thống nh�
 | NFR-PER-01 | Các API thông thường phải có thời gian phản hồi không quá 2 giây trong điều kiện kiểm thử bình thường. |
 | NFR-PER-02 | Các thao tác Dashboard, thống kê và xử lý nghiệp vụ phức tạp thông thường phải có thời gian phản hồi không quá 3 giây trong điều kiện kiểm thử bình thường. |
 | NFR-PER-03 | AI Visual Search tuân thủ giới hạn timeout tối đa 30 giây đã quy định tại NFR-AI-07. |
-| NFR-PER-04 | Hiệu năng được kiểm thử bằng bộ dữ liệu có quy mô phù hợp với MVP và môi trường kiểm thử được ghi nhận. |
+| NFR-PER-04 | Hiệu năng được kiểm thử bằng bộ dữ liệu có quy mô phù hợp với MVP và môi trường kiểm thử được ghi nhận. Kết quả phải nêu điều kiện kiểm thử; các mốc 2 giây và 3 giây là mục tiêu trong điều kiện kiểm thử bình thường, không phải cam kết cho mọi môi trường. |
 
 ## 2. Load & Concurrency – Khả năng chịu tải và xử lý đồng thời
 
@@ -19,7 +19,7 @@ Các con số dưới đây là mục tiêu kiểm thử phù hợp với quy m�
 |---|---|
 | NFR-LOAD-01 | Hệ thống phải đáp ứng kiểm thử với 20 người dùng đồng thời. |
 | NFR-LOAD-02 | Backend phải đáp ứng kiểm thử với 10 yêu cầu thông thường đang được xử lý đồng thời. |
-| NFR-LOAD-03 | Kiểm thử ít nhất 3 yêu cầu tạo đơn hàng đồng thời; kết quả phải bảo đảm toàn vẹn tồn kho, không oversell và không phát sinh tồn kho âm. |
+| NFR-LOAD-03 | Kiểm thử ít nhất 3 yêu cầu tạo đơn hàng đồng thời, bao gồm tình huống nhiều Customer tranh mua cùng biến thể có tồn kho hạn chế. Tổng số lượng đặt thành công không được vượt tồn kho thực tế; request không đủ hàng phải thất bại toàn bộ, không tạo Order một phần, không làm tồn kho âm và không tiêu thụ lượt Coupon. |
 | NFR-LOAD-04 | AI Service giới hạn tối đa 2 tác vụ tìm kiếm ảnh xử lý đồng thời trong cấu hình kiểm thử MVP; việc xử lý AI không được làm gián đoạn chức năng mua sắm thông thường. |
 
 Không yêu cầu Auto Scaling, Load Balancer, Kubernetes hoặc hệ thống điều phối tải nâng cao trong MVP.
@@ -31,57 +31,76 @@ Không yêu cầu Auto Scaling, Load Balancer, Kubernetes hoặc hệ thống đ
 | NFR-SEC-01 | Dữ liệu nhạy cảm khi truyền tải qua mạng, đặc biệt là thông tin đăng nhập, cá nhân và đơn hàng, phải được bảo vệ bằng cấu hình truyền tải an toàn phù hợp với môi trường triển khai. |
 | NFR-SEC-02 | Mật khẩu Database, Session Secret, API Key và thông tin bí mật không được ghi trực tiếp trong mã nguồn hoặc đưa lên GitHub; phải được quản lý bằng biến môi trường hoặc phương thức cấu hình an toàn phù hợp. |
 | NFR-SEC-03 | Backend phải kiểm tra và xác thực dữ liệu đầu vào trước khi xử lý. |
-| NFR-SEC-04 | Backend phải kiểm tra quyền truy cập đối với API và tài nguyên được bảo vệ; không chỉ dựa vào việc ẩn/hiện thành phần giao diện Frontend. |
+| NFR-SEC-04 | Backend phải kiểm tra session, quyền truy cập API và quyền sở hữu tài nguyên trước khi trả hoặc thay đổi dữ liệu; không chỉ dựa vào việc ẩn/hiện thành phần giao diện Frontend. Request có session không hợp lệ, hết hạn hoặc bị thu hồi phải bị từ chối. Việc tự thay đổi ID trong URL hoặc request body không được cho phép truy cập dữ liệu của người khác. API quản trị chỉ chấp nhận Admin có session hợp lệ. |
 
-### 3.1. Customer Account Security
+### 3.1. Authentication, Session và Customer Account Security
 
-#### NFR-SEC-CUS-01: Password Security
-- Mật khẩu không được lưu dưới dạng văn bản thuần.
-- Mật khẩu phải được băm bằng bcrypt.
+#### NFR-SEC-AUTH-01: Password Security
+- Áp dụng thống nhất cho Customer và Admin.
+- Mật khẩu không được lưu dưới dạng văn bản thuần; phải được băm bằng bcrypt.
 - Mật khẩu phải đáp ứng chính sách tối thiểu 8 ký tự, chứa ít nhất một chữ cái và một chữ số.
-- Không trả mật khẩu hoặc thông tin xác thực nhạy cảm trong response API.
-- Không ghi mật khẩu hoặc thông tin xác thực nhạy cảm vào log.
+- Khi đổi mật khẩu, Backend phải xác minh mật khẩu hiện tại; mật khẩu mới không được trùng mật khẩu hiện tại và phải được xác nhận khớp.
+- Không trả mật khẩu hoặc password hash trong response API; không ghi mật khẩu hoặc thông tin xác thực nhạy cảm vào log.
 
-#### NFR-SEC-CUS-02: Session Security
-- Hệ thống sử dụng express-session để quản lý session.
-- Session cookie phải được cấu hình với các thuộc tính bảo mật phù hợp với môi trường triển khai.
-- Backend phải kiểm tra session trước khi cho phép truy cập chức năng yêu cầu đăng nhập.
-- Khi Customer đăng xuất, session hiện tại phải bị hủy.
-- Khi Customer đổi mật khẩu thành công, các session khác phải bị vô hiệu hóa và session hiện tại được giữ lại.
+#### NFR-SEC-AUTH-02: Session Security
+- Hệ thống sử dụng express-session để quản lý session; cookie phải có các thuộc tính bảo mật phù hợp môi trường triển khai.
+- Backend phải kiểm tra session trước khi cho phép truy cập chức năng yêu cầu đăng nhập; session hết hạn, bị thu hồi hoặc không hợp lệ phải bị từ chối.
+- Khi đăng xuất, session hiện tại phải bị hủy.
+- Khi Customer hoặc Admin đổi mật khẩu thành công, các session khác phải bị vô hiệu hóa và session hiện tại được giữ lại.
+- Chỉ cho phép một Admin có phiên hoạt động tại một thời điểm.
+- Khi Customer bị khóa hoặc tự xóa tài khoản thành công, tất cả session của Customer đó phải bị vô hiệu hóa.
 
-#### NFR-SEC-CUS-03: Authentication Protection
+#### NFR-SEC-AUTH-03: Authentication Protection
 - Thông báo lỗi đăng nhập không được tiết lộ email có tồn tại hay không.
 - Hệ thống cần có cơ chế giới hạn các lần đăng nhập thất bại để hạn chế dò mật khẩu.
 - Dữ liệu đầu vào phải được kiểm tra ở Backend.
 - Nếu đăng ký tạo tài khoản thành công nhưng tạo session thất bại, hệ thống không được tạo trùng tài khoản khi người dùng thử lại; người dùng có thể đăng nhập lại.
+- Đăng ký công khai chỉ tạo tài khoản Customer; không có luồng quên/khôi phục mật khẩu trong MVP.
 
-#### NFR-SEC-CUS-04: Authorization
-- Backend phải xác minh quyền truy cập trước khi trả dữ liệu tài khoản.
+#### NFR-SEC-AUTH-04: Authorization and Access Control
+- Backend phải xác định Role và danh tính từ session hợp lệ; không tin tưởng Role, CustomerId hoặc AdminId do Client tự gửi lên.
+- Admin chỉ được truy cập chức năng quản trị; Customer chỉ được truy cập dữ liệu và chức năng thuộc tài khoản của chính mình; Guest không được truy cập chức năng yêu cầu đăng nhập hoặc chức năng Admin.
+- Backend phải kiểm tra quyền sở hữu tài nguyên trước khi trả hoặc thay đổi dữ liệu, kể cả khi Client tự thay ID trong URL hoặc request body.
+- Customer bị khóa không được đăng nhập hoặc gọi API quản lý hồ sơ, địa chỉ, giỏ hàng, đơn hàng và tài khoản.
+- Admin không được xem password hash, chỉnh sửa hồ sơ Customer, đặt lại mật khẩu Customer hoặc tự xóa tài khoản Customer.
+- Chỉ cho phép một Admin có phiên hoạt động tại một thời điểm.
+
+#### NFR-SEC-CUS-04: Customer Authorization
 - Customer chỉ được truy cập dữ liệu cá nhân của chính mình.
 - Customer không được tự thay đổi Role.
-- Không được tin tưởng Role hoặc thông tin định danh do Client tự gửi lên.
-- Guest không được truy cập chức năng yêu cầu đăng nhập hoặc chức năng Admin.
+- Backend phải xác minh quyền truy cập trước khi trả dữ liệu tài khoản.
+- Customer bị khóa không được sử dụng API yêu cầu tài khoản hoạt động; các đơn hàng đã tạo trước khi khóa vẫn được Admin tiếp tục xử lý.
 
-#### NFR-SEC-CUS-05: Data Protection
-- Không trả mật khẩu đã băm trong response API.
-- Không ghi mật khẩu hoặc thông tin xác thực nhạy cảm vào log.
+#### NFR-SEC-CUS-05: Customer Data Protection
 - Dữ liệu cá nhân chỉ được cung cấp cho người dùng có quyền truy cập hợp lệ.
-- Admin không được xem mật khẩu gốc hoặc mật khẩu đã băm của Customer.
+- Admin không được xem mật khẩu gốc hoặc password hash của Customer.
+- Không trả password hash trong response API.
+- Không ghi mật khẩu, token, Session ID hoặc thông tin xác thực nhạy cảm vào log.
+
+#### NFR-SEC-CUS-06: Secure Account Deletion
+- Chỉ Customer có tài khoản Active và session hợp lệ mới được gửi yêu cầu tự xóa tài khoản.
+- Backend phải xác minh mật khẩu hiện tại, yêu cầu xác nhận thao tác và tự xác định Customer từ session; không tin CustomerId do Client cung cấp.
+- Backend phải kiểm tra điều kiện nghiệp vụ trước khi xóa tài khoản.
+- Xóa Customer và dữ liệu liên quan phải được thực hiện trong một Database Transaction; nếu có lỗi, toàn bộ thay đổi phải rollback.
+- Sau khi xóa thành công, tất cả session của Customer phải bị thu hồi; session cũ không được tiếp tục gọi API.
+- Không ghi mật khẩu, password hash, token, Session ID hoặc dữ liệu nhạy cảm vào log.
 
 ### 3.2. Quy tắc bảo mật cần duy trì
 - Phương thức xác thực: express-session.
 - Phương thức lưu mật khẩu: bcrypt.
-- Phân quyền được kiểm tra tại Backend.
+- Chính sách mật khẩu áp dụng thống nhất cho Customer và Admin.
+- Phân quyền và kiểm tra quyền sở hữu tài nguyên được thực hiện tại Backend.
 - Đăng ký công khai chỉ tạo tài khoản Customer.
 - Không có luồng quên/khôi phục mật khẩu hoặc Admin đặt lại mật khẩu Customer trong MVP.
+- Admin chỉ quản lý trạng thái Customer; Customer tự quản lý hồ sơ và tự yêu cầu xóa tài khoản khi đủ điều kiện.
 
 ## 4. Data Integrity – Tính toàn vẹn dữ liệu
 
 | Mã | Yêu cầu phi chức năng |
 |---|---|
-| NFR-DATA-01 | Các thao tác ghi dữ liệu liên quan phải bảo đảm tính nhất quán. Nếu transaction thất bại, các thay đổi thuộc transaction đó phải được rollback. |
+| NFR-DATA-01 | Các thao tác ghi dữ liệu liên quan phải bảo đảm tính nguyên tử và nhất quán. Nếu transaction thất bại, toàn bộ thay đổi thuộc transaction đó phải được rollback. Việc tạo Order, Order Details, lưu snapshot, trừ tồn kho và ghi nhận lượt Coupon phải được xử lý nguyên tử; thao tác hủy/từ chối đơn phải hoàn tồn kho và lượt Coupon chính xác, không lặp; xóa tài khoản Customer cùng dữ liệu liên quan phải nằm trong một transaction. |
 | NFR-DATA-02 | Database phải sử dụng các ràng buộc phù hợp như Primary Key, Foreign Key, UNIQUE, NOT NULL và CHECK để hạn chế dữ liệu không hợp lệ. |
-| NFR-DATA-03 | Giá tiền, số lượng tồn kho và các giá trị nghiệp vụ quan trọng phải được lưu trữ, tính toán chính xác theo quy tắc đã thống nhất. |
+| NFR-DATA-03 | Giá tiền, số lượng tồn kho và các giá trị nghiệp vụ quan trọng phải được lưu trữ, tính toán chính xác theo quy tắc đã thống nhất. Snapshot Order gồm sản phẩm, biến thể, số lượng, giá, phí vận chuyển, Coupon/Discount và thông tin giao hàng không bị thay đổi bởi các cập nhật hồ sơ Customer hoặc cấu hình Admin sau khi Order được tạo thành công. |
 
 Các quy tắc nghiệp vụ cụ thể về Order, Inventory, Coupon, COD và dữ liệu snapshot tiếp tục được đặc tả tại tài liệu yêu cầu chức năng; không sao chép lại toàn bộ ở đây.
 
@@ -90,7 +109,7 @@ Các quy tắc nghiệp vụ cụ thể về Order, Inventory, Coupon, COD và d
 | Mã | Yêu cầu phi chức năng |
 |---|---|
 | NFR-REL-01 | Khi thao tác thất bại, hệ thống phải thông báo lỗi phù hợp, không hiển thị stack trace hoặc thông tin kỹ thuật nhạy cảm cho người dùng. |
-| NFR-REL-02 | Khi Backend hoặc dịch vụ phụ trợ gặp lỗi, hệ thống phải tránh làm hỏng dữ liệu đã được lưu thành công trước đó. |
+| NFR-REL-02 | Khi Backend hoặc dịch vụ phụ trợ gặp lỗi, hệ thống phải tránh làm hỏng dữ liệu đã được lưu thành công trước đó. Lỗi tạo/gửi Notification không được rollback giao dịch nghiệp vụ đã thành công; hệ thống phải retry khi lỗi tạm thời và chống tạo Notification trùng. Retry không được yêu cầu Customer hoặc Admin thực hiện lại thao tác nghiệp vụ. Áp dụng cho cả Notification Customer và Admin. |
 | NFR-REL-03 | Khi AI Service tạm thời không hoạt động, các chức năng mua sắm thông thường vẫn phải hoạt động. |
 | NFR-REL-04 | Hệ thống phải ghi nhận các lỗi kỹ thuật cần thiết để phục vụ kiểm tra và sửa lỗi, không ghi thông tin nhạy cảm. |
 
@@ -129,11 +148,11 @@ Không bắt buộc Microservices, CI/CD nâng cao hoặc tỷ lệ Unit Test c�
 
 | Mã | Yêu cầu phi chức năng |
 |---|---|
-| NFR-BACKUP-01 | Database phải có phương án sao lưu dữ liệu để có thể khôi phục khi xảy ra sự cố mất hoặc hỏng dữ liệu. |
-| NFR-BACKUP-02 | Quá trình sao lưu và khôi phục phải có hướng dẫn thực hiện rõ ràng, phù hợp với môi trường triển khai của dự án. |
+| NFR-BACKUP-01 | PostgreSQL Database phải được sao lưu định kỳ mỗi ngày một lần. Hệ thống phải giữ tối thiểu 7 bản sao lưu gần nhất. Bản sao lưu mới không được ghi đè bản gần nhất trước khi quá trình sao lưu mới hoàn tất. |
+| NFR-BACKUP-02 | Quá trình sao lưu và khôi phục phải có hướng dẫn thực hiện rõ ràng, phù hợp với môi trường triển khai của dự án. Trước khi khôi phục, phải kiểm tra tính hợp lệ của bản sao lưu; quy trình phải hạn chế truy cập trái phép và tránh ghi đè dữ liệu đang hoạt động ngoài ý muốn. Việc khôi phục chỉ do người có quyền quản trị hệ thống/Database thực hiện, không thông qua tài khoản Admin cửa hàng trên website. |
 | NFR-BACKUP-03 | Các bản sao lưu phải được bảo vệ, không công khai hoặc lưu chung trong GitHub repository. |
 
-Không yêu cầu sao lưu thời gian thực, replication nhiều máy chủ, Disaster Recovery riêng hoặc cam kết RPO/RTO phức tạp trong MVP.
+Không yêu cầu sao lưu thời gian thực, replication nhiều máy chủ, Disaster Recovery riêng hoặc cam kết RPO/RTO phức tạp trong MVP. Bản sao lưu phải được bảo vệ và không chứa thông tin xác thực nhạy cảm ở dạng không được bảo vệ.
 
 ## 10. Logging & Monitoring – Ghi nhận và giám sát
 
