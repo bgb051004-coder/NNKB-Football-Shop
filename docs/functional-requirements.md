@@ -222,7 +222,6 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 | FR-ORD-27 | Giao hàng MVP được Admin cập nhật thủ công; giao thất bại vẫn Shipping và được ghi nhận từng lần. | Must |
 | FR-ORD-28 | Customer hủy đồng thời Admin xác nhận/từ chối: chuyển trạng thái hợp lệ đầu tiên thành công; không hoàn kho/Coupon hai lần. | Must |
 | FR-ORD-29 | Order đã tạo giữ nguyên snapshot sản phẩm, số lượng, giá, phí ship, Coupon và thông tin giao hàng. | Must |
-| FR-ORD-30 | Chỉ cho phép Customer tự yêu cầu xóa tài khoản khi tài khoản Active, đã đăng nhập hợp lệ, xác minh mật khẩu hiện tại, xác nhận rõ ràng và không còn Order Pending Confirmation, Confirmed hoặc Shipping. | Must |
 | FR-ORD-31 | Tạo thông báo In-app cho Customer sau khi Order được xác nhận, từ chối, Customer hủy thành công, chuyển Shipping hoặc Delivered. | Must |
 | FR-ORD-32 | Customer chỉ được xem Cart, Order và dữ liệu giao hàng thuộc tài khoản mình. | Must |
 

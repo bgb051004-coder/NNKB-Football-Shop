@@ -94,6 +94,10 @@ Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản l
 - UC-G04: AI Visual Product Search.
 - UC-C13: Change Password (nếu cần đặc tả luồng bảo mật chi tiết).
 - UC-A11: Record COD Collection.
+- UC-C01: Manage Profile & Account (bao gồm luồng Customer tự yêu cầu xóa tài khoản).
+- UC-A13: Manage Customers (bao gồm luồng Admin khóa/mở khóa Customer).
+- UC-C14: View and Manage Notifications.
+- UC-A18: View and Manage Notifications (thông báo vận hành dành riêng cho Admin).
 
 Danh sách Use Case là danh sách tổng quan, có thể được bổ sung hoặc điều chỉnh khi phân tích chi tiết các bước tiếp theo.
 

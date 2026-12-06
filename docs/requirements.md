@@ -354,13 +354,14 @@ Dashboard gồm 6 nhóm: tổng doanh thu; tổng số đơn hàng; số lượn
 ## 5. Phân hệ Customer – CUS-01 Quản lý tài khoản
 
 ### 5.1. Phạm vi
-CUS-01 tập trung vào xác thực, định danh tài khoản và bảo mật tài khoản Customer. Quản lý hồ sơ cá nhân và địa chỉ giao hàng chi tiết thuộc CUS-02.
+CUS-01 tập trung vào xác thực, định danh, bảo mật tài khoản Customer và cho phép Customer tự yêu cầu xóa tài khoản khi đáp ứng đầy đủ điều kiện. Quản lý hồ sơ cá nhân và địa chỉ giao hàng chi tiết thuộc CUS-02.
 
 ### 5.2. Chức năng thuộc MVP
 - Đăng ký Customer.
 - Đăng nhập và đăng xuất.
 - Đổi mật khẩu.
 - Xem thông tin tài khoản ở mức tổng quan; chi tiết hồ sơ thuộc CUS-02.
+- Yêu cầu tự xóa tài khoản khi đáp ứng điều kiện nghiệp vụ.
 
 ### 5.3. Quy tắc nghiệp vụ CUS-01
 
@@ -381,6 +382,12 @@ CUS-01 tập trung vào xác thực, định danh tài khoản và bảo mật t
 | CUS-BR-13 | Đổi mật khẩu yêu cầu xác minh mật khẩu hiện tại. |
 | CUS-BR-14 | Đổi mật khẩu thành công hủy các session khác và giữ session hiện tại. |
 | CUS-BR-15 | Customer chỉ được truy cập và quản lý tài khoản của chính mình. |
+| CUS-BR-16 | Chỉ Customer đang Active, có session hợp lệ, xác minh đúng mật khẩu hiện tại và xác nhận rõ ràng mới được yêu cầu tự xóa tài khoản. |
+| CUS-BR-17 | Không cho phép xóa tài khoản nếu Customer còn Order Pending Confirmation, Confirmed hoặc Shipping. |
+| CUS-BR-18 | Khi xóa thành công, hệ thống xóa Customer, hồ sơ, địa chỉ, Cart, toàn bộ Order lịch sử và dữ liệu phụ thuộc trong một transaction. |
+| CUS-BR-19 | Nếu bất kỳ bước xóa dữ liệu nào thất bại, transaction phải rollback toàn bộ; không để lại dữ liệu ở trạng thái xóa một phần. |
+| CUS-BR-20 | Sau khi xóa thành công, hệ thống thu hồi toàn bộ session; email được phép đăng ký lại và tài khoản đã xóa không thể khôi phục. |
+| CUS-BR-21 | Chỉ giữ số liệu thống kê kinh doanh đã tổng hợp, không định danh; không giữ lịch sử giao dịch có thể truy ngược Customer. Việc Customer tự xóa không tạo AuditLog hoặc thông báo In-app. |
 
 ### 5.4. Phân định với CUS-02
 - Họ tên và số điện thoại cập nhật trong hồ sơ thuộc CUS-02.

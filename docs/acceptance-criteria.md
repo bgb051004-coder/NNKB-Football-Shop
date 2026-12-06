@@ -249,7 +249,7 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | ORDER-AC-27 | Giao hàng thất bại không tự động hủy Order; Order vẫn Shipping và Admin ghi nhận từng lần thử. |
 | ORDER-AC-28 | Customer nhận thông báo khi Order được xác nhận, từ chối (kèm lý do), hủy thành công, Shipping hoặc Delivered. |
 | ORDER-AC-29 | Customer chỉ xem Order và dữ liệu giao hàng thuộc tài khoản mình. |
-| ORDER-AC-30 | Backend chỉ chấp nhận yêu cầu xóa tài khoản từ Customer Active có session hợp lệ, đã xác minh mật khẩu hiện tại và xác nhận rõ ràng; từ chối nếu còn Order Pending Confirmation, Confirmed hoặc Shipping. Chi tiết xóa dữ liệu được kiểm tra tại CUS-AC-50 đến CUS-AC-58. |
+| ORDER-AC-30 | Điều kiện và quy trình nghiệm thu việc Customer tự xóa tài khoản được quy định tập trung tại CUS-AC-50 đến CUS-AC-58; nhóm Order không đặt tiêu chí xóa tài khoản riêng. |
 
 ### 4.4. Inventory
 | Mã | Tiêu chí nghiệm thu |
