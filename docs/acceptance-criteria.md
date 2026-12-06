@@ -370,6 +370,20 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AUD-AC-10 | Lỗi/ngắt kết nối khi xuất được thông báo; Admin có thể thử lại; không lưu file Excel tạm trên máy chủ. |
 | AUD-AC-11 | AuditLog được giữ không giới hạn trong MVP; không triển khai hash chain hoặc backup riêng. Cảnh báo bảo mật theo các ngưỡng đã thống nhất được ghi nhận riêng, không biến AuditLog thành hệ thống giám sát nâng cao. |
 
+| AUD-AC-12 | AuditLog ghi nhận đầy đủ các nhóm thao tác quản trị quan trọng, bao gồm xuất AuditLog; không ghi thao tác xem/lọc thông thường. |
+| AUD-AC-13 | Chỉnh sửa ghi trường và giá trị cũ/mới nếu không nhạy cảm; thao tác hàng loạt chỉ tạo một bản ghi tổng hợp, có số lượng thành công/thất bại và đối tượng thất bại/nguyên nhân nếu có. |
+| AUD-AC-14 | Tìm kiếm tên/mã sản phẩm khớp một phần, không phân biệt hoa/thường và dấu tiếng Việt, loại bỏ khoảng trắng đầu/cuối; có thể kết hợp với bộ lọc Hành động/Kết quả. |
+| AUD-AC-15 | Backend phân trang; đổi bộ lọc/từ khóa/kích thước trang về trang 1, chuyển trang giữ điều kiện; sắp xếp thời điểm mới nhất trước và ID giảm dần khi trùng thời điểm. |
+| AUD-AC-16 | Danh sách không tự làm mới khi có bản ghi mới; tải lại/chuyển trang truy vấn dữ liệu mới nhất. Nếu trang hiện tại rỗng sau thay đổi dữ liệu, chuyển về trang trước gần nhất còn dữ liệu. |
+| AUD-AC-17 | Xuất Excel lấy toàn bộ bản ghi phù hợp với bộ lọc/từ khóa, không chỉ trang hiện tại; Backend cố định phạm vi tại thời điểm nhận yêu cầu và loại trừ bản ghi phát sinh sau thời điểm đó. |
+| AUD-AC-18 | Backend đọc dữ liệu theo lô và gửi file trực tiếp; không lưu file tạm, không tạo URL công khai; chỉ Admin có phiên hợp lệ được nhận file. |
+| AUD-AC-19 | Frontend khóa thao tác xuất khi đang xử lý và Backend chống request trùng; lỗi/ngắt kết nối trước khi gửi hết dữ liệu được báo là thất bại và cho phép thử lại. |
+| AUD-AC-20 | Xuất chỉ được ghi thành công khi tạo file hoàn tất và gửi hết dữ liệu mà không phát hiện lỗi; không khẳng định Admin đã lưu file. |
+| AUD-AC-21 | File có đúng tên, múi giờ và các cột đã quy định; dữ liệu văn bản không bị Excel thực thi như công thức; dữ liệu gốc trong Database không thay đổi. |
+| AUD-AC-22 | Sau khi xuất kết thúc, AuditLog ghi Admin, thời điểm, kết quả, số lượng bản ghi và nguyên nhân thất bại nếu có; bản ghi này không nằm trong chính file vừa xuất. |
+| AUD-AC-23 | Nếu ghi AuditLog thất bại, hệ thống retry tối đa 3 lần rồi ghi Technical Log; không rollback thao tác đã thành công, không tự xuất lại và không hiển thị thông báo ghi log thành công sai sự thật. |
+| AUD-AC-24 | Nếu đối tượng liên quan bị xóa, AuditLog vẫn hiển thị snapshot định danh; không phụ thuộc dữ liệu đối tượng gốc. |
+
 ## 6. Tiêu chí kiểm tra NFR tổng thể – Step 1.9
 Các tiêu chí dưới đây dùng để kiểm tra việc đáp ứng NFR tổng thể. Kết quả kiểm thử định lượng cần ghi nhận môi trường và bộ dữ liệu sử dụng; các yêu cầu định tính được đánh giá bằng checklist hoặc kiểm tra tài liệu.
 

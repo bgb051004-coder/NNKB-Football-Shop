@@ -408,17 +408,60 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 ### 6.3. UC-A17: Quản lý Audit Log
 - **Actor chính:** Admin.
-- **Mục tiêu:** Theo dõi các hoạt động quản trị quan trọng trên toàn website.
-- **Tiền điều kiện:** Admin đã đăng nhập bằng phiên hợp lệ.
-- **Luồng chính:**
-  1. Admin mở khu vực Audit Log.
-  2. Hệ thống hiển thị bản ghi mới nhất trước, phân trang mặc định 10 bản ghi.
-  3. Admin lọc theo hành động/kết quả hoặc tìm theo tên/mã sản phẩm.
-  4. Admin mở một bản ghi để xem chi tiết.
-  5. Admin có thể xuất Excel theo bộ lọc/từ khóa hiện tại; Backend tạo theo lô và gửi trực tiếp cho trình duyệt.
-- **Ngoại lệ:** Phiên Admin không hợp lệ thì từ chối truy cập; lỗi/ngắt kết nối khi xuất thì thông báo và cho phép thử lại.
-- **Quy tắc:** Admin không được sửa/xóa AuditLog; chỉ ghi thao tác quản trị quan trọng và không ghi dữ liệu nhạy cảm.
+- **Mục tiêu:** Theo dõi, tra cứu và xuất nhật ký các hoạt động quản trị quan trọng trên toàn website.
+- **Tiền điều kiện:** Admin đã đăng nhập bằng phiên hợp lệ; Backend xác thực vai trò Admin cho mọi API thuộc Use Case này.
+- **Hậu điều kiện:** Admin chỉ xem được dữ liệu AuditLog; không thể sửa hoặc xóa bản ghi. Nếu xuất Excel hoàn tất hoặc thất bại, hệ thống ghi nhận kết quả thao tác xuất theo quy tắc AuditLog.
 
+**Luồng chính – Xem và tra cứu AuditLog:**
+1. Admin mở khu vực Audit Log.
+2. Backend xác thực phiên và quyền Admin, sau đó truy vấn AuditLog theo điều kiện hiện tại.
+3. Hệ thống hiển thị danh sách mới nhất trước, mặc định 10 bản ghi/trang; Admin có thể chọn 10 hoặc 15 bản ghi/trang.
+4. Admin có thể lọc đồng thời theo Hành động và Kết quả, đồng thời tìm kiếm theo Tên sản phẩm hoặc Mã sản phẩm.
+5. Từ khóa được loại bỏ khoảng trắng đầu/cuối; tìm kiếm một phần, không phân biệt chữ hoa/thường và dấu tiếng Việt. Từ khóa rỗng không tạo điều kiện tìm kiếm.
+6. Khi thay đổi bộ lọc/từ khóa hoặc số bản ghi/trang, hệ thống quay về trang 1. Khi chuyển trang, điều kiện lọc/tìm kiếm được giữ nguyên.
+7. Backend phân trang phía máy chủ; kết quả sắp xếp theo thời điểm mới nhất trước, nếu trùng thời điểm thì theo AuditLog ID giảm dần.
+8. Admin mở một bản ghi để xem chi tiết. Thông tin đối tượng được hiển thị từ snapshot đã lưu trong AuditLog, kể cả khi đối tượng gốc đã bị xóa.
+9. Nếu trang hiện tại không còn dữ liệu sau khi dữ liệu thay đổi, hệ thống chuyển về trang trước gần nhất còn dữ liệu. Khi có AuditLog mới phát sinh, danh sách không tự làm mới hoặc tự chuyển trang; Admin có thể tải lại hoặc quay về trang 1.
+
+**Luồng chính – Xuất Excel:**
+1. Admin chọn xuất Excel theo bộ lọc/từ khóa hiện tại.
+2. Frontend hiển thị trạng thái đang xử lý và khóa thao tác xuất để tránh gửi yêu cầu trùng; Backend tiếp tục kiểm tra tính hợp lệ và chống yêu cầu xuất trùng lặp.
+3. Backend xác thực lại phiên Admin, cố định phạm vi dữ liệu phù hợp với bộ lọc/từ khóa tại thời điểm nhận yêu cầu và sắp xếp ổn định theo quy tắc danh sách.
+4. Backend đọc dữ liệu theo từng lô, tạo file .xlsx theo toàn bộ phạm vi đã cố định, không chỉ trang đang xem.
+5. Backend xử lý an toàn các ô văn bản để nội dung AuditLog không bị Excel hiểu là công thức; dữ liệu gốc trong Database không bị thay đổi.
+6. File có tên `admin-audit-log_YYYYMMDD_HHmmss.xlsx` theo UTC+7 và gồm các cột: STT, Admin thực hiện, Hành động, Đối tượng liên quan, Thời điểm, Kết quả, Nguyên nhân thất bại.
+7. Backend gửi file trực tiếp cho trình duyệt, không tạo đường dẫn tải công khai và không lưu file tạm trên máy chủ.
+8. Chỉ khi tạo file hoàn tất và gửi hết dữ liệu qua kết nối mà không phát hiện lỗi, Backend mới xác định thao tác xuất thành công. Điều này không xác nhận Admin đã lưu hoặc mở file.
+9. Sau khi thao tác xuất kết thúc, hệ thống ghi AuditLog cho chính thao tác xuất, gồm Admin thực hiện, thời điểm, kết quả, số lượng bản ghi xuất và nguyên nhân nếu thất bại. Bản ghi này không nằm trong chính file được tạo bởi thao tác đó.
+
+**Luồng thay thế/ngoại lệ:**
+- **A1 – Phiên không hợp lệ/hết hạn/bị thu hồi:** Backend từ chối truy cập hoặc dừng gửi file nếu có thể; không để Guest/Customer truy cập dữ liệu hoặc file qua URL/ID.
+- **A2 – Không có kết quả:** Hiển thị trạng thái không có bản ghi phù hợp; không tạo file rỗng nếu quy tắc giao diện không cho phép xuất khi không có dữ liệu.
+- **A3 – Thay đổi bộ lọc/từ khóa:** Quay về trang 1 và truy vấn lại theo điều kiện mới.
+- **A4 – Có AuditLog mới khi Admin đang xem danh sách:** Không tự làm mới; khi Admin tải lại hoặc chuyển trang, Backend truy vấn dữ liệu mới nhất theo điều kiện hiện tại.
+- **A5 – Đối tượng liên quan đã bị xóa:** Vẫn hiển thị snapshot định danh đã lưu; không yêu cầu truy vấn đối tượng gốc và không tạo liên kết đến trang chi tiết không còn tồn tại.
+- **A6 – Thao tác hàng loạt:** Ghi một AuditLog cho mỗi yêu cầu hàng loạt, gồm tổng số thành công/thất bại và định danh các đối tượng thất bại cùng nguyên nhân nếu có; không ghi đối tượng không bị tác động.
+- **A7 – Xuất Excel lỗi hoặc kết nối bị ngắt trước khi gửi hoàn tất:** Hiển thị lỗi và cho phép Admin thử lại; ghi nhận kết quả thất bại và nguyên nhân nếu xác định được.
+- **A8 – Gửi nhiều yêu cầu xuất liên tiếp:** Frontend khóa nút xuất trong khi xử lý; Backend kiểm tra để không tạo các yêu cầu trùng lặp ngoài ý muốn.
+- **A9 – Không ghi được AuditLog cho thao tác xuất hoặc thao tác quản trị:** Thử ghi lại tối đa 3 lần; nếu vẫn thất bại, ghi lỗi vào Technical Log. Không tự động chạy lại thao tác nghiệp vụ/xuất file chỉ vì lỗi ghi AuditLog. File đã xuất thành công không bị thu hồi; không thông báo sai rằng AuditLog đã được ghi thành công.
+- **A10 – Lỗi truy vấn/tạo file:** Không gửi file không hoàn chỉnh; hiển thị thông báo dễ hiểu và cho phép thử lại khi phù hợp.
+- **A11 – Nhiều bản ghi có cùng thời điểm:** Sử dụng AuditLog ID giảm dần làm tiêu chí sắp xếp phụ để thứ tự ổn định.
+- **A12 – Không đủ quyền:** Backend từ chối Guest/Customer hoặc yêu cầu không có phiên Admin hợp lệ; không tiết lộ dữ liệu AuditLog.
+
+**Quy tắc nghiệp vụ:**
+- Chỉ ghi các thao tác quản trị quan trọng ảnh hưởng dữ liệu, bảo mật hoặc vận hành; không ghi thao tác xem danh sách/chi tiết/lọc thông thường.
+- Nhóm sự kiện gồm: đăng nhập Admin thành công/thất bại và quản lý phiên; quản lý sản phẩm, danh mục, đội bóng, mùa giải, ảnh và biến thể; embedding/retry; điều chỉnh tồn kho; thay đổi trạng thái đơn hàng và xác nhận thu COD; quản lý Coupon; khóa/mở khóa Customer; thay đổi phí vận chuyển/cấu hình quan trọng; thao tác xuất AuditLog; các thao tác quan trọng bị từ chối/thất bại.
+- Bản ghi chung gồm Admin thực hiện, hành động, đối tượng liên quan, thời điểm, kết quả và nguyên nhân thất bại nếu có. Với chỉnh sửa, ghi trường và giá trị cũ/mới nếu không nhạy cảm. Không ghi mật khẩu, token, session ID, dữ liệu thanh toán nhạy cảm hoặc dữ liệu cá nhân không cần thiết.
+- Với thao tác hàng loạt, một yêu cầu tạo một AuditLog tổng hợp kết quả; không tạo một bản ghi riêng cho từng đối tượng.
+- AuditLog được tạo sau khi thao tác nghiệp vụ thành công hoặc sau khi hệ thống xác định thao tác thất bại/bị từ chối. Thời điểm do Backend kiểm soát theo UTC+7.
+- AuditLog không bị xóa khi đối tượng liên quan bị xóa; thông tin định danh cần thiết được lưu dưới dạng snapshot tại thời điểm phát sinh.
+- AuditLog không cho phép Admin sửa/xóa qua giao diện hoặc API. Chỉ Admin có phiên hợp lệ được xem, tìm kiếm, lọc, xem chi tiết và xuất.
+- Phạm vi dữ liệu của một lần xuất được cố định khi Backend nhận yêu cầu; AuditLog phát sinh sau thời điểm đó không được thêm vào file đang xuất.
+- AuditLog cho thao tác xuất được ghi sau khi thao tác xuất kết thúc nên không xuất hiện trong chính file đó. Thành công nghĩa là tạo file hoàn tất và gửi hết dữ liệu qua kết nối mà không phát hiện lỗi; không xác nhận việc người dùng đã lưu file.
+- Nếu ghi AuditLog thất bại, retry tối đa 3 lần rồi ghi Technical Log; không rollback thao tác nghiệp vụ đã thành công và không tự động thực hiện lại thao tác nghiệp vụ/xuất.
+- Không triển khai xử lý đồng thời nhiều Admin xuất AuditLog vì hệ thống chỉ có một phiên Admin hoạt động; vẫn phải chống yêu cầu xuất trùng từ cùng phiên.
+
+**Use Case liên quan:** UC-A01 – Manage Products; UC-A02 – Manage Categories; UC-A03 – Manage Teams; UC-A04 – Manage Seasons; UC-A05 – Manage Product Images; UC-A06 – Manage Product Variants; UC-A07 – Manage Inventory; UC-A09 – Manage Orders; UC-A10 – Update Order Status; UC-A11 – Record COD Collection; UC-A12 – Manage Coupons; UC-A13 – Manage Customers; UC-A16 – Manage Admin Account; UC-A18 – View and Manage Admin Notifications.
 
 ### 6.4. UC-A11: Record COD Collection
 

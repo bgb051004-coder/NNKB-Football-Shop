@@ -200,6 +200,12 @@ Docker/Docker Compose được phép sử dụng ở mức cơ bản, không b�
 - NFR-AUD-02: AuditLog không ghi mật khẩu, token, session ID hoặc dữ liệu cá nhân/thanh toán nhạy cảm.
 - NFR-AUD-03: AuditLog được giữ không giới hạn thời gian trong phạm vi MVP; không triển khai hash chain, backup riêng hoặc quy trình kiểm toán nâng cao.
 
+- NFR-AUD-04: Mọi API xem/lọc/chi tiết/xuất AuditLog phải xác thực phiên và vai trò Admin ở Backend; không tin cậy định danh/quyền do Frontend gửi. Phiên hết hạn/bị thu hồi phải bị từ chối; file không được truy cập công khai.
+- NFR-AUD-05: Dữ liệu văn bản đưa vào Excel phải được xử lý an toàn để ngăn Formula Injection; không thực thi nội dung do dữ liệu AuditLog cung cấp và không thay đổi dữ liệu gốc.
+- NFR-AUD-06: Xuất Excel phải đọc theo lô, cố định phạm vi dữ liệu tại thời điểm nhận yêu cầu, tránh thêm/trùng/thiếu bản ghi do phát sinh mới trong lúc xuất; không lưu file tạm trên máy chủ.
+- NFR-AUD-07: Nếu ghi AuditLog thất bại, retry tối đa 3 lần rồi ghi Technical Log; lỗi ghi AuditLog không được tự động kích hoạt lại thao tác nghiệp vụ/xuất đã hoàn tất.
+
+
 ## 13. Nguyên tắc đánh giá và kiểm thử NFR
 
 - Các yêu cầu có chỉ tiêu đo lường như thời gian phản hồi, số người dùng/yêu cầu đồng thời, dung lượng ảnh và giới hạn AI phải được kiểm thử bằng số liệu cụ thể.

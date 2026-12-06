@@ -442,6 +442,18 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-AUD-06 | Backend tạo Excel theo lô và gửi trực tiếp cho trình duyệt; không lưu file Excel tạm trên máy chủ. | Must |
 | FR-AUD-07 | Chỉ Admin có phiên hợp lệ được xem, lọc, xem chi tiết và xuất AuditLog. | Must |
 
+| FR-AUD-08 | AuditLog ghi nhận các nhóm thao tác quản trị quan trọng đã quy định, bao gồm thao tác xuất AuditLog; không ghi thao tác xem/lọc thông thường. | Must |
+| FR-AUD-09 | AuditLog lưu snapshot định danh đối tượng; thao tác chỉnh sửa lưu trường và giá trị cũ/mới nếu không nhạy cảm; thao tác hàng loạt tạo một bản ghi tổng hợp số lượng thành công/thất bại và đối tượng thất bại. | Must |
+| FR-AUD-10 | Tìm kiếm tên/mã sản phẩm hỗ trợ khớp một phần, không phân biệt hoa/thường và dấu tiếng Việt, loại bỏ khoảng trắng đầu/cuối; có thể kết hợp với bộ lọc Hành động và Kết quả. | Must |
+| FR-AUD-11 | Backend phân trang AuditLog; đổi bộ lọc/từ khóa/kích thước trang về trang 1, chuyển trang giữ điều kiện; sắp xếp theo thời điểm giảm dần và AuditLog ID giảm dần khi trùng thời điểm. | Must |
+| FR-AUD-12 | Khi có AuditLog mới, danh sách không tự làm mới; Backend truy vấn dữ liệu mới nhất khi Admin tải lại hoặc chuyển trang. Nếu trang hiện tại hết dữ liệu, chuyển về trang trước gần nhất còn dữ liệu. | Must |
+| FR-AUD-13 | Backend cố định phạm vi dữ liệu xuất tại thời điểm nhận yêu cầu; xuất toàn bộ dữ liệu phù hợp, xử lý theo lô và không đưa bản ghi phát sinh sau thời điểm cố định vào file. | Must |
+| FR-AUD-14 | Backend gửi file Excel trực tiếp cho Admin có phiên hợp lệ, không lưu file tạm hoặc tạo URL công khai; Frontend và Backend chống yêu cầu xuất trùng lặp. | Must |
+| FR-AUD-15 | Backend chỉ xác định xuất thành công khi tạo file hoàn tất và gửi hết dữ liệu qua kết nối mà không phát hiện lỗi; lỗi/ngắt kết nối trước khi hoàn tất phải được báo và cho phép thử lại. | Must |
+| FR-AUD-16 | File Excel có tên và các cột đã quy định; dữ liệu văn bản được xử lý để tránh Formula Injection mà không thay đổi dữ liệu gốc trong Database. | Must |
+| FR-AUD-17 | Sau khi xuất kết thúc, hệ thống ghi AuditLog gồm Admin thực hiện, thời điểm, kết quả, số lượng bản ghi và nguyên nhân thất bại nếu có; bản ghi xuất không nằm trong chính file vừa tạo. | Must |
+| FR-AUD-18 | Nếu ghi AuditLog thất bại, hệ thống retry tối đa 3 lần rồi ghi Technical Log; không rollback thao tác đã thành công, không tự động thực hiện lại thao tác xuất và không báo ghi log thành công sai sự thật. | Must |
+
 ## 7. Ràng buộc phi chức năng áp dụng cho yêu cầu chức năng
 Các yêu cầu chức năng trong tài liệu này phải tuân thủ NFR tổng thể tại [docs/non-functional-requirements.md](non-functional-requirements.md), bao gồm hiệu năng, tải đồng thời, bảo mật, toàn vẹn dữ liệu, xử lý lỗi, tương thích, khả năng sử dụng, bảo trì/kiểm thử, sao lưu/khôi phục, ghi nhận lỗi và triển khai. Các giới hạn chuyên biệt của AI Visual Search và AuditLog cũng được giữ nguyên. Không sao chép các NFR vào từng FR để tránh trùng lặp và lệch phiên bản.
 
