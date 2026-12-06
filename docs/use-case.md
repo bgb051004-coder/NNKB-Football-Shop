@@ -44,7 +44,7 @@ Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản l
 | UC-C11 | Cancel Order | Customer | Customer yêu cầu hủy đơn hàng khi đơn hàng đang ở trạng thái cho phép hủy theo quy tắc nghiệp vụ.|
 | UC-C12 | Logout | Customer, Admin | Đăng xuất. |
 | UC-C13 | Change Password | Customer | Đổi mật khẩu sau khi xác minh mật khẩu hiện tại. |
-| UC-C14 | View and Manage Notifications | Customer | Xem, đánh dấu đã đọc/chưa đọc và xóa thông báo của chính mình. |
+| UC-C14 | View and Manage Notifications | Customer | Xem, lọc, phân trang, đánh dấu đã đọc và xóa thông báo thuộc tài khoản của chính mình. |
 
 ### 2.3. Nhóm UC-A
 
@@ -281,6 +281,94 @@ Danh sách Use Case là danh sách tổng quan, có thể được bổ sung ho�
 - Mỗi lần khóa/mở khóa thành công phải ghi AuditLog và tạo đúng một thông báo In-app cho Customer. Admin chỉ nhận Toast/Success Message trực tiếp; không tạo thông báo Admin cho thao tác do chính Admin thực hiện.
 - Khóa/mở khóa không được xóa dữ liệu Customer, Cart hoặc làm gián đoạn việc Admin xử lý các Order đã tồn tại.
 - UC-A13 không bao gồm chỉnh sửa hồ sơ, đặt lại mật khẩu hoặc xóa tài khoản Customer.
+
+
+### UC-C14: Xem và quản lý thông báo Customer
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-C14 |
+| Tên Use Case | View and Manage Notifications |
+| Actor chính | Customer |
+| Mục tiêu | Cho phép Customer xem danh sách/chi tiết, lọc, phân trang, đánh dấu đã đọc và xóa các thông báo thuộc tài khoản của chính mình. |
+| Tiền điều kiện | Customer đã đăng nhập bằng tài khoản Active; session còn hợp lệ và chưa bị thu hồi. |
+| Hậu điều kiện thành công | Danh sách/chi tiết được hiển thị theo quyền sở hữu; trạng thái đọc, thao tác xóa và số lượng chưa đọc được cập nhật theo kết quả Backend xác nhận. |
+| Phạm vi ngoài Use Case | Tạo thông báo từ sự kiện Order và Account thuộc luồng nghiệp vụ tương ứng; quản lý thông báo vận hành Admin thuộc UC-A18. |
+
+**Luồng sự kiện chính – Xem danh sách thông báo:**
+
+1. Customer mở khu vực Thông báo.
+2. Backend xác thực session, xác định Customer và kiểm tra trạng thái tài khoản Active; không sử dụng CustomerID do Frontend tự gửi để xác định người sở hữu.
+3. Backend lấy danh sách thông báo thuộc Customer hiện tại, sắp xếp theo thời điểm tạo mới nhất; nếu trùng thời điểm, dùng tiêu chí phụ ổn định như ID/thứ tự tạo.
+4. Hệ thống hiển thị danh sách mặc định 10 thông báo/trang, trang đầu tiên; mỗi thông báo thể hiện loại, tiêu đề, nội dung tóm tắt, thời điểm tạo và trạng thái đọc/chưa đọc.
+5. Thông báo chưa đọc được phân biệt trực quan với thông báo đã đọc bằng dấu hiệu không chỉ dựa vào màu sắc.
+6. Hệ thống lấy số lượng chưa đọc thực tế từ Backend và hiển thị badge tối đa `99+`; số lượng thực tế không bị giới hạn ở 99.
+7. Việc chỉ xem danh sách không làm thay đổi trạng thái đọc của bất kỳ thông báo nào.
+
+**Luồng thay thế – Lọc và chuyển trang:**
+
+- Customer có thể lọc theo loại `Order` hoặc `Account`. Khi thay đổi bộ lọc, hệ thống tải lại danh sách từ trang 1; trạng thái đọc/chưa đọc không thay đổi.
+- Nếu tải bộ lọc thất bại, hệ thống giữ bộ lọc trước đó, không thay đổi dữ liệu và hiển thị lỗi để Customer thử lại.
+- Customer có thể chuyển trang; hệ thống tải dữ liệu của trang được chọn, giữ nguyên bộ lọc hiện tại và không tự đánh dấu đã đọc.
+- Nếu trang hiện tại không còn dữ liệu sau khi xóa, hệ thống tự chuyển về trang trước gần nhất còn dữ liệu. Nếu không còn dữ liệu ở bất kỳ trang nào, hiển thị trạng thái danh sách trống phù hợp.
+- Khi dữ liệu mới được Backend trả về sau lần tải/làm mới tiếp theo, thông báo mới nhất xuất hiện ở đầu danh sách và số chưa đọc được đồng bộ. MVP không yêu cầu cập nhật thời gian thực hoặc WebSocket.
+
+**Luồng thay thế – Xem chi tiết thông báo:**
+
+1. Customer chọn một thông báo trong danh sách.
+2. Backend xác thực session và kiểm tra quyền sở hữu thông báo trước khi trả nội dung.
+3. Hệ thống tải thành công nội dung chi tiết.
+4. Nếu thông báo đang chưa đọc, Backend cập nhật trạng thái thành đã đọc; giao diện chỉ cập nhật trạng thái và badge sau khi Backend xác nhận thành công.
+5. Nếu thông báo đã đọc, hệ thống chỉ hiển thị nội dung, không phát sinh cập nhật trạng thái đọc lần nữa.
+
+**Luồng thay thế – Đánh dấu đã đọc:**
+
+- Customer có thể đánh dấu một thông báo chưa đọc là đã đọc.
+- Customer có thể chọn “Đánh dấu tất cả đã đọc”; thao tác áp dụng cho toàn bộ thông báo chưa đọc thuộc Customer, không giới hạn ở trang hiện tại hoặc bộ lọc đang chọn.
+- Hệ thống chỉ cập nhật giao diện và số chưa đọc sau khi Backend xác nhận thành công.
+
+**Luồng thay thế – Xóa thông báo:**
+
+1. Customer chọn xóa một hoặc nhiều thông báo thuộc tài khoản của mình.
+2. Nếu tập thông báo được chọn có ít nhất một thông báo chưa đọc, hệ thống hiển thị xác nhận: **“Có thông báo chưa đọc, bạn có muốn xóa không?”**. Với thao tác xóa nhiều, chỉ hiển thị xác nhận một lần.
+3. Nếu tất cả thông báo được chọn đều đã đọc, hệ thống không yêu cầu xác nhận bổ sung.
+4. Customer chọn Hủy thì không xóa thông báo nào trong tập đã chọn.
+5. Customer xác nhận tiếp tục thì Backend kiểm tra lại session, quyền sở hữu và sự tồn tại của từng thông báo; chỉ xóa các thông báo còn tồn tại và thuộc Customer hiện tại.
+6. Sau khi Backend trả kết quả, hệ thống cập nhật danh sách và số chưa đọc theo dữ liệu thực tế. Nếu chỉ xóa thành công một phần, giữ lại các thông báo xóa thất bại và thông báo rõ kết quả.
+
+**Luồng thay thế và ngoại lệ:**
+
+- **A1 – Session hết hạn, không hợp lệ hoặc bị thu hồi:** Backend từ chối request. Frontend thông báo phiên đăng nhập hết hạn và yêu cầu Customer đăng nhập lại; không tiếp tục thao tác đọc/xóa/cập nhật. Dữ liệu chưa được thao tác thành công vẫn được giữ nguyên.
+- **A2 – Customer bị khóa:** Customer không thể đăng nhập hoặc truy cập khu vực thông báo trong thời gian bị khóa. Các thông báo hiện có vẫn được lưu; sau khi Admin mở khóa và Customer đăng nhập lại, Customer có thể tiếp tục xem và quản lý thông báo.
+- **A3 – Tải danh sách thất bại:** Hiển thị lỗi thân thiện và nút “Thử lại”; không thay đổi trạng thái đọc/xóa hoặc tự đặt số chưa đọc về 0.
+- **A4 – Tải chi tiết thất bại:** Hiển thị lỗi và cho phép thử lại; không đánh dấu đã đọc. Chỉ đánh dấu đã đọc sau khi tải chi tiết thành công.
+- **A5 – Đánh dấu đã đọc thất bại:** Giữ nguyên trạng thái chưa đọc và số badge; hiển thị lỗi, cho phép thử lại. Chỉ cập nhật giao diện sau khi Backend xác nhận.
+- **A6 – Xóa thất bại:** Giữ nguyên các thông báo chưa xóa thành công; không cập nhật sai số chưa đọc; hiển thị lỗi và cho phép thử lại. Nếu xóa nhiều thành công một phần, nêu rõ kết quả.
+- **A7 – Một thông báo được chọn đã bị xóa hoặc không còn tồn tại:** Backend bỏ qua bản ghi không còn tồn tại, chỉ xử lý các thông báo còn tồn tại và thuộc Customer hiện tại; không xóa dữ liệu của tài khoản khác. Danh sách và badge được đồng bộ theo dữ liệu thực tế.
+- **A8 – Không có thông báo:** Nếu Customer chưa có thông báo, hiển thị “Bạn chưa có thông báo nào.” Nếu bộ lọc hiện tại không có kết quả, hiển thị “Không có thông báo thuộc loại này.” Không hiển thị phân trang khi danh sách trống.
+- **A9 – Trang hiện tại không còn dữ liệu:** Sau thao tác xóa/làm mới dữ liệu, tự chuyển về trang trước gần nhất còn dữ liệu; không hiển thị trang rỗng không cần thiết.
+- **A10 – Không thể xác định hoặc xác minh người nhận/quyền sở hữu:** Backend không trả nội dung và không thực hiện thay đổi dữ liệu; không tiết lộ sự tồn tại hoặc thông tin của thông báo thuộc tài khoản khác.
+- **A11 – Customer tự thay đổi ID trên URL, request body hoặc gọi trực tiếp API:** Backend phải xác thực session, vai trò, quyền thao tác và quyền sở hữu tài nguyên cho mọi request. Không tin ID/Role do Client cung cấp; từ chối mọi thao tác trái quyền, không chỉ riêng xem chi tiết, đánh dấu đã đọc và xóa. Quy tắc kiểm soát này áp dụng chung cho các tài nguyên/chức năng khác của hệ thống theo NFR-SEC-04 và NFR-SEC-AUTH-04.
+- **A12 – Số lượng chưa đọc không tải được:** Không tự đặt badge về 0 hoặc hiển thị số liệu giả; giữ trạng thái dữ liệu gần nhất nếu có và cho phép tải lại. Khi đăng nhập hoặc tải lại thành công, lấy số lượng thực tế từ Backend.
+- **A13 – Nhiều thiết bị/trình duyệt:** Trạng thái đọc/xóa dùng chung dữ liệu Backend; khi đăng nhập hoặc tải lại trên thiết bị khác, tải trạng thái mới nhất. Không tạo bản sao theo thiết bị và không yêu cầu đồng bộ thời gian thực.
+- **A14 – Không có kết quả theo bộ lọc hoặc lỗi khi đổi bộ lọc:** Phân biệt trạng thái không có kết quả với lỗi tải; khi lỗi, giữ bộ lọc trước đó.
+- **A15 – Nội dung thông báo không hợp lệ hoặc chứa dữ liệu không an toàn:** Nội dung phải do Backend tạo từ dữ liệu nghiệp vụ được kiểm soát; xử lý an toàn khi hiển thị, phòng tránh XSS. Không nhận nội dung tùy ý từ Frontend và không đưa mật khẩu, token, thông tin xác thực hoặc dữ liệu nhạy cảm vào tiêu đề/nội dung.
+- **A16 – Retry tạo thông báo:** Mỗi sự kiện nghiệp vụ thành công chỉ tạo một thông báo. Retry phải dùng cơ chế định danh/chống trùng; lỗi tạo thông báo không rollback sự kiện nghiệp vụ ban đầu.
+- **A17 – Thời điểm tạo:** Backend là nguồn thời gian có thẩm quyền; lưu thời điểm theo chuẩn thống nhất và hiển thị theo múi giờ Việt Nam (UTC+7). Không dùng thời gian do thiết bị Customer gửi lên để sắp xếp.
+- **A18 – Không có thông báo mới trong thời gian dài:** Không tự động xóa thông báo cũ hoặc thông báo đã đọc. Không đặt giới hạn tổng số thông báo lưu trong MVP; chỉ phân trang 10 thông báo/trang.
+
+**Quy tắc nghiệp vụ liên quan:**
+
+- Áp dụng FR-NOTIF-01 đến FR-NOTIF-09 trong `functional-requirements.md` và CUS-AC-59 đến CUS-AC-67 trong `acceptance-criteria.md`.
+- Áp dụng các quy tắc thông báo tại mục 7.8 và quy tắc phân quyền Customer tại `requirements.md`.
+- Áp dụng NFR-SEC-04, NFR-SEC-AUTH-02, NFR-SEC-AUTH-04, NFR-REL-01, NFR-REL-02 và NFR-DATA-01 trong `non-functional-requirements.md`.
+- Customer không có chức năng đánh dấu thông báo trở lại trạng thái chưa đọc.
+- Không giới hạn tổng số thông báo; thông báo được giữ đến khi Customer xóa hoặc tài khoản Customer bị xóa.
+- Thông báo chỉ được tạo sau sự kiện nghiệp vụ thành công; người nhận do Backend tự xác định từ sự kiện, không lấy CustomerID do Frontend gửi.
+- Thời gian tạo do Backend ghi nhận; hiển thị UTC+7, sắp xếp mới nhất trước và dùng tiêu chí phụ ổn định khi trùng thời điểm.
+- Không yêu cầu WebSocket, Push Notification hoặc đồng bộ thời gian thực trong MVP.
+- UC-C14 chỉ quản lý thông báo của Customer hiện tại; UC-A18 quản lý thông báo vận hành dành riêng cho Admin.
+
 
 ## 6. Use Case bổ sung – Step 1.8 và Audit Log
 
