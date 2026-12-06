@@ -67,7 +67,7 @@ Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản l
 | UC-A15 | Configure Shipping Fee | Admin | Cấu hình phí vận chuyển. |
 | UC-A16 | Manage Admin Account | Admin | Quản lý tài khoản Admin của mình. |
 | UC-A17 | Manage Audit Log | Admin | Xem, lọc, xem chi tiết và xuất nhật ký hoạt động quản trị. |
-| UC-A18 | View and Manage Notifications | Admin | Xem, đánh dấu đã đọc/chưa đọc và xóa các thông báo vận hành dành cho Admin. |
+| UC-A18 | View and Manage Notifications | Admin | Xem, lọc, phân trang, đánh dấu đã đọc và xóa các thông báo vận hành dành cho Admin; không có chức năng đánh dấu trở lại chưa đọc. |
 
 ## 3. Quan hệ và giới hạn Actor
 - Guest có thể thực hiện UC-G01 đến UC-G07 theo điều kiện của từng chức năng; riêng UC-G01 đến UC-G04 cũng do Customer thực hiện được.
@@ -454,6 +454,89 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Không tự động chuyển trạng thái Order khi xác nhận COD.
 
 **Use Case liên quan:** UC-A09 – Manage Orders; UC-A10 – Update Order Status; UC-C07 – View COD Payment Information; UC-C08 – View My Orders; UC-A17 – Manage Audit Log.
+
+### UC-A18: Xem và quản lý thông báo vận hành Admin
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-A18 |
+| Tên Use Case | View and Manage Notifications |
+| Actor chính | Admin |
+| Mục tiêu | Cho phép Admin xem, lọc, phân trang, đọc và xóa các thông báo vận hành thuộc tài khoản Admin của mình. |
+| Tiền điều kiện | Admin đã đăng nhập bằng session hợp lệ; tài khoản Admin được xác thực và có quyền truy cập khu vực thông báo. |
+| Hậu điều kiện thành công | Danh sách/chi tiết được hiển thị đúng phạm vi; trạng thái đọc, thao tác xóa và badge chưa đọc phản ánh kết quả Backend xác nhận. |
+| Phạm vi ngoài Use Case | Tạo thông báo được kích hoạt bởi sự kiện Order, Inventory, AI, System, Security và Backup tương ứng; kết quả khóa/mở khóa Customer trả trực tiếp bằng Toast cho Admin, không tạo thông báo Admin. |
+
+**Các nhóm sự kiện tạo thông báo Admin:**
+- **Order:** Customer tạo Order thành công; Order ở Pending Confirmation quá thời hạn xác nhận 24 giờ.
+- **Inventory:** Biến thể đạt hoặc thấp hơn ngưỡng tồn kho thấp đang cấu hình; biến thể hết hàng khi tồn kho bằng 0. Không gửi lặp trong cùng một đợt tồn kho thấp/hết hàng; nếu tồn kho phục hồi trên ngưỡng rồi lại giảm xuống, có thể tạo cảnh báo mới.
+- **AI:** Tạo embedding ảnh sản phẩm thất bại.
+- **System:** Cùng một lỗi ảnh hưởng chức năng quan trọng (ví dụ Place Order hoặc cập nhật Inventory) xảy ra ít nhất 3 lần trong 5 phút. Lỗi đơn lẻ được xử lý an toàn chỉ ghi Technical Log.
+- **Security:** 5 lần đăng nhập Admin thất bại liên tiếp trong 10 phút; hoặc 5 lần truy cập trái quyền trong 10 phút; hoặc một sự cố nghiêm trọng do hệ thống xác định. Backend ghi Security Log. Không tự động khóa tài khoản Admin.
+- **Backup:** Mỗi lần sao lưu PostgreSQL hằng ngày thành công; hoặc thất bại sau lần chạy ban đầu và tối đa 3 lần retry cách nhau 5 phút. Chỉ phát thông báo thất bại sau khi cả 4 lần đều thất bại. Mỗi lần thử ghi thời điểm, nguyên nhân và kết quả vào Technical Log. Sao lưu thành công thông báo với tiêu đề “Sao lưu dữ liệu thành công”, thời điểm hoàn tất và trạng thái; không hiển thị đường dẫn lưu trữ hoặc thông tin kỹ thuật nhạy cảm. Giữ 7 bản sao lưu thành công gần nhất; sao lưu lỗi không được tính hợp lệ và không làm mất các bản sao lưu hợp lệ trước đó.
+
+**Luồng sự kiện chính – Xem danh sách thông báo:**
+1. Admin mở khu vực Thông báo.
+2. Backend xác thực session, xác định tài khoản Admin từ session và kiểm tra quyền truy cập; không lấy AdminID từ Frontend.
+3. Backend lấy danh sách thông báo thuộc tài khoản Admin hiện tại, sắp xếp thời điểm tạo mới nhất trước; nếu trùng thời điểm, dùng ID/thứ tự tạo làm tiêu chí phụ ổn định.
+4. Hệ thống hiển thị 10 thông báo/trang; mỗi thông báo gồm tiêu đề, nội dung tóm tắt, loại, thời điểm tạo và trạng thái đã đọc/chưa đọc.
+5. Thông báo chưa đọc được phân biệt trực quan bằng dấu hiệu không chỉ dựa vào màu sắc.
+6. Backend trả số lượng chưa đọc thực tế; badge hiển thị tối đa `99+` nhưng không giới hạn số đếm thực tế.
+7. Chỉ xem danh sách không làm thay đổi trạng thái đọc.
+
+**Luồng thay thế – Lọc và phân trang:**
+- Admin lọc theo một trong sáu nhóm `Order`, `Inventory`, `AI`, `System`, `Security`, `Backup`; đồng thời lọc theo trạng thái `Tất cả`, `Chưa đọc`, `Đã đọc`.
+- Khi thay đổi bộ lọc, hệ thống tải lại từ trang 1. Nếu tải thất bại, giữ nguyên bộ lọc trước đó và hiển thị lỗi.
+- Admin chuyển trang; hệ thống giữ nguyên bộ lọc và không tự đánh dấu đã đọc.
+- Nếu trang hiện tại không còn dữ liệu sau khi xóa, chuyển về trang trước gần nhất còn dữ liệu.
+- Nếu chưa có thông báo, hiển thị “Bạn chưa có thông báo nào.” Nếu bộ lọc không có kết quả, hiển thị “Không có thông báo thuộc loại này.” Không hiển thị phân trang khi danh sách trống.
+- Mỗi lần Admin đăng nhập hoặc tải lại trang, hệ thống lấy danh sách và badge mới nhất từ Backend. Trạng thái đọc/xóa được lưu tập trung và giữ nguyên qua các lần đăng nhập. MVP không yêu cầu WebSocket hoặc cập nhật thời gian thực.
+
+**Luồng thay thế – Xem chi tiết và đánh dấu đã đọc:**
+1. Admin chọn một thông báo.
+2. Backend xác thực session và quyền sở hữu thông báo trước khi trả nội dung chi tiết.
+3. Hệ thống hiển thị tiêu đề, nội dung, loại và thời gian tạo.
+4. Nếu thông báo chưa đọc, Backend cập nhật sang đã đọc; giao diện chỉ cập nhật trạng thái/badge sau khi Backend xác nhận thành công.
+5. Admin có thể đánh dấu một hoặc tất cả thông báo đã đọc. Không có chức năng đánh dấu trở lại chưa đọc.
+6. Nội dung chi tiết chỉ hiển thị thông tin cần thiết để nhận biết sự kiện; không hiển thị mật khẩu, token, API Key, đường dẫn lưu trữ hoặc thông tin kỹ thuật nhạy cảm.
+
+**Luồng thay thế – Xóa thông báo:**
+1. Admin chọn xóa một hoặc nhiều thông báo thuộc tài khoản của mình.
+2. Nếu lựa chọn có ít nhất một thông báo chưa đọc, hệ thống hiển thị xác nhận: **“Có thông báo chưa đọc, bạn có muốn xóa không?”**; với xóa nhiều chỉ hiển thị một lần.
+3. Nếu tất cả thông báo được chọn đều đã đọc, không yêu cầu xác nhận bổ sung.
+4. Admin chọn Hủy thì không xóa thông báo nào; chọn Tiếp tục thì Backend kiểm tra lại session, quyền sở hữu và sự tồn tại rồi xóa toàn bộ lựa chọn hợp lệ.
+5. Sau khi Backend trả kết quả, hệ thống cập nhật danh sách và badge theo dữ liệu thực tế. Nếu chỉ xóa thành công một phần, giữ lại thông báo thất bại và thông báo rõ số lượng/kết quả.
+
+**Luồng thay thế – Điều hướng đến nghiệp vụ liên quan:**
+- Thông báo Order mới/quá hạn có thể mở trang quản lý Order tương ứng.
+- Thông báo Inventory mở khu vực quản lý tồn kho hoặc biến thể liên quan.
+- Thông báo AI mở khu vực sản phẩm/ảnh có embedding thất bại.
+- Thông báo System, Security và Backup hiển thị chi tiết; không bắt buộc điều hướng đến trang riêng.
+- Nếu dữ liệu liên quan đã bị xóa, ẩn hoặc không còn quyền truy cập, hiển thị thông báo dữ liệu không khả dụng; không gây lỗi và không thay đổi trạng thái nghiệp vụ.
+
+**Luồng thay thế và ngoại lệ:**
+- **A1 – Session hết hạn, không hợp lệ hoặc bị thu hồi:** Backend từ chối request; yêu cầu Admin đăng nhập lại, không tiếp tục thao tác.
+- **A2 – Không có quyền Admin hoặc Admin thay đổi ID/URL/request body:** Backend từ chối; mọi thao tác đều kiểm tra session, vai trò và quyền sở hữu, không chỉ kiểm tra ở Frontend.
+- **A3 – Tải danh sách hoặc badge thất bại:** Hiển thị lỗi và cho phép thử lại; không tự đặt số chưa đọc về 0, giữ bộ lọc/trạng thái dữ liệu gần nhất nếu có.
+- **A4 – Tải chi tiết thất bại:** Không đánh dấu đã đọc; hiển thị lỗi và cho phép thử lại.
+- **A5 – Đánh dấu đã đọc thất bại:** Giữ trạng thái chưa đọc và badge; chỉ cập nhật sau xác nhận Backend.
+- **A6 – Xóa thất bại:** Giữ lại thông báo chưa xóa thành công; badge không bị cập nhật sai; hiển thị lỗi và cho phép thử lại.
+- **A7 – Một thông báo đã bị xóa/không còn tồn tại:** Bỏ qua bản ghi không còn tồn tại; chỉ xử lý bản ghi còn tồn tại và thuộc Admin hiện tại.
+- **A8 – Không xác định được người nhận:** Backend không gửi thông báo cho tài khoản khác; ghi Technical Log và không rollback sự kiện nghiệp vụ đã thành công.
+- **A9 – Retry tạo thông báo:** Mỗi sự kiện chỉ tạo một thông báo; dùng Event ID hoặc cơ chế tương đương để chống trùng. Lỗi tạo thông báo không rollback sự kiện nghiệp vụ.
+- **A10 – Sự cố tiếp diễn/tái diễn:** Không tạo thông báo lặp trong cùng sự cố. Nếu đã khắc phục và tái diễn, có thể tạo thông báo mới.
+- **A11 – Nội dung hoặc dữ liệu liên quan thay đổi:** Thông báo giữ nội dung cần thiết tại thời điểm sự kiện; không tự xóa khi dữ liệu Order/Product/Variant thay đổi. Nội dung do Backend tạo và xử lý an toàn chống XSS.
+- **A12 – Lỗi kết nối hoặc thao tác một phần:** Không thay đổi trạng thái/badge ngoài kết quả Backend xác nhận; thông báo rõ kết quả từng phần.
+
+**Quy tắc nghiệp vụ liên quan:**
+- Áp dụng FR-NOTIF-01 đến FR-NOTIF-12 trong `functional-requirements.md` và ADM-AC-41 đến ADM-AC-62 trong `acceptance-criteria.md`.
+- Áp dụng mục 7.8 trong `requirements.md`.
+- Áp dụng NFR-SEC-04, NFR-SEC-AUTH-02, NFR-SEC-AUTH-04, NFR-REL-01, NFR-REL-02, NFR-REL-04, NFR-LOG-01 và NFR-LOG-02 trong `non-functional-requirements.md`.
+- Thời gian do Backend ghi nhận, hiển thị UTC+7; sắp xếp mới nhất trước và có tiêu chí phụ ổn định.
+- Không giới hạn tổng số thông báo Admin; giữ đến khi Admin chủ động xóa. Xóa thông báo không xóa Technical Log hoặc AuditLog.
+- Admin chỉ xem thông báo thuộc tài khoản Admin của mình; không xem/quản lý thông báo Customer.
+- Khóa/mở khóa Customer chỉ tạo thông báo cho Customer và Toast trực tiếp cho Admin; không tạo In-app Notification cho Admin.
+- Không yêu cầu WebSocket, Push Notification, Email/SMS hoặc hệ thống quản lý sự cố riêng trong MVP.
 
 ## 7. Ràng buộc phi chức năng
 Tất cả Use Case trong tài liệu phải tuân thủ các yêu cầu phi chức năng đã thống nhất tại [docs/non-functional-requirements.md](non-functional-requirements.md). NFR quy định chất lượng và giới hạn vận hành của hệ thống, không tạo thêm Actor hoặc Use Case nghiệp vụ mới. Các luồng AI Visual Search và AuditLog tiếp tục tuân thủ những ràng buộc chuyên biệt đã xác định ở Step 1.8.

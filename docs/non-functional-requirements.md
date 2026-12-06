@@ -147,7 +147,7 @@ Không bắt buộc Microservices, CI/CD nâng cao hoặc tỷ lệ Unit Test c�
 
 | Mã | Yêu cầu phi chức năng |
 |---|---|
-| NFR-BACKUP-01 | PostgreSQL Database phải được sao lưu định kỳ mỗi ngày một lần. Hệ thống phải giữ tối thiểu 7 bản sao lưu gần nhất. Bản sao lưu mới không được ghi đè bản gần nhất trước khi quá trình sao lưu mới hoàn tất. |
+| NFR-BACKUP-01 | Hệ thống tự động sao lưu PostgreSQL mỗi ngày một lần và giữ 7 bản sao lưu thành công gần nhất. Bản sao lưu mới chỉ được tính hợp lệ sau khi hoàn tất thành công và không được ghi đè/xóa bản sao lưu hợp lệ trước đó trước thời điểm này. Nếu lần chạy ban đầu thất bại, tự động retry tối đa 3 lần, mỗi lần cách nhau 5 phút; chỉ phát thông báo Admin sau khi cả 4 lần đều thất bại. Mỗi lần thử phải ghi thời điểm, nguyên nhân và kết quả vào Technical Log; lần thất bại/không hoàn chỉnh không được tính là bản sao lưu hợp lệ. Ngày kế tiếp vẫn chạy theo lịch bình thường và 7 bản sao lưu hợp lệ trước đó được giữ nguyên khi lần sao lưu mới thất bại. |
 | NFR-BACKUP-02 | Quá trình sao lưu và khôi phục phải có hướng dẫn thực hiện rõ ràng, phù hợp với môi trường triển khai của dự án. Trước khi khôi phục, phải kiểm tra tính hợp lệ của bản sao lưu; quy trình phải hạn chế truy cập trái phép và tránh ghi đè dữ liệu đang hoạt động ngoài ý muốn. Việc khôi phục chỉ do người có quyền quản trị hệ thống/Database thực hiện, không thông qua tài khoản Admin cửa hàng trên website. |
 | NFR-BACKUP-03 | Các bản sao lưu phải được bảo vệ, không công khai hoặc lưu chung trong GitHub repository. |
 
@@ -157,7 +157,7 @@ Không yêu cầu sao lưu thời gian thực, replication nhiều máy chủ, D
 
 | Mã | Yêu cầu phi chức năng |
 |---|---|
-| NFR-LOG-01 | Hệ thống cần ghi nhận các lỗi kỹ thuật quan trọng phát sinh trong Backend và AI Service để phục vụ kiểm tra, sửa lỗi. |
+| NFR-LOG-01 | Hệ thống cần ghi nhận lỗi kỹ thuật quan trọng phát sinh trong Backend và AI Service; các lần thử sao lưu (thời điểm, nguyên nhân, kết quả), sự cố bảo mật và lỗi chức năng quan trọng đạt ngưỡng cảnh báo phải có log phục vụ kiểm tra, sửa lỗi. |
 | NFR-LOG-02 | Log kỹ thuật không được chứa mật khẩu, token, Session ID, API Key hoặc thông tin cá nhân nhạy cảm. |
 | NFR-LOG-03 | AuditLog phải được quản lý riêng biệt với log kỹ thuật và tuân thủ các quy tắc AuditLog đã thống nhất tại Step 1.8. |
 

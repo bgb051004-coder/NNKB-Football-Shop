@@ -55,7 +55,7 @@ Ghi chú:
 ### 1.2. Thông báo In-app dành cho Admin
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
-| ADM-AC-41 | Admin nhận thông báo In-app khi embedding ảnh sản phẩm thất bại; không nhận In-app Notification khi khóa/mở khóa Customer vì kết quả thao tác đã được phản hồi trực tiếp trên giao diện. |
+| ADM-AC-41 | Admin nhận In-app Notification cho các sự kiện vận hành quan trọng thuộc sáu nhóm Order, Inventory, AI, System, Security và Backup; không nhận thông báo Admin khi khóa/mở khóa Customer vì kết quả thao tác được phản hồi trực tiếp bằng Toast/Success Message. |
 | ADM-AC-42 | Admin chỉ xem/quản lý thông báo thuộc phạm vi Admin; không thể xem hoặc xóa thông báo cá nhân của Customer. |
 | ADM-AC-43 | Danh sách thông báo Admin sắp xếp mới nhất trước, mặc định 10 thông báo/trang; số chưa đọc hiển thị tối đa 99+. |
 | ADM-AC-44 | Mở chi tiết thông báo đánh dấu thông báo đó đã đọc; chỉ xem danh sách không tự động đánh dấu đã đọc. |
@@ -63,6 +63,20 @@ Ghi chú:
 | ADM-AC-46 | Admin có thể xóa một hoặc nhiều thông báo trong phạm vi Admin. |
 | ADM-AC-47 | Admin có thể lọc thông báo theo loại; dữ liệu lọc không hiển thị thông báo Customer. |
 | ADM-AC-48 | Thông báo Admin chỉ được tạo sau sự kiện tương ứng thành công, không tạo trùng khi retry; lỗi thông báo không rollback sự kiện và được xử lý retry lỗi tạm thời. |
+| ADM-AC-49 | Admin nhận thông báo theo đủ sáu nhóm: đơn hàng mới/quá hạn 24 giờ; tồn kho thấp/hết hàng; embedding ảnh thất bại; lỗi chức năng quan trọng đạt ngưỡng 3 lần/5 phút; cảnh báo bảo mật theo ngưỡng đã chốt; sao lưu hằng ngày thành công hoặc thất bại sau 4 lần thử. |
+| ADM-AC-50 | Cảnh báo đăng nhập Admin chỉ phát sau 5 lần thất bại liên tiếp trong 10 phút; cảnh báo truy cập trái quyền phát sau 5 lần/10 phút hoặc ngay khi hệ thống xác định một sự cố nghiêm trọng. Không tự động khóa tài khoản Admin. |
+| ADM-AC-51 | Cùng một sự cố không tạo thông báo lặp; nếu sự cố đã khắc phục rồi tái diễn, hệ thống được phép tạo thông báo mới. Lỗi chức năng đơn lẻ được xử lý an toàn chỉ ghi Technical Log. |
+| ADM-AC-52 | Sao lưu PostgreSQL tự động mỗi ngày; giữ 7 bản sao lưu thành công gần nhất. Khi thất bại, thử lại tối đa 3 lần, cách nhau 5 phút; chỉ thông báo thất bại sau khi cả lần chạy ban đầu và 3 lần retry đều thất bại. |
+| ADM-AC-53 | Mỗi lần sao lưu thành công tạo thông báo Admin có tiêu đề “Sao lưu dữ liệu thành công”, thời điểm hoàn tất và trạng thái; không tiết lộ đường dẫn lưu trữ hoặc thông tin kỹ thuật nhạy cảm. |
+| ADM-AC-54 | Admin lọc được theo sáu nhóm Order, Inventory, AI, System, Security, Backup và trạng thái Tất cả/Chưa đọc/Đã đọc; thay đổi bộ lọc về trang 1, chuyển trang giữ bộ lọc. |
+| ADM-AC-55 | Mở chi tiết đánh dấu thông báo đã đọc sau khi Backend xác nhận; chỉ xem danh sách/lọc/chuyển trang không tự đánh dấu. Admin không thể đánh dấu thông báo trở lại chưa đọc. |
+| ADM-AC-56 | Khi xóa lựa chọn có thông báo chưa đọc, hệ thống hiển thị xác nhận đúng nội dung; Hủy không xóa, Tiếp tục xóa toàn bộ lựa chọn. |
+| ADM-AC-57 | Nếu đọc/xóa thất bại, trạng thái và badge không bị cập nhật sai; xóa nhiều thành công một phần phải báo rõ và giữ lại các thông báo thất bại. |
+| ADM-AC-58 | Danh sách hiển thị 10 thông báo/trang, mới nhất trước; nếu trang hiện tại rỗng sau xóa thì chuyển về trang trước gần nhất còn dữ liệu. Phân biệt trạng thái không có thông báo với không có kết quả theo bộ lọc. |
+| ADM-AC-59 | Khi Admin đăng nhập hoặc tải lại trang, danh sách và số chưa đọc được tải từ Backend; trạng thái được giữ qua các lần đăng nhập; không yêu cầu cập nhật thời gian thực. |
+| ADM-AC-60 | Thời gian do Backend ghi nhận, hiển thị UTC+7; nội dung/loại/người nhận không do Frontend tự quyết định; mọi thao tác kiểm tra session, vai trò và quyền sở hữu ở Backend. |
+| ADM-AC-61 | Thông báo đơn hàng điều hướng đến Order liên quan; tồn kho đến khu vực Inventory/biến thể; AI đến sản phẩm/ảnh liên quan. Nếu dữ liệu không còn, hiển thị thông báo phù hợp và không gây lỗi. |
+| ADM-AC-62 | Thông báo được giữ đến khi Admin chủ động xóa; dữ liệu nghiệp vụ liên quan thay đổi hoặc bị xóa không tự xóa thông báo. |
 
 ## 2. Tiêu chí nghiệm thu – CUS-01 Quản lý tài khoản Customer
 
@@ -354,7 +368,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AUD-AC-08 | Xuất Excel .xlsx theo toàn bộ bộ lọc/từ khóa hiện tại, không chỉ trang đang xem; Backend xử lý theo lô và gửi trực tiếp cho trình duyệt. |
 | AUD-AC-09 | File xuất có tên admin-audit-log_YYYYMMDD_HHmmss.xlsx, múi giờ UTC+7 và các cột đã thống nhất. |
 | AUD-AC-10 | Lỗi/ngắt kết nối khi xuất được thông báo; Admin có thể thử lại; không lưu file Excel tạm trên máy chủ. |
-| AUD-AC-11 | AuditLog được giữ không giới hạn trong MVP; không triển khai hash chain, backup riêng hoặc cảnh báo đăng nhập theo ngưỡng. |
+| AUD-AC-11 | AuditLog được giữ không giới hạn trong MVP; không triển khai hash chain hoặc backup riêng. Cảnh báo bảo mật theo các ngưỡng đã thống nhất được ghi nhận riêng, không biến AuditLog thành hệ thống giám sát nâng cao. |
 
 ## 6. Tiêu chí kiểm tra NFR tổng thể – Step 1.9
 Các tiêu chí dưới đây dùng để kiểm tra việc đáp ứng NFR tổng thể. Kết quả kiểm thử định lượng cần ghi nhận môi trường và bộ dữ liệu sử dụng; các yêu cầu định tính được đánh giá bằng checklist hoặc kiểm tra tài liệu.

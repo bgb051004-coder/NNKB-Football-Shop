@@ -555,14 +555,28 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 
 ### 7.8. Thông báo In-app và quyền truy cập
 - Hệ thống sử dụng thông báo In-app thống nhất trong website; không triển khai Email, SMS, Push Notification, thông báo trình duyệt, âm thanh hoặc popup thông báo trong MVP.
-- Có hai phạm vi thông báo và giao diện quản lý tách biệt: Customer chỉ xem/quản lý thông báo của chính mình; Admin chỉ xem/quản lý thông báo vận hành dành cho Admin. Admin không được xem hoặc xóa thông báo cá nhân của Customer.
-- Thông báo Customer gồm hai nhóm: Order và Account. Customer nhận thông báo khi Order được xác nhận, từ chối (kèm lý do), Customer hủy thành công, chuyển Shipping hoặc Delivered; đồng thời nhận thông báo khi tài khoản bị khóa hoặc được mở khóa thành công.
-- Thông báo Admin phục vụ sự kiện vận hành quan trọng, bao gồm thông báo khi embedding ảnh sản phẩm thất bại. Khi Admin khóa/mở khóa Customer, Admin chỉ nhận Toast/Success Message trực tiếp trên giao diện, không tạo In-app Notification cho Admin. Không tạo thông báo cho thao tác Customer tự xóa tài khoản.
-- Mỗi thông báo lưu loại, tiêu đề, nội dung, thời điểm tạo và trạng thái đã đọc/chưa đọc. Danh sách sắp xếp mới nhất trước, phân trang mặc định 10 thông báo/trang; số thông báo chưa đọc hiển thị tối đa 99+.
-- Việc mở chi tiết thông báo mới đánh dấu thông báo đó đã đọc; xem danh sách không tự động đánh dấu đã đọc. Người dùng được đánh dấu đã đọc một thông báo hoặc tất cả, xóa một hoặc nhiều thông báo và lọc theo loại trong phạm vi thông báo của mình.
-- Thông báo được giữ cho đến khi người sở hữu xóa hoặc tài khoản Customer bị xóa. Khi Customer bị khóa, thông báo hiện có vẫn được lưu.
-- Chỉ tạo thông báo sau khi sự kiện nghiệp vụ tương ứng hoàn tất thành công; mỗi sự kiện chỉ tạo một thông báo, có cơ chế chống tạo trùng khi retry. Lỗi gửi/lưu thông báo không được rollback sự kiện nghiệp vụ đã thành công; hệ thống ghi nhận và retry lỗi tạm thời theo yêu cầu phi chức năng.
-- Customer chỉ được xem Cart, Order, thông tin giao hàng và thông báo thuộc tài khoản của mình.
+- Có hai phạm vi và giao diện quản lý tách biệt: Customer chỉ xem/quản lý thông báo của chính mình; Admin chỉ xem/quản lý thông báo vận hành thuộc tài khoản Admin. Admin không được xem hoặc xóa thông báo cá nhân của Customer.
+- Thông báo Customer gồm hai nhóm Order và Account. Customer nhận thông báo sau khi Order được xác nhận, từ chối (kèm lý do), Customer hủy thành công, chuyển Shipping hoặc Delivered; đồng thời nhận thông báo khi tài khoản bị khóa hoặc được mở khóa thành công.
+- Thông báo Admin có sáu nhóm:
+  - **Order:** Customer tạo Order thành công; Order ở Pending Confirmation quá thời hạn xác nhận 24 giờ.
+  - **Inventory:** Biến thể sản phẩm đạt/ngưỡng tồn kho thấp đã cấu hình hoặc hết hàng (tồn kho bằng 0).
+  - **AI:** Tạo embedding ảnh sản phẩm thất bại.
+  - **System:** Cùng một lỗi ảnh hưởng chức năng quan trọng (ví dụ đặt hàng hoặc cập nhật tồn kho) xảy ra ít nhất 3 lần trong 5 phút.
+  - **Security:** Có ít nhất 5 lần đăng nhập Admin thất bại liên tiếp trong 10 phút; hoặc có ít nhất 5 lần truy cập trái quyền trong 10 phút; một sự cố nghiêm trọng do hệ thống xác định cũng có thể phát cảnh báo ngay.
+  - **Backup:** Mỗi lần sao lưu PostgreSQL hằng ngày hoàn tất thành công; hoặc một lần sao lưu thất bại sau lần chạy ban đầu và tối đa 3 lần thử lại.
+- Khi Admin khóa/mở khóa Customer, Admin chỉ nhận Toast/Success Message trực tiếp trên giao diện, không tạo In-app Notification cho Admin. Customer nhận thông báo Account sau khi thay đổi trạng thái thành công. Customer tự xóa tài khoản không tạo thông báo.
+- Với cảnh báo bảo mật, hệ thống ghi Security Log và tạo một thông báo cho mỗi sự cố; không tự động khóa tài khoản Admin trong MVP. Với lỗi chức năng quan trọng, một lỗi đơn lẻ được xử lý an toàn chỉ cần ghi Technical Log; không tự động sửa dữ liệu hoặc thay đổi trạng thái nghiệp vụ.
+- Cảnh báo cùng một sự cố không được tạo lặp. Nếu sự cố đã được khắc phục nhưng tái diễn, hệ thống được phép tạo thông báo mới. Với tồn kho, không lặp cảnh báo trong cùng một đợt liên tục ở mức thấp/hết hàng; sau khi tồn kho phục hồi trên ngưỡng rồi lại giảm xuống ngưỡng, có thể phát cảnh báo mới.
+- Sao lưu tự động mỗi ngày; giữ 7 bản sao lưu thành công gần nhất. Nếu lần sao lưu ban đầu thất bại, tự động thử lại tối đa 3 lần, cách nhau 5 phút. Chỉ gửi cảnh báo thất bại sau khi cả 4 lần đều thất bại; ghi thời điểm, nguyên nhân và kết quả từng lần vào Technical Log. Sao lưu thành công tạo thông báo Admin với tiêu đề “Sao lưu dữ liệu thành công”, có thời điểm hoàn tất và trạng thái; không hiển thị đường dẫn lưu trữ hoặc thông tin kỹ thuật nhạy cảm. Sao lưu thất bại/không hoàn chỉnh không được tính là bản sao lưu hợp lệ và không làm mất các bản sao lưu hợp lệ trước đó.
+- Mỗi thông báo lưu loại, tiêu đề, nội dung, thời điểm tạo và trạng thái đã đọc/chưa đọc. Danh sách sắp xếp mới nhất trước, phân trang mặc định 10 thông báo/trang; badge số chưa đọc hiển thị tối đa 99+ nhưng số thực tế không bị giới hạn.
+- Admin có thể lọc theo sáu nhóm Order, Inventory, AI, System, Security, Backup và theo trạng thái Tất cả/Chưa đọc/Đã đọc. Thay đổi bộ lọc đưa danh sách về trang 1; chuyển trang giữ nguyên bộ lọc.
+- Mở chi tiết thông báo tự động đánh dấu thông báo đó đã đọc sau khi Backend xác nhận thành công. Admin có thể đánh dấu một hoặc tất cả thông báo đã đọc; không có chức năng đánh dấu trở lại chưa đọc. Chỉ xem danh sách, lọc hoặc chuyển trang không tự đánh dấu đã đọc.
+- Admin có thể xóa một hoặc nhiều thông báo. Nếu lựa chọn có thông báo chưa đọc, hiển thị xác nhận “Có thông báo chưa đọc, bạn có muốn xóa không?”; Hủy thì không xóa, Tiếp tục thì xóa toàn bộ lựa chọn. Xóa thông báo đã đọc không cần xác nhận bổ sung. Không giới hạn tổng số thông báo; giữ đến khi Admin chủ động xóa.
+- Customer và Admin đều xem dữ liệu thông báo từ Backend; trạng thái và số chưa đọc được tải lại khi đăng nhập/tải lại trang. MVP không yêu cầu WebSocket hoặc đồng bộ thời gian thực. Thời gian do Backend ghi nhận, hiển thị UTC+7; nếu trùng thời điểm, dùng ID/thứ tự tạo làm tiêu chí phụ ổn định.
+- Backend tự xác định người nhận từ sự kiện/tài khoản Admin hợp lệ, không tin AdminID/CustomerID, loại, nội dung hoặc thời gian do Frontend gửi. Mọi thao tác phải kiểm tra session, vai trò và quyền sở hữu; thay đổi ID/URL không được vượt quyền. Nội dung tạo từ dữ liệu nghiệp vụ đáng tin cậy, được xử lý an toàn chống XSS và không chứa mật khẩu, token, API Key hoặc dữ liệu nhạy cảm.
+- Chỉ tạo thông báo sau khi sự kiện tương ứng thành công; mỗi sự kiện chỉ tạo một thông báo và có cơ chế chống trùng khi retry (Event ID hoặc tương đương). Lỗi thông báo không rollback sự kiện nghiệp vụ; lỗi tạm thời được ghi log và retry. Lỗi đọc/xóa không được làm sai trạng thái hoặc badge; thao tác xóa một phần phải báo rõ kết quả và giữ lại bản ghi xóa thất bại.
+- Nếu Admin chọn điều hướng từ thông báo, hệ thống mở đúng khu vực nghiệp vụ liên quan (Order, Inventory hoặc sản phẩm/ảnh có lỗi embedding). Nếu dữ liệu đã bị xóa/không còn truy cập được, hiển thị thông báo phù hợp; thao tác điều hướng không tự thay đổi trạng thái nghiệp vụ.
+- Thông báo lưu thông tin cần thiết tại thời điểm sự kiện; dữ liệu liên quan bị ẩn, vô hiệu hóa hoặc xóa không làm mất thông báo. Không tự động xóa thông báo cũ.
 
 ## 0. Tài liệu liên quan và nguyên tắc nhất quán
 - `functional-requirements.md`: danh sách mã FR và mô tả yêu cầu chức năng.
@@ -655,7 +669,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Chỉ Admin có phiên hợp lệ được xem, lọc, xem chi tiết và xuất AuditLog. Giao diện sắp xếp mới nhất trước; lọc theo hành động/kết quả, tìm theo tên/mã sản phẩm; phân trang mặc định 10, cho chọn 10 hoặc 15 bản ghi.
 - Xuất Excel .xlsx theo toàn bộ bộ lọc/từ khóa hiện tại, không giới hạn ở trang đang xem. Backend tạo và gửi trực tiếp file cho trình duyệt, không lưu file tạm trên máy chủ. Tên file: admin-audit-log_YYYYMMDD_HHmmss.xlsx; múi giờ UTC+7. Các cột: STT, Admin thực hiện, Hành động, Đối tượng liên quan, Thời điểm, Kết quả, Nguyên nhân thất bại.
 - Backend xử lý xuất theo lô; giao diện hiển thị trạng thái đang xử lý. Khi lỗi/ngắt kết nối, thông báo và cho phép thử lại.
-- MVP không triển khai hash chain, kiểm tra tính toàn vẹn định kỳ, sao lưu AuditLog riêng, cảnh báo đăng nhập theo ngưỡng hoặc module nhật ký vận hành riêng. Backend vẫn có log kỹ thuật cơ bản phục vụ debug.
+- MVP không triển khai hash chain, kiểm tra tính toàn vẹn định kỳ, sao lưu AuditLog riêng, cơ chế giám sát bảo mật nâng cao ngoài các ngưỡng cảnh báo đã thống nhất hoặc module nhật ký vận hành riêng. Backend vẫn có log kỹ thuật cơ bản phục vụ debug.
 - Mỗi tài khoản Admin chỉ có một phiên đăng nhập hoạt động; đăng nhập mới vô hiệu hóa phiên cũ.
 
 ### 8.9. Mô hình dữ liệu AI ở mức yêu cầu
