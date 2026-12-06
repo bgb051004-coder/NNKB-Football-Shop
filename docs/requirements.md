@@ -214,7 +214,7 @@ Hệ thống có 10 module nghiệp vụ chính. Các module Backend được t�
 - Xem và tìm kiếm khách hàng.
 - Xem thông tin khách hàng.
 - Theo dõi lịch sử mua hàng.
-- Khóa/mở khóa tài khoản Customer theo quyền Admin và quy tắc nghiệp vụ đã thống nhất; ghi AuditLog và gửi thông báo In-app cho Customer khi trạng thái thay đổi thành công.
+- Khóa/mở khóa tài khoản Customer theo quyền Admin và quy tắc nghiệp vụ đã thống nhất; ghi AuditLog và gửi thông báo In-app cho Customer khi trạng thái thay đổi thành công. Admin nhận Toast/Success Message trực tiếp sau thao tác, không lưu thành thông báo trong trang thông báo Admin.
 
 **MOD-09 – Dashboard & Statistics**
 - Thống kê doanh thu.
@@ -341,7 +341,7 @@ Chi tiết 11 chức năng được đặc tả tại `functional-requirements.m
 - Xem lịch sử đơn hàng.
 - Admin được khóa/mở khóa tài khoản Customer. Khi khóa, bắt buộc nhập lý do và xác nhận; khi mở khóa, yêu cầu xác nhận và cho phép nhập lý do tùy chọn.
 - Khóa tài khoản làm vô hiệu hóa toàn bộ session Customer; Customer bị khóa không thể đăng nhập hoặc sử dụng chức năng quản lý hồ sơ, địa chỉ, giỏ hàng, đặt hàng và tài khoản. Dữ liệu và giỏ hàng được giữ lại; các Order đã tồn tại vẫn được Admin tiếp tục xử lý.
-- Mỗi lần khóa/mở khóa thành công phải ghi AuditLog và tạo In-app Notification cho Customer.
+- Mỗi lần khóa/mở khóa thành công phải ghi AuditLog và tạo In-app Notification cho Customer. Admin thực hiện thao tác chỉ nhận phản hồi thành công trực tiếp trên giao diện (Toast/Success Message), không tạo bản ghi trong trang thông báo Admin; nếu thao tác thất bại, giao diện hiển thị thông báo lỗi.
 
 ### ADM-08. Dashboard và thống kê
 Dashboard gồm 6 nhóm: tổng doanh thu; tổng số đơn hàng; số lượng đơn hàng theo trạng thái; sản phẩm bán chạy; sản phẩm tồn kho thấp; doanh thu theo thời gian. Các thống kê phải được tính toán từ dữ liệu thực tế.

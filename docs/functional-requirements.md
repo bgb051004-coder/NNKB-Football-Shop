@@ -274,7 +274,7 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 - `ADM-FR-07`: ngưỡng cảnh báo mặc định là 5 sản phẩm cho mỗi biến thể kích thước; Admin được phép thay đổi.
 - `ADM-FR-08`: chỉ cập nhật trạng thái đơn theo luồng hợp lệ; không chuyển đơn đã giao trở lại trạng thái đang xử lý.
 - `ADM-FR-09`: trạng thái thanh toán độc lập với trạng thái xử lý đơn hàng.
-- `ADM-FR-11`: Admin được khóa/mở khóa Customer; khóa bắt buộc có lý do và xác nhận, mở khóa bắt buộc xác nhận và có thể có lý do tùy chọn. Cả hai thao tác khi thành công đều ghi AuditLog và tạo thông báo In-app theo phạm vi đã quy định.
+- `ADM-FR-11`: Admin được khóa/mở khóa Customer; khóa bắt buộc có lý do và xác nhận, mở khóa bắt buộc xác nhận và có thể có lý do tùy chọn. Cả hai thao tác khi thành công đều ghi AuditLog và tạo thông báo In-app cho Customer. Admin thực hiện thao tác nhận Toast/Success Message trực tiếp trên giao diện, không tạo thông báo trong trang thông báo Admin; thao tác thất bại hiển thị thông báo lỗi và không tạo thông báo nghiệp vụ.
 - Customer bị khóa không thể đăng nhập hoặc sử dụng chức năng quản lý hồ sơ, địa chỉ, Cart, đặt hàng và tài khoản; dữ liệu/Cart được giữ, Order hiện có vẫn được Admin xử lý. Mở khóa cho phép Customer đăng nhập lại.
 - `ADM-FR-13`: thay đổi phí vận chuyển không làm thay đổi các đơn hàng đã được tạo trước đó.
 
@@ -429,7 +429,7 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-NOTIF-01 | Hệ thống chỉ triển khai thông báo In-app trong MVP; không gửi Email, SMS, Push Notification, thông báo trình duyệt, âm thanh hoặc popup. | Must |
 | FR-NOTIF-02 | Hệ thống tách biệt phạm vi và giao diện thông báo Customer với thông báo Admin; mỗi Actor chỉ xem và quản lý thông báo thuộc phạm vi của mình. | Must |
 | FR-NOTIF-03 | Thông báo Customer có nhóm Order và Account; bao gồm các sự kiện Order tại FR-ORD-31 và sự kiện khóa/mở khóa tài khoản Customer thành công. | Must |
-| FR-NOTIF-04 | Thông báo Admin bao gồm sự kiện embedding ảnh sản phẩm thất bại và sự kiện khóa/mở khóa Customer thành công. | Must |
+| FR-NOTIF-04 | Thông báo Admin bao gồm sự kiện embedding ảnh sản phẩm thất bại. Kết quả khóa/mở khóa Customer được phản hồi trực tiếp cho Admin bằng Toast/Success Message trên giao diện, không tạo In-app Notification cho Admin. | Must |
 | FR-NOTIF-05 | Mỗi thông báo lưu loại, tiêu đề, nội dung, thời điểm tạo và trạng thái đã đọc/chưa đọc; danh sách sắp xếp mới nhất trước, mặc định 10 thông báo/trang và số chưa đọc hiển thị tối đa 99+. | Must |
 | FR-NOTIF-06 | Người dùng có thể mở chi tiết để đánh dấu một thông báo đã đọc; chỉ xem danh sách không tự động đánh dấu đã đọc. | Must |
 | FR-NOTIF-07 | Người dùng có thể đánh dấu một/tất cả thông báo đã đọc, xóa một/nhiều thông báo và lọc theo loại trong phạm vi của mình. | Must |

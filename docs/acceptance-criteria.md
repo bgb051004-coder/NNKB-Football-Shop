@@ -45,7 +45,7 @@
 | ADM-AC-37 | Admin có phiên hợp lệ có thể khóa Customer đang Active; hệ thống bắt buộc nhập lý do và xác nhận trước khi thực hiện. |
 | ADM-AC-38 | Khi khóa thành công, toàn bộ session Customer bị thu hồi; Customer không thể đăng nhập hoặc quản lý hồ sơ, địa chỉ, Cart, đặt hàng và tài khoản. Dữ liệu/Cart được giữ và Order hiện có vẫn được Admin xử lý. |
 | ADM-AC-39 | Admin có thể mở khóa Customer đang bị khóa sau khi xác nhận; lý do mở khóa là tùy chọn. |
-| ADM-AC-40 | Khóa/mở khóa thành công phải ghi AuditLog và tạo thông báo In-app cho Customer và Admin; thao tác không thành công không tạo thông báo thành công. |
+| ADM-AC-40 | Khóa/mở khóa thành công phải ghi AuditLog và tạo thông báo In-app cho Customer. Admin thực hiện thao tác nhận Toast/Success Message trực tiếp trên giao diện, không có thông báo tương ứng trong trang thông báo Admin; thao tác thất bại hiển thị thông báo lỗi và không tạo thông báo nghiệp vụ. |
 
 Ghi chú:
 - Các tiêu chí ADM-AC-01 đến ADM-AC-35 là căn cứ kiểm thử nghiệm thu các chức năng thuộc phân hệ Admin đã được phân tích.
@@ -55,7 +55,7 @@ Ghi chú:
 ### 1.2. Thông báo In-app dành cho Admin
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
-| ADM-AC-41 | Admin nhận thông báo In-app khi embedding ảnh sản phẩm thất bại và khi Customer được khóa/mở khóa thành công. |
+| ADM-AC-41 | Admin nhận thông báo In-app khi embedding ảnh sản phẩm thất bại; không nhận In-app Notification khi khóa/mở khóa Customer vì kết quả thao tác đã được phản hồi trực tiếp trên giao diện. |
 | ADM-AC-42 | Admin chỉ xem/quản lý thông báo thuộc phạm vi Admin; không thể xem hoặc xóa thông báo cá nhân của Customer. |
 | ADM-AC-43 | Danh sách thông báo Admin sắp xếp mới nhất trước, mặc định 10 thông báo/trang; số chưa đọc hiển thị tối đa 99+. |
 | ADM-AC-44 | Mở chi tiết thông báo đánh dấu thông báo đó đã đọc; chỉ xem danh sách không tự động đánh dấu đã đọc. |
