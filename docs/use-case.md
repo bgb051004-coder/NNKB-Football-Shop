@@ -103,6 +103,57 @@ Danh sách Use Case là danh sách tổng quan, có thể được bổ sung ho�
 
 ## 5. Use Case chi tiết
 
+### UC-C01: Quản lý tài khoản và yêu cầu tự xóa tài khoản
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-C01 |
+| Tên Use Case | Manage Profile & Account |
+| Actor chính | Customer |
+| Mục tiêu | Cho phép Customer xem thông tin tài khoản tổng quan và yêu cầu tự xóa tài khoản khi đáp ứng đầy đủ điều kiện. |
+| Tiền điều kiện | Customer đã đăng nhập bằng tài khoản Active và có session hợp lệ. |
+| Hậu điều kiện thành công | Nếu chỉ xem thông tin: hệ thống hiển thị thông tin tài khoản tổng quan. Nếu tự xóa: tài khoản và dữ liệu cá nhân/giao dịch thuộc phạm vi xóa được xóa hoàn toàn; session của Customer bị thu hồi; số liệu thống kê kinh doanh tổng hợp, không định danh vẫn được bảo toàn. |
+| Phạm vi ngoài Use Case | Cập nhật họ tên/số điện thoại và quản lý địa chỉ thuộc UC-C02; đổi mật khẩu thuộc UC-C13; đăng ký và đăng nhập thuộc UC-G06 và UC-G07. |
+
+**Luồng sự kiện chính – Xem thông tin tài khoản:**
+
+1. Customer truy cập trang tài khoản.
+2. Hệ thống xác thực session và xác định Customer từ session.
+3. Hệ thống lấy và hiển thị thông tin tài khoản tổng quan của Customer hiện tại.
+4. Customer có thể chọn yêu cầu tự xóa tài khoản nếu muốn.
+
+**Luồng thay thế – Customer yêu cầu tự xóa tài khoản:**
+
+1. Customer chọn chức năng Xóa tài khoản.
+2. Hệ thống kiểm tra tài khoản đang Active và session còn hợp lệ.
+3. Hệ thống kiểm tra Customer không có Order ở trạng thái Pending Confirmation, Confirmed hoặc Shipping.
+4. Nếu đủ điều kiện, hệ thống yêu cầu Customer nhập mật khẩu hiện tại và xác nhận rõ ràng việc xóa tài khoản.
+5. Customer nhập mật khẩu và thực hiện xác nhận.
+6. Backend tự xác định Customer từ session, xác minh lại session, trạng thái tài khoản, mật khẩu hiện tại và điều kiện không có Order chưa hoàn tất.
+7. Hệ thống thực hiện xóa Customer, hồ sơ, địa chỉ, Cart, toàn bộ Order lịch sử và dữ liệu phụ thuộc gồm Order Detail, lịch sử trạng thái, COD/thanh toán liên quan trong một transaction.
+8. Hệ thống chỉ giữ số liệu thống kê kinh doanh đã tổng hợp, không định danh và không thể truy ngược về Customer.
+9. Khi transaction hoàn tất thành công, hệ thống thu hồi toàn bộ session của Customer. Tài khoản đã xóa không thể khôi phục và email được phép dùng để đăng ký tài khoản mới.
+
+**Luồng thay thế và ngoại lệ:**
+
+- **A1 – Session không hợp lệ/hết hạn/bị thu hồi:** Hệ thống từ chối yêu cầu; Customer phải đăng nhập lại.
+- **A2 – Tài khoản không ở trạng thái Active:** Hệ thống từ chối yêu cầu tự xóa. Customer đang bị khóa cần được Admin mở khóa trước.
+- **A3 – Còn Order chưa hoàn tất:** Nếu có Order Pending Confirmation, Confirmed hoặc Shipping, hệ thống thông báo không thể xóa tài khoản; không yêu cầu tiếp tục xác minh xóa và không thay đổi dữ liệu.
+- **A4 – Mật khẩu hiện tại không chính xác:** Hệ thống thông báo lỗi xác minh; không thực hiện xóa.
+- **A5 – Customer hủy xác nhận:** Hệ thống kết thúc yêu cầu; tài khoản và toàn bộ dữ liệu được giữ nguyên.
+- **A6 – Dữ liệu thay đổi trong lúc xác nhận:** Backend kiểm tra lại điều kiện ngay trước khi xóa; nếu phát sinh Order chưa hoàn tất hoặc tài khoản không còn đủ điều kiện, hệ thống từ chối thao tác.
+- **A7 – Xảy ra lỗi trong quá trình xóa:** Transaction rollback toàn bộ; không xóa một phần dữ liệu và không thu hồi session. Hệ thống thông báo thao tác thất bại để Customer có thể thử lại sau.
+- **A8 – Xóa thành công:** Hệ thống không tạo AuditLog hoặc thông báo In-app cho Customer/Admin về thao tác tự xóa.
+
+**Quy tắc nghiệp vụ liên quan:**
+
+- Áp dụng CUS-BR-16 đến CUS-BR-21 trong `requirements.md`.
+- Áp dụng FR-CUS-45 đến FR-CUS-53 trong `functional-requirements.md`.
+- Áp dụng CUS-AC-50 đến CUS-AC-58 trong `acceptance-criteria.md`.
+- Việc xóa dữ liệu phải tuân thủ transaction all-or-nothing; không lưu lịch sử giao dịch có thể định danh hoặc truy ngược Customer sau khi xóa.
+- UC-C01 không bao gồm cập nhật hồ sơ chi tiết, quản lý địa chỉ hoặc đổi mật khẩu.
+
+
 ### UC-A01: Quản lý sản phẩm
 
 | Thuộc tính | Nội dung |
