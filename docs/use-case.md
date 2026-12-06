@@ -213,6 +213,75 @@ Danh sách Use Case là danh sách tổng quan, có thể được bổ sung ho�
 - UC-A07 – Quản lý tồn kho.
 
 
+
+### UC-A13: Quản lý khách hàng và khóa/mở khóa tài khoản
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-A13 |
+| Tên Use Case | Manage Customers |
+| Actor chính | Admin |
+| Mục tiêu | Cho phép Admin xem/tìm kiếm Customer, xem thông tin và lịch sử mua hàng, đồng thời khóa hoặc mở khóa tài khoản theo quy tắc nghiệp vụ. |
+| Tiền điều kiện | Admin đã đăng nhập bằng session hợp lệ; tài khoản Admin có quyền truy cập chức năng quản lý Customer. |
+| Hậu điều kiện thành công | Thông tin Customer được hiển thị; hoặc trạng thái tài khoản Customer được thay đổi thành công, AuditLog được ghi nhận và Customer nhận thông báo In-app tương ứng. |
+| Phạm vi ngoài Use Case | Admin không được chỉnh sửa hồ sơ cá nhân, xem password hash, đặt lại mật khẩu hoặc xóa tài khoản Customer. Customer tự quản lý hồ sơ và tự yêu cầu xóa tài khoản theo UC-C01/UC-C02. |
+
+**Luồng sự kiện chính – Xem và tìm kiếm Customer:**
+
+1. Admin truy cập trang quản lý Customer.
+2. Hệ thống xác thực session và quyền Admin.
+3. Hệ thống hiển thị danh sách Customer theo phân trang.
+4. Admin nhập từ khóa hoặc điều kiện tìm kiếm.
+5. Hệ thống kiểm tra đầu vào và trả danh sách Customer phù hợp.
+6. Admin chọn một Customer để xem thông tin chi tiết.
+7. Hệ thống hiển thị thông tin được phép xem, trạng thái tài khoản và lịch sử mua hàng của Customer được chọn.
+
+**Luồng thay thế – Admin khóa tài khoản Customer:**
+
+1. Từ danh sách hoặc trang chi tiết, Admin chọn Customer đang Active và chọn Khóa tài khoản.
+2. Hệ thống hiển thị hộp thoại xác nhận và yêu cầu Admin nhập lý do khóa.
+3. Admin nhập lý do và xác nhận thao tác.
+4. Backend xác thực lại session/quyền Admin, xác định Customer mục tiêu và kiểm tra Customer vẫn đang Active.
+5. Backend cập nhật trạng thái Customer thành Locked và thu hồi toàn bộ session đang hoạt động của Customer trong quy trình xử lý nhất quán.
+6. Hệ thống ghi AuditLog cho thao tác khóa thành công.
+7. Hệ thống tạo một In-app Notification thuộc nhóm Account cho Customer, nêu rõ tài khoản đã bị khóa.
+8. Giao diện hiển thị Toast/Success Message cho Admin; không tạo In-app Notification trong trang thông báo Admin.
+
+**Luồng thay thế – Admin mở khóa tài khoản Customer:**
+
+1. Admin chọn Customer đang Locked và chọn Mở khóa tài khoản.
+2. Hệ thống hiển thị hộp thoại xác nhận; Admin có thể nhập lý do mở khóa nhưng không bắt buộc.
+3. Admin xác nhận thao tác.
+4. Backend xác thực lại session/quyền Admin, xác định Customer mục tiêu và kiểm tra Customer vẫn đang Locked.
+5. Backend cập nhật trạng thái Customer thành Active.
+6. Hệ thống ghi AuditLog cho thao tác mở khóa thành công.
+7. Hệ thống tạo một In-app Notification thuộc nhóm Account cho Customer, nêu rõ tài khoản đã được mở khóa.
+8. Giao diện hiển thị Toast/Success Message cho Admin; không tạo In-app Notification trong trang thông báo Admin. Customer có thể đăng nhập lại bằng thông tin đăng nhập hiện có.
+
+**Luồng thay thế và ngoại lệ:**
+
+- **A1 – Session Admin không hợp lệ/hết hạn/bị thu hồi:** Hệ thống từ chối truy cập hoặc thao tác; Admin phải đăng nhập lại.
+- **A2 – Admin không có quyền:** Hệ thống từ chối request; không trả dữ liệu Customer và không thay đổi trạng thái.
+- **A3 – Không tìm thấy Customer:** Hệ thống thông báo không tìm thấy bản ghi phù hợp.
+- **A4 – Customer đã bị xóa hoặc không còn tồn tại:** Hệ thống từ chối thao tác khóa/mở khóa và không thay đổi dữ liệu.
+- **A5 – Customer không ở trạng thái phù hợp:** Nếu Admin yêu cầu khóa Customer không còn Active hoặc mở khóa Customer không còn Locked, hệ thống từ chối thao tác; không ghi nhận sự kiện khóa/mở khóa mới và không tạo thông báo nghiệp vụ.
+- **A6 – Admin hủy xác nhận hoặc không nhập lý do khóa:** Hệ thống không thực hiện thao tác khóa; trạng thái Customer giữ nguyên.
+- **A7 – Trạng thái Customer thay đổi đồng thời:** Backend phải kiểm tra lại trạng thái ngay trước khi cập nhật; chỉ một thao tác hợp lệ được ghi nhận. Request còn lại bị từ chối và không tạo AuditLog thành công/Notification thành công giả.
+- **A8 – Cập nhật trạng thái thất bại:** Hệ thống không ghi nhận thao tác thành công và không tạo In-app Notification; giao diện hiển thị thông báo lỗi cho Admin.
+- **A9 – Ghi AuditLog hoặc tạo Notification gặp lỗi:** Việc xử lý phải tuân thủ cơ chế nhất quán và retry đã quy định; lỗi Notification không được làm rollback thao tác khóa/mở khóa đã thành công. Không tạo Notification trùng khi retry.
+- **A10 – Customer bị khóa:** Customer không thể đăng nhập hoặc sử dụng chức năng quản lý hồ sơ, địa chỉ, Cart, đặt hàng và tài khoản. Dữ liệu và Cart được giữ nguyên; các Order đã tồn tại vẫn được Admin tiếp tục xử lý. Tất cả session Customer bị thu hồi.
+- **A11 – Admin xem thông tin Customer:** Không hiển thị mật khẩu gốc hoặc password hash; không cung cấp thao tác chỉnh sửa hồ sơ, đặt lại mật khẩu hoặc xóa Customer.
+
+**Quy tắc nghiệp vụ liên quan:**
+
+- Áp dụng ADM-07 trong `requirements.md` và các quy tắc khóa/mở khóa Customer đã thống nhất.
+- Áp dụng ADM-FR-11 và FR-NOTIF-03, FR-NOTIF-04, FR-NOTIF-09 trong `functional-requirements.md`.
+- Áp dụng ADM-AC-37 đến ADM-AC-40 trong `acceptance-criteria.md`.
+- Áp dụng NFR-SEC-04, NFR-SEC-AUTH-02 và NFR-SEC-AUTH-04 trong `non-functional-requirements.md`.
+- Mỗi lần khóa/mở khóa thành công phải ghi AuditLog và tạo đúng một thông báo In-app cho Customer. Admin chỉ nhận Toast/Success Message trực tiếp; không tạo thông báo Admin cho thao tác do chính Admin thực hiện.
+- Khóa/mở khóa không được xóa dữ liệu Customer, Cart hoặc làm gián đoạn việc Admin xử lý các Order đã tồn tại.
+- UC-A13 không bao gồm chỉnh sửa hồ sơ, đặt lại mật khẩu hoặc xóa tài khoản Customer.
+
 ## 6. Use Case bổ sung – Step 1.8 và Audit Log
 
 ### 6.1. UC-G04: AI Visual Product Search
