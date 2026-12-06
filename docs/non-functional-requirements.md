@@ -160,6 +160,7 @@ Không yêu cầu sao lưu thời gian thực, replication nhiều máy chủ, D
 | NFR-LOG-01 | Hệ thống cần ghi nhận lỗi kỹ thuật quan trọng phát sinh trong Backend và AI Service; các lần thử sao lưu (thời điểm, nguyên nhân, kết quả), sự cố bảo mật và lỗi chức năng quan trọng đạt ngưỡng cảnh báo phải có log phục vụ kiểm tra, sửa lỗi. |
 | NFR-LOG-02 | Log kỹ thuật không được chứa mật khẩu, token, Session ID, API Key hoặc thông tin cá nhân nhạy cảm. |
 | NFR-LOG-03 | AuditLog phải được quản lý riêng biệt với log kỹ thuật và tuân thủ các quy tắc AuditLog đã thống nhất tại Step 1.8. |
+| NFR-LOG-04 | Không triển khai Security Log riêng. Sự kiện bảo mật thuộc phạm vi AuditLog phải được ghi vào AuditLog; mỗi lần truy cập trái quyền thuộc phạm vi này là một bản ghi riêng. Technical Log lưu chi tiết kỹ thuật cần thiết nhưng không chứa mật khẩu, token, Session ID, API Key hoặc dữ liệu nhạy cảm. Cơ chế ghi log và tạo Notification hoạt động độc lập; lỗi của một cơ chế không được làm mất cảnh báo đủ điều kiện hoặc rollback nghiệp vụ đã thành công. |
 
 NFR-LOG-01 làm rõ phạm vi ghi nhận lỗi kỹ thuật của NFR-REL-04, không tạo ra một hệ thống Operational Log riêng. MVP không yêu cầu dashboard giám sát thời gian thực, cảnh báo tự động phức tạp, hash chain hoặc kiểm tra AuditLog định kỳ.
 

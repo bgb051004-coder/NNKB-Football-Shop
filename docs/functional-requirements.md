@@ -437,6 +437,11 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-NOTIF-10 | Danh sách Admin hỗ trợ lọc theo sáu nhóm Order, Inventory, AI, System, Security, Backup và trạng thái Tất cả/Chưa đọc/Đã đọc; đổi bộ lọc về trang 1, chuyển trang giữ bộ lọc. | Must |
 | FR-NOTIF-11 | Xóa thông báo Admin có chứa thông báo chưa đọc phải yêu cầu xác nhận; Hủy không xóa, Tiếp tục xóa toàn bộ lựa chọn. Xóa nhiều có thể trả kết quả một phần và phải giữ lại, báo rõ các bản ghi thất bại. | Must |
 | FR-NOTIF-12 | Thông báo Admin có thể điều hướng đến khu vực nghiệp vụ liên quan khi dữ liệu còn tồn tại và người dùng có quyền; điều hướng không tự thay đổi trạng thái nghiệp vụ. Thông báo vẫn được giữ khi dữ liệu liên quan thay đổi hoặc bị xóa. | Must |
+| FR-NOTIF-13 | Sự kiện bảo mật thuộc phạm vi AuditLog được ghi vào AuditLog; không tạo Security Log riêng. Mỗi lần truy cập trái quyền thuộc phạm vi này tạo một bản ghi AuditLog riêng; chi tiết điều tra kỹ thuật ghi vào Technical Log an toàn. | Must |
+| FR-NOTIF-14 | Admin Notification bảo mật chỉ phát khi đạt ngưỡng 5 lần/10 phút hoặc có sự cố nghiêm trọng; một sự cố chỉ tạo một Notification, không gửi lặp cho từng lần thử. Sự cố đã khắc phục rồi tái diễn có thể tạo Notification mới. | Must |
+| FR-NOTIF-15 | Nội dung cảnh báo bảo mật chỉ hiển thị loại sự cố, mức độ, thời điểm và thông tin khái quát; không chứa thông tin xác thực hoặc dữ liệu nhạy cảm. Có thể điều hướng đến AuditLog với bộ lọc/sự cố liên quan; nếu không có bản ghi, hiển thị thông báo phù hợp. | Must |
+| FR-NOTIF-16 | Xem/lọc/phân trang/đánh dấu đã đọc/xóa Admin Notification không tạo AuditLog. Xóa Notification không xóa AuditLog hoặc Technical Log. | Must |
+| FR-NOTIF-17 | Lỗi AuditLog không ngăn tạo cảnh báo bảo mật đủ điều kiện; lỗi Notification không rollback nghiệp vụ/AuditLog đã thành công. Retry Notification không tạo trùng; nếu vẫn thất bại, ghi Technical Log, không tạo AuditLog mới chỉ để ghi lỗi Notification và không chạy lại nghiệp vụ. | Must |
 | FR-AUD-04 | Danh sách AuditLog phân trang mặc định 10 bản ghi; Admin chọn 10 hoặc 15 bản ghi/trang. | Must |
 | FR-AUD-05 | Admin xuất Excel theo toàn bộ bộ lọc/từ khóa hiện tại, không giới hạn ở trang đang xem. | Must |
 | FR-AUD-06 | Backend tạo Excel theo lô và gửi trực tiếp cho trình duyệt; không lưu file Excel tạm trên máy chủ. | Must |

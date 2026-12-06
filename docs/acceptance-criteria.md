@@ -77,6 +77,11 @@ Ghi chú:
 | ADM-AC-60 | Thời gian do Backend ghi nhận, hiển thị UTC+7; nội dung/loại/người nhận không do Frontend tự quyết định; mọi thao tác kiểm tra session, vai trò và quyền sở hữu ở Backend. |
 | ADM-AC-61 | Thông báo đơn hàng điều hướng đến Order liên quan; tồn kho đến khu vực Inventory/biến thể; AI đến sản phẩm/ảnh liên quan. Nếu dữ liệu không còn, hiển thị thông báo phù hợp và không gây lỗi. |
 | ADM-AC-62 | Thông báo được giữ đến khi Admin chủ động xóa; dữ liệu nghiệp vụ liên quan thay đổi hoặc bị xóa không tự xóa thông báo. |
+| ADM-AC-63 | Không có Security Log riêng; sự kiện bảo mật thuộc phạm vi AuditLog được ghi vào AuditLog. Mỗi lần truy cập trái quyền thuộc phạm vi này có một bản ghi riêng; Technical Log lưu chi tiết điều tra an toàn. |
+| ADM-AC-64 | Cảnh báo bảo mật chỉ tạo khi đạt ngưỡng 5 lần/10 phút hoặc có sự cố nghiêm trọng; một sự cố chỉ tạo một Notification. Sự cố đã khắc phục rồi tái diễn có thể tạo cảnh báo mới. |
+| ADM-AC-65 | Nội dung cảnh báo bảo mật chỉ gồm loại sự cố, mức độ, thời điểm và thông tin khái quát; không chứa thông tin xác thực/dữ liệu nhạy cảm. Điều hướng đến AuditLog chỉ phục vụ tra cứu; nếu không có bản ghi liên quan phải hiển thị thông báo phù hợp. |
+| ADM-AC-66 | Xem/lọc/phân trang/đánh dấu đã đọc/xóa Notification không tạo AuditLog. Xóa Notification không xóa AuditLog hoặc Technical Log. |
+| ADM-AC-67 | AuditLog thất bại không ngăn tạo cảnh báo bảo mật đủ điều kiện. Notification thất bại không rollback nghiệp vụ/AuditLog đã thành công; retry, sau đó ghi Technical Log nếu vẫn lỗi; không tạo AuditLog mới hoặc chạy lại nghiệp vụ chỉ vì Notification lỗi. |
 
 ## 2. Tiêu chí nghiệm thu – CUS-01 Quản lý tài khoản Customer
 

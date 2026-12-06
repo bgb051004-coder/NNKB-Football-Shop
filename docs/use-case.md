@@ -450,6 +450,8 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Quy tắc nghiệp vụ:**
 - Chỉ ghi các thao tác quản trị quan trọng ảnh hưởng dữ liệu, bảo mật hoặc vận hành; không ghi thao tác xem danh sách/chi tiết/lọc thông thường.
+- Mỗi lần truy cập trái quyền thuộc phạm vi AuditLog được ghi thành một bản ghi riêng. Admin Notification chỉ được tạo khi đạt ngưỡng 5 lần/10 phút hoặc phát hiện sự cố nghiêm trọng; một sự cố chỉ tạo một cảnh báo, không gửi một cảnh báo cho từng lần thử.
+- Không ghi AuditLog cho thao tác xem/lọc/phân trang/đánh dấu đã đọc/xóa thông báo trong UC-A18.
 - Nhóm sự kiện gồm: đăng nhập Admin thành công/thất bại và quản lý phiên; quản lý sản phẩm, danh mục, đội bóng, mùa giải, ảnh và biến thể; embedding/retry; điều chỉnh tồn kho; thay đổi trạng thái đơn hàng và xác nhận thu COD; quản lý Coupon; khóa/mở khóa Customer; thay đổi phí vận chuyển/cấu hình quan trọng; thao tác xuất AuditLog; các thao tác quan trọng bị từ chối/thất bại.
 - Bản ghi chung gồm Admin thực hiện, hành động, đối tượng liên quan, thời điểm, kết quả và nguyên nhân thất bại nếu có. Với chỉnh sửa, ghi trường và giá trị cũ/mới nếu không nhạy cảm. Không ghi mật khẩu, token, session ID, dữ liệu thanh toán nhạy cảm hoặc dữ liệu cá nhân không cần thiết.
 - Với thao tác hàng loạt, một yêu cầu tạo một AuditLog tổng hợp kết quả; không tạo một bản ghi riêng cho từng đối tượng.
@@ -515,7 +517,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - **Inventory:** Biến thể đạt hoặc thấp hơn ngưỡng tồn kho thấp đang cấu hình; biến thể hết hàng khi tồn kho bằng 0. Không gửi lặp trong cùng một đợt tồn kho thấp/hết hàng; nếu tồn kho phục hồi trên ngưỡng rồi lại giảm xuống, có thể tạo cảnh báo mới.
 - **AI:** Tạo embedding ảnh sản phẩm thất bại.
 - **System:** Cùng một lỗi ảnh hưởng chức năng quan trọng (ví dụ Place Order hoặc cập nhật Inventory) xảy ra ít nhất 3 lần trong 5 phút. Lỗi đơn lẻ được xử lý an toàn chỉ ghi Technical Log.
-- **Security:** 5 lần đăng nhập Admin thất bại liên tiếp trong 10 phút; hoặc 5 lần truy cập trái quyền trong 10 phút; hoặc một sự cố nghiêm trọng do hệ thống xác định. Backend ghi Security Log. Không tự động khóa tài khoản Admin.
+- **Security:** 5 lần đăng nhập Admin thất bại liên tiếp trong 10 phút; hoặc 5 lần truy cập trái quyền trong 10 phút; hoặc một sự cố nghiêm trọng do hệ thống xác định. Mỗi lần truy cập trái quyền thuộc phạm vi AuditLog tạo một bản ghi riêng; sự cố bảo mật được ghi vào AuditLog, chi tiết điều tra kỹ thuật ghi vào Technical Log. Khi đạt ngưỡng, tạo một Admin Notification cho mỗi sự cố, không tạo lặp cho từng lần thử; nếu sự cố đã khắc phục rồi tái diễn, có thể tạo cảnh báo mới. Nội dung Notification chỉ gồm loại sự cố, mức độ, thời điểm và thông tin khái quát cần thiết; không chứa thông tin xác thực/dữ liệu nhạy cảm. Không tự động khóa tài khoản Admin.
 - **Backup:** Mỗi lần sao lưu PostgreSQL hằng ngày thành công; hoặc thất bại sau lần chạy ban đầu và tối đa 3 lần retry cách nhau 5 phút. Chỉ phát thông báo thất bại sau khi cả 4 lần đều thất bại. Mỗi lần thử ghi thời điểm, nguyên nhân và kết quả vào Technical Log. Sao lưu thành công thông báo với tiêu đề “Sao lưu dữ liệu thành công”, thời điểm hoàn tất và trạng thái; không hiển thị đường dẫn lưu trữ hoặc thông tin kỹ thuật nhạy cảm. Giữ 7 bản sao lưu thành công gần nhất; sao lưu lỗi không được tính hợp lệ và không làm mất các bản sao lưu hợp lệ trước đó.
 
 **Luồng sự kiện chính – Xem danh sách thông báo:**
@@ -554,7 +556,8 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Thông báo Order mới/quá hạn có thể mở trang quản lý Order tương ứng.
 - Thông báo Inventory mở khu vực quản lý tồn kho hoặc biến thể liên quan.
 - Thông báo AI mở khu vực sản phẩm/ảnh có embedding thất bại.
-- Thông báo System, Security và Backup hiển thị chi tiết; không bắt buộc điều hướng đến trang riêng.
+- Thông báo System và Backup hiển thị chi tiết; không bắt buộc điều hướng đến trang riêng.
+- Thông báo Security có thể mở AuditLog với bộ lọc bảo mật và ưu tiên bản ghi cùng sự cố nếu có mã sự kiện liên kết. Điều hướng chỉ phục vụ tra cứu, không tự thực hiện hành động bảo mật; nếu không có bản ghi liên quan, hiển thị thông báo phù hợp và cho phép xem AuditLog thông thường.
 - Nếu dữ liệu liên quan đã bị xóa, ẩn hoặc không còn quyền truy cập, hiển thị thông báo dữ liệu không khả dụng; không gây lỗi và không thay đổi trạng thái nghiệp vụ.
 
 **Luồng thay thế và ngoại lệ:**
@@ -576,7 +579,10 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Áp dụng mục 7.8 trong `requirements.md`.
 - Áp dụng NFR-SEC-04, NFR-SEC-AUTH-02, NFR-SEC-AUTH-04, NFR-REL-01, NFR-REL-02, NFR-REL-04, NFR-LOG-01 và NFR-LOG-02 trong `non-functional-requirements.md`.
 - Thời gian do Backend ghi nhận, hiển thị UTC+7; sắp xếp mới nhất trước và có tiêu chí phụ ổn định.
-- Không giới hạn tổng số thông báo Admin; giữ đến khi Admin chủ động xóa. Xóa thông báo không xóa Technical Log hoặc AuditLog.
+- Không giới hạn tổng số thông báo Admin; giữ đến khi Admin chủ động xóa. Xóa thông báo chỉ xóa Notification tương ứng, không xóa AuditLog hoặc Technical Log.
+- Xem danh sách/chi tiết, lọc, phân trang, đánh dấu đã đọc hoặc xóa Notification không tạo AuditLog. Lỗi kỹ thuật phát sinh vẫn được ghi Technical Log khi cần.
+- Nếu ghi AuditLog thất bại sau tối đa 3 lần retry nhưng sự cố đủ điều kiện cảnh báo, vẫn tạo Admin Notification; không giả định đã có bản ghi AuditLog. Notification có thể điều hướng đến AuditLog nhưng phải xử lý trạng thái không có bản ghi liên quan.
+- Nếu tạo Notification thất bại, không rollback nghiệp vụ hoặc AuditLog đã thành công; retry theo FR-NOTIF. Nếu vẫn thất bại, ghi Technical Log; không tạo AuditLog mới chỉ để ghi lỗi Notification và không chạy lại nghiệp vụ.
 - Admin chỉ xem thông báo thuộc tài khoản Admin của mình; không xem/quản lý thông báo Customer.
 - Khóa/mở khóa Customer chỉ tạo thông báo cho Customer và Toast trực tiếp cho Admin; không tạo In-app Notification cho Admin.
 - Không yêu cầu WebSocket, Push Notification, Email/SMS hoặc hệ thống quản lý sự cố riêng trong MVP.
