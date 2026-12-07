@@ -502,7 +502,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Cart chỉ lưu Product, Variant và Quantity; giá trong Cart chỉ mang tính tham khảo.
 - Trước khi Customer nhấn “Đặt hàng”, nếu giá sản phẩm, phí vận chuyển hoặc Coupon/mức giảm thay đổi, hệ thống thông báo tổng tiền mới và yêu cầu xác nhận lại. Giá tăng hoặc giảm đều áp dụng quy tắc này.
 - Nếu Customer không xác nhận, không tạo Order và giữ Cart.
-- Sau khi Customer nhấn “Đặt hàng”, giá, phí ship, Coupon và mức giảm trong Request được cố định theo ORDER-40; cập nhật cấu hình sau đó không áp dụng cho Request đang xử lý.
+- Khi Backend tiếp nhận Request đặt hàng, giá sản phẩm phải khớp đồng thời với giá hiện tại tại thời điểm tiếp nhận và giá Customer đã xác nhận. Nếu không khớp, từ chối tạo Order, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại. Sau khi Backend đã tiếp nhận Request hợp lệ, giá sản phẩm trong Request, phí ship, Coupon và mức giảm được cố định theo ORDER-40; thay đổi cấu hình sau đó không áp dụng cho Request đang xử lý.
 - Nếu Variant hết hàng hoặc không đủ số lượng khi kiểm tra tạo đơn, yêu cầu thất bại, Cart được giữ và Customer được thông báo số lượng có thể đặt.
 
 ### 7.4. Order và vòng đời đơn hàng – ORDER-01..ORDER-40
@@ -533,7 +533,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Admin có thể giảm tồn kho thấp hơn Quantity trong Cart; Cart không tự đổi. Backend kiểm tra tồn kho thực tế khi tạo Order.
 - Tạo Order đồng thời với điều chỉnh tồn kho phải được xử lý an toàn, ngăn oversell, tồn kho âm và lost update. Nếu tồn kho không đủ trước khi transaction tạo Order hoàn tất, toàn bộ yêu cầu thất bại.
 - Điều chỉnh tồn kho không làm thay đổi snapshot hoặc Quantity của Order đã tạo.
-- Mọi điều chỉnh kho phải có lý do/ghi chú và lịch sử bất biến gồm số lượng trước/sau, Admin và thời điểm. Giảm kho yêu cầu xác nhận; tăng kho cũng phải có ghi chú.
+- Mọi điều chỉnh kho phải có lý do/ghi chú và lịch sử Stock Movement bất biến gồm số lượng trước/sau, Admin và thời điểm; thao tác điều chỉnh kho thành công cũng phải được ghi AuditLog theo phạm vi AuditLog đã thống nhất. Giảm kho yêu cầu xác nhận; tăng kho cũng phải có ghi chú.
 - Variant đã xuất hiện trong Order không được xóa cứng; có thể ngừng kinh doanh. Variant ngừng kinh doanh trong Cart được giữ lại nhưng không thể Checkout.
 - Product đã xuất hiện trong Order không được xóa cứng. Product chưa từng xuất hiện trong Order và đủ điều kiện xóa có thể xóa cùng Variant và dữ liệu tồn kho liên quan.
 - MVP không có module nhập hàng riêng; tăng kho thực hiện bằng điều chỉnh tồn kho có lịch sử. Ngưỡng cảnh báo mặc định là 5/Variant và Admin có thể thay đổi.

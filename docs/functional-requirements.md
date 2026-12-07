@@ -187,7 +187,7 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 | Mã | Yêu cầu chức năng | Mức độ |
 |---|---|---|
 | FR-ORD-10 | Frontend tạo Request từ bộ thông tin Checkout Customer đã xác nhận khi nhấn “Đặt hàng”. | Must |
-| FR-ORD-11 | Backend xử lý đúng dữ liệu Request; thay đổi sau thời điểm nhấn nút không được ghi đè dữ liệu Request. | Must |
+| FR-ORD-11 | Backend xử lý đúng dữ liệu Request; thay đổi sau thời điểm nhấn nút không được ghi đè dữ liệu Request. Riêng giá sản phẩm phải được đối chiếu với giá hiện tại tại thời điểm Backend tiếp nhận; nếu không khớp giá Customer đã xác nhận thì từ chối Request thay vì tự thay giá. Sau khi Request hợp lệ được tiếp nhận, không đọc lại cấu hình mới để ghi đè snapshot. | Must |
 | FR-ORD-12 | Trước khi nhấn “Đặt hàng”, nếu giá, phí ship hoặc Coupon thay đổi, hệ thống thông báo tổng tiền mới và yêu cầu xác nhận lại. Khi Backend tiếp nhận Request, nếu giá sản phẩm không khớp giá hiện tại tại thời điểm tiếp nhận hoặc giá Customer đã xác nhận, Backend từ chối toàn bộ Request, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại; sau khi Request hợp lệ được tiếp nhận, không đọc lại giá mới để ghi đè Request. | Must |
 | FR-ORD-13 | Order lưu snapshot Product, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng theo Request đã xác nhận. | Must |
 | FR-ORD-14 | Backend kiểm tra tồn kho và giới hạn Coupon trong transaction tạo Order; không tạo Order một phần. | Must |
@@ -208,6 +208,7 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 | FR-INV-11 | Giảm tồn kho yêu cầu Admin xác nhận; tăng tồn kho cũng phải có ghi chú và lịch sử. | Must |
 | FR-INV-12 | Variant đã sử dụng trong Order không được xóa cứng; có thể ngừng kinh doanh. | Must |
 | FR-INV-13 | MVP không có module nhập hàng riêng; tăng kho được ghi nhận bằng điều chỉnh kho có audit history. | Must |
+| FR-INV-14 | Mỗi lần điều chỉnh tồn kho thành công phải được ghi AuditLog theo phạm vi thao tác quản trị quan trọng; lỗi AuditLog không rollback nghiệp vụ, retry tối đa 3 lần rồi ghi Technical Log. | Must |
 
 #### Order lifecycle và COD
 | Mã | Yêu cầu chức năng | Mức độ |

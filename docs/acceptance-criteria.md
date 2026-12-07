@@ -241,10 +241,10 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | ORDER-AC-04 | Phí vận chuyển thay đổi trước khi Customer nhấn “Đặt hàng” phải được tính lại và yêu cầu xác nhận. |
 | ORDER-AC-05 | Coupon/mức giảm thay đổi hoặc không hợp lệ trước khi Customer nhấn “Đặt hàng” phải được thông báo, tính lại tổng tiền và yêu cầu xác nhận. |
 | ORDER-AC-06 | Nếu Customer không xác nhận tổng tiền mới, hệ thống không tạo Order và giữ Cart. |
-| ORDER-AC-07 | Khi Customer nhấn “Đặt hàng”, Frontend tạo Request từ đúng bộ thông tin đã xác nhận; thay đổi sau đó không làm thay đổi Request trong lúc gửi, tiếp nhận hoặc xử lý. |
+| ORDER-AC-07 | Khi Customer nhấn “Đặt hàng”, Frontend tạo Request từ đúng bộ thông tin đã xác nhận; thay đổi sau đó không làm thay đổi Request trong lúc gửi, tiếp nhận hoặc xử lý. Riêng giá sản phẩm được Backend đối chiếu tại thời điểm tiếp nhận; nếu giá hiện tại không khớp giá Customer đã xác nhận thì từ chối Request, không tự ghi đè giá. |
 | ORDER-AC-08 | Thay đổi địa chỉ trên thiết bị khác sau khi nhấn “Đặt hàng” không thay thế địa chỉ trong Request đang gửi/xử lý. |
 | ORDER-AC-09 | Thay đổi Coupon trên thiết bị khác sau khi nhấn “Đặt hàng” không thay thế Coupon trong Request đang gửi/xử lý. |
-| ORDER-AC-10 | Admin đổi giá hoặc phí vận chuyển sau khi Customer nhấn “Đặt hàng” không làm thay đổi dữ liệu Request đang xử lý. |
+| ORDER-AC-10 | Admin đổi giá hoặc phí vận chuyển sau khi Customer nhấn “Đặt hàng” không tự ghi đè dữ liệu Request. Riêng nếu giá sản phẩm thay đổi trước khi Backend tiếp nhận Request và không còn khớp giá Customer đã xác nhận, Backend từ chối Request; nếu Request đã được tiếp nhận hợp lệ, thay đổi sau đó không ảnh hưởng snapshot. |
 | ORDER-AC-11 | Admin vô hiệu hóa hoặc thay đổi điều kiện Coupon sau khi Customer nhấn “Đặt hàng” không làm thay đổi Coupon đã xác nhận trong Request đang xử lý. |
 | ORDER-AC-12 | Nếu điều kiện toàn vẹn bắt buộc không đáp ứng, bao gồm giá sản phẩm không khớp tại thời điểm Backend tiếp nhận Request, Backend từ chối toàn bộ Request, thông báo lý do, giữ Cart và không tự đổi tổng tiền/bỏ Coupon. |
 | ORDER-AC-13 | Order thành công lưu snapshot Product, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng theo Request đã xác nhận. |
@@ -289,6 +289,7 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | INV-AC-08 | Admin phải xác nhận khi giảm kho; tăng kho phải có ghi chú và lịch sử. |
 | INV-AC-09 | Variant đã được sử dụng trong Order không thể xóa cứng; có thể ngừng kinh doanh. |
 | INV-AC-10 | MVP không có module nhập hàng riêng; tăng kho được ghi nhận bằng điều chỉnh có lịch sử. |
+| INV-AC-11 | Điều chỉnh tồn kho thành công phải được ghi AuditLog; nếu ghi thất bại, retry tối đa 3 lần rồi ghi Technical Log, không rollback nghiệp vụ đã thành công. |
 
 ### 4.5. COD
 | Mã | Tiêu chí nghiệm thu |
