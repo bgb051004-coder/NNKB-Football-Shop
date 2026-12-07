@@ -261,7 +261,7 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | ORDER-AC-20 | Order quá hạn 24 giờ vẫn Pending Confirmation; không tự động từ chối/hủy hoặc hoàn kho. |
 | ORDER-AC-21 | Customer chỉ tự hủy Order Pending Confirmation và phải cung cấp lý do. |
 | ORDER-AC-22 | Hủy/từ chối thành công hoàn kho và khôi phục Coupon (nếu có) đúng một lần. |
-| ORDER-AC-23 | Chỉ cho phép luồng Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. |
+| ORDER-AC-23 | Luồng thông thường: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Ngoại lệ: Admin được chuyển Shipping → Cancelled chỉ sau đủ 3 lần giao thất bại và phải nhập lý do hủy. |
 | ORDER-AC-24 | Không cho phép chuyển trạng thái ngược hoặc chuyển khỏi Rejected, Cancelled, Delivered. |
 | ORDER-AC-25 | Mỗi lần chuyển trạng thái lưu lịch sử bất biến gồm trạng thái cũ/mới, tác nhân, thời điểm và lý do nếu có. |
 | ORDER-AC-26 | Nếu Customer hủy đồng thời Admin xác nhận/từ chối, chỉ chuyển trạng thái hợp lệ đầu tiên thành công được ghi nhận; không hoàn kho/Coupon hai lần. |
