@@ -188,7 +188,7 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 |---|---|---|
 | FR-ORD-10 | Frontend tạo Request từ bộ thông tin Checkout Customer đã xác nhận khi nhấn “Đặt hàng”. | Must |
 | FR-ORD-11 | Backend xử lý đúng dữ liệu Request; thay đổi sau thời điểm nhấn nút không được ghi đè dữ liệu Request. | Must |
-| FR-ORD-12 | Trước khi nhấn “Đặt hàng”, nếu giá, phí ship hoặc Coupon thay đổi, hệ thống thông báo tổng tiền mới và yêu cầu xác nhận lại. | Must |
+| FR-ORD-12 | Trước khi nhấn “Đặt hàng”, nếu giá, phí ship hoặc Coupon thay đổi, hệ thống thông báo tổng tiền mới và yêu cầu xác nhận lại. Khi Backend tiếp nhận Request, nếu giá sản phẩm không khớp giá hiện tại tại thời điểm tiếp nhận hoặc giá Customer đã xác nhận, Backend từ chối toàn bộ Request, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại; sau khi Request hợp lệ được tiếp nhận, không đọc lại giá mới để ghi đè Request. | Must |
 | FR-ORD-13 | Order lưu snapshot Product, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng theo Request đã xác nhận. | Must |
 | FR-ORD-14 | Backend kiểm tra tồn kho và giới hạn Coupon trong transaction tạo Order; không tạo Order một phần. | Must |
 | FR-ORD-15 | Nếu tồn kho hoặc giới hạn Coupon không đáp ứng, từ chối toàn bộ Request, thông báo lý do, giữ Cart; không tự đổi tổng tiền hoặc bỏ Coupon. | Must |

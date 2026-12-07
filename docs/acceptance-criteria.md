@@ -236,7 +236,7 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | ORDER-AC-01 | Guest không thể hoàn tất đặt hàng và được yêu cầu đăng nhập. |
-| ORDER-AC-02 | Giá hiển thị trong Cart chỉ mang tính tham khảo; Backend chỉ chấp nhận dữ liệu giá nằm trong bộ thông tin Checkout đã được hệ thống xác nhận và Customer đồng ý, đồng thời không đọc lại giá cấu hình mới để ghi đè Request sau thời điểm nhấn “Đặt hàng”. |
+| ORDER-AC-02 | Giá hiển thị trong Cart chỉ mang tính tham khảo; Backend chỉ chấp nhận giá sản phẩm trong Request nếu khớp giá hiện tại tại thời điểm Backend tiếp nhận và giá Customer đã xác nhận. Nếu không khớp, Backend từ chối tạo Order, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại; sau khi Request hợp lệ được tiếp nhận, không đọc lại giá mới để ghi đè Request. |
 | ORDER-AC-03 | Giá sản phẩm thay đổi trước khi Customer nhấn “Đặt hàng” phải được thông báo và yêu cầu xác nhận lại. |
 | ORDER-AC-04 | Phí vận chuyển thay đổi trước khi Customer nhấn “Đặt hàng” phải được tính lại và yêu cầu xác nhận. |
 | ORDER-AC-05 | Coupon/mức giảm thay đổi hoặc không hợp lệ trước khi Customer nhấn “Đặt hàng” phải được thông báo, tính lại tổng tiền và yêu cầu xác nhận. |
@@ -246,7 +246,7 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | ORDER-AC-09 | Thay đổi Coupon trên thiết bị khác sau khi nhấn “Đặt hàng” không thay thế Coupon trong Request đang gửi/xử lý. |
 | ORDER-AC-10 | Admin đổi giá hoặc phí vận chuyển sau khi Customer nhấn “Đặt hàng” không làm thay đổi dữ liệu Request đang xử lý. |
 | ORDER-AC-11 | Admin vô hiệu hóa hoặc thay đổi điều kiện Coupon sau khi Customer nhấn “Đặt hàng” không làm thay đổi Coupon đã xác nhận trong Request đang xử lý. |
-| ORDER-AC-12 | Nếu điều kiện toàn vẹn bắt buộc không đáp ứng, Backend từ chối toàn bộ Request, thông báo lý do, giữ Cart và không tự đổi tổng tiền/bỏ Coupon. |
+| ORDER-AC-12 | Nếu điều kiện toàn vẹn bắt buộc không đáp ứng, bao gồm giá sản phẩm không khớp tại thời điểm Backend tiếp nhận Request, Backend từ chối toàn bộ Request, thông báo lý do, giữ Cart và không tự đổi tổng tiền/bỏ Coupon. |
 | ORDER-AC-13 | Order thành công lưu snapshot Product, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng theo Request đã xác nhận. |
 | ORDER-AC-14 | Tổng tiền = Subtotal - Discount + Shipping Fee; tiền tệ là số nguyên VND. |
 | ORDER-AC-15 | Session hết hạn trước khi Backend tiếp nhận Request thì không tạo Order/trừ kho và Customer Cart được giữ. |

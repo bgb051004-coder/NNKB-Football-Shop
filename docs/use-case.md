@@ -84,22 +84,28 @@ Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản l
 - Admin không có chức năng đặt lại mật khẩu Customer, chỉnh sửa hồ sơ cá nhân hoặc xóa tài khoản Customer.
 - AI Visual Product Search không xác minh hàng chính hãng.
 
-## 4. Các Use Case cần đặc tả chi tiết ở Step 1.10
-- UC-G05: Manage Guest Cart.
-- UC-C04: Sync Guest Cart.
-- UC-C06: Place Order.
-- UC-C11: Cancel Order.
-- UC-A07: Manage Inventory.
-- UC-A09 và UC-A10: Quản lý và cập nhật trạng thái đơn hàng.
-- UC-G04: AI Visual Product Search.
-- UC-C13: Change Password (nếu cần đặc tả luồng bảo mật chi tiết).
-- UC-A11: Record COD Collection.
-- UC-C01: Manage Profile & Account (bao gồm luồng Customer tự yêu cầu xóa tài khoản).
-- UC-A13: Manage Customers (bao gồm luồng Admin khóa/mở khóa Customer).
-- UC-C14: View and Manage Notifications.
-- UC-A18: View and Manage Notifications (thông báo vận hành dành riêng cho Admin).
+## 4. Phạm vi đặc tả chi tiết trong Step 1.10
 
-Danh sách Use Case là danh sách tổng quan, có thể được bổ sung hoặc điều chỉnh khi phân tích chi tiết các bước tiếp theo.
+Các Use Case đã được đặc tả chi tiết trong tài liệu:
+
+- UC-C01 – Manage Profile & Account.
+- UC-A01 – Manage Products.
+- UC-A13 – Manage Customers.
+- UC-C14 – View and Manage Customer Notifications.
+- UC-G04 – AI Visual Product Search.
+- UC-A05 – Manage Product Images và embedding.
+- UC-A17 – Manage Audit Log.
+- UC-A09 – Manage Orders.
+- UC-A10 – Update Order Status.
+- UC-A11 – Record COD Collection.
+- UC-A18 – View and Manage Admin Notifications.
+- UC-G05 – Manage Guest Cart.
+- UC-C04 – Sync Guest Cart.
+- UC-C06 – Place Order.
+- UC-C11 – Cancel Order.
+- UC-A07 – Manage Inventory.
+
+**UC-C13 – Change Password** không có đặc tả riêng trong Step 1.10 vì luồng đổi mật khẩu, xác minh mật khẩu hiện tại, chính sách mật khẩu và xử lý session đã được quy định trong FR/AC hiện hành; sẽ được kiểm tra trong rà soát truy vết và nghiệm thu ở Step 1.11.
 
 ## 5. Use Case chi tiết
 
@@ -695,6 +701,228 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Admin chỉ xem thông báo thuộc tài khoản Admin của mình; không xem/quản lý thông báo Customer.
 - Khóa/mở khóa Customer chỉ tạo thông báo cho Customer và Toast trực tiếp cho Admin; không tạo In-app Notification cho Admin.
 - Không yêu cầu WebSocket, Push Notification, Email/SMS hoặc hệ thống quản lý sự cố riêng trong MVP.
+
+### 6.7. UC-G05: Quản lý giỏ hàng Guest
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-G05 |
+| Tên Use Case | Manage Guest Cart |
+| Actor chính | Guest |
+| Mục tiêu | Cho phép Guest thêm, xem, cập nhật số lượng và xóa sản phẩm trong giỏ tạm mà không cần đăng nhập. |
+| Tiền điều kiện | Guest truy cập website; trình duyệt cho phép sử dụng localStorage. |
+| Hậu điều kiện thành công | Các Cart Line được lưu trong localStorage và giao diện phản ánh đúng dữ liệu giỏ Guest. |
+| Phạm vi ngoài Use Case | Đồng bộ sang Customer Cart thuộc UC-C04; đặt hàng thuộc UC-C06 và yêu cầu đăng nhập. |
+
+**Luồng sự kiện chính:**
+1. Guest mở giỏ; Frontend đọc dữ liệu Guest Cart từ localStorage.
+2. Hệ thống hiển thị sản phẩm, Variant và Quantity của từng Cart Line.
+3. Guest thêm một Variant vào giỏ. Nếu Variant chưa có, tạo Cart Line; nếu đã có, tăng Quantity trên dòng hiện tại.
+4. Guest có thể thay đổi Quantity hoặc xóa Cart Line.
+5. Frontend lưu thay đổi vào localStorage và cập nhật số lượng hiển thị.
+6. Hệ thống kiểm tra trạng thái Variant và tồn kho để hiển thị cảnh báo; Cart không giữ chỗ tồn kho.
+
+**Luồng thay thế và ngoại lệ:**
+- **A1 – Quantity vượt tồn kho:** Giữ nguyên Quantity và cảnh báo; không tự giảm số lượng.
+- **A2 – Variant ngừng kinh doanh:** Giữ Cart Line, hiển thị cảnh báo và chặn Checkout với Variant đó.
+- **A3 – Product/Variant không còn tồn tại:** Không cho phép dùng dòng đó để Checkout; thông báo và cho phép Guest xóa dòng.
+- **A4 – localStorage không khả dụng hoặc dữ liệu không đọc được:** Hiển thị lỗi phù hợp; không giả định dữ liệu đã lưu thành công.
+- **A5 – Guest xóa Cart Line:** Xóa dòng tương ứng khỏi localStorage; thao tác xóa lặp lại không tạo lại dòng.
+- **A6 – Guest chọn Checkout:** Yêu cầu đăng nhập; sau đăng nhập/đăng ký chuyển sang UC-C04 để đồng bộ.
+
+**Quy tắc nghiệp vụ:**
+- Guest Cart lưu tạm bằng localStorage; không cần đăng nhập.
+- Mỗi Variant chỉ có một Cart Line; thêm lại cùng Variant làm tăng Quantity.
+- Cho phép cập nhật Quantity và xóa Cart Line.
+- Cart không giữ chỗ tồn kho; Quantity vượt tồn kho được giữ và cảnh báo.
+- Variant ngừng kinh doanh được giữ trong Cart nhưng chặn Checkout.
+- UC-G05 không thực hiện đồng bộ hoặc tạo Order.
+
+**Use Case liên quan:** UC-G01 – Browse Products; UC-G02 – View Product Detail; UC-C04 – Sync Guest Cart; UC-C06 – Place Order.
+
+### 6.8. UC-C04: Đồng bộ giỏ hàng Guest
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-C04 |
+| Tên Use Case | Sync Guest Cart |
+| Actor chính | Customer |
+| Mục tiêu | Đồng bộ Guest Cart vào Customer Cart sau khi đăng nhập hoặc đăng ký thành công. |
+| Tiền điều kiện | Customer vừa đăng nhập/đăng ký thành công; session hợp lệ; Guest Cart có thể được đọc. |
+| Hậu điều kiện thành công | Customer Cart được cập nhật theo quy tắc merge; Guest Cart chỉ bị xóa sau khi Backend xác nhận thành công. |
+| Phạm vi ngoài Use Case | Đăng nhập/đăng ký thuộc UC-G06/UC-G07; quản lý Customer Cart thuộc UC-C03; đặt hàng thuộc UC-C06. |
+
+**Luồng sự kiện chính:**
+1. Sau xác thực thành công, Frontend đọc Guest Cart và gửi yêu cầu đồng bộ kèm Request ID/idempotency key.
+2. Backend xác thực session, tự xác định Customer từ session và lấy Customer Cart hiện tại.
+3. Backend kiểm tra từng Cart Line Guest về sự tồn tại của Product/Variant và trạng thái kinh doanh.
+4. Với Variant hợp lệ, Backend gộp Quantity nếu đã có trong Customer Cart; nếu chưa có thì tạo Cart Line.
+5. Nếu Quantity sau khi gộp vượt tồn kho, giữ nguyên Quantity và trả cảnh báo.
+6. Variant ngừng kinh doanh được giữ trong Customer Cart kèm cảnh báo, nhưng chặn Checkout.
+7. Product/Variant đã xóa hoặc không còn tồn tại được bỏ qua riêng lẻ; kết quả được thông báo cho Customer.
+8. Backend hoàn tất transaction và trả kết quả.
+9. Chỉ sau xác nhận thành công, Frontend xóa Guest Cart đã gửi; các thay đổi phát sinh sau khi gửi request phải được giữ lại.
+
+**Luồng thay thế và ngoại lệ:**
+- **A1 – Guest Cart rỗng:** Không thay đổi Customer Cart.
+- **A2 – Variant trùng:** Gộp Quantity vào Cart Line hiện có, không tạo dòng trùng.
+- **A3 – Product/Variant đã xóa:** Bỏ qua riêng dòng không còn tồn tại; vẫn đồng bộ các dòng hợp lệ.
+- **A4 – Quantity vượt tồn kho:** Giữ nguyên Quantity và cảnh báo; không tự giảm.
+- **A5 – Variant ngừng kinh doanh:** Giữ dòng và cảnh báo; chặn Checkout.
+- **A6 – Retry cùng Request ID:** Không merge Quantity lần thứ hai; trả kết quả đã xử lý.
+- **A7 – Lỗi hệ thống/transaction:** Rollback toàn bộ Customer Cart; giữ nguyên Guest Cart để retry.
+- **A8 – Session hết hạn/bị thu hồi hoặc Customer bị khóa:** Từ chối đồng bộ; không thay đổi Customer Cart và không xóa Guest Cart.
+- **A9 – Guest Cart thay đổi trong lúc xử lý:** Chỉ xóa phiên bản/dữ liệu đã đồng bộ thành công; giữ Cart Line được thêm hoặc thay đổi sau khi gửi request.
+
+**Quy tắc nghiệp vụ:**
+- Đồng bộ sau đăng nhập/đăng ký thành công; Customer Cart lưu tại Backend, Guest Cart lưu localStorage.
+- Cùng Variant thì gộp Quantity; đồng bộ idempotent.
+- Không giữ chỗ tồn kho; Quantity vượt tồn kho được giữ và cảnh báo.
+- Variant ngừng kinh doanh được giữ nhưng chặn Checkout.
+- Dòng đã xóa được bỏ qua riêng lẻ; lỗi hệ thống phải rollback toàn bộ.
+- Chỉ xóa Guest Cart sau xác nhận thành công của Backend.
+
+**Use Case liên quan:** UC-G05 – Manage Guest Cart; UC-C03 – Manage Cart; UC-G06 – Register; UC-G07 – Login; UC-C06 – Place Order.
+
+### 6.9. UC-C06: Đặt hàng
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-C06 |
+| Tên Use Case | Place Order |
+| Actor chính | Customer |
+| Mục tiêu | Tạo Order từ Cart và thông tin Checkout đã được Customer kiểm tra, xác nhận. |
+| Tiền điều kiện | Customer đăng nhập bằng tài khoản Active và session hợp lệ; Customer Cart có ít nhất một Cart Line có thể Checkout. |
+| Hậu điều kiện thành công | Order được tạo với snapshot đã xác nhận; tồn kho và lượt Coupon được cập nhật nguyên tử; Order bắt đầu Pending Confirmation và Unpaid. |
+| Phạm vi ngoài Use Case | Quản lý Cart thuộc UC-C03; đồng bộ Guest Cart thuộc UC-C04; Admin xử lý Order thuộc UC-A09/UC-A10. |
+
+**Luồng sự kiện chính:**
+1. Customer mở Checkout từ Customer Cart.
+2. Hệ thống hiển thị Cart Line, Quantity, giá, Coupon (nếu có), phí vận chuyển, tổng tiền và địa chỉ giao hàng.
+3. Customer kiểm tra/chọn địa chỉ, Coupon và xác nhận thông tin Checkout.
+4. Khi Customer nhấn “Đặt hàng”, Frontend tạo Request từ đúng Cart Line, Quantity, giá và lựa chọn đã xác nhận; Request có Idempotency Key.
+5. Backend tiếp nhận Request, xác thực session và xác định Customer từ session.
+6. Backend đối chiếu giá sản phẩm trong Request với giá hiện tại tại thời điểm tiếp nhận. Nếu không khớp giá Customer đã xác nhận, Backend từ chối tạo Order, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại.
+7. Nếu giá khớp, Backend kiểm tra Product/Variant, trạng thái kinh doanh, tồn kho, Coupon, phí vận chuyển và dữ liệu giao hàng theo các quy tắc đã thống nhất.
+8. Nếu hợp lệ, Backend tạo Order, Order Details và snapshot sản phẩm/Variant/Quantity/giá/phí vận chuyển/Coupon/Discount/địa chỉ; đồng thời trừ tồn kho và ghi nhận lượt Coupon trong cùng transaction.
+9. Order được tạo ở trạng thái Pending Confirmation, thanh toán Unpaid; tổng tiền = Subtotal - Discount + Shipping Fee, đơn vị VND nguyên.
+10. Sau transaction thành công, hệ thống chỉ xóa Cart Line thuộc Request đã xử lý; Cart Line được thêm hoặc thay đổi sau thời điểm gửi Request được giữ lại.
+11. Hệ thống trả kết quả và hiển thị Order cho Customer.
+
+**Luồng thay thế và ngoại lệ:**
+- **A1 – Guest chưa đăng nhập:** Yêu cầu đăng nhập; không tạo Order.
+- **A2 – Session hết hạn/bị thu hồi hoặc Customer bị khóa trước khi Backend tiếp nhận Request:** Từ chối; không tạo Order, không trừ kho/Coupon và giữ Cart.
+- **A3 – Giá thay đổi trước khi Customer nhấn “Đặt hàng”:** Hiển thị giá/tổng tiền mới và yêu cầu xác nhận lại; nếu Customer không xác nhận thì giữ Cart.
+- **A4 – Giá thay đổi sau khi Customer xác nhận nhưng trước khi Backend tiếp nhận Request:** Từ chối toàn bộ Request; không tự áp dụng giá mới; giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại.
+- **A5 – Giá thay đổi sau khi Backend đã tiếp nhận Request hợp lệ:** Không ghi đè giá trong Request; Order dùng snapshot đã tiếp nhận. Thay đổi giá sau đó chỉ áp dụng cho Request/Order tiếp theo.
+- **A6 – Phí vận chuyển hoặc Coupon thay đổi trước khi Customer xác nhận Checkout:** Hiển thị lại thông tin và yêu cầu xác nhận; không tự đặt hàng khi Customer chưa xác nhận.
+- **A7 – Coupon không hợp lệ/hết lượt/không đáp ứng điều kiện:** Từ chối toàn bộ Request; không tự bỏ Coupon hoặc tính lại giá để tạo Order; giữ Cart.
+- **A8 – Variant ngừng kinh doanh/không tồn tại hoặc tồn kho không đủ:** Từ chối toàn bộ Request; không tạo Order một phần hoặc trừ kho một phần; giữ Cart.
+- **A9 – Địa chỉ/thông tin giao hàng không hợp lệ:** Từ chối Request; giữ Cart.
+- **A10 – Transaction thất bại:** Rollback Order, Order Details, snapshot, tồn kho và lượt Coupon; giữ Cart.
+- **A11 – Retry do mất phản hồi:** Cùng Idempotency Key trả về kết quả trước đó; không tạo Order hoặc trừ kho/Coupon lần thứ hai.
+- **A12 – Cart thay đổi sau khi nhấn “Đặt hàng”:** Request giữ nguyên dữ liệu tại thời điểm nhấn; khi thành công chỉ xóa Cart Line thuộc Request.
+
+**Quy tắc nghiệp vụ:**
+- Chỉ Customer có session hợp lệ và tài khoản Active mới được đặt hàng.
+- Giá hiển thị trong Cart chỉ mang tính tham khảo; Checkout phải được Customer xác nhận.
+- Giá sản phẩm trong Request phải khớp giá hiện tại tại thời điểm Backend tiếp nhận và giá Customer đã xác nhận. Nếu không khớp, từ chối và yêu cầu xác nhận lại; không tự áp dụng giá mới.
+- Khi Backend đã tiếp nhận Request hợp lệ, dữ liệu và lựa chọn của Request được cố định; thay đổi sau đó không ghi đè Request.
+- Tạo Order, snapshot, trừ tồn kho và ghi nhận lượt Coupon phải nguyên tử.
+- Nếu điều kiện bắt buộc không hợp lệ, từ chối toàn bộ Request, giữ Cart và không tự điều chỉnh dữ liệu đã xác nhận.
+- Dùng Idempotency Key để ngăn tạo Order trùng; chỉ xóa Cart Line thuộc Request sau khi tạo Order thành công.
+
+**Use Case liên quan:** UC-C03 – Manage Cart; UC-C04 – Sync Guest Cart; UC-C05 – Apply Coupon; UC-C07 – View COD Payment Information; UC-A09 – Manage Orders; UC-A10 – Update Order Status.
+
+### 6.10. UC-C11: Customer hủy đơn hàng
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-C11 |
+| Tên Use Case | Cancel Order |
+| Actor chính | Customer |
+| Mục tiêu | Cho phép Customer hủy Order của chính mình khi Order ở Pending Confirmation. |
+| Tiền điều kiện | Customer đăng nhập bằng session hợp lệ; Order tồn tại và thuộc Customer hiện tại. |
+| Hậu điều kiện thành công | Order chuyển Cancelled; tồn kho và lượt Coupon (nếu có) được hoàn nguyên đúng một lần; lịch sử, AuditLog và thông báo được ghi nhận. |
+| Phạm vi ngoài Use Case | Admin từ chối/hủy Order hoặc hủy Shipping sau 3 lần giao thất bại thuộc UC-A10. |
+
+**Luồng sự kiện chính:**
+1. Customer mở danh sách hoặc chi tiết Order của mình.
+2. Hệ thống xác thực session, quyền sở hữu và trạng thái Order.
+3. Nếu Order đang Pending Confirmation, hệ thống hiển thị chức năng hủy.
+4. Customer chọn hủy; hệ thống yêu cầu nhập lý do.
+5. Customer nhập lý do và xác nhận.
+6. Backend xác thực lại session, quyền sở hữu, trạng thái và lý do.
+7. Backend chuyển Order sang Cancelled, hoàn tồn kho các Variant và khôi phục lượt Coupon (nếu có) trong cùng transaction; thao tác idempotent và chỉ một lần.
+8. Hệ thống ghi lịch sử trạng thái bất biến, AuditLog và tạo Customer In-app Notification sau khi hủy thành công.
+9. Hệ thống thông báo kết quả cho Customer.
+
+**Luồng thay thế và ngoại lệ:**
+- **A1 – Order không thuộc Customer:** Từ chối; không tiết lộ dữ liệu Order của tài khoản khác.
+- **A2 – Order không ở Pending Confirmation:** Từ chối. Customer không được tự hủy Confirmed, Shipping, Delivered, Rejected hoặc Cancelled.
+- **A3 – Thiếu lý do hoặc chưa xác nhận:** Không thực hiện hủy.
+- **A4 – Admin đồng thời xác nhận/từ chối:** Chỉ thao tác chuyển trạng thái hợp lệ đầu tiên thành công; không hoàn kho/Coupon hoặc gửi thông báo trùng.
+- **A5 – Transaction hoàn kho/Coupon thất bại:** Rollback toàn bộ; Order giữ trạng thái trước đó.
+- **A6 – Request hủy được gửi lại:** Idempotent; không hoàn kho/Coupon hoặc tạo sự kiện hủy trùng.
+- **A7 – AuditLog thất bại:** Retry tối đa 3 lần; nếu vẫn thất bại ghi Technical Log; không rollback việc hủy đã thành công hoặc chạy lại nghiệp vụ.
+- **A8 – Notification thất bại:** Retry/dedupe; không rollback Order đã hủy hoặc AuditLog đã thành công.
+
+**Quy tắc nghiệp vụ:**
+- Customer chỉ tự hủy Order Pending Confirmation và bắt buộc có lý do.
+- Backend kiểm tra quyền sở hữu và trạng thái trước khi cập nhật.
+- Hoàn tồn kho và khôi phục Coupon (nếu có) trong cùng transaction, đúng một lần.
+- Ghi lịch sử trạng thái, AuditLog và Customer In-app Notification sau khi hủy thành công.
+- Customer không được tự hủy Confirmed hoặc Shipping; ngoại lệ Admin hủy Shipping sau 3 lần giao thất bại thuộc UC-A10.
+
+**Use Case liên quan:** UC-C08 – View My Orders; UC-C09 – View Order Detail; UC-C10 – Track Order Status; UC-A10 – Update Order Status; UC-A17 – Manage Audit Log; UC-C14 – Manage Notifications.
+
+### 6.11. UC-A07: Quản lý tồn kho
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-A07 |
+| Tên Use Case | Manage Inventory |
+| Actor chính | Admin |
+| Mục tiêu | Cho phép Admin theo dõi và điều chỉnh tồn kho theo từng Product Variant, đồng thời lưu lịch sử biến động kho. |
+| Tiền điều kiện | Admin đăng nhập bằng session hợp lệ; Product Variant tồn tại. |
+| Hậu điều kiện thành công | Tồn kho được cập nhật; Stock Movement lưu bất biến số lượng trước/sau, Admin, thời điểm và lý do. |
+| Phạm vi ngoài Use Case | Xem Stock Movement thuộc UC-A08; trừ/hoàn kho do Order thuộc UC-C06, UC-C11 và UC-A10. |
+
+**Luồng sự kiện chính:**
+1. Admin truy cập khu vực quản lý tồn kho.
+2. Backend xác thực session/quyền Admin và trả tồn kho theo từng Product Variant.
+3. Admin chọn Variant, thao tác tăng hoặc giảm tồn kho, nhập số lượng và lý do/ghi chú bắt buộc.
+4. Nếu giảm tồn kho, hệ thống hiển thị thông tin thay đổi và yêu cầu xác nhận; Admin có thể hủy trước khi xác nhận.
+5. Backend kiểm tra lại Variant, số lượng, lý do, quyền Admin và tồn kho hiện tại.
+6. Backend tính tồn kho sau điều chỉnh; từ chối nếu dữ liệu không hợp lệ hoặc kết quả âm.
+7. Backend cập nhật tồn kho và tạo Stock Movement gồm số lượng trước/sau, mức điều chỉnh, Admin, thời điểm và lý do trong cùng transaction.
+8. Sau khi cập nhật tồn kho và Stock Movement thành công, hệ thống ghi AuditLog cho thao tác điều chỉnh kho, gồm Admin thực hiện, Variant liên quan, số lượng trước/sau, lý do, thời điểm và kết quả.
+9. Nếu ghi AuditLog thất bại, hệ thống retry tối đa 3 lần; nếu vẫn thất bại, ghi Technical Log. Không rollback điều chỉnh kho đã thành công và không tự thực hiện lại thao tác nghiệp vụ chỉ vì AuditLog lỗi.
+10. Hệ thống thông báo kết quả và hiển thị tồn kho mới.
+
+**Luồng thay thế và ngoại lệ:**
+- **A1 – Số lượng không hợp lệ:** Từ chối; không thay đổi tồn kho hoặc tạo Stock Movement.
+- **A2 – Giảm kho khiến tồn kho âm:** Từ chối; tồn kho giữ nguyên.
+- **A3 – Thiếu lý do/ghi chú:** Không cho phép xác nhận điều chỉnh.
+- **A4 – Admin hủy xác nhận giảm kho:** Không cập nhật tồn kho và không tạo Stock Movement.
+- **A5 – Variant không tồn tại/đã xóa:** Từ chối thao tác.
+- **A6 – Order đồng thời trừ/hoàn kho:** Backend xử lý nhất quán, ngăn oversell, tồn kho âm và lost update; không làm thay đổi snapshot Order.
+- **A7 – Transaction thất bại:** Rollback cả cập nhật tồn kho và Stock Movement.
+- **A8 – Stock Movement đã tạo:** Không cho phép sửa hoặc xóa lịch sử qua chức năng quản trị.
+- **A9 – AuditLog thất bại:** Retry tối đa 3 lần; nếu vẫn thất bại ghi Technical Log; không rollback cập nhật tồn kho/Stock Movement đã thành công và không chạy lại thao tác điều chỉnh.
+
+**Quy tắc nghiệp vụ:**
+- Tồn kho quản lý riêng theo từng Variant và không bao giờ âm.
+- Mọi điều chỉnh tăng/giảm phải có lý do; giảm kho phải xác nhận.
+- Cập nhật tồn kho và tạo Stock Movement nằm trong cùng transaction.
+- Stock Movement lưu số lượng trước/sau, Admin, thời điểm và lý do; lịch sử bất biến.
+- Điều chỉnh kho thành công phải được ghi AuditLog; lỗi ghi AuditLog không rollback nghiệp vụ, retry tối đa 3 lần rồi ghi Technical Log.
+- Variant đã được sử dụng trong Order không được xóa cứng.
+- MVP không có module nhập hàng riêng; tăng kho thực hiện bằng điều chỉnh có lịch sử.
+- Điều chỉnh kho không thay đổi snapshot hoặc Quantity của Order đã tạo.
+- Ngưỡng tồn kho thấp mặc định là 5/Variant và Admin có thể cấu hình.
+
+**Use Case liên quan:** UC-A01 – Manage Products; UC-A06 – Manage Product Variants; UC-A08 – View Stock Movements; UC-C06 – Place Order; UC-C11 – Cancel Order; UC-A10 – Update Order Status.
 
 ## 7. Ràng buộc phi chức năng
 Tất cả Use Case trong tài liệu phải tuân thủ các yêu cầu phi chức năng đã thống nhất tại [docs/non-functional-requirements.md](non-functional-requirements.md). NFR quy định chất lượng và giới hạn vận hành của hệ thống, không tạo thêm Actor hoặc Use Case nghiệp vụ mới. Các luồng AI Visual Search và AuditLog tiếp tục tuân thủ những ràng buộc chuyên biệt đã xác định ở Step 1.8.

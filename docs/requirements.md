@@ -545,6 +545,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Mỗi lần giao thất bại bắt buộc có lý do; Backend tự ghi thời điểm và Admin thực hiện; mỗi lần là một lịch sử riêng. Order vẫn Shipping sau mỗi lần thất bại; không tự động hủy/hoàn kho/Coupon và không gửi thông báo Customer cho từng lần thất bại.
 - Tối đa 3 lần giao thất bại; lần thứ tư bị chặn. Sau lần thứ ba, Admin có thể hủy Order với lý do bắt buộc. Khi hủy thành công, chuyển Cancelled, hoàn tồn kho và khôi phục Coupon (nếu có) trong cùng transaction, idempotent, đúng một lần.
 - Hệ thống lưu lịch sử giao hàng và lịch sử trạng thái; Customer xem được lịch sử giao hàng của Order của chính mình. Thông báo hủy được gửi cho Customer sau khi hủy thành công và phải kèm lý do.
+- Khi Backend tiếp nhận Request đặt hàng, giá sản phẩm trong Request phải khớp giá hiện tại tại thời điểm tiếp nhận và giá Customer đã xác nhận. Nếu không khớp, từ chối tạo Order, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại; sau khi Request hợp lệ được tiếp nhận, thay đổi giá tiếp theo không ghi đè snapshot của Request.
 
 ### 7.7. COD – COD-01..COD-06
 - Order tạo thành công có trạng thái thanh toán Unpaid; trạng thái thanh toán độc lập với trạng thái Order.
