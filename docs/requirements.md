@@ -29,6 +29,8 @@
 - Khi đặt hàng, Customer cung cấp thông tin người nhận, số điện thoại và địa chỉ giao hàng.
 - Hệ thống lưu thông tin giao hàng trong đơn hàng.
 - Admin cập nhật trạng thái xử lý và giao hàng thủ công.
+- Mỗi Order có tối đa 3 lần giao thất bại; từng lần phải có lý do, Backend ghi thời điểm và Admin thực hiện.
+- Sau 3 lần giao thất bại, Admin có thể hủy Order đang Shipping với lý do bắt buộc; hệ thống hoàn tồn kho và khôi phục lượt Coupon (nếu có) trong cùng transaction, chỉ một lần. Hệ thống không tự động hủy và không cho phép lần giao thứ tư.
 - Không tích hợp API của đơn vị vận chuyển.
 - Không hỗ trợ tạo vận đơn hoặc theo dõi vị trí giao hàng thực tế.
 
@@ -325,7 +327,9 @@ Chi tiết 11 chức năng được đặc tả tại `functional-requirements.m
 
 ### ADM-05. Quản lý đơn hàng và COD
 - Xem danh sách và chi tiết đơn hàng.
-- Cập nhật trạng thái đơn hàng theo luồng nghiệp vụ hợp lệ.
+- Xem danh sách, tìm kiếm theo mã Order/email Customer, lọc theo trạng thái Order và thanh toán, xem chi tiết.
+- Cập nhật trạng thái đơn hàng theo luồng nghiệp vụ hợp lệ; ghi nhận tối đa 3 lần giao thất bại cho mỗi Order.
+- Sau 3 lần giao thất bại, Admin có thể hủy Order Shipping với lý do; hoàn tồn kho và khôi phục Coupon (nếu có) nguyên tử, idempotent.
 - Ghi nhận trạng thái thanh toán COD.
 - Trạng thái thanh toán độc lập với trạng thái xử lý đơn hàng.
 - Không chuyển đơn đã giao trở lại trạng thái đang xử lý.
@@ -509,7 +513,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Admin có 24 giờ xử lý Order Pending Confirmation. Quá hạn không tự động hủy, từ chối hoặc hoàn kho.
 - Admin từ chối phải có lý do; từ chối thành công hoàn kho và lượt Coupon (nếu có) đúng một lần, cùng transaction cập nhật trạng thái.
 - Customer chỉ tự hủy khi Order Pending Confirmation và phải cung cấp lý do; hủy thành công hoàn kho và lượt Coupon đúng một lần.
-- Luồng trạng thái: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Không chuyển ngược; Rejected, Cancelled, Delivered là trạng thái kết thúc.
+- Luồng trạng thái thông thường: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Không chuyển ngược; Rejected, Cancelled, Delivered là trạng thái kết thúc. Ngoại lệ duy nhất cho phép Admin chuyển Shipping → Cancelled là sau khi Order có đủ 3 lần giao thất bại và Admin nhập lý do hủy.
 - Mỗi lần đổi trạng thái lưu lịch sử bất biến gồm trạng thái cũ/mới, tác nhân, thời điểm và lý do nếu có.
 - MVP mô phỏng giao hàng; Admin cập nhật thủ công. Giao thất bại vẫn giữ Shipping, ghi nhận từng lần thử và không tự động hủy.
 - Khi Customer hủy đồng thời Admin xác nhận/từ chối, chuyển trạng thái hợp lệ đầu tiên thành công sẽ thắng; không hoàn kho/Coupon hai lần.
@@ -534,7 +538,15 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Product đã xuất hiện trong Order không được xóa cứng. Product chưa từng xuất hiện trong Order và đủ điều kiện xóa có thể xóa cùng Variant và dữ liệu tồn kho liên quan.
 - MVP không có module nhập hàng riêng; tăng kho thực hiện bằng điều chỉnh tồn kho có lịch sử. Ngưỡng cảnh báo mặc định là 5/Variant và Admin có thể thay đổi.
 
-### 7.6. COD – COD-01..COD-06
+### 7.6. Quy tắc quản lý và giao hàng Order
+- Admin xem danh sách Order theo phân trang Backend, mặc định 10/trang, chọn 10 hoặc 15; tìm theo mã Order/email Customer (khớp một phần, không phân biệt hoa/thường và dấu); lọc kết hợp trạng thái Order và trạng thái thanh toán.
+- Danh sách sắp xếp mới nhất theo thời điểm tạo; nếu trùng thời điểm, mã Order là tiêu chí phụ ổn định. Hiển thị mã Order, thời điểm tạo, tên/email Customer, tổng tiền, trạng thái Order và trạng thái thanh toán.
+- Luồng trạng thái thông thường: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Ngoại lệ Admin hủy Shipping chỉ được phép sau đủ 3 lần giao thất bại.
+- Mỗi lần giao thất bại bắt buộc có lý do; Backend tự ghi thời điểm và Admin thực hiện; mỗi lần là một lịch sử riêng. Order vẫn Shipping sau mỗi lần thất bại; không tự động hủy/hoàn kho/Coupon và không gửi thông báo Customer cho từng lần thất bại.
+- Tối đa 3 lần giao thất bại; lần thứ tư bị chặn. Sau lần thứ ba, Admin có thể hủy Order với lý do bắt buộc. Khi hủy thành công, chuyển Cancelled, hoàn tồn kho và khôi phục Coupon (nếu có) trong cùng transaction, idempotent, đúng một lần.
+- Hệ thống lưu lịch sử giao hàng và lịch sử trạng thái; Customer xem được lịch sử giao hàng của Order của chính mình. Thông báo hủy được gửi cho Customer sau khi hủy thành công và phải kèm lý do.
+
+### 7.7. COD – COD-01..COD-06
 - Order tạo thành công có trạng thái thanh toán Unpaid; trạng thái thanh toán độc lập với trạng thái Order.
 - Admin chỉ được xác nhận đã thu tiền COD khi Order ở trạng thái Delivered và thanh toán Unpaid; Admin không phải nhập số tiền thực thu.
 - Khi Admin xác nhận, hệ thống sử dụng tổng tiền COD đã lưu trong snapshot Order để ghi nhận khoản thu; số tiền trong bản ghi được hệ thống lấy từ Order, không do Admin nhập.
@@ -542,7 +554,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Delivered nhưng Unpaid vẫn hợp lệ; Admin có thể xác nhận đã thu tiền sau.
 - Bản ghi COD lưu Order, số tiền lấy từ tổng tiền Order, phương thức COD, Admin xác nhận và thời điểm. Request xác nhận COD phải idempotent để tránh ghi nhận trùng.
 
-### 7.7. Coupon – COUPON-01..COUPON-20
+### 7.8. Coupon – COUPON-01..COUPON-20
 - Mỗi Order chỉ áp dụng tối đa một Coupon; Coupon chỉ giảm trên Subtotal sản phẩm, không giảm phí vận chuyển. Discount không vượt Subtotal; Coupon 100% có thể làm tiền hàng bằng 0 nhưng vẫn phải trả phí ship COD.
 - Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá.
 - Điều kiện, mức giảm và hiệu lực Coupon được xác nhận trước khi nhấn “Đặt hàng”. Cập nhật từ Admin/Customer sau thời điểm nhấn nút không thay đổi Coupon trong Request đang xử lý.
@@ -553,7 +565,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Coupon đã từng được sử dụng không được xóa cứng; chỉ vô hiệu hóa. Admin có thể kích hoạt lại Coupon nếu còn hạn, còn lượt và điều kiện hợp lệ; chỉ ảnh hưởng yêu cầu mới.
 - Khi khôi phục lượt Coupon, giữ nguyên ngày hết hạn ban đầu; Coupon đã hết hạn không thể sử dụng lại.
 
-### 7.8. Thông báo In-app và quyền truy cập
+### 7.9. Thông báo In-app và quyền truy cập
 - Hệ thống sử dụng thông báo In-app thống nhất trong website; không triển khai Email, SMS, Push Notification, thông báo trình duyệt, âm thanh hoặc popup thông báo trong MVP.
 - Có hai phạm vi và giao diện quản lý tách biệt: Customer chỉ xem/quản lý thông báo của chính mình; Admin chỉ xem/quản lý thông báo vận hành thuộc tài khoản Admin. Admin không được xem hoặc xóa thông báo cá nhân của Customer.
 - Thông báo Customer gồm hai nhóm Order và Account. Customer nhận thông báo sau khi Order được xác nhận, từ chối (kèm lý do), Customer hủy thành công, chuyển Shipping hoặc Delivered; đồng thời nhận thông báo khi tài khoản bị khóa hoặc được mở khóa thành công.

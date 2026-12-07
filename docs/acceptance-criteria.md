@@ -265,10 +265,16 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | ORDER-AC-24 | Không cho phép chuyển trạng thái ngược hoặc chuyển khỏi Rejected, Cancelled, Delivered. |
 | ORDER-AC-25 | Mỗi lần chuyển trạng thái lưu lịch sử bất biến gồm trạng thái cũ/mới, tác nhân, thời điểm và lý do nếu có. |
 | ORDER-AC-26 | Nếu Customer hủy đồng thời Admin xác nhận/từ chối, chỉ chuyển trạng thái hợp lệ đầu tiên thành công được ghi nhận; không hoàn kho/Coupon hai lần. |
-| ORDER-AC-27 | Giao hàng thất bại không tự động hủy Order; Order vẫn Shipping và Admin ghi nhận từng lần thử. |
+| ORDER-AC-27 | Giao hàng thất bại không tự động hủy Order; Order vẫn Shipping và Admin ghi nhận từng lần thử kèm lý do, thời điểm và Admin thực hiện. |
 | ORDER-AC-28 | Customer nhận thông báo khi Order được xác nhận, từ chối (kèm lý do), hủy thành công, Shipping hoặc Delivered. |
 | ORDER-AC-29 | Customer chỉ xem Order và dữ liệu giao hàng thuộc tài khoản mình. |
 | ORDER-AC-30 | Điều kiện và quy trình nghiệm thu việc Customer tự xóa tài khoản được quy định tập trung tại CUS-AC-50 đến CUS-AC-58; nhóm Order không đặt tiêu chí xóa tài khoản riêng. |
+| ORDER-AC-31 | Mỗi Order chỉ ghi nhận tối đa 3 lần giao thất bại; lần thứ tư bị Backend từ chối và không tạo lịch sử mới. |
+| ORDER-AC-32 | Sau mỗi lần giao thất bại, Order vẫn Shipping; hệ thống không tự động hủy, hoàn kho hoặc khôi phục Coupon. |
+| ORDER-AC-33 | Khi đã có 3 lần giao thất bại, Admin có thể hủy Order Shipping với lý do bắt buộc; trước đủ 3 lần, thao tác hủy theo ngoại lệ này bị từ chối. |
+| ORDER-AC-34 | Hủy hợp lệ sau 3 lần giao thất bại chuyển Order sang Cancelled và hoàn tồn kho/khôi phục Coupon trong cùng transaction, đúng một lần; lỗi transaction không để lại thay đổi một phần. |
+| ORDER-AC-35 | Hủy theo ngoại lệ ghi lịch sử trạng thái và AuditLog, gửi Customer In-app Notification kèm lý do; giao thất bại đơn lẻ không gửi Customer Notification. |
+| ORDER-AC-36 | Customer có thể xem lịch sử từng lần giao thất bại trong chi tiết Order; mỗi bản ghi có lý do, thời điểm và Admin thực hiện. |
 
 ### 4.4. Inventory
 | Mã | Tiêu chí nghiệm thu |
@@ -311,6 +317,12 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | COUPON-AC-12 | Khôi phục lượt Coupon giữ nguyên ngày hết hạn ban đầu; Coupon hết hạn không thể sử dụng lại. |
 
 ## 0. Tiêu chí nghiệm thu các module còn lại
+| ADM-AC-68 | Danh sách Order mặc định 10 Order/trang, cho phép chọn 10 hoặc 15; phân trang được xử lý tại Backend. |
+| ADM-AC-69 | Admin tìm kiếm Order theo mã Order hoặc email Customer với khớp một phần, không phân biệt hoa/thường và dấu tiếng Việt. |
+| ADM-AC-70 | Admin có thể kết hợp lọc trạng thái Order và trạng thái thanh toán; thay đổi bộ lọc/từ khóa về trang 1, chuyển trang giữ điều kiện. |
+| ADM-AC-71 | Danh sách Order hiển thị mã Order, thời điểm tạo, tên/email Customer, tổng tiền, trạng thái Order và trạng thái thanh toán. |
+| ADM-AC-72 | Danh sách sắp xếp mới nhất theo createdAt; nếu trùng thời điểm, mã Order được dùng làm tiêu chí phụ ổn định. |
+
 Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 đến ADM-AC-35; tiêu chí Step 1.7 được bổ sung tại mục 4. Tiêu chí kiểm tra sơ bộ cho AI Visual Search và Audit Log đã có tại mục 5; việc chuẩn hóa và xác nhận Acceptance Criteria chính thức toàn hệ thống vẫn thuộc Step 1.11. NFR tổng thể được rà soát tại Step 1.9.
 
 ## 5. Tiêu chí kiểm tra sơ bộ – Step 1.8: AI Visual Search

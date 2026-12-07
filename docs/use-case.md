@@ -465,7 +465,113 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-A01 – Manage Products; UC-A02 – Manage Categories; UC-A03 – Manage Teams; UC-A04 – Manage Seasons; UC-A05 – Manage Product Images; UC-A06 – Manage Product Variants; UC-A07 – Manage Inventory; UC-A09 – Manage Orders; UC-A10 – Update Order Status; UC-A11 – Record COD Collection; UC-A12 – Manage Coupons; UC-A13 – Manage Customers; UC-A16 – Manage Admin Account; UC-A18 – View and Manage Admin Notifications.
 
-### 6.4. UC-A11: Record COD Collection
+### 6.4. UC-A09: Quản lý đơn hàng
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-A09 |
+| Tên Use Case | Manage Orders |
+| Actor chính | Admin |
+| Mục tiêu | Cho phép Admin xem, tìm kiếm, lọc và mở chi tiết các Order để theo dõi, xử lý. |
+| Tiền điều kiện | Admin đã đăng nhập bằng session hợp lệ. |
+| Hậu điều kiện | Danh sách hoặc chi tiết Order được hiển thị; UC-A09 không tự thay đổi trạng thái Order hoặc trạng thái thanh toán. |
+
+**Luồng sự kiện chính:**
+1. Admin truy cập trang quản lý Order.
+2. Backend xác thực session/quyền Admin và trả danh sách Order theo phân trang phía Backend, mặc định 10 Order/trang.
+3. Admin có thể chọn 10 hoặc 15 Order/trang.
+4. Admin có thể tìm theo mã Order hoặc email Customer; tìm kiếm khớp một phần, không phân biệt chữ hoa/thường và dấu tiếng Việt.
+5. Admin có thể lọc theo trạng thái Order và trạng thái thanh toán; hai điều kiện lọc có thể được kết hợp.
+6. Hệ thống hiển thị các trường: mã Order, thời điểm tạo, tên Customer, email Customer, tổng tiền, trạng thái Order và trạng thái thanh toán.
+7. Admin chọn một Order; hệ thống mở trang chi tiết với thông tin snapshot Order và lịch sử liên quan.
+
+**Luồng thay thế/ngoại lệ:**
+- Thay đổi từ khóa hoặc bộ lọc: quay về trang 1 và truy vấn lại; chuyển trang giữ nguyên điều kiện tìm kiếm/lọc.
+- Không có kết quả: hiển thị trạng thái danh sách phù hợp, không hiển thị dữ liệu ngoài điều kiện.
+- Session hết hạn/không đủ quyền: Backend từ chối và không tiết lộ dữ liệu Order.
+- Order không còn tồn tại: hiển thị thông báo phù hợp và quay lại danh sách.
+- Nếu nhiều Order có cùng thời điểm tạo, sắp xếp theo mã Order để bảo đảm thứ tự ổn định.
+
+**Quy tắc nghiệp vụ:**
+- Mặc định 10 Order/trang; cho phép chọn 10 hoặc 15; phân trang tại Backend.
+- Sắp xếp mới nhất trước theo `createdAt`; nếu trùng thời điểm, dùng mã Order làm tiêu chí phụ ổn định.
+- Tìm kiếm theo mã Order và email Customer, khớp một phần, không phân biệt hoa/thường và dấu tiếng Việt; loại bỏ khoảng trắng đầu/cuối.
+- Có thể kết hợp bộ lọc trạng thái Order (Pending Confirmation, Confirmed, Rejected, Cancelled, Shipping, Delivered) và trạng thái thanh toán (Unpaid, Paid).
+- Thay đổi từ khóa/bộ lọc/kích thước trang đưa về trang 1; chuyển trang giữ điều kiện hiện tại.
+- UC-A09 chỉ xem/tìm kiếm/lọc; cập nhật trạng thái thuộc UC-A10, xác nhận thu COD thuộc UC-A11.
+
+**Use Case liên quan:** UC-A10 – Update Order Status; UC-A11 – Record COD Collection; UC-A17 – Manage Audit Log.
+
+### 6.5. UC-A10: Cập nhật trạng thái đơn hàng
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-A10 |
+| Tên Use Case | Update Order Status |
+| Actor chính | Admin |
+| Mục tiêu | Xác nhận, từ chối, chuyển trạng thái giao hàng, ghi nhận giao thất bại và hủy Order theo đúng điều kiện. |
+| Tiền điều kiện | Admin đã đăng nhập bằng session hợp lệ; Order tồn tại. |
+| Hậu điều kiện | Trạng thái Order và lịch sử được cập nhật nhất quán; các thao tác hoàn kho/Coupon và thông báo liên quan được thực hiện theo quy tắc nghiệp vụ. |
+
+**Luồng chính – Xử lý Order Pending Confirmation:**
+1. Admin mở chi tiết Order từ UC-A09.
+2. Backend kiểm tra Order đang ở trạng thái `Pending Confirmation`.
+3. Admin chọn xác nhận hoặc từ chối.
+4. Nếu từ chối, Admin bắt buộc nhập lý do.
+5. Backend kiểm tra lại trạng thái và thực hiện chuyển trạng thái trong transaction.
+6. Nếu từ chối, hệ thống hoàn tồn kho và khôi phục lượt Coupon (nếu có) nguyên tử, idempotent và chỉ một lần.
+7. Hệ thống ghi lịch sử trạng thái, AuditLog và tạo In-app Notification cho Customer sau khi chuyển trạng thái thành công.
+
+**Luồng thay thế – Bắt đầu giao hàng:**
+1. Admin chọn chuyển Order `Confirmed` sang `Shipping`.
+2. Backend xác thực trạng thái hiện tại và cập nhật trong transaction.
+3. Hệ thống ghi lịch sử trạng thái, AuditLog và thông báo Customer sau khi thành công.
+
+**Luồng thay thế – Giao hàng thất bại:**
+1. Khi một lần giao không thành công, Admin ghi nhận lần giao thất bại và bắt buộc nhập lý do.
+2. Backend tự ghi thời điểm và Admin thực hiện; mỗi lần thất bại được lưu thành một bản ghi lịch sử giao hàng riêng.
+3. Order tiếp tục ở trạng thái `Shipping`; hệ thống không tự động hủy, không hoàn kho/Coupon và không gửi In-app Notification cho Customer chỉ vì lần giao thất bại.
+4. Customer có thể xem lịch sử các lần giao thất bại trong chi tiết Order.
+5. Sau lần thất bại thứ ba, hệ thống không cho phép ghi nhận lần giao thứ tư.
+
+**Luồng thay thế – Admin hủy sau 3 lần giao thất bại:**
+1. Khi Order đang `Shipping` và đã có đủ 3 lần giao thất bại, hệ thống cho phép Admin chọn Hủy Order.
+2. Admin bắt buộc nhập lý do hủy và xác nhận.
+3. Backend kiểm tra lại trạng thái `Shipping`, số lần giao thất bại bằng 3 và lý do hủy.
+4. Backend chuyển Order sang `Cancelled`, hoàn tồn kho của các Variant và khôi phục lượt Coupon (nếu có) trong cùng transaction; thao tác phải idempotent và chỉ thực hiện một lần.
+5. Hệ thống ghi lịch sử trạng thái, AuditLog cho thao tác hủy và tạo In-app Notification cho Customer kèm lý do.
+6. Lịch sử các lần giao thất bại và lịch sử trạng thái được giữ lại.
+
+**Luồng thay thế – Hoàn tất giao hàng:**
+1. Admin chọn chuyển Order `Shipping` sang `Delivered`.
+2. Backend kiểm tra trạng thái hiện tại và cập nhật thành công.
+3. Hệ thống ghi lịch sử trạng thái, AuditLog và In-app Notification cho Customer.
+4. Trạng thái thanh toán vẫn độc lập; Order COD có thể ở `Delivered` và `Unpaid` cho đến khi Admin xác nhận thu tiền tại UC-A11.
+
+**Ngoại lệ:**
+- Order không ở trạng thái cho phép: từ chối cập nhật và giữ nguyên dữ liệu.
+- Từ chối/hủy thiếu lý do: không thực hiện.
+- Ghi nhận giao thất bại khi Order không ở `Shipping`: từ chối.
+- Ghi nhận lần giao thứ tư: từ chối; không tạo lịch sử giao hàng mới.
+- Hủy Order `Shipping` trước khi đủ 3 lần giao thất bại: từ chối theo quy tắc MVP.
+- Hai yêu cầu thay đổi trạng thái đồng thời: chỉ chuyển đổi hợp lệ đầu tiên thành công; không hoàn kho/Coupon hoặc tạo thông báo trùng.
+- Transaction chuyển trạng thái/hoàn kho/Coupon thất bại: rollback toàn bộ thay đổi nghiệp vụ; hiển thị lỗi để Admin thử lại.
+- AuditLog thất bại: retry tối đa 3 lần; nếu vẫn thất bại ghi Technical Log; không rollback nghiệp vụ đã thành công và không chạy lại thao tác nghiệp vụ.
+- Notification thất bại: retry/dedupe theo quy tắc thông báo; không rollback chuyển trạng thái hoặc AuditLog đã thành công.
+
+**Quy tắc nghiệp vụ:**
+- Luồng thông thường: `Pending Confirmation → Confirmed/Rejected/Cancelled`; `Confirmed → Shipping → Delivered`.
+- Ngoại lệ duy nhất trong MVP cho Admin hủy Order đang giao: `Shipping → Cancelled` chỉ khi đã ghi nhận đủ 3 lần giao thất bại.
+- Mỗi lần giao thất bại bắt buộc có lý do; Backend tự ghi thời điểm và Admin; lưu riêng từng lần.
+- Tối đa 3 lần giao thất bại; lần thứ tư bị chặn. Sau lần thứ ba, Admin có thể hủy Order; hệ thống không tự động hủy.
+- Khi Admin hủy theo ngoại lệ này, hoàn tồn kho và khôi phục lượt Coupon (nếu có) cùng transaction, idempotent và đúng một lần.
+- Giao thất bại không làm thay đổi trạng thái `Shipping`, không tạo Customer Notification. Customer xem được lịch sử giao hàng trong chi tiết Order.
+- Chỉ thông báo Customer sau chuyển trạng thái thành công; thông báo hủy phải kèm lý do.
+- Mọi chuyển trạng thái ghi lịch sử bất biến gồm trạng thái cũ/mới, Actor, thời điểm và lý do nếu có; các thao tác quản trị quan trọng được ghi AuditLog.
+
+**Use Case liên quan:** UC-A09 – Manage Orders; UC-A11 – Record COD Collection; UC-A17 – Manage Audit Log; UC-C09 – View Order Detail; UC-C10 – Track Order Status.
+
+### 6.6. UC-A11: Record COD Collection
 
 - **Actor chính:** Admin.
 - **Mục tiêu:** Xác nhận đã thu tiền COD của một Order và cập nhật trạng thái thanh toán độc lập với trạng thái xử lý Order.
@@ -480,7 +586,9 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 5. Backend kiểm tra lại trạng thái Order và thanh toán trong thao tác ghi nhận.
 6. Backend tạo bản ghi COD; số tiền được lấy tự động từ tổng tiền COD đã lưu trong snapshot Order.
 7. Trạng thái thanh toán chuyển thành `Paid`; hệ thống lưu Admin thực hiện và thời điểm xác nhận.
-8. Hệ thống thông báo kết quả thành công.
+8. Hệ thống ghi AuditLog cho thao tác xác nhận thu COD thành công, gồm Admin thực hiện, Order liên quan, số tiền được ghi nhận, thời điểm và kết quả.
+9. Nếu ghi AuditLog thất bại, hệ thống thử lại tối đa 3 lần; nếu vẫn thất bại, ghi lỗi vào Technical Log. Không rollback thao tác thu COD đã thành công và không thực hiện lại thao tác thu tiền chỉ vì AuditLog lỗi.
+10. Hệ thống thông báo kết quả thành công.
 
 **Luồng thay thế/ngoại lệ:**
 - Order chưa ở trạng thái `Delivered`: không cho phép xác nhận; giữ nguyên trạng thái thanh toán.
@@ -497,6 +605,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Bản ghi xác nhận thành công không được sửa/xóa trong MVP.
 - Trạng thái thanh toán độc lập với trạng thái Order; Order `Delivered` nhưng `Unpaid` vẫn hợp lệ.
 - Không tự động chuyển trạng thái Order khi xác nhận COD.
+- Thao tác xác nhận COD thành công phải được ghi AuditLog; lỗi ghi AuditLog không rollback việc xác nhận COD, áp dụng retry tối đa 3 lần rồi ghi Technical Log.
 
 **Use Case liên quan:** UC-A09 – Manage Orders; UC-A10 – Update Order Status; UC-C07 – View COD Payment Information; UC-C08 – View My Orders; UC-A17 – Manage Audit Log.
 

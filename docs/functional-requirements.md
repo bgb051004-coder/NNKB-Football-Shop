@@ -217,13 +217,17 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 | FR-ORD-22 | Admin có 24 giờ xử lý; quá hạn không tự động từ chối, hủy hoặc hoàn kho. | Must |
 | FR-ORD-23 | Customer chỉ tự hủy Order Pending Confirmation và phải cung cấp lý do. | Must |
 | FR-ORD-24 | Hoàn kho và khôi phục Coupon khi hủy/từ chối phải nguyên tử, idempotent và chỉ một lần. | Must |
-| FR-ORD-25 | Luồng trạng thái: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered; không chuyển ngược. | Must |
+| FR-ORD-25 | Luồng trạng thái thông thường: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered; ngoại lệ Admin chuyển Shipping → Cancelled chỉ sau đủ 3 lần giao thất bại. | Must |
 | FR-ORD-26 | Mỗi lần chuyển trạng thái lưu lịch sử bất biến gồm trạng thái cũ/mới, tác nhân, thời điểm và lý do nếu có. | Must |
-| FR-ORD-27 | Giao hàng MVP được Admin cập nhật thủ công; giao thất bại vẫn Shipping và được ghi nhận từng lần. | Must |
+| FR-ORD-27 | Giao hàng MVP được Admin cập nhật thủ công; mỗi lần giao thất bại bắt buộc có lý do, Backend tự ghi thời điểm/Admin, Order vẫn Shipping và mỗi lần được lưu thành lịch sử riêng. | Must |
 | FR-ORD-28 | Customer hủy đồng thời Admin xác nhận/từ chối: chuyển trạng thái hợp lệ đầu tiên thành công; không hoàn kho/Coupon hai lần. | Must |
 | FR-ORD-29 | Order đã tạo giữ nguyên snapshot sản phẩm, số lượng, giá, phí ship, Coupon và thông tin giao hàng. | Must |
-| FR-ORD-31 | Tạo thông báo In-app cho Customer sau khi Order được xác nhận, từ chối, Customer hủy thành công, chuyển Shipping hoặc Delivered. | Must |
+| FR-ORD-31 | Tạo thông báo In-app cho Customer sau khi Order được xác nhận, từ chối, Customer hủy thành công, Admin hủy hợp lệ sau 3 lần giao thất bại, chuyển Shipping hoặc Delivered; thông báo hủy có lý do. | Must |
 | FR-ORD-32 | Customer chỉ được xem Cart, Order và dữ liệu giao hàng thuộc tài khoản mình. | Must |
+| FR-ORD-33 | Mỗi Order tối đa 3 lần giao thất bại; lần thứ tư bị từ chối. Sau lần thứ ba, không tự động hủy Order. | Must |
+| FR-ORD-34 | Khi Order Shipping đã có đủ 3 lần giao thất bại, Admin được phép hủy với lý do bắt buộc; không cho phép hủy theo ngoại lệ này trước đủ 3 lần. | Must |
+| FR-ORD-35 | Admin hủy Order Shipping sau 3 lần giao thất bại phải chuyển Cancelled và hoàn tồn kho/khôi phục Coupon (nếu có) nguyên tử, idempotent, đúng một lần. | Must |
+| FR-ORD-36 | Giao thất bại không tạo In-app Notification cho Customer; Customer có thể xem lịch sử giao hàng trong chi tiết Order. | Must |
 
 | Mã | Yêu cầu chức năng | Mức độ |
 |---|---|---|
