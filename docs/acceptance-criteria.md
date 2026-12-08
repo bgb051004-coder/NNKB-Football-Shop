@@ -319,6 +319,8 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | COUPON-AC-12 | Khôi phục lượt Coupon giữ nguyên ngày hết hạn ban đầu; Coupon hết hạn không thể sử dụng lại. |
 
 ## 5. Tiêu chí nghiệm thu bổ sung – Admin
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
 | ADM-AC-68 | Danh sách Order mặc định 10 Order/trang, cho phép chọn 10 hoặc 15; phân trang được xử lý tại Backend. |
 | ADM-AC-69 | Admin tìm kiếm Order theo mã Order hoặc email Customer với khớp một phần, không phân biệt hoa/thường và dấu tiếng Việt. |
 | ADM-AC-70 | Admin có thể kết hợp lọc trạng thái Order và trạng thái thanh toán; thay đổi bộ lọc/từ khóa về trang 1, chuyển trang giữ điều kiện. |
@@ -335,7 +337,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 
 > Bộ tiêu chí này đã được rà soát, chuẩn hóa và đối chiếu với yêu cầu chức năng, Use Case tại Step 1.11.
 
-### 5.1. Đầu vào ảnh và tìm kiếm
+### 6.1. Đầu vào ảnh và tìm kiếm
 | Mã | Tiêu chí |
 |---|---|
 | AI-AC-01 | Guest và Customer sử dụng AI Visual Search mà không cần đăng nhập. |
@@ -350,7 +352,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AI-AC-10 | Tìm kiếm ảnh mới thay thế kết quả cũ; không trộn kết quả và không phân trang. |
 | AI-AC-11 | Không có kết quả đạt ngưỡng thì hiển thị thông báo đã thống nhất và giữ ảnh để thử lại/thay ảnh. |
 
-### 5.2. Giới hạn, trạng thái và lỗi
+### 6.2. Giới hạn, trạng thái và lỗi
 | Mã | Tiêu chí |
 |---|---|
 | AI-AC-12 | Hệ thống giới hạn 5 lượt/phút cho mỗi Guest session ổn định hoặc Customer account; chỉ tính khi Backend tiếp nhận request. |
@@ -361,7 +363,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AI-AC-17 | Giao diện có trạng thái loading, hoàn thành và thất bại; không hiển thị phần trăm tiến độ. |
 | AI-AC-18 | Sau thành công hoặc thất bại, ảnh và embedding truy vấn tạm được giải phóng phía máy chủ; không lưu lịch sử tìm kiếm. |
 
-### 5.3. Embedding và quản lý ảnh
+### 6.3. Embedding và quản lý ảnh
 | Mã | Tiêu chí |
 |---|---|
 | AI-AC-19 | Khi ảnh sản phẩm lưu thành công, hệ thống khởi tạo quy trình tạo embedding; lỗi AI không làm thao tác lưu ảnh thất bại. |
@@ -378,7 +380,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AI-AC-30 | Khi embedding thất bại, Admin nhận In-app Notification xác định sản phẩm/ảnh và có thể mở khu vực quản lý ảnh liên quan. |
 | AI-AC-31 | Guest/Customer không truy cập được trạng thái, lịch sử, nguyên nhân lỗi kỹ thuật hoặc chức năng retry embedding. |
 
-### 5.4. Audit Log
+### 6.4. Audit Log
 | Mã | Tiêu chí |
 |---|---|
 | AUD-AC-01 | Hệ thống ghi nhận các thao tác quản trị quan trọng và thao tác bị từ chối/thất bại; không ghi thao tác xem thông thường. |
@@ -410,7 +412,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 ## 7. Tiêu chí nghiệm thu NFR tổng thể – Step 1.9
 Các tiêu chí dưới đây dùng để kiểm tra việc đáp ứng NFR tổng thể. Kết quả kiểm thử định lượng cần ghi nhận môi trường và bộ dữ liệu sử dụng; các yêu cầu định tính được đánh giá bằng checklist hoặc kiểm tra tài liệu.
 
-### 6.1. Hiệu năng và tải đồng thời
+### 7.1. Hiệu năng và tải đồng thời
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | NFR-AC-01 | Trong điều kiện kiểm thử bình thường đã ghi nhận, API thông thường có thời gian phản hồi không quá 2 giây. |
@@ -420,7 +422,7 @@ Các tiêu chí dưới đây dùng để kiểm tra việc đáp ứng NFR tổ
 | NFR-AC-05 | AI Service không xử lý quá 2 tác vụ tìm kiếm ảnh đồng thời trong cấu hình kiểm thử MVP; các chức năng mua sắm thông thường vẫn sử dụng được. |
 | NFR-AC-06 | AI Visual Search tuân thủ timeout tối đa 30 giây và các giới hạn AI đã nêu tại nhóm NFR-AI. |
 
-### 6.2. Bảo mật, toàn vẹn và xử lý lỗi
+### 7.2. Bảo mật, toàn vẹn và xử lý lỗi
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | NFR-AC-07 | Repository không chứa mật khẩu Database, Session Secret, API Key hoặc thông tin bí mật; cấu hình nhạy cảm được cung cấp qua môi trường/tệp cấu hình không đưa lên GitHub. |
@@ -430,7 +432,7 @@ Các tiêu chí dưới đây dùng để kiểm tra việc đáp ứng NFR tổ
 | NFR-AC-11 | Khi AI Service không khả dụng, các chức năng mua sắm thông thường vẫn hoạt động và không nhận kết quả tìm kiếm một phần. |
 | NFR-AC-12 | Log kỹ thuật không chứa mật khẩu, token, Session ID, API Key hoặc dữ liệu cá nhân nhạy cảm; AuditLog được quản lý tách biệt. |
 
-### 6.3. Tương thích và khả năng sử dụng
+### 7.3. Tương thích và khả năng sử dụng
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | NFR-AC-13 | Kiểm thử các chức năng chính trên phiên bản ổn định gần đây của Chrome, Edge và Firefox. |
@@ -439,7 +441,7 @@ Các tiêu chí dưới đây dùng để kiểm tra việc đáp ứng NFR tổ
 | NFR-AC-16 | Các thao tác quan trọng có xác nhận/thông báo phù hợp; trạng thái xử lý và kết quả thành công/thất bại được hiển thị rõ. |
 | NFR-AC-17 | Biểu mẫu có hướng dẫn và chỉ rõ trường dữ liệu không hợp lệ để người dùng sửa. |
 
-### 6.4. Bảo trì, sao lưu và triển khai
+### 7.4. Bảo trì, sao lưu và triển khai
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | NFR-AC-18 | Cấu trúc mã nguồn thể hiện module và trách nhiệm rõ ràng; các thành phần Frontend, Backend, Database và AI Service có ranh giới giao tiếp được mô tả. |
