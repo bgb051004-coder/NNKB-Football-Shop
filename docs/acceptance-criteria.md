@@ -17,10 +17,6 @@
 | ADM-AC-13 | Dashboard hiển thị đủ 6 nhóm thống kê đã thống nhất và sử dụng dữ liệu thực tế. |
 | ADM-AC-14 | Admin có thể cập nhật phí vận chuyển; đơn hàng cũ vẫn giữ nguyên phí đã lưu tại thời điểm đặt hàng. |
 | ADM-AC-15 | Admin có thể xem danh sách, tìm kiếm, xem thông tin, trạng thái và lịch sử mua hàng Customer; không được sửa hồ sơ, đặt lại mật khẩu hoặc xóa tài khoản Customer. |
-| ADM-AC-73 | Admin có thể xem và cập nhật thông tin cá nhân của chính mình; không thể quản lý tài khoản Admin khác. |
-| ADM-AC-74 | Admin chỉ đổi được mật khẩu khi cung cấp đúng mật khẩu hiện tại. |
-| ADM-AC-75 | Hệ thống từ chối mật khẩu mới nếu dưới 8 ký tự, thiếu chữ cái/chữ số, trùng mật khẩu hiện tại hoặc xác nhận mật khẩu không khớp. |
-| ADM-AC-76 | Sau khi đổi mật khẩu thành công, mật khẩu mới được lưu bằng bcrypt; các session khác bị vô hiệu hóa và session hiện tại được giữ lại. |
 ### 1.1. Quản lý sản phẩm – 11 chức năng
 
 | Mã | Tiêu chí nghiệm thu |
@@ -328,6 +324,10 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | ADM-AC-70 | Admin có thể kết hợp lọc trạng thái Order và trạng thái thanh toán; thay đổi bộ lọc/từ khóa về trang 1, chuyển trang giữ điều kiện. |
 | ADM-AC-71 | Danh sách Order hiển thị mã Order, thời điểm tạo, tên/email Customer, tổng tiền, trạng thái Order và trạng thái thanh toán. |
 | ADM-AC-72 | Danh sách sắp xếp mới nhất theo createdAt; nếu trùng thời điểm, mã Order được dùng làm tiêu chí phụ ổn định. |
+| ADM-AC-73 | Admin có thể xem và cập nhật thông tin cá nhân của chính mình; không thể quản lý tài khoản Admin khác. |
+| ADM-AC-74 | Admin chỉ đổi được mật khẩu khi cung cấp đúng mật khẩu hiện tại. |
+| ADM-AC-75 | Hệ thống từ chối mật khẩu mới nếu dưới 8 ký tự, thiếu chữ cái/chữ số, trùng mật khẩu hiện tại hoặc xác nhận mật khẩu không khớp. |
+| ADM-AC-76 | Sau khi đổi mật khẩu thành công, mật khẩu mới được lưu bằng bcrypt; các session khác bị vô hiệu hóa và session hiện tại được giữ lại. |
 
 Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 đến ADM-AC-35; tiêu chí Step 1.7 được bổ sung tại mục 4. Bộ Acceptance Criteria toàn hệ thống đã được rà soát, chuẩn hóa và đối chiếu truy vết tại Step 1.11. NFR tổng thể được trình bày tại mục 7.
 
