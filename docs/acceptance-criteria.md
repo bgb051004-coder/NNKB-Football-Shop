@@ -17,6 +17,10 @@
 | ADM-AC-13 | Dashboard hiển thị đủ 6 nhóm thống kê đã thống nhất và sử dụng dữ liệu thực tế. |
 | ADM-AC-14 | Admin có thể cập nhật phí vận chuyển; đơn hàng cũ vẫn giữ nguyên phí đã lưu tại thời điểm đặt hàng. |
 | ADM-AC-15 | Admin có thể xem danh sách, tìm kiếm, xem thông tin, trạng thái và lịch sử mua hàng Customer; không được sửa hồ sơ, đặt lại mật khẩu hoặc xóa tài khoản Customer. |
+| ADM-AC-73 | Admin có thể xem và cập nhật thông tin cá nhân của chính mình; không thể quản lý tài khoản Admin khác. |
+| ADM-AC-74 | Admin chỉ đổi được mật khẩu khi cung cấp đúng mật khẩu hiện tại. |
+| ADM-AC-75 | Hệ thống từ chối mật khẩu mới nếu dưới 8 ký tự, thiếu chữ cái/chữ số, trùng mật khẩu hiện tại hoặc xác nhận mật khẩu không khớp. |
+| ADM-AC-76 | Sau khi đổi mật khẩu thành công, mật khẩu mới được lưu bằng bcrypt; các session khác bị vô hiệu hóa và session hiện tại được giữ lại. |
 ### 1.1. Quản lý sản phẩm – 11 chức năng
 
 | Mã | Tiêu chí nghiệm thu |
@@ -318,18 +322,18 @@ Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; kh�
 | COUPON-AC-11 | Admin có thể kích hoạt lại Coupon nếu còn hạn, còn lượt và điều kiện hợp lệ; không thay đổi Order cũ. |
 | COUPON-AC-12 | Khôi phục lượt Coupon giữ nguyên ngày hết hạn ban đầu; Coupon hết hạn không thể sử dụng lại. |
 
-## 0. Tiêu chí nghiệm thu các module còn lại
+## 5. Tiêu chí nghiệm thu bổ sung – Admin
 | ADM-AC-68 | Danh sách Order mặc định 10 Order/trang, cho phép chọn 10 hoặc 15; phân trang được xử lý tại Backend. |
 | ADM-AC-69 | Admin tìm kiếm Order theo mã Order hoặc email Customer với khớp một phần, không phân biệt hoa/thường và dấu tiếng Việt. |
 | ADM-AC-70 | Admin có thể kết hợp lọc trạng thái Order và trạng thái thanh toán; thay đổi bộ lọc/từ khóa về trang 1, chuyển trang giữ điều kiện. |
 | ADM-AC-71 | Danh sách Order hiển thị mã Order, thời điểm tạo, tên/email Customer, tổng tiền, trạng thái Order và trạng thái thanh toán. |
 | ADM-AC-72 | Danh sách sắp xếp mới nhất theo createdAt; nếu trùng thời điểm, mã Order được dùng làm tiêu chí phụ ổn định. |
 
-Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 đến ADM-AC-35; tiêu chí Step 1.7 được bổ sung tại mục 4. Tiêu chí kiểm tra sơ bộ cho AI Visual Search và Audit Log đã có tại mục 5; việc chuẩn hóa và xác nhận Acceptance Criteria chính thức toàn hệ thống vẫn thuộc Step 1.11. NFR tổng thể được rà soát tại Step 1.9.
+Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 đến ADM-AC-35; tiêu chí Step 1.7 được bổ sung tại mục 4. Bộ Acceptance Criteria toàn hệ thống đã được rà soát, chuẩn hóa và đối chiếu truy vết tại Step 1.11. NFR tổng thể được trình bày tại mục 7.
 
-## 5. Tiêu chí kiểm tra sơ bộ – Step 1.8: AI Visual Search
+## 6. Tiêu chí nghiệm thu – Step 1.8: AI Visual Search
 
-> Đây là bộ tiêu chí kiểm tra được đồng bộ từ quyết định Step 1.8. Việc rà soát, chuẩn hóa mã và xác nhận bộ Acceptance Criteria chính thức toàn hệ thống vẫn thực hiện tại Step 1.11.
+> Bộ tiêu chí này đã được rà soát, chuẩn hóa và đối chiếu với yêu cầu chức năng, Use Case tại Step 1.11.
 
 ### 5.1. Đầu vào ảnh và tìm kiếm
 | Mã | Tiêu chí |
@@ -403,7 +407,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AUD-AC-23 | Nếu ghi AuditLog thất bại, hệ thống retry tối đa 3 lần rồi ghi Technical Log; không rollback thao tác đã thành công, không tự xuất lại và không hiển thị thông báo ghi log thành công sai sự thật. |
 | AUD-AC-24 | Nếu đối tượng liên quan bị xóa, AuditLog vẫn hiển thị snapshot định danh; không phụ thuộc dữ liệu đối tượng gốc. |
 
-## 6. Tiêu chí kiểm tra NFR tổng thể – Step 1.9
+## 7. Tiêu chí nghiệm thu NFR tổng thể – Step 1.9
 Các tiêu chí dưới đây dùng để kiểm tra việc đáp ứng NFR tổng thể. Kết quả kiểm thử định lượng cần ghi nhận môi trường và bộ dữ liệu sử dụng; các yêu cầu định tính được đánh giá bằng checklist hoặc kiểm tra tài liệu.
 
 ### 6.1. Hiệu năng và tải đồng thời
