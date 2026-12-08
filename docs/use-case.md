@@ -414,7 +414,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Khi xóa ảnh, xóa embedding và lịch sử tương ứng; kết quả xử lý đến muộn không được ghi nhận.
 
 
-### UC-A16: Quản lý tài khoản Admin
+### 6.3. UC-A16: Quản lý tài khoản Admin
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -453,7 +453,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case và tiêu chí liên quan:** UC-G07 – Login; UC-C12 – Logout; ADM-FR-01; NFR-SEC-AUTH-01; NFR-SEC-AUTH-02; ADM-AC-73 đến ADM-AC-76.
 
-### 6.3. UC-A17: Quản lý Audit Log
+### 6.4. UC-A17: Quản lý Audit Log
 - **Actor chính:** Admin.
 - **Mục tiêu:** Theo dõi, tra cứu và xuất nhật ký các hoạt động quản trị quan trọng trên toàn website.
 - **Tiền điều kiện:** Admin đã đăng nhập bằng phiên hợp lệ; Backend xác thực vai trò Admin cho mọi API thuộc Use Case này.
@@ -512,7 +512,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-A01 – Manage Products; UC-A02 – Manage Categories; UC-A03 – Manage Teams; UC-A04 – Manage Seasons; UC-A05 – Manage Product Images; UC-A06 – Manage Product Variants; UC-A07 – Manage Inventory; UC-A09 – Manage Orders; UC-A10 – Update Order Status; UC-A11 – Record COD Collection; UC-A12 – Manage Coupons; UC-A13 – Manage Customers; UC-A16 – Manage Admin Account; UC-A18 – View and Manage Admin Notifications.
 
-### 6.4. UC-A09: Quản lý đơn hàng
+### 6.5. UC-A09: Quản lý đơn hàng
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -549,7 +549,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-A10 – Update Order Status; UC-A11 – Record COD Collection; UC-A17 – Manage Audit Log.
 
-### 6.5. UC-A10: Cập nhật trạng thái đơn hàng
+### 6.6. UC-A10: Cập nhật trạng thái đơn hàng
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -618,7 +618,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-A09 – Manage Orders; UC-A11 – Record COD Collection; UC-A17 – Manage Audit Log; UC-C09 – View Order Detail; UC-C10 – Track Order Status.
 
-### 6.6. UC-A11: Record COD Collection
+### 6.7. UC-A11: Record COD Collection
 
 - **Actor chính:** Admin.
 - **Mục tiêu:** Xác nhận đã thu tiền COD của một Order và cập nhật trạng thái thanh toán độc lập với trạng thái xử lý Order.
@@ -656,7 +656,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-A09 – Manage Orders; UC-A10 – Update Order Status; UC-C07 – View COD Payment Information; UC-C08 – View My Orders; UC-A17 – Manage Audit Log.
 
-### UC-A18: Xem và quản lý thông báo vận hành Admin
+### 6.8. UC-A18: Xem và quản lý thông báo vận hành Admin
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -743,7 +743,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Khóa/mở khóa Customer chỉ tạo thông báo cho Customer và Toast trực tiếp cho Admin; không tạo In-app Notification cho Admin.
 - Không yêu cầu WebSocket, Push Notification, Email/SMS hoặc hệ thống quản lý sự cố riêng trong MVP.
 
-### 6.7. UC-G05: Quản lý giỏ hàng Guest
+### 6.9. UC-G05: Quản lý giỏ hàng Guest
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -781,7 +781,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-G01 – Browse Products; UC-G02 – View Product Detail; UC-C04 – Sync Guest Cart; UC-C06 – Place Order.
 
-### 6.8. UC-C04: Đồng bộ giỏ hàng Guest
+### 6.10. UC-C04: Đồng bộ giỏ hàng Guest
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -825,7 +825,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-G05 – Manage Guest Cart; UC-C03 – Manage Cart; UC-G06 – Register; UC-G07 – Login; UC-C06 – Place Order.
 
-### 6.9. UC-C06: Đặt hàng
+### 6.11. UC-C06: Đặt hàng
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -876,7 +876,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-C03 – Manage Cart; UC-C04 – Sync Guest Cart; UC-C05 – Apply Coupon; UC-C07 – View COD Payment Information; UC-A09 – Manage Orders; UC-A10 – Update Order Status.
 
-### 6.10. UC-C11: Customer hủy đơn hàng
+### 6.12. UC-C11: Customer hủy đơn hàng
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -918,7 +918,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-C08 – View My Orders; UC-C09 – View Order Detail; UC-C10 – Track Order Status; UC-A10 – Update Order Status; UC-A17 – Manage Audit Log; UC-C14 – Manage Notifications.
 
-### 6.11. UC-A07: Quản lý tồn kho
+### 6.13. UC-A07: Quản lý tồn kho
 
 | Thuộc tính | Nội dung |
 |---|---|
