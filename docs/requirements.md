@@ -39,7 +39,8 @@
 - Các biến thể kích thước sử dụng chung giá bán.
 - Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ thông tin Checkout Customer đã xác nhận. Bộ dữ liệu Request được giữ nguyên trong suốt quá trình gửi, Backend tiếp nhận và xử lý.
 - Mọi thay đổi từ Customer hoặc Admin phát sinh sau thời điểm nhấn nút không được ghi đè hoặc thay thế dữ liệu Request đang gửi/xử lý; chỉ áp dụng cho yêu cầu đặt hàng tiếp theo.
-- Backend vẫn kiểm tra tồn kho thực tế và giới hạn sử dụng Coupon. Nếu điều kiện toàn vẹn không đáp ứng, Backend từ chối toàn bộ yêu cầu, thông báo nguyên nhân và giữ Cart; không tạo đơn một phần, không tự bỏ Coupon hoặc thay đổi tổng tiền đã xác nhận.
+- Khi Backend tiếp nhận Request, phải đối chiếu giá sản phẩm và phí vận chuyển với giá trị hiện hành tại thời điểm tiếp nhận; đồng thời kiểm tra Coupon còn hiệu lực và đáp ứng điều kiện áp dụng. Nếu giá/phí không khớp hoặc Coupon không hợp lệ, Backend từ chối toàn bộ Request, thông báo rõ giá trị đã xác nhận và giá trị hiện tại/lý do không hợp lệ, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại; không tạo đơn một phần, không tự đổi giá/phí, bỏ Coupon hoặc thay đổi tổng tiền đã xác nhận.
+- Backend vẫn kiểm tra tồn kho thực tế và giới hạn lượt Coupon trong transaction tạo Order; nếu điều kiện không đáp ứng, từ chối toàn bộ Request và giữ Cart.
 
 **Phí vận chuyển**
 - Admin cấu hình mức phí vận chuyển mặc định.
@@ -502,7 +503,8 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Cart chỉ lưu Product, Variant và Quantity; giá trong Cart chỉ mang tính tham khảo.
 - Trước khi Customer nhấn “Đặt hàng”, nếu giá sản phẩm, phí vận chuyển hoặc Coupon/mức giảm thay đổi, hệ thống thông báo tổng tiền mới và yêu cầu xác nhận lại. Giá tăng hoặc giảm đều áp dụng quy tắc này.
 - Nếu Customer không xác nhận, không tạo Order và giữ Cart.
-- Khi Backend tiếp nhận Request đặt hàng, giá sản phẩm phải khớp đồng thời với giá hiện tại tại thời điểm tiếp nhận và giá Customer đã xác nhận. Nếu không khớp, từ chối tạo Order, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại. Sau khi Backend đã tiếp nhận Request hợp lệ, giá sản phẩm trong Request, phí ship, Coupon và mức giảm được cố định theo ORDER-40; thay đổi cấu hình sau đó không áp dụng cho Request đang xử lý.
+- Khi Backend tiếp nhận Request đặt hàng, giá từng sản phẩm và phí vận chuyển phải khớp đồng thời với giá trị hiện hành tại thời điểm tiếp nhận và giá trị Customer đã xác nhận; Coupon phải còn hiệu lực và đáp ứng điều kiện áp dụng. Nếu giá/phí không khớp hoặc Coupon không hợp lệ, từ chối tạo Order, thông báo rõ giá/phí đã xác nhận và giá/phí hiện tại/lý do không hợp lệ, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại.
+- Không bắt buộc cập nhật giá/phí/Coupon theo thời gian thực trong lúc Customer đang mở Checkout. Khi Request hợp lệ được tiếp nhận và Order tạo thành công, giá sản phẩm, phí vận chuyển, Coupon và mức giảm trong Order được cố định theo ORDER-40; thay đổi cấu hình sau đó không áp dụng cho Order đang tồn tại.
 - Nếu Variant hết hàng hoặc không đủ số lượng khi kiểm tra tạo đơn, yêu cầu thất bại, Cart được giữ và Customer được thông báo số lượng có thể đặt.
 
 ### 7.4. Order và vòng đời đơn hàng – ORDER-01..ORDER-40
@@ -545,7 +547,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Mỗi lần giao thất bại bắt buộc có lý do; Backend tự ghi thời điểm và Admin thực hiện; mỗi lần là một lịch sử riêng. Order vẫn Shipping sau mỗi lần thất bại; không tự động hủy/hoàn kho/Coupon và không gửi thông báo Customer cho từng lần thất bại.
 - Tối đa 3 lần giao thất bại; lần thứ tư bị chặn. Sau lần thứ ba, Admin có thể hủy Order với lý do bắt buộc. Khi hủy thành công, chuyển Cancelled, hoàn tồn kho và khôi phục Coupon (nếu có) trong cùng transaction, idempotent, đúng một lần.
 - Hệ thống lưu lịch sử giao hàng và lịch sử trạng thái; Customer xem được lịch sử giao hàng của Order của chính mình. Thông báo hủy được gửi cho Customer sau khi hủy thành công và phải kèm lý do.
-- Khi Backend tiếp nhận Request đặt hàng, giá sản phẩm trong Request phải khớp giá hiện tại tại thời điểm tiếp nhận và giá Customer đã xác nhận. Nếu không khớp, từ chối tạo Order, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại; sau khi Request hợp lệ được tiếp nhận, thay đổi giá tiếp theo không ghi đè snapshot của Request.
+- Quy tắc kiểm tra giá sản phẩm, phí vận chuyển và Coupon tại thời điểm Backend tiếp nhận Request được áp dụng thống nhất theo mục 7.3; không sử dụng quy tắc kiểm tra giá sản phẩm riêng lẻ.
 
 ### 7.7. COD – COD-01..COD-06
 - Order tạo thành công có trạng thái thanh toán Unpaid; trạng thái thanh toán độc lập với trạng thái Order.
@@ -558,9 +560,10 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 ### 7.8. Coupon – COUPON-01..COUPON-20
 - Mỗi Order chỉ áp dụng tối đa một Coupon; Coupon chỉ giảm trên Subtotal sản phẩm, không giảm phí vận chuyển. Discount không vượt Subtotal; Coupon 100% có thể làm tiền hàng bằng 0 nhưng vẫn phải trả phí ship COD.
 - Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá.
-- Điều kiện, mức giảm và hiệu lực Coupon được xác nhận trước khi nhấn “Đặt hàng”. Cập nhật từ Admin/Customer sau thời điểm nhấn nút không thay đổi Coupon trong Request đang xử lý.
-- Xác nhận Coupon không giữ chỗ lượt sử dụng. Backend kiểm tra và tăng lượt trong transaction tạo Order, bảo đảm giới hạn tổng và giới hạn theo Customer.
-- Nếu không còn lượt hoặc Customer đạt giới hạn tại thời điểm transaction, từ chối toàn bộ yêu cầu, không tự bỏ Coupon/đổi tổng tiền và giữ Cart.
+- Coupon/mức giảm đã xác nhận được giữ nguyên trong Request sau khi Customer nhấn “Đặt hàng”; cập nhật từ Admin/Customer không ghi đè dữ liệu Request.
+- Tại thời điểm Backend tiếp nhận Request, Coupon phải còn hiệu lực và đáp ứng điều kiện áp dụng. Nếu không, từ chối toàn bộ Request, thông báo lý do và giữ Cart; không tự bỏ Coupon hoặc tính lại tổng tiền.
+- Xác nhận Coupon không giữ chỗ lượt sử dụng. Backend kiểm tra và tăng lượt trong transaction tạo Order, bảo đảm giới hạn tổng và giới hạn theo Customer; nếu hết lượt/đạt giới hạn tại transaction, từ chối toàn bộ Request và giữ Cart.
+
 - Lượt sử dụng chỉ ghi nhận khi Order tạo thành công; tạo Order thất bại không tiêu thụ lượt.
 - Nếu Order dùng Coupon bị hủy hoặc từ chối thành công, khôi phục lượt tổng và quyền sử dụng của Customer đúng một lần, cùng transaction cập nhật trạng thái.
 - Coupon đã từng được sử dụng không được xóa cứng; chỉ vô hiệu hóa. Admin có thể kích hoạt lại Coupon nếu còn hạn, còn lượt và điều kiện hợp lệ; chỉ ảnh hưởng yêu cầu mới.

@@ -802,8 +802,8 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 3. Customer kiểm tra/chọn địa chỉ, Coupon và xác nhận thông tin Checkout.
 4. Khi Customer nhấn “Đặt hàng”, Frontend tạo Request từ đúng Cart Line, Quantity, giá và lựa chọn đã xác nhận; Request có Idempotency Key.
 5. Backend tiếp nhận Request, xác thực session và xác định Customer từ session.
-6. Backend đối chiếu giá sản phẩm trong Request với giá hiện tại tại thời điểm tiếp nhận. Nếu không khớp giá Customer đã xác nhận, Backend từ chối tạo Order, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại.
-7. Nếu giá khớp, Backend kiểm tra Product/Variant, trạng thái kinh doanh, tồn kho, Coupon, phí vận chuyển và dữ liệu giao hàng theo các quy tắc đã thống nhất.
+6. Backend đối chiếu giá từng sản phẩm và phí vận chuyển trong Request với giá trị hiện hành tại thời điểm tiếp nhận; đồng thời kiểm tra Coupon còn hiệu lực và đáp ứng điều kiện áp dụng. Nếu giá/phí không khớp hoặc Coupon không hợp lệ, Backend từ chối toàn bộ Request, thông báo rõ giá trị Customer đã xác nhận và giá trị hiện tại/lý do không hợp lệ, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại.
+7. Nếu các kiểm tra tại bước 6 hợp lệ, Backend tiếp tục kiểm tra Product/Variant, trạng thái kinh doanh, tồn kho, giới hạn lượt Coupon trong transaction và dữ liệu giao hàng theo các quy tắc đã thống nhất.
 8. Nếu hợp lệ, Backend tạo Order, Order Details và snapshot sản phẩm/Variant/Quantity/giá/phí vận chuyển/Coupon/Discount/địa chỉ; đồng thời trừ tồn kho và ghi nhận lượt Coupon trong cùng transaction.
 9. Order được tạo ở trạng thái Pending Confirmation, thanh toán Unpaid; tổng tiền = Subtotal - Discount + Shipping Fee, đơn vị VND nguyên.
 10. Sau transaction thành công, hệ thống chỉ xóa Cart Line thuộc Request đã xử lý; Cart Line được thêm hoặc thay đổi sau thời điểm gửi Request được giữ lại.
@@ -813,10 +813,10 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - **A1 – Guest chưa đăng nhập:** Yêu cầu đăng nhập; không tạo Order.
 - **A2 – Session hết hạn/bị thu hồi hoặc Customer bị khóa trước khi Backend tiếp nhận Request:** Từ chối; không tạo Order, không trừ kho/Coupon và giữ Cart.
 - **A3 – Giá thay đổi trước khi Customer nhấn “Đặt hàng”:** Hiển thị giá/tổng tiền mới và yêu cầu xác nhận lại; nếu Customer không xác nhận thì giữ Cart.
-- **A4 – Giá thay đổi sau khi Customer xác nhận nhưng trước khi Backend tiếp nhận Request:** Từ chối toàn bộ Request; không tự áp dụng giá mới; giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại.
-- **A5 – Giá thay đổi sau khi Backend đã tiếp nhận Request hợp lệ:** Không ghi đè giá trong Request; Order dùng snapshot đã tiếp nhận. Thay đổi giá sau đó chỉ áp dụng cho Request/Order tiếp theo.
+- **A4 – Giá sản phẩm hoặc phí vận chuyển thay đổi sau khi Customer xác nhận nhưng trước khi Backend tiếp nhận Request:** Nếu giá/phí hiện hành không khớp dữ liệu Customer đã xác nhận, từ chối toàn bộ Request; thông báo giá/phí đã xác nhận và giá/phí hiện tại; không tự áp dụng giá/phí mới; giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại.
+- **A5 – Giá sản phẩm hoặc phí vận chuyển thay đổi sau khi Backend đã tiếp nhận Request hợp lệ và Order được tạo:** Không ghi đè dữ liệu trong Request; Order dùng snapshot đã tiếp nhận. Thay đổi giá/phí sau đó chỉ áp dụng cho Request/Order tiếp theo.
 - **A6 – Phí vận chuyển hoặc Coupon thay đổi trước khi Customer xác nhận Checkout:** Hiển thị lại thông tin và yêu cầu xác nhận; không tự đặt hàng khi Customer chưa xác nhận.
-- **A7 – Coupon không hợp lệ/hết lượt/không đáp ứng điều kiện:** Từ chối toàn bộ Request; không tự bỏ Coupon hoặc tính lại giá để tạo Order; giữ Cart.
+- **A7 – Coupon không còn hiệu lực hoặc không đáp ứng điều kiện tại thời điểm Backend tiếp nhận Request:** Từ chối toàn bộ Request, thông báo rõ lý do, không tự bỏ Coupon hoặc tính lại giá để tạo Order; giữ Cart. Nếu Coupon hợp lệ tại thời điểm tiếp nhận nhưng lượt sử dụng cuối bị Request khác chiếm trước trong transaction, từ chối Request, giữ Cart và không ghi nhận lượt Coupon.
 - **A8 – Variant ngừng kinh doanh/không tồn tại hoặc tồn kho không đủ:** Từ chối toàn bộ Request; không tạo Order một phần hoặc trừ kho một phần; giữ Cart.
 - **A9 – Địa chỉ/thông tin giao hàng không hợp lệ:** Từ chối Request; giữ Cart.
 - **A10 – Transaction thất bại:** Rollback Order, Order Details, snapshot, tồn kho và lượt Coupon; giữ Cart.
@@ -826,8 +826,9 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 **Quy tắc nghiệp vụ:**
 - Chỉ Customer có session hợp lệ và tài khoản Active mới được đặt hàng.
 - Giá hiển thị trong Cart chỉ mang tính tham khảo; Checkout phải được Customer xác nhận.
-- Giá sản phẩm trong Request phải khớp giá hiện tại tại thời điểm Backend tiếp nhận và giá Customer đã xác nhận. Nếu không khớp, từ chối và yêu cầu xác nhận lại; không tự áp dụng giá mới.
-- Khi Backend đã tiếp nhận Request hợp lệ, dữ liệu và lựa chọn của Request được cố định; thay đổi sau đó không ghi đè Request.
+- Giá sản phẩm và phí vận chuyển trong Request phải khớp giá trị hiện hành tại thời điểm Backend tiếp nhận và giá trị Customer đã xác nhận. Nếu không khớp, từ chối toàn bộ Request, thông báo giá/phí đã xác nhận và giá/phí hiện tại, giữ Cart và yêu cầu xác nhận lại; không tự áp dụng giá/phí mới.
+- Coupon trong Request phải còn hiệu lực và đáp ứng điều kiện áp dụng tại thời điểm Backend tiếp nhận. Giới hạn lượt Coupon vẫn được kiểm tra lại trong transaction tạo Order để xử lý cạnh tranh lượt; nếu thất bại, từ chối toàn bộ Request và giữ Cart.
+- Khi Backend tiếp nhận Request hợp lệ và Order được tạo thành công, dữ liệu và lựa chọn của Request được cố định; thay đổi sau đó không ghi đè Order.
 - Tạo Order, snapshot, trừ tồn kho và ghi nhận lượt Coupon phải nguyên tử.
 - Nếu điều kiện bắt buộc không hợp lệ, từ chối toàn bộ Request, giữ Cart và không tự điều chỉnh dữ liệu đã xác nhận.
 - Dùng Idempotency Key để ngăn tạo Order trùng; chỉ xóa Cart Line thuộc Request sau khi tạo Order thành công.
