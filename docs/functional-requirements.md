@@ -90,7 +90,7 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | Mã | Yêu cầu chức năng |
 |---|---|
 | FR-INV-01 | Admin có thể theo dõi tồn kho theo từng biến thể sản phẩm. |
-| FR-INV-02 | Admin có thể ghi nhận nhập kho và điều chỉnh kho. |
+| FR-INV-02 | Admin có thể điều chỉnh tăng/giảm tồn kho theo từng biến thể sản phẩm. |
 | FR-INV-03 | Hệ thống lưu lịch sử biến động kho. |
 | FR-INV-04 | Hệ thống kiểm tra tồn kho khi đặt hàng. |
 | FR-INV-05 | Hệ thống cập nhật tồn kho theo các quy tắc xử lý đơn hàng đã thống nhất. |
@@ -262,7 +262,7 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 | ADM-FR-03 | Quản lý Team | Thêm, xem, cập nhật và ngừng sử dụng đội bóng. |
 | ADM-FR-04 | Quản lý Season | Thêm, xem, cập nhật và ngừng sử dụng mùa giải. |
 | ADM-FR-05 | Quản lý sản phẩm | Quản lý thông tin, hình ảnh, kích thước và trạng thái sản phẩm. |
-| ADM-FR-06 | Quản lý tồn kho | Xem, nhập, điều chỉnh và theo dõi lịch sử tồn kho theo từng biến thể kích thước. |
+| ADM-FR-06 | Quản lý tồn kho | Xem, điều chỉnh tăng/giảm và theo dõi lịch sử tồn kho theo từng biến thể kích thước. |
 | ADM-FR-07 | Cảnh báo tồn kho thấp | Cảnh báo khi tồn kho của biến thể nhỏ hơn hoặc bằng ngưỡng cấu hình; mặc định là 5. |
 | ADM-FR-08 | Quản lý đơn hàng | Xem danh sách, tìm kiếm, xem chi tiết và cập nhật trạng thái đơn hàng theo quy tắc nghiệp vụ. |
 | ADM-FR-09 | Quản lý COD | Ghi nhận đơn hàng đã thu tiền hoặc chưa thu tiền. |
@@ -274,7 +274,7 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ
 
 ### 3.1. Quy tắc chức năng bổ sung
 - `ADM-FR-02`, `ADM-FR-03`, `ADM-FR-04`: không xóa cứng dữ liệu phân loại đang được sản phẩm sử dụng; thay vào đó cho phép ngừng sử dụng.
-- `ADM-FR-06`: không cho phép tồn kho âm; mọi lần nhập hoặc điều chỉnh kho phải có lịch sử ghi nhận.
+- `ADM-FR-06`: không cho phép tồn kho âm; mọi lần điều chỉnh tăng/giảm kho phải có lịch sử ghi nhận.
 - `ADM-FR-07`: ngưỡng cảnh báo mặc định là 5 sản phẩm cho mỗi biến thể kích thước; Admin được phép thay đổi.
 - `ADM-FR-08`: chỉ cập nhật trạng thái đơn theo luồng hợp lệ; không chuyển đơn đã giao trở lại trạng thái đang xử lý.
 - `ADM-FR-09`: trạng thái thanh toán độc lập với trạng thái xử lý đơn hàng.
@@ -374,11 +374,10 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 - Địa chỉ đang được sử dụng trong Order có trạng thái Pending Confirmation, Confirmed hoặc Shipping được xem là đang được sử dụng trong đơn hàng chưa hoàn tất và không thể xóa.
 - Số điện thoại người nhận phải tuân theo định dạng số điện thoại Việt Nam đã thống nhất.
 
-## 0. Các nội dung chưa được đặc tả ở tài liệu này
-- CUS-02: quản lý hồ sơ cá nhân và địa chỉ giao hàng.
-- Step 1.7: yêu cầu chức năng chi tiết đã được bổ sung tại mục 2.11; quy tắc nghiệp vụ gốc nằm trong requirements.md.
-- Step 1.8: chi tiết AI Visual Search.
-- Step 1.9: yêu cầu phi chức năng tổng thể.
+### 5.4. Nội dung tham chiếu và giới hạn tài liệu
+- Các quy tắc nghiệp vụ tổng thể và quyết định phạm vi được quản lý tại requirements.md.
+- Các tiêu chí nghiệm thu tương ứng được quản lý tại acceptance-criteria.md.
+- Chi tiết AI Visual Search, embedding, Audit Log và thông báo Admin được trình bày tại mục 6.
 
 
 ## 6. Functional Requirements – Step 1.8: AI Visual Search và quản trị embedding
