@@ -104,8 +104,9 @@ Các Use Case đã được đặc tả chi tiết trong tài liệu:
 - UC-C06 – Place Order.
 - UC-C11 – Cancel Order.
 - UC-A07 – Manage Inventory.
+- UC-A16 – Manage Admin Account.
 
-**UC-C13 – Change Password** không có đặc tả riêng trong Step 1.10 vì luồng đổi mật khẩu, xác minh mật khẩu hiện tại, chính sách mật khẩu và xử lý session đã được quy định trong FR/AC hiện hành; sẽ được kiểm tra trong rà soát truy vết và nghiệm thu ở Step 1.11.
+**UC-C13 – Change Password** không có đặc tả luồng riêng trong Step 1.10 vì quy tắc đổi mật khẩu Customer đã được quy định trong FR/AC; nội dung này đã được đối chiếu trong rà soát truy vết Step 1.11.
 
 ## 5. Use Case chi tiết
 
@@ -412,7 +413,47 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Khi thay ảnh, giữ embedding cũ đến khi embedding mới thành công; nếu thất bại, giữ embedding cũ.
 - Khi xóa ảnh, xóa embedding và lịch sử tương ứng; kết quả xử lý đến muộn không được ghi nhận.
 
-### 6.3. UC-A17: Quản lý Audit Log
+
+### 6.3. UC-A16: Quản lý tài khoản Admin
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Mã Use Case | UC-A16 |
+| Tên Use Case | Manage Admin Account |
+| Actor chính | Admin |
+| Mục tiêu | Cho phép Admin xem/cập nhật thông tin cá nhân và đổi mật khẩu của chính mình. |
+| Tiền điều kiện | Admin đã đăng nhập bằng phiên hợp lệ; hệ thống chỉ cho phép một phiên Admin hoạt động tại một thời điểm. |
+| Hậu điều kiện thành công | Thông tin cá nhân được cập nhật; hoặc mật khẩu mới được lưu dưới dạng bcrypt hash, các session Admin khác bị vô hiệu hóa và session hiện tại được giữ lại. |
+| Phạm vi ngoài Use Case | Không đăng ký Admin công khai, không quản lý tài khoản Admin khác và không cung cấp chức năng quên/khôi phục mật khẩu trong MVP. |
+
+**Luồng sự kiện chính – Xem và cập nhật thông tin cá nhân:**
+
+1. Admin mở khu vực tài khoản cá nhân.
+2. Backend xác thực session và quyền Admin.
+3. Hệ thống hiển thị thông tin tài khoản được phép chỉnh sửa.
+4. Admin cập nhật thông tin và gửi yêu cầu lưu.
+5. Backend kiểm tra dữ liệu hợp lệ, lưu thay đổi và thông báo kết quả.
+
+**Luồng sự kiện chính – Đổi mật khẩu:**
+
+1. Admin chọn chức năng đổi mật khẩu.
+2. Hệ thống yêu cầu mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu mới.
+3. Admin nhập và gửi thông tin.
+4. Backend xác minh mật khẩu hiện tại; từ chối nếu không chính xác.
+5. Backend kiểm tra mật khẩu mới có tối thiểu 8 ký tự, chứa ít nhất một chữ cái và một chữ số, không trùng mật khẩu hiện tại; đồng thời xác nhận mật khẩu mới khớp.
+6. Nếu dữ liệu hợp lệ, Backend băm mật khẩu mới bằng bcrypt và cập nhật tài khoản.
+7. Backend vô hiệu hóa các session khác, giữ session hiện tại; hệ thống thông báo đổi mật khẩu thành công.
+
+**Luồng thay thế và ngoại lệ:**
+
+- Nếu mật khẩu hiện tại không đúng, hệ thống từ chối yêu cầu và không thay đổi mật khẩu.
+- Nếu mật khẩu mới không đạt chính sách, trùng mật khẩu hiện tại hoặc xác nhận không khớp, hệ thống thông báo lỗi tương ứng và không thay đổi mật khẩu.
+- Nếu session không hợp lệ hoặc Admin không còn quyền truy cập, Backend từ chối yêu cầu.
+- Không hiển thị hoặc ghi mật khẩu/mật khẩu đã băm vào response hay log.
+
+**Use Case và tiêu chí liên quan:** UC-G07 – Login; UC-C12 – Logout; ADM-FR-01; NFR-SEC-AUTH-01; NFR-SEC-AUTH-02; ADM-AC-73 đến ADM-AC-76.
+
+### 6.4. UC-A17: Quản lý Audit Log
 - **Actor chính:** Admin.
 - **Mục tiêu:** Theo dõi, tra cứu và xuất nhật ký các hoạt động quản trị quan trọng trên toàn website.
 - **Tiền điều kiện:** Admin đã đăng nhập bằng phiên hợp lệ; Backend xác thực vai trò Admin cho mọi API thuộc Use Case này.
@@ -471,7 +512,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-A01 – Manage Products; UC-A02 – Manage Categories; UC-A03 – Manage Teams; UC-A04 – Manage Seasons; UC-A05 – Manage Product Images; UC-A06 – Manage Product Variants; UC-A07 – Manage Inventory; UC-A09 – Manage Orders; UC-A10 – Update Order Status; UC-A11 – Record COD Collection; UC-A12 – Manage Coupons; UC-A13 – Manage Customers; UC-A16 – Manage Admin Account; UC-A18 – View and Manage Admin Notifications.
 
-### 6.4. UC-A09: Quản lý đơn hàng
+### 6.5. UC-A09: Quản lý đơn hàng
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -508,7 +549,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-A10 – Update Order Status; UC-A11 – Record COD Collection; UC-A17 – Manage Audit Log.
 
-### 6.5. UC-A10: Cập nhật trạng thái đơn hàng
+### 6.6. UC-A10: Cập nhật trạng thái đơn hàng
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -577,7 +618,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-A09 – Manage Orders; UC-A11 – Record COD Collection; UC-A17 – Manage Audit Log; UC-C09 – View Order Detail; UC-C10 – Track Order Status.
 
-### 6.6. UC-A11: Record COD Collection
+### 6.7. UC-A11: Record COD Collection
 
 - **Actor chính:** Admin.
 - **Mục tiêu:** Xác nhận đã thu tiền COD của một Order và cập nhật trạng thái thanh toán độc lập với trạng thái xử lý Order.
@@ -615,7 +656,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-A09 – Manage Orders; UC-A10 – Update Order Status; UC-C07 – View COD Payment Information; UC-C08 – View My Orders; UC-A17 – Manage Audit Log.
 
-### UC-A18: Xem và quản lý thông báo vận hành Admin
+### 6.8. UC-A18: Xem và quản lý thông báo vận hành Admin
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -702,7 +743,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Khóa/mở khóa Customer chỉ tạo thông báo cho Customer và Toast trực tiếp cho Admin; không tạo In-app Notification cho Admin.
 - Không yêu cầu WebSocket, Push Notification, Email/SMS hoặc hệ thống quản lý sự cố riêng trong MVP.
 
-### 6.7. UC-G05: Quản lý giỏ hàng Guest
+### 6.9. UC-G05: Quản lý giỏ hàng Guest
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -740,7 +781,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-G01 – Browse Products; UC-G02 – View Product Detail; UC-C04 – Sync Guest Cart; UC-C06 – Place Order.
 
-### 6.8. UC-C04: Đồng bộ giỏ hàng Guest
+### 6.10. UC-C04: Đồng bộ giỏ hàng Guest
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -784,7 +825,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-G05 – Manage Guest Cart; UC-C03 – Manage Cart; UC-G06 – Register; UC-G07 – Login; UC-C06 – Place Order.
 
-### 6.9. UC-C06: Đặt hàng
+### 6.11. UC-C06: Đặt hàng
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -835,7 +876,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-C03 – Manage Cart; UC-C04 – Sync Guest Cart; UC-C05 – Apply Coupon; UC-C07 – View COD Payment Information; UC-A09 – Manage Orders; UC-A10 – Update Order Status.
 
-### 6.10. UC-C11: Customer hủy đơn hàng
+### 6.12. UC-C11: Customer hủy đơn hàng
 
 | Thuộc tính | Nội dung |
 |---|---|
@@ -877,7 +918,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 
 **Use Case liên quan:** UC-C08 – View My Orders; UC-C09 – View Order Detail; UC-C10 – Track Order Status; UC-A10 – Update Order Status; UC-A17 – Manage Audit Log; UC-C14 – Manage Notifications.
 
-### 6.11. UC-A07: Quản lý tồn kho
+### 6.13. UC-A07: Quản lý tồn kho
 
 | Thuộc tính | Nội dung |
 |---|---|
