@@ -547,7 +547,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Mỗi lần giao thất bại bắt buộc có lý do; Backend tự ghi thời điểm và Admin thực hiện; mỗi lần là một lịch sử riêng. Order vẫn Shipping sau mỗi lần thất bại; không tự động hủy/hoàn kho/Coupon và không gửi thông báo Customer cho từng lần thất bại.
 - Tối đa 3 lần giao thất bại; lần thứ tư bị chặn. Sau lần thứ ba, Admin có thể hủy Order với lý do bắt buộc. Khi hủy thành công, chuyển Cancelled, hoàn tồn kho và khôi phục Coupon (nếu có) trong cùng transaction, idempotent, đúng một lần.
 - Hệ thống lưu lịch sử giao hàng và lịch sử trạng thái; Customer xem được lịch sử giao hàng của Order của chính mình. Thông báo hủy được gửi cho Customer sau khi hủy thành công và phải kèm lý do.
-- Khi Backend tiếp nhận Request đặt hàng, giá sản phẩm trong Request phải khớp giá hiện tại tại thời điểm tiếp nhận và giá Customer đã xác nhận. Nếu không khớp, từ chối tạo Order, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại; sau khi Request hợp lệ được tiếp nhận, thay đổi giá tiếp theo không ghi đè snapshot của Request.
+- Quy tắc kiểm tra giá sản phẩm, phí vận chuyển và Coupon tại thời điểm Backend tiếp nhận Request được áp dụng thống nhất theo mục 7.3; không sử dụng quy tắc kiểm tra giá sản phẩm riêng lẻ.
 
 ### 7.7. COD – COD-01..COD-06
 - Order tạo thành công có trạng thái thanh toán Unpaid; trạng thái thanh toán độc lập với trạng thái Order.
@@ -563,7 +563,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Coupon/mức giảm đã xác nhận được giữ nguyên trong Request sau khi Customer nhấn “Đặt hàng”; cập nhật từ Admin/Customer không ghi đè dữ liệu Request.
 - Tại thời điểm Backend tiếp nhận Request, Coupon phải còn hiệu lực và đáp ứng điều kiện áp dụng. Nếu không, từ chối toàn bộ Request, thông báo lý do và giữ Cart; không tự bỏ Coupon hoặc tính lại tổng tiền.
 - Xác nhận Coupon không giữ chỗ lượt sử dụng. Backend kiểm tra và tăng lượt trong transaction tạo Order, bảo đảm giới hạn tổng và giới hạn theo Customer; nếu hết lượt/đạt giới hạn tại transaction, từ chối toàn bộ Request và giữ Cart.
-- Nếu không còn lượt hoặc Customer đạt giới hạn tại thời điểm transaction, từ chối toàn bộ yêu cầu, không tự bỏ Coupon/đổi tổng tiền và giữ Cart.
+
 - Lượt sử dụng chỉ ghi nhận khi Order tạo thành công; tạo Order thất bại không tiêu thụ lượt.
 - Nếu Order dùng Coupon bị hủy hoặc từ chối thành công, khôi phục lượt tổng và quyền sử dụng của Customer đúng một lần, cùng transaction cập nhật trạng thái.
 - Coupon đã từng được sử dụng không được xóa cứng; chỉ vô hiệu hóa. Admin có thể kích hoạt lại Coupon nếu còn hạn, còn lượt và điều kiện hợp lệ; chỉ ảnh hưởng yêu cầu mới.
