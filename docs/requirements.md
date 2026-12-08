@@ -186,7 +186,7 @@ Hệ thống có 10 module nghiệp vụ chính. Các module Backend được t�
 
 **MOD-04 – Inventory Management**
 - Theo dõi tồn kho theo từng biến thể.
-- Ghi nhận nhập kho và điều chỉnh kho.
+- Ghi nhận điều chỉnh tăng/giảm tồn kho và lịch sử biến động kho.
 - Lưu lịch sử biến động kho.
 - Kiểm tra tồn kho phục vụ đặt hàng.
 - Phối hợp cập nhật kho khi đơn hàng được tạo hoặc hủy theo quy tắc nghiệp vụ.
@@ -321,7 +321,7 @@ Chi tiết 11 chức năng được đặc tả tại `functional-requirements.m
 
 ### ADM-04. Quản lý kho hàng
 - Theo dõi tồn kho theo từng phiên bản kích thước.
-- Nhập hàng, điều chỉnh số lượng và xem lịch sử biến động kho.
+- Điều chỉnh tăng/giảm số lượng tồn kho và xem lịch sử biến động kho.
 - Không cho phép tồn kho âm.
 - Mặc định cảnh báo khi tồn kho của một phiên bản kích thước nhỏ hơn hoặc bằng 5.
 - Ngưỡng cảnh báo có thể được Admin thay đổi.
@@ -469,10 +469,10 @@ Phân hệ bao gồm:
 Các nội dung chi tiết được quản lý trong những tài liệu liên quan:
 - Step 1.6 – Product Management: đã hoàn thành phân tích 11 chức năng; chi tiết được thể hiện trong `functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
 - Step 1.7 – Cart, Checkout, Order, Inventory, COD và Coupon: đã hoàn thành phân tích; quy tắc nghiệp vụ chi tiết nằm tại mục 7 của tài liệu này.
-- Step 1.8 – AI Visual Product Search: đã hoàn thành phân tích nghiệp vụ và đồng bộ yêu cầu nền tảng; Use Case chi tiết, NFR tổng thể và Acceptance Criteria chính thức tiếp tục được hoàn thiện tại Step 1.9–1.11.
-- Step 1.9 – Non-functional Requirements: tiếp tục rà soát và hoàn thiện.
-- Step 1.10 – Use Case và đặc tả chi tiết: tiếp tục hoàn thiện.
-- Step 1.11 – Acceptance Criteria: tiếp tục rà soát và hoàn thiện.
+- Step 1.8 – AI Visual Product Search: đã hoàn thành phân tích nghiệp vụ và đồng bộ yêu cầu nền tảng.
+- Step 1.9 – Non-functional Requirements: đã hoàn thành rà soát và thống nhất.
+- Step 1.10 – Use Case và đặc tả chi tiết: đã hoàn thành.
+- Step 1.11 – Acceptance Criteria: đã hoàn thành rà soát, chuẩn hóa và đối chiếu truy vết với các tài liệu yêu cầu.
 
 
 ## 7. Phân hệ Customer – Step 1.7: Cart, Checkout, Order, Inventory, COD và Coupon
@@ -599,7 +599,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Nếu Admin chọn điều hướng từ thông báo, hệ thống mở đúng khu vực nghiệp vụ liên quan (Order, Inventory hoặc sản phẩm/ảnh có lỗi embedding). Nếu dữ liệu đã bị xóa/không còn truy cập được, hiển thị thông báo phù hợp; thao tác điều hướng không tự thay đổi trạng thái nghiệp vụ.
 - Thông báo lưu thông tin cần thiết tại thời điểm sự kiện; dữ liệu liên quan bị ẩn, vô hiệu hóa hoặc xóa không làm mất thông báo. Không tự động xóa thông báo cũ.
 
-## 0. Tài liệu liên quan và nguyên tắc nhất quán
+### 7.10. Tài liệu liên quan và nguyên tắc nhất quán
 - `functional-requirements.md`: danh sách mã FR và mô tả yêu cầu chức năng.
 - `use-case.md`: danh sách Actor và Use Case.
 - `non-functional-requirements.md`: yêu cầu bảo mật và các yêu cầu phi chức năng.
