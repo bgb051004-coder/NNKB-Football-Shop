@@ -89,7 +89,7 @@ Chi tiết phân công được quản lý trong `PROJECT_PROGRESS.md`.
 
 ## 8. Tiến độ
 
-Dự án đang trong giai đoạn **Phase 1 – Requirements Analysis**.
+Giai đoạn 1 – Requirements Analysis đã hoàn thành; bước tiếp theo là Giai đoạn 2 – System Design.
 
 Xem chi tiết tại [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md).
 
