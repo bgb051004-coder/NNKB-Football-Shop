@@ -95,7 +95,7 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | FR-INV-04 | Hệ thống kiểm tra tồn kho khi đặt hàng. |
 | FR-INV-05 | Hệ thống cập nhật tồn kho theo các quy tắc xử lý đơn hàng đã thống nhất. |
 
-Quy tắc đã chốt: không cho phép tồn kho âm; mọi lần nhập hoặc điều chỉnh kho phải có lịch sử; ngưỡng cảnh báo mặc định là 5 sản phẩm cho mỗi biến thể kích thước và Admin được phép thay đổi. Chi tiết xử lý transaction được bổ sung tại mục 2.11.
+Quy tắc đã chốt: không cho phép tồn kho âm; mọi lần điều chỉnh tăng/giảm tồn kho đều có lịch sử; MVP không có module nhập hàng riêng. Ngưỡng cảnh báo mặc định là 5 sản phẩm cho mỗi biến thể kích thước và Admin được phép thay đổi. Chi tiết xử lý transaction được bổ sung tại mục 2.11.
 
 ### 2.5. Cart Management
 Module này triển khai `FR-CART-01` đến `FR-CART-06`. Customer có thể quản lý giỏ hàng tài khoản; Guest cart được lưu localStorage; giỏ được đồng bộ sau đăng nhập/đăng ký và gộp số lượng theo cùng biến thể. Chi tiết xử lý thuộc Step 1.7.
@@ -150,7 +150,7 @@ Quy tắc: Admin không được chỉnh sửa hồ sơ Customer, đặt lại m
 | FR-DASH-05 | Dashboard hiển thị sản phẩm tồn kho thấp. |
 | FR-DASH-06 | Dashboard thống kê doanh thu theo thời gian. |
 
-Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán cụ thể sẽ được xác định ở bước phân tích Dashboard tương ứng.
+Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán chi tiết của từng chỉ số sẽ được chốt trong thiết kế Dashboard ở Giai đoạn 2.
 
 ### 2.10. AI Visual Product Search
 
