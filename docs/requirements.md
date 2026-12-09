@@ -477,7 +477,7 @@ Các nội dung chi tiết được quản lý trong những tài liệu liên q
 ### 7.1. Nguyên tắc cố định yêu cầu đặt hàng – ORDER-40
 Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ thông tin Checkout mà Customer đã xác nhận. Bộ dữ liệu này được giữ nguyên trong suốt quá trình gửi, Backend tiếp nhận và xử lý.
 - Dữ liệu cố định gồm Product, Variant/Size, Quantity, giá, phí vận chuyển, Coupon, mức giảm giá, người nhận và địa chỉ giao hàng.
-- Thay đổi từ Customer hoặc Admin sau thời điểm nhấn nút không được ghi đè, thay thế hoặc làm thay đổi Request đang gửi/xử lý; chỉ áp dụng cho yêu cầu đặt hàng tiếp theo.
+- Thay đổi từ Customer hoặc Admin sau thời điểm nhấn nút không được ghi đè, thay thế hoặc làm thay đổi nội dung Request đang gửi/xử lý. Việc Request có được chấp nhận hay không vẫn phụ thuộc kiểm tra giá, phí vận chuyển, Coupon và tồn kho tại thời điểm Backend tiếp nhận/xử lý.
 - Backend xử lý theo dữ liệu Request; không đọc lại Cart hoặc dùng cấu hình mới để ghi đè dữ liệu Customer đã gửi. Việc kiểm tra hợp lệ tại thời điểm tiếp nhận vẫn áp dụng theo mục 7.3.
 - Việc cố định Request không giữ chỗ tồn kho hoặc lượt Coupon. Backend vẫn phải kiểm tra tồn kho thực tế và giới hạn Coupon.
 - Nếu điều kiện toàn vẹn không đáp ứng, Backend từ chối toàn bộ yêu cầu, thông báo nguyên nhân và giữ Cart; không tạo đơn một phần, không trừ kho một phần, không tự bỏ Coupon hoặc thay đổi tổng tiền đã xác nhận.
