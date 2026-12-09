@@ -207,7 +207,7 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán chi 
 | FR-INV-10 | Mọi điều chỉnh kho lưu số lượng trước/sau, Admin, thời điểm và lý do; lịch sử bất biến. | Must |
 | FR-INV-11 | Giảm tồn kho yêu cầu Admin xác nhận; tăng tồn kho cũng phải có ghi chú và lịch sử. | Must |
 | FR-INV-12 | Variant đã sử dụng trong Order không được xóa cứng; có thể ngừng kinh doanh. | Must |
-| FR-INV-13 | MVP không có module nhập hàng riêng; tăng kho được ghi nhận bằng điều chỉnh kho có audit history. | Must |
+| FR-INV-13 | MVP không có module nhập hàng riêng; tăng tồn kho được ghi nhận bằng điều chỉnh kho có lịch sử. | Must |
 | FR-INV-14 | Mỗi lần điều chỉnh tồn kho thành công phải được ghi AuditLog theo phạm vi thao tác quản trị quan trọng; lỗi AuditLog không rollback nghiệp vụ, retry tối đa 3 lần rồi ghi Technical Log. | Must |
 
 #### Order lifecycle và COD
