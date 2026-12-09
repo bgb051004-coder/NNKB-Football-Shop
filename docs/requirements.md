@@ -38,14 +38,14 @@
 - Giá bán được quản lý ở cấp sản phẩm.
 - Các biến thể kích thước sử dụng chung giá bán.
 - Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ thông tin Checkout Customer đã xác nhận. Bộ dữ liệu Request được giữ nguyên trong suốt quá trình gửi, Backend tiếp nhận và xử lý.
-- Mọi thay đổi từ Customer hoặc Admin phát sinh sau thời điểm nhấn nút không được ghi đè hoặc thay thế dữ liệu Request đang gửi/xử lý; chỉ áp dụng cho yêu cầu đặt hàng tiếp theo.
+- Nội dung Request không bị ghi đè hoặc thay thế sau khi Customer nhấn nút. Việc Request có được chấp nhận hay không vẫn phụ thuộc các bước kiểm tra giá, phí vận chuyển, Coupon và tồn kho tại thời điểm Backend tiếp nhận/xử lý.
 - Khi Backend tiếp nhận Request, phải đối chiếu giá sản phẩm và phí vận chuyển với giá trị hiện hành tại thời điểm tiếp nhận; đồng thời kiểm tra Coupon còn hiệu lực và đáp ứng điều kiện áp dụng. Nếu giá/phí không khớp hoặc Coupon không hợp lệ, Backend từ chối toàn bộ Request, thông báo rõ giá trị đã xác nhận và giá trị hiện tại/lý do không hợp lệ, giữ Cart và yêu cầu Customer kiểm tra/xác nhận lại; không tạo đơn một phần, không tự đổi giá/phí, bỏ Coupon hoặc thay đổi tổng tiền đã xác nhận.
 - Backend vẫn kiểm tra tồn kho thực tế và giới hạn lượt Coupon trong transaction tạo Order; nếu điều kiện không đáp ứng, từ chối toàn bộ Request và giữ Cart.
 
 **Phí vận chuyển**
 - Admin cấu hình mức phí vận chuyển mặc định.
 - Phí vận chuyển được tính vào tổng thanh toán.
-- Phí vận chuyển đã được Customer xác nhận trong Request được giữ nguyên cho yêu cầu đó; thay đổi cấu hình sau khi Customer nhấn “Đặt hàng” chỉ áp dụng cho yêu cầu tiếp theo.
+- Phí vận chuyển Customer xác nhận được giữ nguyên trong Request, không bị thay đổi trong lúc gửi/xử lý. Tuy nhiên, Backend vẫn phải đối chiếu mức phí trong Request với cấu hình hiện hành tại thời điểm tiếp nhận; nếu không khớp, từ chối Request theo mục 7.3. Chỉ sau khi Order được tạo thành công, thay đổi cấu hình phí mới không ảnh hưởng Order đó.
 - Order tạo thành công lưu snapshot phí vận chuyển đã xác nhận.
 
 **Công thức tính tiền**
@@ -111,11 +111,9 @@ Guest là Actor/trạng thái truy cập chưa xác thực, không phải Role �
 - Quản lý đơn hàng và cập nhật trạng thái đơn hàng.
 - Ghi nhận việc thu tiền COD.
 - Quản lý Coupon.
-- Xem danh sách, tìm kiếm, xem thông tin và lịch sử mua hàng của Customer.
 - Xem Dashboard.
 - Cấu hình phí vận chuyển.
 - Quản lý thông tin tài khoản Admin của mình.
-- Không được xem mật khẩu gốc hoặc mật khẩu đã băm của người dùng.
 - Xem danh sách, tìm kiếm, xem thông tin, trạng thái và lịch sử mua hàng của Customer.
 - Khóa/mở khóa tài khoản Customer theo quy tắc nghiệp vụ; thao tác khóa phải có lý do và xác nhận, thao tác mở khóa phải được xác nhận.
 - Không được chỉnh sửa hồ sơ Customer, đặt lại mật khẩu Customer hoặc xóa tài khoản Customer.
@@ -186,8 +184,7 @@ Hệ thống có 10 module nghiệp vụ chính. Các module Backend được t�
 
 **MOD-04 – Inventory Management**
 - Theo dõi tồn kho theo từng biến thể.
-- Ghi nhận điều chỉnh tăng/giảm tồn kho và lịch sử biến động kho.
-- Lưu lịch sử biến động kho.
+- Ghi nhận điều chỉnh tăng/giảm tồn kho và lưu lịch sử biến động kho.
 - Kiểm tra tồn kho phục vụ đặt hàng.
 - Phối hợp cập nhật kho khi đơn hàng được tạo hoặc hủy theo quy tắc nghiệp vụ.
 
@@ -257,7 +254,7 @@ Không thuộc phạm vi MVP:
 | DASH-05 | Sản phẩm tồn kho thấp |
 | DASH-06 | Doanh thu theo thời gian |
 
-Quy tắc tính toán cụ thể sẽ được xác định trong quá trình phân tích chi tiết chức năng và nghiệp vụ.
+Quy tắc tính toán chi tiết của từng chỉ số Dashboard (kỳ thống kê, điều kiện tính doanh thu, cách xác định sản phẩm bán chạy và tồn kho thấp) sẽ được chốt trong thiết kế chi tiết Dashboard ở Giai đoạn 2.
 
 ### 3.5. Quan hệ phụ thuộc giữa các module
 
@@ -480,8 +477,8 @@ Các nội dung chi tiết được quản lý trong những tài liệu liên q
 ### 7.1. Nguyên tắc cố định yêu cầu đặt hàng – ORDER-40
 Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ thông tin Checkout mà Customer đã xác nhận. Bộ dữ liệu này được giữ nguyên trong suốt quá trình gửi, Backend tiếp nhận và xử lý.
 - Dữ liệu cố định gồm Product, Variant/Size, Quantity, giá, phí vận chuyển, Coupon, mức giảm giá, người nhận và địa chỉ giao hàng.
-- Thay đổi từ Customer hoặc Admin sau thời điểm nhấn nút không được ghi đè, thay thế hoặc làm thay đổi Request đang gửi/xử lý; chỉ áp dụng cho yêu cầu đặt hàng tiếp theo.
-- Backend xử lý theo đúng dữ liệu Request, không đọc lại Cart hoặc cấu hình mới để thay thế dữ liệu đã gửi.
+- Thay đổi từ Customer hoặc Admin sau thời điểm nhấn nút không được ghi đè, thay thế hoặc làm thay đổi nội dung Request đang gửi/xử lý. Việc Request có được chấp nhận hay không vẫn phụ thuộc kiểm tra giá, phí vận chuyển, Coupon và tồn kho tại thời điểm Backend tiếp nhận/xử lý.
+- Backend xử lý theo dữ liệu Request; không đọc lại Cart hoặc dùng cấu hình mới để ghi đè dữ liệu Customer đã gửi. Việc kiểm tra hợp lệ tại thời điểm tiếp nhận vẫn áp dụng theo mục 7.3.
 - Việc cố định Request không giữ chỗ tồn kho hoặc lượt Coupon. Backend vẫn phải kiểm tra tồn kho thực tế và giới hạn Coupon.
 - Nếu điều kiện toàn vẹn không đáp ứng, Backend từ chối toàn bộ yêu cầu, thông báo nguyên nhân và giữ Cart; không tạo đơn một phần, không trừ kho một phần, không tự bỏ Coupon hoặc thay đổi tổng tiền đã xác nhận.
 - Khi tạo Order thành công, lưu snapshot theo dữ liệu đã xác nhận trong Request.
@@ -538,7 +535,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Mọi điều chỉnh kho phải có lý do/ghi chú và lịch sử Stock Movement bất biến gồm số lượng trước/sau, Admin và thời điểm; thao tác điều chỉnh kho thành công cũng phải được ghi AuditLog theo phạm vi AuditLog đã thống nhất. Giảm kho yêu cầu xác nhận; tăng kho cũng phải có ghi chú.
 - Variant đã xuất hiện trong Order không được xóa cứng; có thể ngừng kinh doanh. Variant ngừng kinh doanh trong Cart được giữ lại nhưng không thể Checkout.
 - Product đã xuất hiện trong Order không được xóa cứng. Product chưa từng xuất hiện trong Order và đủ điều kiện xóa có thể xóa cùng Variant và dữ liệu tồn kho liên quan.
-- MVP không có module nhập hàng riêng; tăng kho thực hiện bằng điều chỉnh tồn kho có lịch sử. Ngưỡng cảnh báo mặc định là 5/Variant và Admin có thể thay đổi.
+- MVP không có module nhập hàng riêng; Admin tăng/giảm tồn kho bằng chức năng điều chỉnh có lịch sử. Ngưỡng cảnh báo mặc định là 5/Variant và Admin có thể thay đổi.
 
 ### 7.6. Quy tắc quản lý và giao hàng Order
 - Admin xem danh sách Order theo phân trang Backend, mặc định 10/trang, chọn 10 hoặc 15; tìm theo mã Order/email Customer (khớp một phần, không phân biệt hoa/thường và dấu); lọc kết hợp trạng thái Order và trạng thái thanh toán.
@@ -683,25 +680,15 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 ### 8.8. Audit Log quản trị
 - Sử dụng một AuditLog thống nhất cho các hoạt động quản trị quan trọng trên toàn website; không tạo Audit Log riêng cho AI.
 - Ghi nhận thao tác làm thay đổi dữ liệu hoặc ảnh hưởng bảo mật/vận hành; không ghi thao tác xem thông thường.
-- Nhóm sự kiện gồm đăng nhập Admin thành công/thất bại, quản lý phiên, thay đổi dữ liệu quan trọng (sản phẩm, danh mục, đội bóng, mùa giải, ảnh, đơn hàng, cấu hình), thao tác embedding/retry và các thao tác bị từ chối/thất bại.
-- Bản ghi gồm người thực hiện, hành động, đối tượng liên quan, thời điểm, kết quả và nguyên nhân thất bại nếu có; với đăng nhập và thao tác quản trị quan trọng ghi IP và User-Agent cơ bản nếu xác định được.
-- Không ghi mật khẩu, token, session ID, thông tin thanh toán nhạy cảm hoặc toàn bộ dữ liệu cá nhân nhạy cảm. Khi cập nhật dữ liệu chỉ ghi trường và giá trị cần thiết, tránh dữ liệu nhạy cảm.
+- Nhóm sự kiện gồm đăng nhập Admin thành công/thất bại và quản lý phiên; tạo/sửa/xóa hoặc thay đổi trạng thái dữ liệu quan trọng (sản phẩm, danh mục, đội bóng, mùa giải, ảnh, biến thể, tồn kho, đơn hàng, COD, Coupon, Customer, phí vận chuyển/cấu hình); embedding/retry; xuất AuditLog; và thao tác quan trọng bị từ chối/thất bại. Không ghi thao tác xem/lọc thông thường.
+- Bản ghi gồm người thực hiện, hành động, đối tượng liên quan, thời điểm, kết quả và nguyên nhân thất bại nếu có; với đăng nhập và thao tác quản trị quan trọng ghi IP/User-Agent cơ bản nếu xác định được. Khi chỉnh sửa chỉ lưu trường và giá trị cũ/mới cần thiết, không chứa dữ liệu nhạy cảm. Thao tác hàng loạt tạo một bản ghi tổng hợp cho mỗi Request, gồm số lượng thành công/thất bại và thông tin đối tượng thất bại.
+- Không ghi mật khẩu, token, Session ID, thông tin thanh toán nhạy cảm hoặc toàn bộ dữ liệu cá nhân nhạy cảm. Nếu đối tượng bị xóa, AuditLog vẫn giữ snapshot định danh tại thời điểm phát sinh.
 - AuditLog được giữ không giới hạn thời gian trong MVP; Admin không được sửa/xóa bản ghi. Xóa ảnh/sản phẩm không xóa AuditLog.
-- Chỉ Admin có phiên hợp lệ được xem, lọc, xem chi tiết và xuất AuditLog. Giao diện sắp xếp mới nhất trước; lọc theo hành động/kết quả, tìm theo tên/mã sản phẩm; phân trang mặc định 10, cho chọn 10 hoặc 15 bản ghi.
-- Xuất Excel .xlsx theo toàn bộ bộ lọc/từ khóa hiện tại, không giới hạn ở trang đang xem. Backend tạo và gửi trực tiếp file cho trình duyệt, không lưu file tạm trên máy chủ. Tên file: admin-audit-log_YYYYMMDD_HHmmss.xlsx; múi giờ UTC+7. Các cột: STT, Admin thực hiện, Hành động, Đối tượng liên quan, Thời điểm, Kết quả, Nguyên nhân thất bại.
-- Backend xử lý xuất theo lô; giao diện hiển thị trạng thái đang xử lý. Khi lỗi/ngắt kết nối, thông báo và cho phép thử lại.
-- MVP không triển khai hash chain, kiểm tra tính toàn vẹn định kỳ, sao lưu AuditLog riêng, cơ chế giám sát bảo mật nâng cao ngoài các ngưỡng cảnh báo đã thống nhất hoặc module nhật ký vận hành riêng. Backend vẫn có log kỹ thuật cơ bản phục vụ debug.
-- Nhóm sự kiện được ghi gồm: đăng nhập Admin thành công/thất bại và quản lý phiên; quản lý sản phẩm/danh mục/đội bóng/mùa giải/ảnh/biến thể; embedding/retry; điều chỉnh tồn kho; thay đổi trạng thái đơn hàng và xác nhận thu COD; quản lý Coupon; khóa/mở khóa Customer; thay đổi phí vận chuyển/cấu hình quan trọng; xuất AuditLog; các thao tác quan trọng bị từ chối/thất bại. Không ghi thao tác xem/lọc thông thường.
-- Với thao tác chỉnh sửa, chỉ ghi trường và giá trị cũ/mới cần thiết nếu không nhạy cảm. Thao tác hàng loạt tạo một AuditLog tổng hợp cho mỗi request, gồm số lượng thành công/thất bại và định danh/nguyên nhân của đối tượng thất bại; không ghi đối tượng không bị tác động.
-- Nếu đối tượng liên quan bị xóa, AuditLog vẫn tồn tại và hiển thị thông tin định danh snapshot tại thời điểm phát sinh, không phụ thuộc việc truy vấn đối tượng gốc.
-- Tìm kiếm theo tên/mã sản phẩm hỗ trợ khớp một phần, không phân biệt chữ hoa/thường và dấu tiếng Việt; loại bỏ khoảng trắng đầu/cuối. Có thể kết hợp từ khóa với bộ lọc Hành động và Kết quả.
-- Phân trang thực hiện tại Backend; mặc định 10 bản ghi, Admin chọn 10 hoặc 15. Đổi bộ lọc/từ khóa/kích thước trang quay về trang 1; chuyển trang giữ điều kiện; sắp xếp mới nhất trước, nếu trùng thời điểm thì AuditLog ID giảm dần. Khi trang hiện tại không còn dữ liệu, chuyển về trang trước gần nhất có dữ liệu. Danh sách không tự làm mới khi có bản ghi mới.
-- Khi xuất Excel, Backend cố định tập dữ liệu tại thời điểm nhận yêu cầu, xuất tất cả bản ghi phù hợp chứ không chỉ trang hiện tại, đọc theo lô và gửi trực tiếp cho trình duyệt. Bản ghi phát sinh sau thời điểm cố định không nằm trong file hiện tại. Không lưu file tạm hoặc tạo URL công khai.
-- File Excel dùng tên admin-audit-log_YYYYMMDD_HHmmss.xlsx theo UTC+7; các cột gồm STT, Admin thực hiện, Hành động, Đối tượng liên quan, Thời điểm, Kết quả, Nguyên nhân thất bại. Backend xử lý an toàn dữ liệu văn bản để tránh Excel thực thi nội dung như công thức, không thay đổi dữ liệu gốc.
-- Frontend hiển thị trạng thái xuất và khóa nút trong lúc xử lý; Backend cũng chống yêu cầu xuất trùng lặp. Thành công chỉ được xác định khi tạo file hoàn tất và gửi hết dữ liệu qua kết nối mà không phát hiện lỗi; không khẳng định Admin đã lưu file. Nếu lỗi/ngắt kết nối trước khi hoàn tất, thông báo và cho phép thử lại.
-- Mỗi thao tác xuất tạo AuditLog sau khi kết thúc, gồm Admin thực hiện, thời điểm, kết quả, số lượng bản ghi xuất và nguyên nhân nếu thất bại. Bản ghi này không xuất hiện trong chính file vừa tạo. Không lưu nội dung file trong AuditLog.
-- Nếu ghi AuditLog thất bại, retry tối đa 3 lần; nếu vẫn lỗi, ghi vào Technical Log. Không rollback thao tác nghiệp vụ đã thành công, không tự động chạy lại thao tác xuất và không thông báo sai rằng AuditLog đã được ghi thành công.
-
+- Chỉ Admin có phiên hợp lệ được xem, lọc, xem chi tiết và xuất AuditLog. Tìm kiếm tên/mã sản phẩm hỗ trợ khớp một phần, không phân biệt hoa/thường và dấu, loại bỏ khoảng trắng đầu/cuối; có thể kết hợp từ khóa với bộ lọc hành động/kết quả. Danh sách sắp xếp mới nhất trước (AuditLog ID giảm dần nếu trùng thời điểm), phân trang Backend mặc định 10, cho chọn 10 hoặc 15; đổi bộ lọc/từ khóa/kích thước trang về trang 1, chuyển trang giữ điều kiện. Danh sách không tự làm mới; nếu trang hiện tại hết dữ liệu thì chuyển về trang trước gần nhất còn dữ liệu.
+- Xuất Excel `.xlsx` theo toàn bộ bộ lọc/từ khóa, không giới hạn ở trang đang xem. Backend cố định tập dữ liệu tại thời điểm nhận yêu cầu, đọc theo lô và gửi trực tiếp cho trình duyệt; không lưu file tạm hoặc tạo URL công khai. Tên file `admin-audit-log_YYYYMMDD_HHmmss.xlsx` theo UTC+7; các cột gồm STT, Admin thực hiện, Hành động, Đối tượng liên quan, Thời điểm, Kết quả và Nguyên nhân thất bại. Dữ liệu văn bản phải được xử lý để tránh Excel thực thi nội dung như công thức mà không thay đổi dữ liệu gốc.
+- Frontend hiển thị trạng thái xuất và khóa nút trong lúc xử lý; Backend chống yêu cầu xuất trùng. Chỉ báo thành công khi file đã tạo và gửi hết qua kết nối; không khẳng định Admin đã lưu file. Nếu lỗi/ngắt kết nối trước khi hoàn tất, thông báo và cho phép thử lại. Bản ghi xuất được tạo sau khi kết thúc, gồm Admin, thời điểm, kết quả, số lượng bản ghi và nguyên nhân thất bại; không nằm trong chính file vừa xuất và không lưu nội dung file trong AuditLog.
+- MVP không triển khai hash chain, kiểm tra tính toàn vẹn định kỳ, sao lưu AuditLog riêng, giám sát bảo mật nâng cao ngoài ngưỡng cảnh báo đã thống nhất hoặc module nhật ký vận hành riêng; Backend vẫn có Technical Log cơ bản phục vụ debug.
+- Nếu ghi AuditLog thất bại, retry tối đa 3 lần; nếu vẫn lỗi, ghi Technical Log. Không rollback thao tác đã thành công, không tự động chạy lại thao tác xuất và không thông báo sai rằng AuditLog đã được ghi thành công.
 - Mỗi tài khoản Admin chỉ có một phiên đăng nhập hoạt động; đăng nhập mới vô hiệu hóa phiên cũ.
 
 ### 8.9. Mô hình dữ liệu AI ở mức yêu cầu
