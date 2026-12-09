@@ -195,7 +195,7 @@ Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checko
 ### Step 1.7 – Cart, Checkout, Order, Inventory, COD và Coupon
 - Customer Cart lưu ở Backend; Guest Cart lưu localStorage và đồng bộ idempotent sau đăng nhập/đăng ký.
 - Cart không giữ chỗ tồn kho; chỉ xóa Cart Line thuộc Order tạo thành công.
-- Khi Customer nhấn “Đặt hàng”, Frontend tạo Request từ bộ dữ liệu đã xác nhận. Request được giữ nguyên trong suốt quá trình gửi, Backend tiếp nhận và xử lý; thay đổi sau thời điểm nhấn nút chỉ áp dụng cho yêu cầu tiếp theo.
+- Khi Customer nhấn “Đặt hàng”, Frontend tạo Request từ bộ dữ liệu đã xác nhận và giữ nguyên Request trong suốt quá trình gửi/xử lý. Backend vẫn đối chiếu giá, phí vận chuyển và Coupon tại thời điểm tiếp nhận; nếu không hợp lệ thì từ chối toàn bộ Request và giữ Cart. Sau khi Order tạo thành công, dữ liệu snapshot của Order không bị thay đổi bởi cập nhật sau đó.
 - Backend vẫn kiểm tra tồn kho thực tế và giới hạn Coupon trong transaction. Nếu không đủ điều kiện, từ chối toàn bộ Request, không tạo Order một phần, không tự đổi tổng tiền và giữ Cart.
 - Tạo Order, trừ tồn kho và ghi nhận lượt Coupon phải nguyên tử; Request đặt hàng dùng Idempotency Key.
 - Order lưu snapshot sản phẩm, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng.
