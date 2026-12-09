@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Phân tích yêu cầu
-- **Giai đoạn hiện tại:** Giai đoạn 1 – Phân tích yêu cầu hệ thống
+- **Trạng thái hiện tại:** Hoàn thành Giai đoạn 1 – Phân tích yêu cầu; chuẩn bị Giai đoạn 2.
+- **Giai đoạn hiện tại:** Kết thúc Giai đoạn 1; bước tiếp theo là Giai đoạn 2 – Thiết kế hệ thống.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -83,7 +83,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 1.9 | Xác định yêu cầu phi chức năng | Hoàn thành phân tích và thống nhất NFR |
 | 1.10 | Xây dựng Use Case và đặc tả chi tiết | Hoàn thành |
 | 1.11 | Xây dựng tiêu chí nghiệm thu | Hoàn thành |
-| 1.12 | Tổng hợp, rà soát và hoàn thiện Giai đoạn 1 | Đang thực hiện – rà soát tính nhất quán và tinh gọn tài liệu |
+| 1.12 | Tổng hợp, rà soát và hoàn thiện Giai đoạn 1 | Hoàn thành |
 
 ### Giai đoạn 2 – Thiết kế hệ thống
 
@@ -264,12 +264,16 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Hoàn thành Step 1.7 – Phân tích Cart, Checkout, Order, Inventory, COD và Coupon; đồng bộ tài liệu liên quan.
 - [x] Hoàn thành Step 1.8 – AI Visual Search và đồng bộ yêu cầu nền tảng vào các tài liệu liên quan.
 - [x] Hoàn thành Step 1.9 – Xác định và thống nhất yêu cầu phi chức năng tổng thể.
-- [ ] Hoàn tất rà soát chéo, sửa lỗi đồng bộ và chốt Giai đoạn 1 tại Step 1.12.
+- [x] Hoàn thành Step 1.10 – Xây dựng Use Case và đặc tả chi tiết.
+- [x] Hoàn thành Step 1.11 – Xây dựng và rà soát Acceptance Criteria toàn hệ thống.
+- [x] Hoàn thành Step 1.12 – Rà soát tính nhất quán, sửa lỗi diễn đạt và tinh gọn tài liệu Giai đoạn 1.
 
-## 11. Công việc còn lại của Giai đoạn 1
-- Rà soát chéo nội dung và mã tham chiếu giữa requirements, FR, NFR, Use Case và Acceptance Criteria.
-- Loại bỏ câu chữ trùng lặp, sửa các mô tả lỗi thời và bảo đảm quy tắc nghiệp vụ được diễn đạt nhất quán.
-- Xác nhận phạm vi MVP không chứa yêu cầu triển khai thừa hoặc mâu thuẫn; sau đó cập nhật kết quả cuối cùng tại Step 1.12.
+## 11. Kết quả rà soát cuối Giai đoạn 1
+- Đã đối chiếu chéo `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
+- Đã sửa các diễn đạt chưa đồng bộ về Request đặt hàng, kiểm tra giá/phí vận chuyển tại thời điểm Backend tiếp nhận và điều chỉnh tồn kho.
+- Đã loại bỏ các câu/bullet trùng lặp, cập nhật ghi chú lỗi thời và đồng bộ trạng thái tiến độ.
+- Không phát hiện mâu thuẫn nghiệp vụ trọng yếu còn mở trong phạm vi Giai đoạn 1.
+- Quy tắc tính chi tiết các chỉ số Dashboard được chuyển sang thiết kế Giai đoạn 2; đây là nội dung cần đặc tả tiếp, không phải lỗi đồng bộ của Giai đoạn 1.
 
 
 ## 12. Lịch sử cập nhật Step 1.8 – AI Visual Search (04/12/2026)
@@ -313,3 +317,37 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - Đã rà soát chéo nhóm NFR: cập nhật bảo mật xác thực/phân quyền/xóa tài khoản, tính nguyên tử dữ liệu, xử lý lỗi Notification, kiểm thử tranh chấp tồn kho và sao lưu PostgreSQL hằng ngày, giữ tối thiểu 7 bản sao lưu gần nhất.
 - Các nội dung NFR về bảo trì, khả năng sử dụng, tương thích và triển khai đã được bao phủ bởi các NFR hiện có; không tạo yêu cầu hoặc mã NFR/AC trùng lặp.
 - **Trạng thái tại ngày 06/12/2026:** Step 1.10 đang rà soát chéo; các quyết định đã thống nhất cần được đồng bộ vào FR, UC, AC và requirements. Việc đồng bộ và hoàn tất Step 1.10–1.11 sau đó đã được thực hiện; hiện chỉ còn Step 1.12.
+
+## 16. Tổng kết Giai đoạn 1 – Phân tích yêu cầu (09/12/2026)
+
+### 16.1. Mục tiêu và phạm vi
+Xây dựng website thương mại điện tử cho một cửa hàng áo bóng đá, hỗ trợ quản lý hoạt động bán hàng và tích hợp AI Visual Product Search. MVP không phải nền tảng nhiều người bán; không tích hợp thanh toán trực tuyến hoặc đơn vị vận chuyển thực tế.
+
+### 16.2. Actors và nhóm chức năng
+- **Guest:** xem/tìm kiếm sản phẩm, dùng AI Visual Search, quản lý giỏ tạm, đăng ký và đăng nhập.
+- **Customer:** các chức năng công khai, quản lý tài khoản/hồ sơ/địa chỉ, giỏ hàng, Coupon, Checkout, Order, COD và thông báo cá nhân.
+- **Admin:** quản lý tài khoản Admin, danh mục, sản phẩm (11 chức năng), tồn kho, Order/COD, Coupon, Customer, phí vận chuyển, Dashboard, AuditLog và thông báo Admin.
+- Database chỉ có hai Role là `Admin` và `Customer`; Guest là trạng thái truy cập chưa xác thực.
+
+### 16.3. Quy tắc nghiệp vụ trọng tâm
+- Customer phải đăng nhập để đặt hàng; Customer Cart lưu Backend, Guest Cart lưu localStorage và được đồng bộ idempotent sau đăng nhập/đăng ký.
+- Khi nhấn “Đặt hàng”, Frontend tạo Request từ dữ liệu Customer đã xác nhận và không ghi đè Request trong lúc gửi. Backend kiểm tra giá sản phẩm, phí vận chuyển và Coupon tại thời điểm tiếp nhận; kiểm tra tồn kho/lượt Coupon trong transaction. Nếu không hợp lệ, từ chối toàn bộ Request và giữ Cart.
+- Khi tạo Order thành công, snapshot sản phẩm, biến thể, số lượng, giá, phí vận chuyển, Coupon/Discount và thông tin giao hàng được cố định. Tạo Order, trừ kho và ghi nhận Coupon phải nguyên tử.
+- Order có luồng trạng thái và điều kiện hủy đã thống nhất; COD là phương thức thanh toán duy nhất, Admin xác nhận đã thu tiền sau khi Order Delivered. Giao hàng được mô phỏng và cập nhật thủ công.
+- Tồn kho quản lý theo Variant, không âm; tăng/giảm bằng điều chỉnh có lịch sử, không có module nhập hàng riêng trong MVP.
+- Customer chỉ được yêu cầu xóa tài khoản khi đáp ứng điều kiện; dữ liệu giao dịch gắn với tài khoản bị xóa, chỉ giữ số liệu kinh doanh tổng hợp không định danh.
+
+### 16.4. AI và công nghệ
+- Frontend: React, Vite, Bootstrap 5.
+- Backend: Node.js, Express.js, JavaScript, Prisma; kiến trúc Modular Monolith.
+- Database: PostgreSQL và pgvector.
+- AI Service: Python, FastAPI, CLIP pretrained; không tự huấn luyện mô hình từ đầu.
+- AI Visual Search tìm sản phẩm có hình ảnh tương đồng, không xác minh hàng chính hãng.
+
+### 16.5. Yêu cầu phi chức năng và tài liệu bàn giao
+NFR bao phủ hiệu năng, tải/đồng thời, bảo mật, toàn vẹn dữ liệu, độ tin cậy, tương thích, khả năng sử dụng, bảo trì/kiểm thử, sao lưu/khôi phục, logging/monitoring và triển khai. Mục tiêu tải kiểm thử MVP đã được xác định; Docker/Docker Compose chỉ ở mức cơ bản, không yêu cầu hạ tầng vận hành nâng cao.
+
+Bộ tài liệu Giai đoạn 1 gồm `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md`, `acceptance-criteria.md`, cùng `PROJECT_PROGRESS.md` và `README.md`.
+
+### 16.6. Bước tiếp theo
+Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao diện và luồng xử lý. Cần chốt quy tắc tính toán chi tiết cho sáu nhóm Dashboard trong thiết kế Dashboard; không tự suy diễn hoặc mở rộng phạm vi MVP trước khi phân tích.
