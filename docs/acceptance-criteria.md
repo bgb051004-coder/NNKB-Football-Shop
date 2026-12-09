@@ -6,7 +6,7 @@
 | ADM-AC-02 | Người không có quyền Admin không thể truy cập chức năng hoặc API dành riêng cho Admin. |
 | ADM-AC-03 | Admin có thể quản lý Category, Team và Season. Dữ liệu đang được sản phẩm sử dụng không thể bị xóa cứng. |
 | ADM-AC-04 | Admin có thể quản lý sản phẩm, hình ảnh và các phiên bản kích thước. |
-| ADM-AC-05 | Admin có thể nhập và điều chỉnh tồn kho; hệ thống từ chối thao tác khiến tồn kho âm. |
+| ADM-AC-05 | Admin có thể điều chỉnh tăng/giảm tồn kho; hệ thống từ chối thao tác khiến tồn kho âm và lưu lịch sử điều chỉnh. |
 | ADM-AC-06 | Hệ thống cảnh báo khi tồn kho của một phiên bản kích thước nhỏ hơn hoặc bằng 5 theo ngưỡng mặc định. |
 | ADM-AC-07 | Admin có thể thay đổi ngưỡng cảnh báo tồn kho và hệ thống áp dụng ngưỡng mới. |
 | ADM-AC-08 | Admin có thể xem đơn hàng và cập nhật trạng thái theo luồng hợp lệ. |
@@ -210,7 +210,7 @@ Các tiêu chí dưới đây được xây dựng từ các quy tắc nghiệp 
 
 ## 4. Tiêu chí nghiệm thu – Step 1.7: Cart, Checkout, Order, Inventory, COD và Coupon
 
-Các tiêu chí dưới đây là căn cứ nghiệm thu phạm vi Step 1.7; không thay thế việc hoàn thiện bộ Acceptance Criteria toàn hệ thống tại Step 1.11.
+Các tiêu chí dưới đây đặc tả riêng phạm vi Step 1.7 và được sử dụng cùng bộ Acceptance Criteria toàn hệ thống đã được rà soát, chuẩn hóa tại Step 1.11.
 
 ### 4.1. Cart và đồng bộ Guest Cart
 | Mã | Tiêu chí nghiệm thu |
