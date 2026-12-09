@@ -960,7 +960,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Stock Movement lưu số lượng trước/sau, Admin, thời điểm và lý do; lịch sử bất biến.
 - Điều chỉnh kho thành công phải được ghi AuditLog; lỗi ghi AuditLog không rollback nghiệp vụ, retry tối đa 3 lần rồi ghi Technical Log.
 - Variant đã được sử dụng trong Order không được xóa cứng.
-- MVP không có module nhập hàng riêng; tăng kho thực hiện bằng điều chỉnh có lịch sử.
+- MVP không có module nhập hàng riêng; Admin tăng tồn kho bằng chức năng điều chỉnh có lịch sử.
 - Điều chỉnh kho không thay đổi snapshot hoặc Quantity của Order đã tạo.
 - Ngưỡng tồn kho thấp mặc định là 5/Variant và Admin có thể cấu hình.
 
