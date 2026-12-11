@@ -252,9 +252,9 @@ Mỗi ProductImage chỉ có một tiến trình đang chạy. Mỗi lần xử 
 | BusinessStatistic phân loại theo Product | dimensionKey + dimensionLabelSnapshot, không FK |
 | Actor đã bị xóa nhưng cần giữ lịch sử | FK nullable + actor/name snapshot |
 
-## 9. Phạm vi chuyển sang Step 2.4 – ERD Physical
+## 9. Kết quả chuyển đổi sang Step 2.4 – ERD Physical
 
-Step 2.4 sẽ chuyển các quyết định logic trong hai tài liệu này thành thiết kế PostgreSQL cụ thể:
+Step 2.4 đã chuyển các quyết định logic trong hai tài liệu này thành thiết kế PostgreSQL cụ thể, được ghi nhận tại Phụ lục A của `docs/design/data-model.md`:
 - Kiểu dữ liệu, độ dài, precision và DEFAULT.
 - ENUM PostgreSQL.
 - PK/FK/UNIQUE/CHECK/INDEX.
@@ -264,3 +264,11 @@ Step 2.4 sẽ chuyển các quyết định logic trong hai tài liệu này th�
 - Các ràng buộc cần SQL migration riêng khi Prisma không biểu diễn trực tiếp.
 
 Không tự ý thay đổi quy tắc nghiệp vụ đã chốt trong quá trình chuyển đổi vật lý. Nếu phát hiện giới hạn kỹ thuật hoặc mâu thuẫn thực sự, phải nêu rõ tác động và xin quyết định trước.
+
+
+## 10. Ghi chú nhất quán sau Step 2.4
+
+- `InventoryAdjustment.orderId` bắt buộc tại thời điểm tạo bản ghi từ nguồn Order; `adminId` phải NULL. Khi Order bị xóa hợp lệ theo chính sách xóa Account, FK `order_id ON DELETE SET NULL` cho phép giữ lại bản ghi InventoryAdjustment mà không giữ tham chiếu đến Order đã xóa.
+- `OrderItem.productId` phải khớp `ProductVariant.productId`; Physical ERD bổ sung composite FK để Database thực thi ràng buộc này, bên cạnh kiểm tra nghiệp vụ ở Backend.
+- `SystemConfiguration.updatedByAdminId` sử dụng `ON DELETE RESTRICT`.
+- Chi tiết kiểu dữ liệu, CHECK, partial unique index, HNSW/pgvector và Prisma mapping được quản lý trong Phụ lục A của `docs/design/data-model.md`; không lặp lại toàn bộ định nghĩa vật lý trong tài liệu Logical ERD.
