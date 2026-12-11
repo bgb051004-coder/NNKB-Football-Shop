@@ -387,33 +387,42 @@ Các nội dung này hoặc là cơ chế kỹ thuật, hoặc được xử lý
 - Các cột thời gian tạo dùng `DEFAULT CURRENT_TIMESTAMP`; trường cập nhật do Prisma `@updatedAt` quản lý. Nếu có thao tác ghi SQL trực tiếp ngoài Prisma thì cần cơ chế cập nhật tương ứng.
 - Email được Backend chuẩn hóa lowercase trước khi ghi; không dùng CITEXT.
 
-## A.2. Kiểu dữ liệu theo 23 thực thể
+## A.2. Kiểu dữ liệu, NULL/NOT NULL và DEFAULT theo 23 thực thể
 
-| Thực thể | Cột Physical và kiểu dữ liệu chính |
+Quy ước: mọi `id` là `UUID PRIMARY KEY NOT NULL`; các trường FK được ghi rõ NULL/NOT NULL. Trường thời gian tạo dùng `TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; trường cập nhật dùng `TIMESTAMPTZ(3) NOT NULL` do Prisma `@updatedAt` quản lý, trừ khi ghi khác. Không tự đặt DEFAULT cho ENUM nghiệp vụ nếu không được nêu.
+
+| Thực thể | Cột Physical, kiểu dữ liệu và NULL/DEFAULT |
 |---|---|
-| Account | `id UUID PK`; `full_name VARCHAR(100)`; `email VARCHAR(254) UNIQUE`; `password_hash VARCHAR(255)`; `phone VARCHAR(15) NULL`; `role AccountRole`; `status AccountStatus DEFAULT ACTIVE`; `created_at, updated_at TIMESTAMPTZ(3)` |
-| Address | `id UUID PK`; `customer_id UUID FK NOT NULL`; `recipient_name VARCHAR(100)`; `recipient_phone VARCHAR(15)`; `province VARCHAR(100)`; `ward VARCHAR(100)`; `detail_address VARCHAR(255)`; `is_default BOOLEAN DEFAULT FALSE`; timestamps |
-| Product | `id UUID PK`; `product_code VARCHAR(20) UNIQUE`; `name VARCHAR(200)`; `description TEXT NULL`; `category_id UUID FK`; `team_id UUID FK`; `season_id UUID FK NULL`; `shirt_type VARCHAR(30)`; `price INTEGER`; `status ProductStatus`; timestamps |
-| Category | `id UUID PK`; `name VARCHAR(100)`; `description TEXT NULL`; `status CatalogStatus`; timestamps |
-| Team | Như Category |
-| Season | Như Category |
-| ProductVariant | `id UUID PK`; `product_id UUID FK`; `size VARCHAR(10)`; `stock_quantity INTEGER DEFAULT 0`; `low_stock_threshold INTEGER DEFAULT 5`; `status VariantStatus DEFAULT ACTIVE`; timestamps |
-| ProductImage | `id UUID PK`; `product_id UUID FK`; `image_url VARCHAR(2048)`; `is_primary BOOLEAN DEFAULT FALSE`; `display_order INTEGER DEFAULT 0`; `embedding_status EmbeddingStatus`; `created_at TIMESTAMPTZ(3)` |
-| InventoryAdjustment | `id UUID PK`; `variant_id UUID FK`; `admin_id UUID FK NULL`; `order_id UUID FK NULL`; `source_type InventoryAdjustmentSource`; `quantity_before INTEGER`; `quantity_after INTEGER`; `created_at TIMESTAMPTZ(3)` |
-| Cart | `id UUID PK`; `customer_id UUID FK UNIQUE`; timestamps |
-| CartItem | `id UUID PK`; `cart_id UUID FK`; `variant_id UUID FK`; `quantity INTEGER`; timestamps |
-| Order | `id UUID PK`; `order_code VARCHAR(30) UNIQUE`; `customer_id UUID FK`; `source_address_id UUID FK NULL`; `status OrderStatus`; `payment_method PaymentMethod`; `payment_status PaymentStatus`; `subtotal, discount_amount, shipping_fee, total_amount BIGINT`; `coupon_id UUID FK NULL`; `coupon_code_snapshot VARCHAR(50) NULL`; snapshot người nhận `VARCHAR(100/15/100/100/255)`; `idempotency_key VARCHAR(100) UNIQUE`; timestamps |
-| OrderItem | `id UUID PK`; `order_id UUID FK`; `product_id UUID FK`; `variant_id UUID FK`; `product_code_snapshot VARCHAR(20)`; `product_name_snapshot VARCHAR(200)`; `shirt_type_snapshot VARCHAR(30)`; `size_snapshot VARCHAR(10)`; `unit_price INTEGER`; `quantity INTEGER`; `line_total BIGINT` |
-| OrderStatusHistory | `id UUID PK`; `order_id UUID FK`; `old_status OrderStatus NULL`; `new_status OrderStatus`; `changed_by_account_id UUID FK NULL`; `changed_by_name_snapshot VARCHAR(100)`; `reason TEXT NULL`; `created_at TIMESTAMPTZ(3)` |
-| DeliveryFailure | `id UUID PK`; `order_id UUID FK`; `admin_id UUID FK`; `reason TEXT`; `attempted_at TIMESTAMPTZ(3)` |
-| CODPayment | `id UUID PK`; `order_id UUID FK UNIQUE`; `amount BIGINT`; `confirmed_by_admin_id UUID FK`; `paid_at TIMESTAMPTZ(3)` |
-| Coupon | `id UUID PK`; `code VARCHAR(50) UNIQUE`; `description TEXT NULL`; `discount_type DiscountType`; `discount_value BIGINT`; `min_order_amount BIGINT DEFAULT 0`; `max_discount_amount BIGINT NULL`; `start_at, end_at TIMESTAMPTZ(3)`; `usage_limit INTEGER NULL`; `used_count INTEGER DEFAULT 0`; `per_customer_limit INTEGER NULL`; `status CouponStatus`; timestamps |
-| Notification | `id UUID PK`; `recipient_account_id UUID FK`; `recipient_role AccountRole`; `type VARCHAR(50)`; `title VARCHAR(200)`; `content TEXT`; `is_read BOOLEAN DEFAULT FALSE`; `related_entity_type VARCHAR(50) NULL`; `related_entity_id UUID NULL`; `event_key VARCHAR(150)`; `created_at TIMESTAMPTZ(3)`; `read_at TIMESTAMPTZ(3) NULL` |
-| AuditLog | `id UUID PK`; `actor_account_id UUID FK NULL`; `actor_name_snapshot VARCHAR(100)`; `action VARCHAR(100)`; `entity_type VARCHAR(50)`; `entity_id UUID NULL`; `entity_label_snapshot VARCHAR(200) NULL`; `result AuditResult`; `old_data, new_data, metadata JSONB NULL`; `reason TEXT NULL`; `created_at TIMESTAMPTZ(3)` |
-| ProductImageEmbedding | `id UUID PK`; `product_image_id UUID FK UNIQUE`; `embedding VECTOR(512) NULL`; `model_name VARCHAR(100) NULL`; `updated_at TIMESTAMPTZ(3)` |
-| EmbeddingHistory | `id UUID PK`; `product_image_id UUID FK`; `triggered_by_admin_id UUID FK NULL`; `source EmbeddingSource`; `status EmbeddingHistoryStatus`; `started_at, completed_at TIMESTAMPTZ(3)`; `error_message TEXT NULL` |
-| SystemConfiguration | `id UUID PK`; `config_key VARCHAR(100) UNIQUE`; `config_value JSONB`; `description TEXT NULL`; `updated_by_admin_id UUID FK NULL`; `updated_at TIMESTAMPTZ(3)` |
-| BusinessStatistic | `id UUID PK`; `statistic_date DATE`; `metric_type StatisticMetricType`; `dimension_type StatisticDimensionType`; `dimension_key VARCHAR(100)`; `dimension_label_snapshot VARCHAR(200)`; `metric_value BIGINT`; timestamps |
+| Account | `full_name VARCHAR(100) NOT NULL`; `email VARCHAR(254) NOT NULL UNIQUE`; `password_hash VARCHAR(255) NOT NULL`; `phone VARCHAR(15) NULL`; `role AccountRole NOT NULL`; `status AccountStatus NOT NULL DEFAULT 'ACTIVE'`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
+| Address | `customer_id UUID NOT NULL FK`; `recipient_name VARCHAR(100) NOT NULL`; `recipient_phone VARCHAR(15) NOT NULL`; `province VARCHAR(100) NOT NULL`; `ward VARCHAR(100) NOT NULL`; `detail_address VARCHAR(255) NOT NULL`; `is_default BOOLEAN NOT NULL DEFAULT FALSE`; created/updated timestamps theo quy ước |
+| Product | `product_code VARCHAR(20) NOT NULL UNIQUE`; `name VARCHAR(200) NOT NULL`; `description TEXT NULL`; `category_id UUID NOT NULL FK`; `team_id UUID NOT NULL FK`; `season_id UUID NULL FK`; `shirt_type VARCHAR(30) NOT NULL`; `price INTEGER NOT NULL`; `status ProductStatus NOT NULL`; created/updated timestamps theo quy ước |
+| Category | `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
+| Team | Cùng cấu trúc Category: `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
+| Season | Cùng cấu trúc Category: `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
+| ProductVariant | `product_id UUID NOT NULL FK`; `size VARCHAR(10) NOT NULL`; `stock_quantity INTEGER NOT NULL DEFAULT 0`; `low_stock_threshold INTEGER NOT NULL DEFAULT 5`; `status VariantStatus NOT NULL DEFAULT 'ACTIVE'`; created/updated timestamps theo quy ước |
+| ProductImage | `product_id UUID NOT NULL FK`; `image_url VARCHAR(2048) NOT NULL`; `is_primary BOOLEAN NOT NULL DEFAULT FALSE`; `display_order INTEGER NOT NULL DEFAULT 0`; `embedding_status EmbeddingStatus NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; không có updated_at |
+| InventoryAdjustment | `variant_id UUID NOT NULL FK`; `admin_id UUID NULL FK`; `order_id UUID NULL FK`; `source_type InventoryAdjustmentSource NOT NULL`; `quantity_before INTEGER NOT NULL`; `quantity_after INTEGER NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
+| Cart | `customer_id UUID NOT NULL UNIQUE FK`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
+| CartItem | `cart_id UUID NOT NULL FK`; `variant_id UUID NOT NULL FK`; `quantity INTEGER NOT NULL`; created/updated timestamps theo quy ước |
+| Order | `order_code VARCHAR(30) NOT NULL UNIQUE`; `customer_id UUID NOT NULL FK`; `source_address_id UUID NULL FK`; `status OrderStatus NOT NULL`; `payment_method PaymentMethod NOT NULL`; `payment_status PaymentStatus NOT NULL`; `subtotal BIGINT NOT NULL`; `discount_amount BIGINT NOT NULL`; `shipping_fee BIGINT NOT NULL`; `total_amount BIGINT NOT NULL`; `coupon_id UUID NULL FK`; `coupon_code_snapshot VARCHAR(50) NULL`; `recipient_name_snapshot VARCHAR(100) NOT NULL`; `recipient_phone_snapshot VARCHAR(15) NOT NULL`; `province_snapshot VARCHAR(100) NOT NULL`; `ward_snapshot VARCHAR(100) NOT NULL`; `detail_address_snapshot VARCHAR(255) NOT NULL`; `idempotency_key VARCHAR(100) NOT NULL UNIQUE`; created/updated timestamps theo quy ước |
+| OrderItem | `order_id UUID NOT NULL FK`; `product_id UUID NOT NULL FK`; `variant_id UUID NOT NULL FK`; `product_code_snapshot VARCHAR(20) NOT NULL`; `product_name_snapshot VARCHAR(200) NOT NULL`; `shirt_type_snapshot VARCHAR(30) NOT NULL`; `size_snapshot VARCHAR(10) NOT NULL`; `unit_price INTEGER NOT NULL`; `quantity INTEGER NOT NULL`; `line_total BIGINT NOT NULL` |
+| OrderStatusHistory | `order_id UUID NOT NULL FK`; `old_status OrderStatus NULL`; `new_status OrderStatus NOT NULL`; `changed_by_account_id UUID NULL FK`; `changed_by_name_snapshot VARCHAR(100) NOT NULL`; `reason TEXT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
+| DeliveryFailure | `order_id UUID NOT NULL FK`; `admin_id UUID NOT NULL FK`; `reason TEXT NOT NULL`; `attempted_at TIMESTAMPTZ(3) NOT NULL` |
+| CODPayment | `order_id UUID NOT NULL UNIQUE FK`; `amount BIGINT NOT NULL`; `confirmed_by_admin_id UUID NOT NULL FK`; `paid_at TIMESTAMPTZ(3) NOT NULL` |
+| Coupon | `code VARCHAR(50) NOT NULL UNIQUE`; `description TEXT NULL`; `discount_type DiscountType NOT NULL`; `discount_value BIGINT NOT NULL`; `min_order_amount BIGINT NOT NULL DEFAULT 0`; `max_discount_amount BIGINT NULL`; `start_at TIMESTAMPTZ(3) NOT NULL`; `end_at TIMESTAMPTZ(3) NOT NULL`; `usage_limit INTEGER NULL`; `used_count INTEGER NOT NULL DEFAULT 0`; `per_customer_limit INTEGER NULL`; `status CouponStatus NOT NULL`; created/updated timestamps theo quy ước |
+| Notification | `recipient_account_id UUID NOT NULL FK`; `recipient_role AccountRole NOT NULL`; `type VARCHAR(50) NOT NULL`; `title VARCHAR(200) NOT NULL`; `content TEXT NOT NULL`; `is_read BOOLEAN NOT NULL DEFAULT FALSE`; `related_entity_type VARCHAR(50) NULL`; `related_entity_id UUID NULL`; `event_key VARCHAR(150) NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `read_at TIMESTAMPTZ(3) NULL` |
+| AuditLog | `actor_account_id UUID NULL FK`; `actor_name_snapshot VARCHAR(100) NOT NULL`; `action VARCHAR(100) NOT NULL`; `entity_type VARCHAR(50) NOT NULL`; `entity_id UUID NULL`; `entity_label_snapshot VARCHAR(200) NULL`; `result AuditResult NOT NULL`; `old_data JSONB NULL`; `new_data JSONB NULL`; `metadata JSONB NULL`; `reason TEXT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
+| ProductImageEmbedding | `product_image_id UUID NOT NULL UNIQUE FK`; `embedding VECTOR(512) NULL`; `model_name VARCHAR(100) NULL`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
+| EmbeddingHistory | `product_image_id UUID NOT NULL FK`; `triggered_by_admin_id UUID NULL FK`; `source EmbeddingSource NOT NULL`; `status EmbeddingHistoryStatus NOT NULL`; `started_at TIMESTAMPTZ(3) NOT NULL`; `completed_at TIMESTAMPTZ(3) NULL`; `error_message TEXT NULL` |
+| SystemConfiguration | `config_key VARCHAR(100) NOT NULL UNIQUE`; `config_value JSONB NOT NULL`; `description TEXT NULL`; `updated_by_admin_id UUID NULL FK`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
+| BusinessStatistic | `statistic_date DATE NOT NULL`; `metric_type StatisticMetricType NOT NULL`; `dimension_type StatisticDimensionType NOT NULL`; `dimension_key VARCHAR(100) NOT NULL`; `dimension_label_snapshot VARCHAR(200) NOT NULL`; `metric_value BIGINT NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
+
+Ghi chú:
+- Tất cả 23 thực thể có `id UUID PRIMARY KEY NOT NULL`.
+- CartItem có `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` và `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt`.
+- OrderItem không có created_at/updated_at trong mô hình đã chốt; không tự bổ sung.
+- ProductCode và OrderCode được Backend tự sinh; giới hạn lưu trữ hiện tại lần lượt VARCHAR(20) và VARCHAR(30), format/thuật toán vẫn là Open Point.
+- Các DEFAULT trạng thái chỉ áp dụng đúng những cột đã nêu; status của Product, Catalog, Order, Payment, Coupon và các ENUM còn lại do Backend truyền khi tạo.
 
 ## A.3. PostgreSQL ENUM
 
@@ -445,6 +454,7 @@ Các nội dung này hoặc là cơ chế kỹ thuật, hoặc được xử lý
 - Order(order_code), Order(idempotency_key); CODPayment(order_id); Coupon(code).
 - Notification(recipient_account_id, event_key).
 - ProductImageEmbedding(product_image_id); SystemConfiguration(config_key).
+- ProductVariant (id, product_id) để làm đích cho Composite FK của OrderItem (chi tiết tại A.7).
 - BusinessStatistic(statistic_date, metric_type, dimension_type, dimension_key).
 
 ### Partial unique index
@@ -504,7 +514,7 @@ Các giới hạn tối thiểu/tối đa liên bảng như Product phải có �
 | DeliveryFailure.admin_id → Account | RESTRICT |
 | CODPayment.order_id → Order | CASCADE |
 | CODPayment.confirmed_by_admin_id → Account | RESTRICT |
-| Notification.recipient_account_id → Account | CASCADE |
+| Notification.recipient_account_id → Account | CASCADE; Customer được xóa hợp lệ thì Notification Customer bị xóa; Admin không hard-delete trong MVP, chỉ LOCKED nên Notification Admin được giữ |
 | AuditLog.actor_account_id → Account | SET NULL |
 | ProductImageEmbedding.product_image_id → ProductImage | CASCADE |
 | EmbeddingHistory.product_image_id → ProductImage | CASCADE |
@@ -515,28 +525,31 @@ Các FK không nêu trong bảng không có nghiệp vụ thay đổi khóa chí
 
 ## A.6. Index
 
-SQL bổ sung cho truy vấn danh sách thông báo theo tài khoản, mới nhất trước:
+Các index dưới đây được chọn theo truy vấn MVP; không mặc định tạo index cho mọi FK. UNIQUE/Partial Unique Index đã liệt kê ở A.4 đồng thời phục vụ các truy vấn có tiền tố phù hợp.
 
-\`\`\`sql
+- Address: index `customer_id`; partial unique index một địa chỉ mặc định/Customer.
+- Product: index `category_id`, `team_id`, `season_id`, `status`.
+- ProductVariant: UNIQUE `(product_id, size)` đã hỗ trợ truy vấn theo `product_id`; không tạo index riêng trùng lặp.
+- ProductImage: index `product_id`; partial unique index ảnh chính/Product không thay thế index này.
+- InventoryAdjustment: index `(variant_id, created_at DESC)`.
+- Cart: UNIQUE `customer_id`; CartItem UNIQUE `(cart_id, variant_id)` đã hỗ trợ truy vấn theo `cart_id`, không tạo index riêng trùng lặp.
+- Order: index `(customer_id, created_at DESC)` phục vụ lịch sử đơn của Customer; index `(status, created_at DESC)` phục vụ danh sách đơn theo trạng thái cho Admin. Hai index kết hợp này thay cho index đơn lẻ tương ứng.
+- OrderItem: index `order_id`.
+- OrderStatusHistory: index `(order_id, created_at DESC)`.
+- DeliveryFailure: index `order_id`.
+- Coupon: index `status`; UNIQUE `code` đã có index riêng.
+- Notification: index `(recipient_account_id, created_at DESC)`; UNIQUE `(recipient_account_id, event_key)` chống trùng sự kiện.
+- AuditLog: index `created_at DESC`, `(actor_account_id, created_at DESC)`, `(entity_type, entity_id)`.
+- ProductImageEmbedding: HNSW cosine index trên embedding không NULL.
+- EmbeddingHistory: index `(product_image_id, started_at DESC)`; partial unique index một tác vụ PROCESSING/ảnh.
+- BusinessStatistic: index `(metric_type, statistic_date)`.
+
+SQL cho index thông báo:
+
+```sql
 CREATE INDEX idx_notifications_recipient_created
 ON notifications (recipient_account_id, created_at DESC);
-\`\`\`
-
-- Address: index customer_id; partial unique index một địa chỉ mặc định/customer.
-- Product: index category_id, team_id, season_id.
-- ProductVariant, ProductImage: index product_id.
-- CartItem: index variant_id; Cart.customer_id và CartItem(cart_id, variant_id) đã được UNIQUE bảo vệ.
-- InventoryAdjustment: index variant_id, order_id, created_at.
-- Order: index customer_id, (status, created_at), created_at.
-- OrderItem: index order_id, product_id, variant_id.
-- OrderStatusHistory: index (order_id, created_at), changed_by_account_id.
-- DeliveryFailure: index (order_id, attempted_at), admin_id.
-- Coupon: index (status, start_at, end_at).
-- Notification: index (recipient_account_id, created_at DESC); UNIQUE(recipient_account_id, event_key) chống trùng sự kiện. Tên index: idx_notifications_recipient_created.
-- AuditLog: index created_at DESC, (actor_account_id, created_at DESC), (entity_type, entity_id).
-- ProductImageEmbedding: HNSW cosine index trên embedding không NULL.
-- EmbeddingHistory: index (product_image_id, started_at DESC); partial unique index một tác vụ PROCESSING/ảnh.
-- BusinessStatistic: index (metric_type, statistic_date).
+```
 
 SQL cho pgvector:
 
@@ -548,6 +561,8 @@ ON product_image_embeddings
 USING hnsw (embedding vector_cosine_ops)
 WHERE embedding IS NOT NULL;
 ```
+
+Không tạo thêm index chỉ vì một cột là FK; chỉ bổ sung khi truy vấn thực tế hoặc kiểm thử hiệu năng chứng minh cần thiết.
 
 ## A.7. Composite FK bảo đảm OrderItem nhất quán Product–Variant
 
@@ -569,9 +584,9 @@ Giữ các FK riêng đến Product và ProductVariant nếu được khai báo 
 
 ## A.8. Các xử lý bắt buộc ở Backend
 
-- Chỉ Customer sở hữu Address và Cart; các FK Admin phải tham chiếu Account role ADMIN, đồng thời kiểm tra trạng thái ACTIVE khi thực hiện thao tác.
+- Chỉ Customer sở hữu Address và Cart; các FK Admin phải tham chiếu Account role ADMIN, đồng thời kiểm tra trạng thái ACTIVE khi thực hiện thao tác. Admin không hard-delete trong MVP, chỉ chuyển LOCKED.
 - Giới hạn 5 Address/Customer, tối thiểu một ProductVariant/ProductImage, tối thiểu một OrderItem/Order và tối đa 3 DeliveryFailure/Order được kiểm soát bằng transaction/locking.
-- Notification.recipient_role phải khớp Account.role; quyền đọc/sửa phải kiểm tra chủ sở hữu.
+- Notification.recipient_role phải khớp Account.role; quyền đọc/sửa phải kiểm tra chủ sở hữu. Notification dùng FK ON DELETE CASCADE; Customer được xóa hợp lệ thì thông báo của Customer bị xóa, còn Admin không hard-delete nên thông báo Admin được giữ.
 - ProductImage chỉ có một tác vụ embedding PROCESSING; kết quả AI đến muộn không được ghi lại dữ liệu đã xóa.
 - Stock và InventoryAdjustment phải cập nhật cùng transaction; khóa hàng hoặc conditional update để chống tồn kho âm.
 - Coupon.used_count cập nhật/khôi phục đúng một lần trong transaction.
@@ -585,6 +600,5 @@ Giữ các FK riêng đến Product và ProductVariant nếu được khai báo 
 - Format và thuật toán sinh OrderCode.
 - Danh sách giá trị shirt_type.
 - Phiên bản Prisma cụ thể.
-- Tổ chức migration SQL và Prisma Migrate ở giai đoạn triển khai.
 
-Không tự suy diễn các chi tiết này thành quyết định đã chốt.
+Tổ chức Prisma Migrate và SQL migration tùy chỉnh là công việc triển khai ở giai đoạn sau, không phải quyết định nghiệp vụ còn mở trong thiết kế Physical ERD. Không tự suy diễn bốn Open Points trên thành quyết định đã chốt.
