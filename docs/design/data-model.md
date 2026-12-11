@@ -139,7 +139,7 @@ Mỗi Product phải có ít nhất một ảnh và tối đa một ảnh chính
 | quantityAfter | Tồn kho sau thay đổi, không âm và phải khác quantityBefore |
 | createdAt | Thời điểm ghi nhận |
 
-Đây là sổ ghi nhận duy nhất cho mọi thay đổi tồn kho thực tế. MANUAL yêu cầu adminId và orderId NULL. Các loại phát sinh từ Order yêu cầu orderId và adminId NULL. Bản ghi bất biến; không có reason hoặc snapshot sản phẩm. Việc thay đổi stockQuantity và tạo InventoryAdjustment phải cùng transaction.
+Đây là sổ ghi nhận duy nhất cho mọi thay đổi tồn kho thực tế. MANUAL yêu cầu adminId và orderId NULL. Khi tạo bản ghi từ nguồn phát sinh của Order, orderId bắt buộc có giá trị và adminId phải NULL. Nếu Order sau đó bị xóa hợp lệ, FK order_id ON DELETE SET NULL chuyển orderId thành NULL nhưng vẫn giữ bản ghi InventoryAdjustment để bảo toàn lịch sử kho. Bản ghi bất biến; không có reason hoặc snapshot sản phẩm. Việc thay đổi stockQuantity và tạo InventoryAdjustment phải cùng transaction.
 
 ### 4.2. Cart
 
@@ -515,6 +515,13 @@ Các FK không nêu trong bảng không có nghiệp vụ thay đổi khóa chí
 
 ## A.6. Index
 
+SQL bổ sung cho truy vấn danh sách thông báo theo tài khoản, mới nhất trước:
+
+\`\`\`sql
+CREATE INDEX idx_notifications_recipient_created
+ON notifications (recipient_account_id, created_at DESC);
+\`\`\`
+
 - Address: index customer_id; partial unique index một địa chỉ mặc định/customer.
 - Product: index category_id, team_id, season_id.
 - ProductVariant, ProductImage: index product_id.
@@ -525,7 +532,7 @@ Các FK không nêu trong bảng không có nghiệp vụ thay đổi khóa chí
 - OrderStatusHistory: index (order_id, created_at), changed_by_account_id.
 - DeliveryFailure: index (order_id, attempted_at), admin_id.
 - Coupon: index (status, start_at, end_at).
-- Notification: index (recipient_account_id, created_at DESC); UNIQUE(recipient_account_id, event_key) chống trùng sự kiện.
+- Notification: index (recipient_account_id, created_at DESC); UNIQUE(recipient_account_id, event_key) chống trùng sự kiện. Tên index: idx_notifications_recipient_created.
 - AuditLog: index created_at DESC, (actor_account_id, created_at DESC), (entity_type, entity_id).
 - ProductImageEmbedding: HNSW cosine index trên embedding không NULL.
 - EmbeddingHistory: index (product_image_id, started_at DESC); partial unique index một tác vụ PROCESSING/ảnh.
