@@ -2,7 +2,7 @@
 
 > Trạng thái: Đã rà soát và thống nhất.  
 > Số lượng thực thể: 23.  
-> Tài liệu thuộc mức ERD Logic; kiểu dữ liệu vật lý PostgreSQL, index cụ thể và Prisma mapping được xác định ở Step 2.4.
+> Tài liệu thuộc mức ERD Logic; kiểu dữ liệu vật lý PostgreSQL, index cụ thể và Prisma mapping được ghi nhận tại Phụ lục A của `docs/design/data-model.md` (Physical ERD, Step 2.4).
 
 ## 1. Nguyên tắc đọc
 
@@ -147,7 +147,7 @@ Không xóa cứng nếu còn Product tham chiếu. Có thể chuyển INACTIVE;
 |---|---|
 | Account | UNIQUE(email) |
 | Product | UNIQUE(productCode) |
-| ProductVariant | UNIQUE(productId, size) |
+| ProductVariant | UNIQUE(productId, size), UNIQUE(id, productId) phục vụ Composite FK |
 | Cart | UNIQUE(customerId) |
 | CartItem | UNIQUE(cartId, variantId) |
 | Order | UNIQUE(orderCode), UNIQUE(idempotencyKey) |
@@ -173,15 +173,19 @@ Các giới hạn “tối đa một” có thể dùng UNIQUE/partial unique in
 ## 6. Ràng buộc CHECK và điều kiện dữ liệu
 
 Các điều kiện logic cần bảo đảm:
+- Product.price ≥ 0.
 - ProductVariant.stockQuantity ≥ 0; lowStockThreshold ≥ 0.
 - ProductImage.displayOrder ≥ 0.
 - CartItem.quantity > 0.
 - OrderItem.quantity > 0; unitPrice ≥ 0; lineTotal ≥ 0; lineTotal = unitPrice × quantity.
 - Order.subtotal ≥ 0; discountAmount ≥ 0 và discountAmount ≤ subtotal; shippingFee ≥ 0; totalAmount = subtotal - discountAmount + shippingFee.
-- InventoryAdjustment.quantityBefore ≥ 0; quantityAfter ≥ 0; quantityBefore ≠ quantityAfter.
+- InventoryAdjustment.quantityBefore ≥ 0; quantityAfter ≥ 0; quantityBefore ≠ quantityAfter. MANUAL yêu cầu adminId NOT NULL và orderId NULL; nguồn khác yêu cầu adminId NULL. Không bắt buộc orderId NOT NULL ở CHECK vì ON DELETE SET NULL phải giữ được lịch sử khi Order bị xóa hợp lệ.
 - Coupon.discountValue > 0; minOrderAmount ≥ 0; maxDiscountAmount > 0 nếu có; usageLimit > 0 nếu có; usedCount ≥ 0 và không vượt usageLimit; perCustomerLimit > 0 nếu có; endAt > startAt.
 - EmbeddingHistory: PROCESSING → completedAt NULL và errorMessage NULL; SUCCESS → completedAt NOT NULL và errorMessage NULL; FAILED → completedAt NOT NULL và errorMessage NOT NULL; completedAt ≥ startedAt.
 - BusinessStatistic.metricValue ≥ 0.
+- Notification: `(isRead = FALSE AND readAt IS NULL) OR (isRead = TRUE AND readAt IS NOT NULL)`.
+- Order: paymentStatus chỉ được PAID khi status = DELIVERED.
+- ProductImageEmbedding: embedding và modelName cùng NULL hoặc cùng NOT NULL.
 - Các ENUM chỉ nhận các giá trị đã nêu trong tài liệu mô hình dữ liệu.
 
 Một số điều kiện liên bảng không thể dùng CHECK thông thường, ví dụ:
@@ -191,7 +195,7 @@ Một số điều kiện liên bảng không thể dùng CHECK thông thường
 - Product phải có ít nhất một ảnh/Variant.
 - Order phải có ít nhất một OrderItem.
 - Trạng thái Order và DeliveryFailure phải tuân theo luồng nghiệp vụ.
-Các điều kiện này do Backend kiểm tra và thực hiện trong transaction; Step 2.4 sẽ xác định constraint/index/migration cụ thể.
+Các điều kiện này do Backend kiểm tra và thực hiện trong transaction. Physical ERD đã xác định các constraint/index tương ứng tại Phụ lục A của `docs/design/data-model.md`; Composite FK (variantId, productId) → ProductVariant(id, productId) bảo vệ tính nhất quán Product–Variant ở Database. Partial Unique Index, CHECK, pgvector/HNSW và một số constraint có thể cần SQL migration riêng.
 
 ## 7. Transaction và tính nhất quán xuyên thực thể
 
@@ -254,7 +258,7 @@ Mỗi ProductImage chỉ có một tiến trình đang chạy. Mỗi lần xử 
 
 ## 9. Kết quả chuyển đổi sang Step 2.4 – ERD Physical
 
-Step 2.4 đã chuyển các quyết định logic trong hai tài liệu này thành thiết kế PostgreSQL cụ thể, được ghi nhận tại Phụ lục A của `docs/design/data-model.md`:
+Thiết kế Physical ERD tại Step 2.4 chuyển các quyết định logic trong tài liệu này thành thiết kế PostgreSQL cụ thể, được ghi nhận tại Phụ lục A của `docs/design/data-model.md`:
 - Kiểu dữ liệu, độ dài, precision và DEFAULT.
 - ENUM PostgreSQL.
 - PK/FK/UNIQUE/CHECK/INDEX.
