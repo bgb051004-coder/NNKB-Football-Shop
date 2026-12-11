@@ -1,8 +1,8 @@
-# Mô hình dữ liệu logic – Step 2.2/2.3
+# Mô hình dữ liệu và đặc tả Physical – Step 2.2/2.3/2.4
 
-> Trạng thái: Đã thống nhất ở mức phân tích dữ liệu và ERD Logic.  
-> Phạm vi: Mô tả 23 thực thể, thuộc tính và quy tắc dữ liệu nghiệp vụ. Chưa phải PostgreSQL DDL hoặc Prisma Schema.  
-> Quy ước: `id` là định danh logic UUID nếu không ghi chú khác; kiểu dữ liệu vật lý, độ dài VARCHAR, precision và cách ánh xạ Prisma được quyết định ở Step 2.4.
+> Trạng thái: ERD Logic và thiết kế Physical cho 23 thực thể đã được thống nhất.  
+> Phạm vi: Phần đầu tài liệu mô tả mô hình dữ liệu logic và quy tắc nghiệp vụ; Phụ lục A ghi nhận kiểu dữ liệu PostgreSQL, khóa, ràng buộc, index và các lưu ý triển khai Physical ERD. Đây chưa phải Prisma Schema hoàn chỉnh.  
+> Quy ước: Tên thuộc tính trong mô hình logic dùng camelCase; tên bảng/cột PostgreSQL dùng snake_case. Prisma ánh xạ bằng `@map`/`@@map` khi cần.
 
 ## 1. Danh sách 23 thực thể
 
@@ -369,3 +369,215 @@ Không tạo các thực thể sau trong MVP:
 - Dashboard hoặc bảng thống kê trạng thái đơn riêng.
 
 Các nội dung này hoặc là cơ chế kỹ thuật, hoặc được xử lý bằng thực thể hiện có/Backend, hoặc nằm ngoài phạm vi MVP.
+
+
+---
+
+# Phụ lục A – Đặc tả Physical ERD (Step 2.4)
+
+## A.1. Quy ước PostgreSQL
+
+- Database: PostgreSQL; định danh PK dùng UUID.
+- Tên bảng và cột: snake_case; Prisma field dùng camelCase và ánh xạ bằng `@map`/ `@@map`.
+- Thời gian: `TIMESTAMPTZ(3)`; ngày thống kê dùng `DATE`.
+- Tiền VND: `INTEGER` cho giá/đơn giá sản phẩm; `BIGINT` cho tổng tiền Order, số tiền thanh toán và metric.
+- Mô tả/nội dung dài: `TEXT`; dữ liệu snapshot có độ dài theo trường tương ứng.
+- JSON cấu hình: `JSONB`.
+- Vector CLIP: `VECTOR(512)`, dùng extension `vector`.
+- Các cột thời gian tạo dùng `DEFAULT CURRENT_TIMESTAMP`; trường cập nhật do Prisma `@updatedAt` quản lý. Nếu có thao tác ghi SQL trực tiếp ngoài Prisma thì cần cơ chế cập nhật tương ứng.
+- Email được Backend chuẩn hóa lowercase trước khi ghi; không dùng CITEXT.
+
+## A.2. Kiểu dữ liệu theo 23 thực thể
+
+| Thực thể | Cột Physical và kiểu dữ liệu chính |
+|---|---|
+| Account | `id UUID PK`; `full_name VARCHAR(100)`; `email VARCHAR(254) UNIQUE`; `password_hash VARCHAR(255)`; `phone VARCHAR(15) NULL`; `role AccountRole`; `status AccountStatus DEFAULT ACTIVE`; `created_at, updated_at TIMESTAMPTZ(3)` |
+| Address | `id UUID PK`; `customer_id UUID FK NOT NULL`; `recipient_name VARCHAR(100)`; `recipient_phone VARCHAR(15)`; `province VARCHAR(100)`; `ward VARCHAR(100)`; `detail_address VARCHAR(255)`; `is_default BOOLEAN DEFAULT FALSE`; timestamps |
+| Product | `id UUID PK`; `product_code VARCHAR(20) UNIQUE`; `name VARCHAR(200)`; `description TEXT NULL`; `category_id UUID FK`; `team_id UUID FK`; `season_id UUID FK NULL`; `shirt_type VARCHAR(30)`; `price INTEGER`; `status ProductStatus`; timestamps |
+| Category | `id UUID PK`; `name VARCHAR(100)`; `description TEXT NULL`; `status CatalogStatus`; timestamps |
+| Team | Như Category |
+| Season | Như Category |
+| ProductVariant | `id UUID PK`; `product_id UUID FK`; `size VARCHAR(10)`; `stock_quantity INTEGER DEFAULT 0`; `low_stock_threshold INTEGER DEFAULT 5`; `status VariantStatus DEFAULT ACTIVE`; timestamps |
+| ProductImage | `id UUID PK`; `product_id UUID FK`; `image_url VARCHAR(2048)`; `is_primary BOOLEAN DEFAULT FALSE`; `display_order INTEGER DEFAULT 0`; `embedding_status EmbeddingStatus`; `created_at TIMESTAMPTZ(3)` |
+| InventoryAdjustment | `id UUID PK`; `variant_id UUID FK`; `admin_id UUID FK NULL`; `order_id UUID FK NULL`; `source_type InventoryAdjustmentSource`; `quantity_before INTEGER`; `quantity_after INTEGER`; `created_at TIMESTAMPTZ(3)` |
+| Cart | `id UUID PK`; `customer_id UUID FK UNIQUE`; timestamps |
+| CartItem | `id UUID PK`; `cart_id UUID FK`; `variant_id UUID FK`; `quantity INTEGER`; timestamps |
+| Order | `id UUID PK`; `order_code VARCHAR(30) UNIQUE`; `customer_id UUID FK`; `source_address_id UUID FK NULL`; `status OrderStatus`; `payment_method PaymentMethod`; `payment_status PaymentStatus`; `subtotal, discount_amount, shipping_fee, total_amount BIGINT`; `coupon_id UUID FK NULL`; `coupon_code_snapshot VARCHAR(50) NULL`; snapshot người nhận `VARCHAR(100/15/100/100/255)`; `idempotency_key VARCHAR(100) UNIQUE`; timestamps |
+| OrderItem | `id UUID PK`; `order_id UUID FK`; `product_id UUID FK`; `variant_id UUID FK`; `product_code_snapshot VARCHAR(20)`; `product_name_snapshot VARCHAR(200)`; `shirt_type_snapshot VARCHAR(30)`; `size_snapshot VARCHAR(10)`; `unit_price INTEGER`; `quantity INTEGER`; `line_total BIGINT` |
+| OrderStatusHistory | `id UUID PK`; `order_id UUID FK`; `old_status OrderStatus NULL`; `new_status OrderStatus`; `changed_by_account_id UUID FK NULL`; `changed_by_name_snapshot VARCHAR(100)`; `reason TEXT NULL`; `created_at TIMESTAMPTZ(3)` |
+| DeliveryFailure | `id UUID PK`; `order_id UUID FK`; `admin_id UUID FK`; `reason TEXT`; `attempted_at TIMESTAMPTZ(3)` |
+| CODPayment | `id UUID PK`; `order_id UUID FK UNIQUE`; `amount BIGINT`; `confirmed_by_admin_id UUID FK`; `paid_at TIMESTAMPTZ(3)` |
+| Coupon | `id UUID PK`; `code VARCHAR(50) UNIQUE`; `description TEXT NULL`; `discount_type DiscountType`; `discount_value BIGINT`; `min_order_amount BIGINT DEFAULT 0`; `max_discount_amount BIGINT NULL`; `start_at, end_at TIMESTAMPTZ(3)`; `usage_limit INTEGER NULL`; `used_count INTEGER DEFAULT 0`; `per_customer_limit INTEGER NULL`; `status CouponStatus`; timestamps |
+| Notification | `id UUID PK`; `recipient_account_id UUID FK`; `recipient_role AccountRole`; `type VARCHAR(50)`; `title VARCHAR(200)`; `content TEXT`; `is_read BOOLEAN DEFAULT FALSE`; `related_entity_type VARCHAR(50) NULL`; `related_entity_id UUID NULL`; `event_key VARCHAR(150)`; `created_at TIMESTAMPTZ(3)`; `read_at TIMESTAMPTZ(3) NULL` |
+| AuditLog | `id UUID PK`; `actor_account_id UUID FK NULL`; `actor_name_snapshot VARCHAR(100)`; `action VARCHAR(100)`; `entity_type VARCHAR(50)`; `entity_id UUID NULL`; `entity_label_snapshot VARCHAR(200) NULL`; `result AuditResult`; `old_data, new_data, metadata JSONB NULL`; `reason TEXT NULL`; `created_at TIMESTAMPTZ(3)` |
+| ProductImageEmbedding | `id UUID PK`; `product_image_id UUID FK UNIQUE`; `embedding VECTOR(512) NULL`; `model_name VARCHAR(100) NULL`; `updated_at TIMESTAMPTZ(3)` |
+| EmbeddingHistory | `id UUID PK`; `product_image_id UUID FK`; `triggered_by_admin_id UUID FK NULL`; `source EmbeddingSource`; `status EmbeddingHistoryStatus`; `started_at, completed_at TIMESTAMPTZ(3)`; `error_message TEXT NULL` |
+| SystemConfiguration | `id UUID PK`; `config_key VARCHAR(100) UNIQUE`; `config_value JSONB`; `description TEXT NULL`; `updated_by_admin_id UUID FK NULL`; `updated_at TIMESTAMPTZ(3)` |
+| BusinessStatistic | `id UUID PK`; `statistic_date DATE`; `metric_type StatisticMetricType`; `dimension_type StatisticDimensionType`; `dimension_key VARCHAR(100)`; `dimension_label_snapshot VARCHAR(200)`; `metric_value BIGINT`; timestamps |
+
+## A.3. PostgreSQL ENUM
+
+- `AccountRole`: ADMIN, CUSTOMER.
+- `AccountStatus`: ACTIVE, LOCKED.
+- `CatalogStatus`: ACTIVE, INACTIVE.
+- `ProductStatus`: HIDDEN, ACTIVE, DISCONTINUED.
+- `VariantStatus`: ACTIVE, INACTIVE.
+- `EmbeddingStatus`: NOT_PROCESSED, PROCESSING, SUCCESS, FAILED.
+- `InventoryAdjustmentSource`: MANUAL, ORDER_CREATED, ORDER_CANCELLED, ORDER_REJECTED, DELIVERY_FAILURE_CANCELLED.
+- `OrderStatus`: PENDING_CONFIRMATION, CONFIRMED, REJECTED, CANCELLED, SHIPPING, DELIVERED.
+- `PaymentMethod`: COD.
+- `PaymentStatus`: UNPAID, PAID.
+- `DiscountType`: PERCENTAGE, FIXED_AMOUNT.
+- `CouponStatus`: ACTIVE, INACTIVE.
+- `AuditResult`: SUCCESS, FAILURE, DENIED.
+- `EmbeddingSource`: IMAGE_CREATED, IMAGE_REPLACED, ADMIN_RETRY.
+- `EmbeddingHistoryStatus`: PROCESSING, SUCCESS, FAILED.
+- `StatisticMetricType`: DAILY_REVENUE, DAILY_ORDER_COUNT, DAILY_PRODUCT_SALES.
+- `StatisticDimensionType`: ALL, PRODUCT.
+- Notification tái sử dụng `AccountRole`; `shirt_type` giữ VARCHAR(30), chưa chuyển thành ENUM vì danh sách giá trị chưa chốt.
+
+## A.4. UNIQUE, CHECK và partial unique index
+
+### UNIQUE
+
+- Account(email); Product(product_code); ProductVariant(product_id, size).
+- Cart(customer_id); CartItem(cart_id, variant_id).
+- Order(order_code), Order(idempotency_key); CODPayment(order_id); Coupon(code).
+- Notification(recipient_account_id, event_key).
+- ProductImageEmbedding(product_image_id); SystemConfiguration(config_key).
+- BusinessStatistic(statistic_date, metric_type, dimension_type, dimension_key).
+
+### Partial unique index
+
+```sql
+CREATE UNIQUE INDEX uq_addresses_one_default_per_customer
+ON addresses (customer_id) WHERE is_default = TRUE;
+
+CREATE UNIQUE INDEX uq_product_images_one_primary
+ON product_images (product_id) WHERE is_primary = TRUE;
+
+CREATE UNIQUE INDEX uq_embedding_history_one_processing
+ON embedding_history (product_image_id) WHERE status = 'PROCESSING';
+```
+
+### CHECK
+
+- Product: `price >= 0`.
+- ProductVariant: `stock_quantity >= 0`, `low_stock_threshold >= 0`.
+- ProductImage: `display_order >= 0`.
+- CartItem: `quantity > 0`.
+- InventoryAdjustment: `quantity_before >= 0`, `quantity_after >= 0`, hai giá trị phải khác nhau; MANUAL yêu cầu admin_id NOT NULL và order_id NULL; nguồn khác yêu cầu admin_id NULL.
+- Order: subtotal, discount_amount, shipping_fee không âm; discount_amount không vượt subtotal; total_amount = subtotal - discount_amount + shipping_fee.
+- OrderItem: unit_price, line_total không âm; quantity > 0; line_total = unit_price::BIGINT * quantity.
+- Coupon: discount_value > 0; min_order_amount >= 0; max_discount_amount NULL hoặc > 0; usage_limit NULL hoặc > 0; used_count >= 0 và không vượt usage_limit nếu có; per_customer_limit NULL hoặc > 0; end_at > start_at.
+- CODPayment: amount >= 0.
+- Notification: `(is_read = FALSE AND read_at IS NULL) OR (is_read = TRUE AND read_at IS NOT NULL)`.
+- Order: `payment_status = 'UNPAID' OR (payment_status = 'PAID' AND status = 'DELIVERED')`.
+- ProductImageEmbedding: embedding và model_name cùng NULL hoặc cùng NOT NULL.
+- EmbeddingHistory: PROCESSING yêu cầu completed_at/error_message NULL; SUCCESS yêu cầu completed_at NOT NULL và error_message NULL; FAILED yêu cầu completed_at/error_message NOT NULL; completed_at >= started_at nếu có.
+- BusinessStatistic: metric_value >= 0.
+
+Các giới hạn tối thiểu/tối đa liên bảng như Product phải có ít nhất một Variant/Image, Order có ít nhất một OrderItem, Customer tối đa 5 Address và Order tối đa 3 DeliveryFailure được Backend bảo đảm bằng transaction/locking; không giả lập bằng CHECK liên bảng.
+
+## A.5. ON DELETE
+
+| FK | ON DELETE |
+|---|---|
+| Address.customer_id → Account | CASCADE |
+| Product.category_id / team_id / season_id → catalog | RESTRICT |
+| ProductVariant.product_id → Product | CASCADE |
+| ProductImage.product_id → Product | CASCADE |
+| InventoryAdjustment.variant_id → ProductVariant | RESTRICT |
+| InventoryAdjustment.admin_id → Account | RESTRICT |
+| InventoryAdjustment.order_id → Order | SET NULL |
+| Cart.customer_id → Account | CASCADE |
+| CartItem.cart_id → Cart | CASCADE |
+| CartItem.variant_id → ProductVariant | RESTRICT |
+| Order.customer_id → Account | CASCADE, chỉ sau khi Backend xác nhận điều kiện xóa Account |
+| Order.source_address_id → Address | SET NULL |
+| Order.coupon_id → Coupon | SET NULL |
+| OrderItem.order_id → Order | CASCADE |
+| OrderItem.product_id / variant_id → Product / ProductVariant | RESTRICT |
+| OrderStatusHistory.order_id → Order | CASCADE |
+| OrderStatusHistory.changed_by_account_id → Account | SET NULL |
+| DeliveryFailure.order_id → Order | CASCADE |
+| DeliveryFailure.admin_id → Account | RESTRICT |
+| CODPayment.order_id → Order | CASCADE |
+| CODPayment.confirmed_by_admin_id → Account | RESTRICT |
+| Notification.recipient_account_id → Account | CASCADE |
+| AuditLog.actor_account_id → Account | SET NULL |
+| ProductImageEmbedding.product_image_id → ProductImage | CASCADE |
+| EmbeddingHistory.product_image_id → ProductImage | CASCADE |
+| EmbeddingHistory.triggered_by_admin_id → Account | SET NULL |
+| SystemConfiguration.updated_by_admin_id → Account | RESTRICT |
+
+Các FK không nêu trong bảng không có nghiệp vụ thay đổi khóa chính; giữ mặc định PostgreSQL `NO ACTION` cho ON UPDATE. Không có nhu cầu ON UPDATE CASCADE vì UUID PK không được thay đổi.
+
+## A.6. Index
+
+- Address: index customer_id; partial unique index một địa chỉ mặc định/customer.
+- Product: index category_id, team_id, season_id.
+- ProductVariant, ProductImage: index product_id.
+- CartItem: index variant_id; Cart.customer_id và CartItem(cart_id, variant_id) đã được UNIQUE bảo vệ.
+- InventoryAdjustment: index variant_id, order_id, created_at.
+- Order: index customer_id, (status, created_at), created_at.
+- OrderItem: index order_id, product_id, variant_id.
+- OrderStatusHistory: index (order_id, created_at), changed_by_account_id.
+- DeliveryFailure: index (order_id, attempted_at), admin_id.
+- Coupon: index (status, start_at, end_at).
+- Notification: index (recipient_account_id, created_at DESC); UNIQUE(recipient_account_id, event_key) chống trùng sự kiện.
+- AuditLog: index created_at DESC, (actor_account_id, created_at DESC), (entity_type, entity_id).
+- ProductImageEmbedding: HNSW cosine index trên embedding không NULL.
+- EmbeddingHistory: index (product_image_id, started_at DESC); partial unique index một tác vụ PROCESSING/ảnh.
+- BusinessStatistic: index (metric_type, statistic_date).
+
+SQL cho pgvector:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE INDEX idx_product_image_embeddings_vector
+ON product_image_embeddings
+USING hnsw (embedding vector_cosine_ops)
+WHERE embedding IS NOT NULL;
+```
+
+## A.7. Composite FK bảo đảm OrderItem nhất quán Product–Variant
+
+ProductVariant cần có UNIQUE `(id, product_id)`. OrderItem dùng FK kép:
+
+```sql
+ALTER TABLE product_variants
+ADD CONSTRAINT uq_product_variants_id_product
+UNIQUE (id, product_id);
+
+ALTER TABLE order_items
+ADD CONSTRAINT fk_order_items_variant_product
+FOREIGN KEY (variant_id, product_id)
+REFERENCES product_variants (id, product_id)
+ON DELETE RESTRICT;
+```
+
+Giữ các FK riêng đến Product và ProductVariant nếu được khai báo trong Prisma; composite FK là lớp bảo vệ bổ sung. Phần constraint có thể cần SQL migration riêng.
+
+## A.8. Các xử lý bắt buộc ở Backend
+
+- Chỉ Customer sở hữu Address và Cart; các FK Admin phải tham chiếu Account role ADMIN, đồng thời kiểm tra trạng thái ACTIVE khi thực hiện thao tác.
+- Giới hạn 5 Address/Customer, tối thiểu một ProductVariant/ProductImage, tối thiểu một OrderItem/Order và tối đa 3 DeliveryFailure/Order được kiểm soát bằng transaction/locking.
+- Notification.recipient_role phải khớp Account.role; quyền đọc/sửa phải kiểm tra chủ sở hữu.
+- ProductImage chỉ có một tác vụ embedding PROCESSING; kết quả AI đến muộn không được ghi lại dữ liệu đã xóa.
+- Stock và InventoryAdjustment phải cập nhật cùng transaction; khóa hàng hoặc conditional update để chống tồn kho âm.
+- Coupon.used_count cập nhật/khôi phục đúng một lần trong transaction.
+- Order snapshot và tổng tiền được Backend tính; CODPayment chỉ tạo sau DELIVERED, amount = Order.total_amount.
+- BusinessStatistic cập nhật idempotent; doanh thu ghi nhận khi Order DELIVERED.
+- Account chỉ được xóa khi không còn Order PENDING_CONFIRMATION, CONFIRMED hoặc SHIPPING; dữ liệu thống kê tổng hợp phải tồn tại độc lập.
+
+## A.9. Các điểm triển khai chưa chốt
+
+- Format và thuật toán sinh ProductCode.
+- Format và thuật toán sinh OrderCode.
+- Danh sách giá trị shirt_type.
+- Phiên bản Prisma cụ thể.
+- Tổ chức migration SQL và Prisma Migrate ở giai đoạn triển khai.
+
+Không tự suy diễn các chi tiết này thành quyết định đã chốt.
