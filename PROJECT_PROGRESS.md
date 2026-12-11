@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Hoàn thành Giai đoạn 1 – Phân tích yêu cầu; chuẩn bị Giai đoạn 2.
-- **Giai đoạn hiện tại:** Kết thúc Giai đoạn 1; bước tiếp theo là Giai đoạn 2 – Thiết kế hệ thống.
+- **Trạng thái hiện tại:** Hoàn thành Giai đoạn 1; đang thực hiện Giai đoạn 2 – Thiết kế hệ thống (Step 2.6: Thiết kế API).
+- **Giai đoạn hiện tại:** Giai đoạn 2 – Thiết kế hệ thống. Sau khi hoàn thành từng giai đoạn, cập nhật trạng thái và xác định rõ hướng triển khai tiếp theo trong lộ trình.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -87,38 +87,88 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 2 – Thiết kế hệ thống
 
-**Trạng thái:** Chưa thực hiện.
+**Trạng thái:** Đang thực hiện – Step 2.6: Thiết kế API.
 
-Dự kiến bao gồm:
-- Thiết kế kiến trúc hệ thống.
-- Thiết kế cơ sở dữ liệu chi tiết.
-- Thiết kế API.
-- Thiết kế giao diện người dùng.
-- Thiết kế luồng xử lý nghiệp vụ.
+**Lộ trình và đầu ra dự kiến:**
+- Step 2.1–2.2: Các nội dung thiết kế nền tảng và mô hình dữ liệu theo kế hoạch Giai đoạn 2; trạng thái chi tiết được đối chiếu với lịch sử tài liệu thiết kế.
+- Step 2.3: Thiết kế ERD Logic.
+- Step 2.4: Thiết kế Physical ERD.
+- Step 2.5: Hoàn thiện và rà soát tài liệu Physical ERD.
+- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service.
+- Các bước thiết kế tiếp theo: thiết kế giao diện người dùng và luồng xử lý nghiệp vụ; xác định thứ tự và mã bước sau khi hoàn tất phạm vi API.
+
+**Đầu ra chính:** Bộ tài liệu thiết kế kiến trúc, dữ liệu, API, giao diện và luồng xử lý; làm cơ sở cho giai đoạn thiết lập và phát triển.
 
 ### Giai đoạn 3 – Thiết lập môi trường và cấu trúc dự án
 
-**Trạng thái:** Chưa thực hiện.
+**Định hướng thực hiện tiếp theo sau Giai đoạn 2:**
+- Thiết lập repository, branch và quy trình Git làm việc nhóm.
+- Khởi tạo cấu trúc Frontend React + Vite và Backend Node.js + Express.js (JavaScript).
+- Thiết lập môi trường PostgreSQL, Prisma và pgvector theo thiết kế đã duyệt.
+- Khởi tạo AI Service Python + FastAPI.
+- Thiết lập biến môi trường, cấu hình chạy local và Docker/Docker Compose ở mức cơ bản.
+- Kiểm tra các thành phần khởi động và giao tiếp được trong môi trường phát triển.
+
+**Đầu ra dự kiến:** Môi trường phát triển thống nhất, cấu trúc thư mục và cấu hình nền tảng có thể chạy được.
 
 ### Giai đoạn 4 – Phát triển Backend
 
-**Trạng thái:** Chưa thực hiện.
+**Định hướng thực hiện:**
+- Xây dựng Backend theo kiến trúc Modular Monolith và API Design đã duyệt.
+- Phát triển Authentication, Session và Authorization.
+- Phát triển các module Account, Catalog, Product, Inventory, Cart, Order, COD và Coupon.
+- Phát triển Customer Management, Dashboard, Notification, AuditLog và SystemConfiguration.
+- Tích hợp PostgreSQL qua Prisma; Backend là thành phần duy nhất được truy cập Database.
+- Kiểm thử nghiệp vụ, transaction, concurrency và idempotency theo yêu cầu.
+
+**Đầu ra dự kiến:** Backend REST API đáp ứng Functional Requirements và Use Case đã thống nhất.
 
 ### Giai đoạn 5 – Phát triển Frontend
 
-**Trạng thái:** Chưa thực hiện.
+**Định hướng thực hiện:**
+- Xây dựng giao diện React + Vite + Bootstrap 5 theo thiết kế UI đã duyệt.
+- Phát triển các trang công khai, xác thực, Customer và Admin.
+- Tích hợp Frontend với Backend REST API.
+- Xử lý trạng thái loading, empty, validation, lỗi API và thông báo.
+- Bảo đảm giao diện phù hợp với luồng nghiệp vụ và quyền của từng vai trò.
+
+**Đầu ra dự kiến:** Giao diện website có thể sử dụng và tích hợp với Backend.
 
 ### Giai đoạn 6 – Phát triển dịch vụ AI
 
-**Trạng thái:** Chưa thực hiện.
+**Định hướng thực hiện:**
+- Xây dựng AI Service bằng Python + FastAPI.
+- Tích hợp CLIP pretrained để tạo embedding ảnh.
+- Tích hợp xử lý vector và tìm kiếm tương đồng thông qua luồng Backend đã thiết kế.
+- Hỗ trợ JPG/JPEG/PNG, upload ảnh và chụp ảnh trực tiếp từ thiết bị khi được hỗ trợ.
+- Xử lý timeout, giới hạn tác vụ đồng thời, lỗi embedding và cơ chế Admin retry theo quy tắc đã chốt.
+
+**Đầu ra dự kiến:** AI Service hoạt động độc lập và giao tiếp với Backend theo hợp đồng API.
 
 ### Giai đoạn 7 – Tích hợp và kiểm thử
 
-**Trạng thái:** Chưa thực hiện.
+**Định hướng thực hiện:**
+- Tích hợp Frontend, Backend, Database và AI Service.
+- Kiểm thử chức năng theo Acceptance Criteria.
+- Kiểm thử luồng nghiệp vụ xuyên suốt, phân quyền và bảo mật.
+- Kiểm thử transaction, tồn kho đồng thời, tạo Order, Coupon và idempotency.
+- Kiểm thử AI Visual Search, timeout và xử lý lỗi.
+- Kiểm thử hiệu năng, tải và khả năng tương thích theo NFR.
+- Sửa lỗi và rà soát hồi quy trước khi nghiệm thu.
+
+**Đầu ra dự kiến:** Hệ thống tích hợp hoàn chỉnh, có kết quả kiểm thử và đáp ứng tiêu chí nghiệm thu MVP.
 
 ### Giai đoạn 8 – Triển khai và hoàn thiện tài liệu
 
-**Trạng thái:** Chưa thực hiện.
+**Định hướng thực hiện:**
+- Chuẩn bị môi trường triển khai phù hợp với phạm vi đồ án.
+- Cấu hình biến môi trường, Database, Backend, Frontend và AI Service.
+- Kiểm tra quy trình khởi chạy, cấu hình và sao lưu/khôi phục cần thiết.
+- Hoàn thiện hướng dẫn cài đặt, sử dụng và quản trị.
+- Hoàn thiện báo cáo, tài liệu kỹ thuật, hình ảnh minh họa và nội dung trình diễn.
+- Rà soát phiên bản bàn giao và xác nhận phạm vi MVP.
+
+**Đầu ra dự kiến:** Phiên bản MVP có thể triển khai, trình diễn và bàn giao cùng bộ tài liệu dự án.
 
 ## 6. Các quy tắc nghiệp vụ đã thống nhất
 
