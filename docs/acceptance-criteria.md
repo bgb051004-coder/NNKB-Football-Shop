@@ -27,11 +27,11 @@
 | ADM-AC-19 | Admin có thể cập nhật thông tin sản phẩm, ngoại trừ mã sản phẩm. Hệ thống phải kiểm tra dữ liệu hợp lệ trước khi lưu và không lưu dữ liệu không hợp lệ. |
 | ADM-AC-20 | Admin có thể xem chi tiết sản phẩm, bao gồm thông tin chung, giá bán, kích thước, số lượng tồn kho từng kích thước, hình ảnh, trạng thái và thời gian tạo/cập nhật. |
 | ADM-AC-21 | Admin có thể chọn một hoặc nhiều sản phẩm bằng checkbox để thực hiện xóa. Hệ thống phải yêu cầu xác nhận trước khi thực hiện thao tác. |
-| ADM-AC-22 | Hệ thống không cho phép xóa sản phẩm đã phát sinh trong đơn hàng để bảo toàn lịch sử giao dịch. Admin có thể chuyển Product đó sang INACTIVE (ngừng kinh doanh). |
+| ADM-AC-22 | Hệ thống chỉ cho phép xóa cứng Product khi chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc bất kỳ Variant nào của Product. Nếu một trong hai điều kiện không đạt, Admin phải chuyển Product sang INACTIVE. |
 | ADM-AC-23 | Admin có thể tìm kiếm sản phẩm theo mã sản phẩm, tên sản phẩm, đội bóng, mùa giải, danh mục và trạng thái sản phẩm. |
 | ADM-AC-24 | Chức năng tìm kiếm không phân biệt chữ hoa/chữ thường và dấu tiếng Việt. Phím tắt tìm kiếm là `Alt + Q`. |
 | ADM-AC-25 | Admin có thể sao chép một sản phẩm. Sản phẩm mới được sao chép thông tin và hình ảnh từ sản phẩm gốc, được sinh mã sản phẩm mới, có tồn kho bằng 0 ở tất cả kích thước và mặc định ở trạng thái INACTIVE (Ẩn). |
-| ADM-AC-26 | Admin có thể chọn nhiều sản phẩm để sao chép. Mỗi sản phẩm được chọn phải tạo thành một sản phẩm mới độc lập, áp dụng quy tắc sinh mã mới, tồn kho bằng 0 và trạng thái mặc định là Ẩn. |
+| ADM-AC-26 | Admin có thể chọn nhiều sản phẩm để sao chép. Mỗi sản phẩm được chọn phải tạo thành một sản phẩm mới độc lập, áp dụng quy tắc sinh mã mới, tồn kho bằng 0 và trạng thái mặc định là INACTIVE (Ẩn). |
 | ADM-AC-27 | Khi sao chép nhiều sản phẩm, nếu có sản phẩm không thể sao chép, hệ thống phải thông báo cụ thể sản phẩm bị lỗi; các sản phẩm hợp lệ vẫn được xử lý. |
 | ADM-AC-28 | Admin có thể nhập và xuất dữ liệu sản phẩm bằng các định dạng Excel (`.xlsx`), JSON (`.json`) và XML (`.xml`). |
 | ADM-AC-29 | Khi nhập dữ liệu, hệ thống phải kiểm tra tính hợp lệ độc lập trên từng bản ghi. Bản ghi hợp lệ được lưu; bản ghi không hợp lệ không được lưu. Lỗi ở một bản ghi không làm hủy các bản ghi hợp lệ khác. |
@@ -355,7 +355,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 ### 6.2. Giới hạn, trạng thái và lỗi
 | Mã | Tiêu chí |
 |---|---|
-| AI-AC-12 | Hệ thống giới hạn 5 lượt/phút cho mỗi Guest session ổn định hoặc Customer account; chỉ tính khi Backend tiếp nhận request. |
+| AI-AC-12 | Hệ thống giới hạn 5 lượt/phút cho mỗi Guest IP; Customer giới hạn 5 lượt/phút theo tài khoản và đồng thời áp dụng giới hạn theo IP để chống lạm dụng; chỉ tính khi Backend tiếp nhận request. |
 | AI-AC-13 | Chọn/chụp/xem trước ảnh không tính lượt tìm kiếm. |
 | AI-AC-14 | Nút Tìm kiếm bị vô hiệu hóa trong lúc request đang xử lý; không gửi request trùng. |
 | AI-AC-15 | Request quá 30 giây kết thúc, giải phóng dữ liệu tạm, hiển thị thông báo timeout và cho phép thử lại. |
