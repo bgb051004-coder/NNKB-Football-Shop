@@ -68,7 +68,7 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | FR-PROD-11 | Hệ thống kiểm tra tính hợp lệ của dữ liệu trước khi lưu sản phẩm hoặc cập nhật sản phẩm. |
 | FR-PROD-12 | Admin xem chi tiết sản phẩm, bao gồm thông tin chung, giá bán, kích cỡ, tồn kho từng kích cỡ, hình ảnh, trạng thái, ngày tạo và ngày cập nhật. |
 | FR-PROD-13 | Admin xóa một hoặc nhiều sản phẩm bằng checkbox và phải xác nhận trước khi xóa. |
-| FR-PROD-14 | Hệ thống không cho phép xóa sản phẩm đã phát sinh đơn hàng; Admin có thể chuyển sản phẩm sang trạng thái ngừng kinh doanh. |
+| FR-PROD-14 | Chỉ cho phép xóa cứng Product khi chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc bất kỳ Variant nào của Product; nếu một trong hai điều kiện không đạt, Admin phải chuyển Product sang INACTIVE. |
 | FR-PROD-15 | Admin tìm kiếm sản phẩm theo mã, tên, đội bóng, mùa giải, danh mục và trạng thái. |
 | FR-PROD-16 | Tìm kiếm không phân biệt chữ hoa/chữ thường và dấu tiếng Việt. |
 | FR-PROD-17 | Admin sao chép một sản phẩm; hệ thống sinh mã mới, sao chép thông tin và hình ảnh, đặt tồn kho tất cả kích cỡ bằng 0, trạng thái mặc định là Ẩn. |
@@ -95,7 +95,7 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | FR-INV-04 | Hệ thống kiểm tra tồn kho khi đặt hàng. |
 | FR-INV-05 | Hệ thống cập nhật tồn kho theo các quy tắc xử lý đơn hàng đã thống nhất. |
 
-Quy tắc đã chốt: không cho phép tồn kho âm; mọi lần điều chỉnh tăng/giảm tồn kho đều có lịch sử; MVP không có module nhập hàng riêng. Ngưỡng cảnh báo mặc định là 5 sản phẩm cho mỗi biến thể kích thước và Admin được phép thay đổi. Chi tiết xử lý transaction được bổ sung tại mục 2.11.
+Quy tắc đã chốt: không cho phép tồn kho âm; mọi lần điều chỉnh tăng/giảm tồn kho đều có lịch sử; MVP không có module nhập hàng riêng. Ngưỡng cảnh báo tồn kho thấp dùng chung toàn hệ thống, mặc định 5 sản phẩm và Admin có thể thay đổi trong SystemConfiguration; không lưu ngưỡng riêng trên từng Variant. Chi tiết transaction được bổ sung tại mục 2.11.
 
 ### 2.5. Cart Management
 Module này triển khai `FR-CART-01` đến `FR-CART-06`. Customer có thể quản lý giỏ hàng tài khoản; Guest cart được lưu localStorage; giỏ được đồng bộ sau đăng nhập/đăng ký và gộp số lượng theo cùng biến thể. Chi tiết xử lý thuộc Step 1.7.
