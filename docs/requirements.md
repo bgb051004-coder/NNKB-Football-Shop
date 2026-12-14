@@ -671,7 +671,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - EmbeddingHistory lưu lịch sử riêng theo ảnh: thời điểm bắt đầu, thời điểm kết thúc, kết quả Thành công/Thất bại, nguyên nhân lỗi nếu thất bại và nguồn kích hoạt (tự động khi lưu ảnh/Admin thử lại).
 - Mỗi lần Admin thử lại tạo bản ghi lịch sử mới; không ghi đè lịch sử trước. Admin được retry nhiều lần, chỉ chủ động; không tự động retry tạo embedding.
 - Nếu Backend/AI Service khởi động lại và ảnh còn trạng thái Đang xử lý nhưng tác vụ không còn hoạt động, chuyển trạng thái sang Thất bại để Admin chủ động retry. Không cần bảng EmbeddingTask.
-- Admin được xem trạng thái, lọc ảnh theo trạng thái, xem lịch sử và thử tạo embedding lại đối với ảnh thất bại. Chỉ Admin được truy cập các chức năng này.
+- Admin được xem trạng thái, lọc ảnh theo trạng thái và xem lịch sử. Chức năng embedding-retry chỉ áp dụng cho ảnh mới/ảnh hiện hành có `embeddingStatus = FAILED` và chưa có embedding hoạt động. Nếu một lần thay ảnh thất bại, ảnh cũ vẫn `SUCCESS`; Admin muốn thử lại ảnh thay thế phải tải lại file ứng viên qua chức năng cập nhật Product, không dùng embedding-retry. Chỉ Admin được truy cập các chức năng này.
 - Khi embedding thất bại, gửi In-app Notification tại biểu tượng chuông; nội dung xác định sản phẩm và ảnh; thông báo có trạng thái đã đọc/chưa đọc và dẫn tới khu vực quản lý ảnh liên quan. Không yêu cầu email/SMS.
 - Thông tin lỗi hiển thị cho Admin phải dễ hiểu; chi tiết kỹ thuật cần thiết lưu trong lịch sử/log phù hợp. Không hiển thị stack trace, đường dẫn máy chủ, thông tin kết nối hoặc dữ liệu nhạy cảm.
 - Khi ảnh bị xóa, xóa EmbeddingHistory tương ứng. AuditLog không bị xóa theo ảnh/sản phẩm.
