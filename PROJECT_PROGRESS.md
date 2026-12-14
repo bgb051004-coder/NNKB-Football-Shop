@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Hoàn thành Giai đoạn 1; Step 2.1, 2.3, 2.4 và 2.6 của Giai đoạn 2 đã hoàn thành. Tiếp tục xác định bước thiết kế tiếp theo theo lộ trình.
-- **Giai đoạn hiện tại:** Giai đoạn 2 – Thiết kế hệ thống. Sau khi hoàn thành từng giai đoạn, cập nhật trạng thái và xác định rõ hướng triển khai tiếp theo trong lộ trình.
+- **Trạng thái hiện tại:** Giai đoạn 1 và Giai đoạn 3 đã hoàn thành; các nội dung thiết kế Step 2.1, 2.3, 2.4 và 2.6 đã hoàn thành. Môi trường phát triển nền tảng đã được thiết lập và kiểm tra.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend, triển khai theo Architecture, Data Model và API Design đã duyệt.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -115,15 +115,38 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 3 – Thiết lập môi trường và cấu trúc dự án
 
-**Định hướng thực hiện tiếp theo sau Giai đoạn 2:**
-- Thiết lập repository, branch và quy trình Git làm việc nhóm.
-- Khởi tạo cấu trúc Frontend React + Vite và Backend Node.js + Express.js (JavaScript).
-- Thiết lập môi trường PostgreSQL, Prisma và pgvector theo thiết kế đã duyệt.
-- Khởi tạo AI Service Python + FastAPI.
-- Thiết lập biến môi trường, cấu hình chạy local và Docker/Docker Compose ở mức cơ bản.
-- Kiểm tra các thành phần khởi động và giao tiếp được trong môi trường phát triển.
+**Trạng thái:** Hoàn thành thiết lập môi trường nền tảng và kiểm tra kết nối giữa các thành phần.
 
-**Đầu ra dự kiến:** Môi trường phát triển thống nhất, cấu trúc thư mục và cấu hình nền tảng có thể chạy được.
+| Bước | Nội dung | Trạng thái |
+|---|---|---|
+| 3.1 | Kiểm tra và thống nhất môi trường phát triển | Hoàn thành |
+| 3.2 | Thiết kế cấu trúc thư mục dự án | Hoàn thành |
+| 3.3 | Khởi tạo Frontend React + Vite + Bootstrap 5 | Hoàn thành |
+| 3.4 | Khởi tạo Backend Node.js + Express.js | Hoàn thành |
+| 3.5 | Thiết lập PostgreSQL, pgvector và Prisma 7 | Hoàn thành |
+| 3.6 | Khởi tạo AI Service Python + FastAPI | Hoàn thành |
+| 3.7 | Thiết lập giao tiếp Backend – AI Service | Hoàn thành |
+| 3.8 | Đồng bộ cấu hình môi trường, tài liệu và Git | Hoàn thành |
+
+**Kết quả đã đạt được:**
+- Đã thống nhất môi trường phát triển: Node.js 22, Python 3.11, Docker và Docker Compose.
+- Đã tạo cấu trúc thư mục Frontend, Backend và AI Service.
+- Frontend React + Vite + Bootstrap 5 đã khởi chạy thành công.
+- Backend Node.js + Express.js đã khởi chạy và cung cấp API health check.
+- PostgreSQL 17 chạy bằng Docker Compose; extension pgvector đã được cài đặt.
+- Prisma 7 đã được cấu hình, validate và generate Prisma Client.
+- Backend đã kết nối PostgreSQL thành công.
+- AI Service FastAPI đã khởi chạy và cung cấp API health check.
+- Backend đã gọi AI Service qua HTTP thành công.
+- Đã tạo các file `.env.example`, cấu hình `.gitignore` và cập nhật hướng dẫn thiết lập trong README.
+
+**Giới hạn phạm vi Giai đoạn 3:**
+- Chưa tạo các bảng nghiệp vụ trong Database; schema sẽ được triển khai ở Giai đoạn 4 theo Data Model đã duyệt.
+- Chưa triển khai API nghiệp vụ và giao diện chức năng hoàn chỉnh.
+- Chưa tích hợp CLIP vào luồng xử lý AI thực tế.
+- AI Service không được kết nối trực tiếp PostgreSQL; Backend là thành phần duy nhất truy cập Database.
+
+**Đầu ra:** Môi trường phát triển và cấu trúc dự án đã được thiết lập; các thành phần nền tảng khởi động và giao tiếp thành công. Chuyển sang Giai đoạn 4 – Phát triển Backend.
 
 ### Giai đoạn 4 – Phát triển Backend
 
@@ -322,20 +345,20 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 
 ## 10. Công việc hiện tại
 - [x] Tạo thư mục gốc dự án và thư mục `docs/`.
-- [x] Hoàn thành Step 1.1 – Xác định mục tiêu và phạm vi.
-- [x] Hoàn thành Step 1.2 – Actor, Role và quyền hạn.
-- [x] Hoàn thành Step 1.3 – Tổng quan chức năng hệ thống.
-- [x] Hoàn thành Step 1.4 – Phân tích chi tiết chức năng Admin.
-- [x] Hoàn thành Step 1.5 – Phân tích chi tiết chức năng Customer, bao gồm CUS-01 và CUS-02.
-- [x] Hoàn thành Step 1.6 – Phân tích 11 chức năng quản lý sản phẩm.
-- [x] Cập nhật dự thảo các tài liệu liên quan đến Step 1.6.
-- [x] Hoàn thành Step 1.7 – Phân tích Cart, Checkout, Order, Inventory, COD và Coupon; đồng bộ tài liệu liên quan.
-- [x] Hoàn thành Step 1.8 – AI Visual Search và đồng bộ yêu cầu nền tảng vào các tài liệu liên quan.
-- [x] Hoàn thành Step 1.9 – Xác định và thống nhất yêu cầu phi chức năng tổng thể.
-- [x] Hoàn thành Step 1.10 – Xây dựng Use Case và đặc tả chi tiết.
-- [x] Hoàn thành Step 1.11 – Xây dựng và rà soát Acceptance Criteria toàn hệ thống.
-- [x] Hoàn thành Step 1.12 – Rà soát tính nhất quán, sửa lỗi diễn đạt và tinh gọn tài liệu Giai đoạn 1.
-
+- [x] Hoàn thành Step 1.1–1.12 – Phân tích yêu cầu hệ thống và đồng bộ tài liệu.
+- [x] Hoàn thành Step 2.1 – Thiết kế kiến trúc hệ thống.
+- [x] Hoàn thành Step 2.3 – Thiết kế ERD Logic.
+- [x] Hoàn thành Step 2.4 – Thiết kế Physical ERD và Data Model.
+- [x] Hoàn thành Step 2.6 – Thiết kế API; đặc tả đã được rà soát và merge vào `main`.
+- [x] Hoàn thành Giai đoạn 3.1 – Kiểm tra môi trường phát triển.
+- [x] Hoàn thành Giai đoạn 3.2 – Thiết kế cấu trúc thư mục dự án.
+- [x] Hoàn thành Giai đoạn 3.3 – Khởi tạo Frontend React + Vite + Bootstrap 5.
+- [x] Hoàn thành Giai đoạn 3.4 – Khởi tạo Backend Node.js + Express.js.
+- [x] Hoàn thành Giai đoạn 3.5 – Thiết lập PostgreSQL, pgvector và Prisma 7.
+- [x] Hoàn thành Giai đoạn 3.6 – Khởi tạo AI Service Python + FastAPI.
+- [x] Hoàn thành Giai đoạn 3.7 – Kết nối Backend với AI Service.
+- [x] Hoàn thành Giai đoạn 3.8 – Đồng bộ cấu hình môi trường, README và Git.
+- [ ] Bắt đầu Giai đoạn 4 – Phát triển Backend theo tài liệu thiết kế đã duyệt.
 ## 11. Kết quả rà soát cuối Giai đoạn 1
 - Đã đối chiếu chéo `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
 - Đã sửa các diễn đạt chưa đồng bộ về Request đặt hàng, kiểm tra giá/phí vận chuyển tại thời điểm Backend tiếp nhận và điều chỉnh tồn kho.
