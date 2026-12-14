@@ -391,7 +391,7 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-AI-11 | Người dùng xem trước, thay ảnh và chỉ bắt đầu tìm kiếm khi nhấn nút Tìm kiếm. | Must |
 | FR-AI-12 | Hệ thống gửi ảnh từ Frontend tới Backend; Backend kiểm tra và chuyển ảnh hợp lệ tới AI Service riêng. | Must |
 | FR-AI-13 | Hệ thống chỉ trả tối đa 10 sản phẩm đang kinh doanh/được phép hiển thị và có điểm tương đồng đạt ngưỡng; sắp xếp giảm dần. | Must |
-| FR-AI-14 | Sản phẩm hết hàng vẫn có thể xuất hiện nếu còn kinh doanh và được phép hiển thị; sản phẩm ẩn/ngừng kinh doanh/đã xóa không được trả về. | Must |
+| FR-AI-14 | Sản phẩm hết hàng vẫn có thể xuất hiện nếu còn kinh doanh và được phép hiển thị; Product INACTIVE hoặc đã xóa không được trả về. | Must |
 | FR-AI-15 | Kết quả hiển thị bằng Product Cards, không hiển thị điểm tương đồng; nhấn thẻ mở chi tiết sản phẩm. | Must |
 | FR-AI-16 | Lượt tìm kiếm mới thay thế kết quả cũ; không phân trang và không trộn kết quả nhiều ảnh. | Must |
 | FR-AI-17 | Khi không có kết quả đạt ngưỡng, hiển thị thông báo đã thống nhất và giữ ảnh đầu vào để thử lại/thay ảnh. | Must |
