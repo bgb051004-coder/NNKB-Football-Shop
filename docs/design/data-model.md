@@ -314,7 +314,7 @@ Ghi các hành động quản trị quan trọng, gồm cả thất bại/bị t
 |---|---|
 | id | PK |
 | productImageId | FK → ProductImage.id, UNIQUE, NOT NULL |
-| embedding | VECTOR logic, NULL nếu chưa có embedding thành công |
+| embedding | VECTOR(512), NULL nếu chưa có embedding thành công |
 | modelName | Tên mô hình, NULL nếu chưa có vector |
 | updatedAt | Thời điểm cập nhật |
 
@@ -616,9 +616,15 @@ Giữ các FK riêng đến Product và ProductVariant nếu được khai báo 
 
 ## A.9. Các điểm triển khai chưa chốt
 
-- Format và thuật toán sinh ProductCode.
-- Format và thuật toán sinh OrderCode.
 - Danh sách giá trị shirt_type.
 - Phiên bản Prisma cụ thể.
 
-Tổ chức Prisma Migrate và SQL migration tùy chỉnh là công việc triển khai ở giai đoạn sau, không phải quyết định nghiệp vụ còn mở trong thiết kế Physical ERD. Không tự suy diễn bốn Open Points trên thành quyết định đã chốt.
+Các quyết định ProductCode/OrderCode đã được chốt tại API Design: PostgreSQL Sequence riêng, định dạng SP- + 6 chữ số và DH- + 6 chữ số. Embedding dùng OpenAI CLIP pretrained ViT-B/32, vector 512 chiều. Các cấu trúc PostgreSQL bổ sung (CHECK, partial unique index, composite FK, Sequence, pgvector/HNSW) được quản lý bằng SQL migration trong Prisma Migrate. Đây là quyết định kỹ thuật triển khai, không tạo Entity nghiệp vụ mới.
+
+
+## A.10. Quy ước kỹ thuật bổ sung cho Physical Schema
+
+- Product.product_code được sinh từ PostgreSQL Sequence riêng, định dạng SP- + 6 chữ số; Order.order_code dùng Sequence riêng, định dạng DH- + 6 chữ số. Hai cột tiếp tục có UNIQUE constraint; Sequence có thể có khoảng trống và không tái sử dụng mã đã cấp.
+- ProductImageEmbedding.embedding sử dụng pgvector vector(512), tương ứng OpenAI CLIP pretrained ViT-B/32. Ảnh sản phẩm và ảnh truy vấn phải dùng cùng model/version để bảo đảm không trộn vector khác không gian.
+- Extension vector, cột vector(512), HNSW cosine index, CHECK constraint, partial unique index, composite FK và Sequence được tạo/quản lý bằng SQL migration trong Prisma Migrate. Prisma vẫn là ORM chính; raw SQL chỉ dùng cho truy vấn đặc thù pgvector hoặc cấu trúc không được Prisma biểu diễn, luôn tham số hóa an toàn.
+- Session store PostgreSQL là bảng kỹ thuật của express-session, không phải Entity nghiệp vụ và không thêm vào ERD Logic/Physical ERD nghiệp vụ.
