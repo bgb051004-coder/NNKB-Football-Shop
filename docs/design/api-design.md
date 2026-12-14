@@ -74,6 +74,7 @@ POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, 
 | POST | `/admin/orders/:orderId/confirm` | Admin | PENDING_CONFIRMATION → CONFIRMED |
 | POST | `/admin/orders/:orderId/reject` | Admin | Từ chối, hoàn stock/Coupon |
 | POST | `/admin/orders/:orderId/ship` | Admin | CONFIRMED → SHIPPING |
+| POST | `/admin/orders/:orderId/deliver` | Admin | SHIPPING → DELIVERED |
 | POST | `/admin/orders/:orderId/delivery-failures` | Admin | Ghi lần giao thất bại |
 | POST | `/admin/orders/:orderId/cancel` | Admin | Hủy SHIPPING sau 3 lần lỗi |
 | POST | `/admin/orders/:orderId/confirm-payment` | Admin | Xác nhận thu COD sau DELIVERED |
@@ -173,7 +174,7 @@ Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node
 ## 14. Transaction bắt buộc
 - Tạo Order: Order, OrderItem, trừ kho, InventoryAdjustment, Coupon.usedCount, OrderStatusHistory, DAILY_ORDER_COUNT và CartItem xử lý trong cùng transaction.
 - Cancel/Reject: đổi trạng thái, history, hoàn kho, InventoryAdjustment, hoàn Coupon cùng transaction; chống hoàn lặp.
-- DELIVERED: đổi trạng thái, history, DAILY_PRODUCT_SALES, DAILY_REVENUE cùng transaction; chống cộng lặp.
+- DELIVERED: endpoint Admin chuyển SHIPPING → DELIVERED; đổi trạng thái, history, DAILY_PRODUCT_SALES, DAILY_REVENUE cùng transaction; chống cộng lặp.
 - Cart Sync: merge Cart, tạo CartSyncRequest và responseSnapshot cùng transaction.
 - Stock update: ProductVariant.stockQuantity và InventoryAdjustment cùng transaction.
 - COD collection: CODPayment và paymentStatus cùng transaction.
@@ -568,6 +569,20 @@ Chỉ cho phép PENDING_CONFIRMATION. Trong transaction: chuyển REJECTED, ghi 
 ### 20.4. POST /admin/orders/:orderId/ship
 
 Không yêu cầu carrier/tracking API. Chỉ cho phép CONFIRMED; chuyển SHIPPING, ghi history/AuditLog/Customer Notification. Giao hàng do shop tự giao hoặc đặt đơn vị giao ngoài hệ thống; MVP không tích hợp API hãng vận chuyển.
+
+### 20.4a. POST /admin/orders/:orderId/deliver
+
+Không yêu cầu body. Chỉ cho phép Order đang SHIPPING. Backend khóa/kiểm tra trạng thái hiện tại và trong cùng transaction:
+- Chuyển Order sang DELIVERED.
+- Tạo OrderStatusHistory.
+- Cập nhật DAILY_PRODUCT_SALES theo từng OrderItem và DAILY_REVENUE theo ngày giao; không cộng lại nếu request được retry hoặc trạng thái đã DELIVERED.
+- Bảo đảm cập nhật thống kê và chuyển trạng thái nguyên tử.
+
+Sau transaction thành công, tạo AuditLog và đúng một Customer Notification về giao hàng thành công. COD paymentStatus vẫn giữ UNPAID cho đến khi Admin gọi confirm-payment.
+
+**Response 200 – data:** Order sau chuyển trạng thái, gồm status=DELIVERED và paymentStatus hiện tại.
+
+**Lỗi chính:** 401/403; 404 Order không tồn tại; 409 trạng thái không phải SHIPPING hoặc đã được xử lý bởi request đồng thời.
 
 ### 20.5. POST /admin/orders/:orderId/delivery-failures
 
