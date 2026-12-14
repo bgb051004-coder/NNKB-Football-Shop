@@ -646,7 +646,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 ### 8.5. Giới hạn sử dụng, trạng thái và lỗi
 - Tối đa 5 lượt tìm kiếm/phút/người dùng; áp dụng như nhau cho Guest và Customer.
 - Chỉ tính lượt khi người dùng nhấn Tìm kiếm và Backend tiếp nhận yêu cầu; chọn ảnh, chụp ảnh hoặc xem trước không tính.
-- Guest được nhận diện bằng mã phiên/định danh tạm ổn định; Customer được nhận diện theo tài khoản.
+- Guest được giới hạn theo IP; Customer được giới hạn theo tài khoản và đồng thời áp dụng giới hạn theo IP để chống lạm dụng.
 - Khi vượt giới hạn, hiển thị: “Bạn đã thực hiện quá nhiều lượt tìm kiếm. Vui lòng thử lại sau.”
 - Sau lần nhấn đầu, nút Tìm kiếm chuyển sang trạng thái đang xử lý và bị vô hiệu hóa; không gửi request trùng khi request trước chưa hoàn tất. Khi hoàn tất hoặc thất bại, nút được kích hoạt lại.
 - Thời gian xử lý tối đa ban đầu là 30 giây. Quá thời gian, request kết thúc, dữ liệu tạm được giải phóng và hiển thị: “Tìm kiếm mất quá nhiều thời gian. Vui lòng thử lại sau.”
@@ -665,7 +665,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Khi thay ảnh, giữ embedding đang dùng cho đến khi embedding của ảnh mới được tạo và lưu thành công; sau đó chuyển sang embedding mới và loại bỏ embedding cũ. Nếu tạo embedding mới thất bại, giữ ảnh/embedding cũ đang hoạt động.
 - Khi xóa ảnh, xóa embedding và lịch sử xử lý tương ứng; kết quả AI đến muộn của ảnh đã xóa/thay thế không được lưu.
 - Khi Product chuyển sang INACTIVE, giữ ảnh và embedding nhưng không tham gia tìm kiếm; khi chuyển lại ACTIVE, embedding hợp lệ được dùng mà không cần tạo lại nếu ảnh không đổi. Thay đổi thông tin văn bản sản phẩm không yêu cầu tạo lại embedding.
-- Product đã có đơn hàng liên quan không được xóa cứng; có thể chuyển sang INACTIVE. Sản phẩm không có đơn hàng liên quan có thể xóa; dữ liệu ảnh, embedding và lịch sử được xử lý theo vòng đời ảnh.
+- Product đã có đơn hàng liên quan không được xóa cứng; có thể chuyển sang INACTIVE. Product chỉ được xóa cứng khi chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc bất kỳ Variant nào của Product; nếu một trong hai điều kiện không đạt thì phải chuyển Product sang INACTIVE. Khi xóa hợp lệ, dữ liệu ảnh, embedding và lịch sử được xử lý theo vòng đời ảnh.
 - Nếu việc xóa file ảnh cũ trong quá trình dọn dẹp sau khi thay ảnh thành công gặp lỗi, ghi nhận lỗi trong log kỹ thuật; không tạo bảng quản lý dọn dẹp và không tự động retry. Admin có thể thực hiện xóa lại thủ công. Lỗi này không làm mất khả năng sử dụng ảnh/embedding mới.
 
 ### 8.7. Lịch sử embedding và thông báo Admin
