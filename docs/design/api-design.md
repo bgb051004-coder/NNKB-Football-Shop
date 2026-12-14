@@ -444,3 +444,101 @@ Giá trị minh họa chỉ mô tả kiểu dữ liệu; Backend tính toàn b�
 - 422 PRICE_CHANGED, SHIPPING_FEE_CHANGED, PRODUCT_INACTIVE, VARIANT_INACTIVE, INSUFFICIENT_STOCK, COUPON_INVALID, ADDRESS_INVALID.
 - 503 AI Service không liên quan đến bước tạo Order; lỗi phụ thuộc ngoài phạm vi không được làm sai trạng thái transaction.
 
+
+
+## 19. Chi tiết hợp đồng API – Admin Product và Inventory
+
+### 19.1. GET /admin/products
+
+**Query hỗ trợ**
+- `page`, `limit` (chỉ 10 hoặc 15), `sortBy`, `sortOrder`.
+- `keyword`: tìm theo ProductCode, tên, Category, Team, Season; không phân biệt hoa/thường và dấu.
+- Bộ lọc `status`, `categoryId`, `teamId`, `seasonId`, `shirtType`.
+- Giá trị filter được kiểm tra enum/định dạng; đổi filter hoặc keyword thì Frontend về trang 1.
+
+**Response 200 – mỗi item**
+`id, productCode, name, category { id, name, status }, team { id, name, status }, season { id, name, status } | null, shirtType, price, status, primaryImageUrl, createdAt, updatedAt`.
+Admin nhìn thấy Product ACTIVE/INACTIVE và trạng thái Category/Team/Season liên quan; không trả vector/embedding.
+
+### 19.2. GET /admin/products/:productId
+
+**Response 200 – data**
+- `product`: đầy đủ thông tin Product, cả trạng thái phân loại liên quan.
+- `variants[]`: id, size, stockQuantity, status.
+- `images[]`: id, imageUrl, isPrimary, displayOrder, embeddingStatus, pendingReplacement boolean và lastProcessedAt nếu có lịch sử.
+- Không trả vector embedding hoặc secret AI.
+- Product INACTIVE và Variant INACTIVE vẫn xuất hiện trong màn hình Admin.
+
+### 19.3. POST /admin/products
+
+**Request multipart/form-data**
+- `name`, `description?`, `categoryId`, `teamId`, `seasonId?`, `shirtType`, `price`.
+- `variants`: danh sách size và stock khởi tạo.
+- `images`: ít nhất một file ảnh; có thể chỉ định thứ tự và ảnh chính theo metadata request.
+- ProductCode do Backend sinh; không nhận ProductCode/status/embedding từ Client.
+- Category/Team phải ACTIVE; Season nếu gửi phải ACTIVE. Size không trùng trong cùng Product; stock là số nguyên không âm; giá là số nguyên VND không âm.
+- Product/Variant mặc định ACTIVE.
+- Nếu có stock ban đầu lớn hơn 0, tạo InventoryAdjustment sourceType MANUAL, adminId là Admin hiện tại, orderId NULL; việc tạo Product/Variant, stock và adjustment phải nhất quán theo transaction nghiệp vụ.
+
+**Response 201 – data:** Product mới cùng variants/images; ảnh mới có embeddingStatus PENDING và được xử lý bất đồng bộ. Lỗi AI không rollback Product đã lưu.
+
+**Lỗi chính:** 401/403; 404 CATEGORY_NOT_FOUND, TEAM_NOT_FOUND hoặc SEASON_NOT_FOUND; 409 tên/mã/size xung đột theo ràng buộc; 422 dữ liệu/file không hợp lệ.
+
+### 19.4. PATCH /admin/products/:productId
+
+Chỉ cập nhật field metadata được gửi: name, description, categoryId, teamId, seasonId, shirtType, price. Không cho sửa productCode/id/timestamps/stock/status/embedding tại endpoint này.
+
+**Request multipart/form-data** khi có thay đổi ảnh; nếu chỉ sửa metadata có thể dùng JSON.
+- `images`: ảnh mới thêm vào Product.
+- `removeImageIds`: danh sách ảnh cần xóa.
+- `primaryImageId`: ảnh hiện có hoặc ảnh mới được chọn làm ảnh chính.
+- Không cần upload lại ảnh không thay đổi.
+- Sau thao tác phải còn ít nhất một ảnh và đúng một ảnh chính.
+- Thay ảnh đang có phải tạo embedding cho ảnh ứng viên trước; lưu URL ứng viên vào pendingImageUrl. Trong thời gian chờ, imageUrl/embedding cũ tiếp tục hoạt động. Khi SUCCESS mới hoán đổi; FAILED giữ ảnh cũ. Một Product chỉ có một thao tác thay ảnh đang chạy; yêu cầu thay trùng trả 409.
+- Thay đổi metadata/price/category không kích hoạt embedding; chỉ ảnh mới/thay ảnh mới kích hoạt.
+
+**Response 200 – data:** Product sau cập nhật; với ảnh mới trả embeddingStatus PENDING; với thay ảnh đang xử lý trả trạng thái ảnh hiện hành cùng pendingReplacement=true.
+
+### 19.5. PATCH /admin/products/:productId/variants/:variantId/stock
+
+**Request JSON**
+```json
+{ "stockQuantity": 12 }
+```
+- stockQuantity là số nguyên không âm; Backend đọc stock hiện tại, tính quantityChange = new − old.
+- Cập nhật Variant và tạo InventoryAdjustment sourceType MANUAL trong cùng transaction; adminId lấy từ Session, orderId NULL.
+- Nếu không thay đổi số lượng: trả thành công nhưng không tạo InventoryAdjustment/AuditLog trùng.
+- Cho phép điều chỉnh Variant ACTIVE hoặc INACTIVE; không tự đổi status khi stock về 0.
+- Khóa hàng/conditional update để chống lost update và không cho stock âm khi có Order đồng thời.
+- Khi vượt qua ngưỡng tồn kho thấp theo cấu hình toàn cục, phát notification theo cơ chế chống trùng đã chốt.
+
+**Response 200 – data:** `{ variantId, stockQuantity, quantityChange }`.
+
+### 19.6. PATCH Product/Variant status
+
+- `PATCH /admin/products/:productId/status`: body `{ "status": "ACTIVE" | "INACTIVE" }`.
+- `PATCH /admin/products/:productId/variants/:variantId/status`: body tương tự; Variant phải thuộc Product trên URL.
+- Status không đổi: trả thành công, không tạo AuditLog/Notification trùng.
+- Product INACTIVE ẩn khỏi public, không thêm Cart/Checkout. Variant INACTIVE không thêm Cart/Checkout; CartItem hiện có giữ lại kèm warning; Order hiện có không bị ảnh hưởng.
+- Kích hoạt lại Variant bị từ chối nếu Product đang INACTIVE. ACTIVE Variant có thể thêm Cart khi Product ACTIVE, kể cả stock hiện tại bằng 0; Cart sẽ cảnh báo thiếu stock.
+- Không thay đổi stock khi đổi status.
+
+### 19.7. POST /admin/products/bulk-delete
+
+**Request JSON:** `{ "productIds": ["uuid-1", "uuid-2"] }`.
+Backend xử lý từng Product, không xóa Product đã có OrderItem hoặc có InventoryAdjustment thuộc bất kỳ Variant nào. Kết quả partial success gồm danh sách deleted và failed với productId, errorCode, message. Một yêu cầu hàng loạt tạo một AuditLog tổng hợp số thành công/thất bại và các đối tượng thất bại. Xác nhận trước khi xóa do Frontend thực hiện.
+
+### 19.8. Product copy/import/export
+
+- POST `/admin/products/:productId/copy`: tạo một bản sao Product với ProductCode mới, copy metadata/images, variants stock 0, status INACTIVE. Ảnh được tạo bản ghi mới và embedding được lên lịch lại.
+- POST `/admin/products/bulk-copy`: body productIds; xử lý từng Product, partial success; một AuditLog tổng hợp.
+- POST `/admin/products/import`: multipart file .xlsx/.json/.xml; validate từng dòng, chỉ lưu dòng hợp lệ; ProductCode do Backend sinh, stock mặc định 0; trả summary và lỗi theo dòng. Không tạo ImportHistory entity.
+- GET `/admin/products/export`: export theo filter hiện tại và format được hỗ trợ; dữ liệu export không bao gồm embedding/vector.
+- Cấu hình cột và phím tắt là Frontend-only, không tạo API.
+
+### 19.9. Inventory list và adjustment history
+
+GET `/admin/inventory` hỗ trợ phân trang và lọc theo keyword, Product, size, trạng thái Product/Variant, low-stock/out-of-stock. Trả từng Variant cùng Product name/code, size, stockQuantity, status và global lowStockThreshold; bao gồm cả Variant INACTIVE. Low-stock bao gồm stock = 0.
+
+GET `/admin/inventory/adjustments` hỗ trợ lọc theo Product/Variant, sourceType, khoảng thời gian và phân trang. Field lịch sử phải khớp Data Model: `id, variantId, productId, productCodeSnapshot nếu có, size, quantityBefore, quantityAfter, sourceType, adminId, orderId, createdAt`. Không tự tạo reason/notes; endpoint GET không ghi AuditLog.
+
