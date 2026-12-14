@@ -313,6 +313,21 @@ Chỉ fullName được phép cập nhật. Nếu không đổi giá trị, tr�
 
 
 
+
+### 16.8. GET /auth/csrf
+
+Không yêu cầu body; có thể gọi trước các thao tác đăng nhập/đăng ký hoặc sau khi khôi phục trang. Endpoint tạo/đảm bảo Session tiền xác thực nếu chưa có Session và cấp synchronizer token gắn với Session hiện tại.
+
+**Response 200 – data**
+```json
+{
+  "csrfToken": "opaque-session-bound-token"
+}
+```
+
+Frontend giữ token trong bộ nhớ ứng dụng và gửi qua header X-CSRF-Token trên các request thay đổi trạng thái. Token không phải Session ID, không đưa vào URL hoặc log. Nếu Session thay đổi sau đăng nhập/đăng xuất, Frontend lấy token mới. Backend vẫn kiểm tra Origin/Referer theo allowlist; token không thay thế xác thực, phân quyền hoặc kiểm tra quyền sở hữu.
+
+
 ## 17. Chi tiết hợp đồng API – Cart và Cart Sync
 
 ### 17.1. POST /cart/sync
