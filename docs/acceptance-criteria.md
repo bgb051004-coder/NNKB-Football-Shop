@@ -287,7 +287,7 @@ Các tiêu chí dưới đây đặc tả riêng phạm vi Step 1.7 và được
 | INV-AC-05 | Nếu tồn kho không đủ trước khi transaction tạo Order hoàn tất, toàn bộ yêu cầu thất bại và không trừ kho một phần. |
 | INV-AC-06 | Điều chỉnh kho sau khi Order thành công không thay đổi snapshot hoặc Quantity của Order đó. |
 | INV-AC-07 | Điều chỉnh kho lưu số lượng trước/sau, Admin và thời điểm; lịch sử không được sửa/xóa và không yêu cầu nhập lý do/ghi chú. |
-| INV-AC-08 | Admin phải xác nhận khi giảm kho; điều chỉnh tăng/giảm đều tạo lịch sử và không bắt buộc nhập lý do/ghi chú. |
+| INV-AC-08 | Admin nhập số tồn kho mục tiêu mới; hệ thống tự tính chênh lệch. Nếu số mới thấp hơn số hiện tại, Admin phải xác nhận; mọi thay đổi đều tạo lịch sử bất biến và không bắt buộc nhập lý do/ghi chú. |
 | INV-AC-09 | Variant đã được sử dụng trong Order không thể xóa cứng; có thể ngừng kinh doanh. |
 | INV-AC-10 | MVP không có module nhập hàng riêng; tăng tồn kho được ghi nhận bằng điều chỉnh có lịch sử. |
 | INV-AC-11 | Điều chỉnh tồn kho thành công phải được ghi AuditLog; nếu ghi thất bại, retry tối đa 3 lần rồi ghi Technical Log, không rollback nghiệp vụ đã thành công. |
@@ -369,13 +369,13 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AI-AC-20 | Mỗi ProductImage có một trạng thái trong bốn trạng thái: Chưa xử lý, Đang xử lý, Thành công, Thất bại. |
 | AI-AC-21 | Ảnh chưa có embedding hợp lệ không tham gia tìm kiếm; sản phẩm có ít nhất một ảnh có embedding hợp lệ vẫn có thể tham gia nếu đủ điều kiện hiển thị. |
 | AI-AC-22 | Admin xem trạng thái từng ảnh, lọc theo trạng thái và xem lịch sử xử lý. |
-| AI-AC-23 | Admin retry ảnh thất bại; mỗi lần retry tạo lịch sử mới và không tự động retry. |
+| AI-AC-23 | Admin chỉ retry ảnh mới/ảnh hiện hành có trạng thái FAILED và chưa có embedding hoạt động; mỗi lần retry tạo lịch sử mới, không tự động retry. Nếu thay ảnh thất bại, ảnh cũ vẫn SUCCESS và Admin phải tải lại ảnh ứng viên qua chức năng cập nhật Product. |
 | AI-AC-24 | Cùng một ảnh không có hai tác vụ tạo embedding đang hoạt động; request retry trùng bị từ chối. |
 | AI-AC-25 | Mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý; thao tác thay ảnh thứ hai bị từ chối cho đến khi thao tác trước kết thúc. |
 | AI-AC-26 | Khi thay ảnh, embedding cũ tiếp tục được dùng đến khi embedding mới thành công; nếu thất bại, embedding cũ vẫn hoạt động. |
 | AI-AC-27 | Kết quả tạo embedding đến muộn của ảnh đã xóa/thay thế không được lưu hoặc ghi đè embedding đang dùng. |
 | AI-AC-28 | Xóa ảnh sẽ xóa embedding và EmbeddingHistory tương ứng; AuditLog vẫn được bảo toàn. |
-| AI-AC-29 | Backend/AI Service restart khiến tác vụ không còn hoạt động: ảnh đang Đang xử lý được chuyển Thất bại để Admin chủ động retry. |
+| AI-AC-29 | Khi Backend/AI Service restart, EmbeddingHistory còn PROCESSING nhưng không còn worker phải chuyển FAILED. Nếu là ảnh mới chưa có embedding hoạt động, ProductImage.embeddingStatus chuyển FAILED để Admin retry; nếu là thao tác thay ảnh, xóa pendingImageUrl và giữ nguyên ảnh/embedding/status SUCCESS hiện hành. |
 | AI-AC-30 | Khi embedding thất bại, Admin nhận In-app Notification xác định sản phẩm/ảnh và có thể mở khu vực quản lý ảnh liên quan. |
 | AI-AC-31 | Guest/Customer không truy cập được trạng thái, lịch sử, nguyên nhân lỗi kỹ thuật hoặc chức năng retry embedding. |
 

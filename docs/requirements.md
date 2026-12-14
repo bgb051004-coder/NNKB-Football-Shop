@@ -532,7 +532,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Admin có thể giảm tồn kho thấp hơn Quantity trong Cart; Cart không tự đổi. Backend kiểm tra tồn kho thực tế khi tạo Order.
 - Tạo Order đồng thời với điều chỉnh tồn kho phải được xử lý an toàn, ngăn oversell, tồn kho âm và lost update. Nếu tồn kho không đủ trước khi transaction tạo Order hoàn tất, toàn bộ yêu cầu thất bại.
 - Điều chỉnh tồn kho không làm thay đổi snapshot hoặc Quantity của Order đã tạo.
-- Admin có thể điều chỉnh tăng/giảm tồn kho mà không bắt buộc nhập lý do/ghi chú. Mỗi điều chỉnh lưu lịch sử Stock Movement bất biến gồm số lượng trước/sau, Admin và thời điểm; cập nhật tồn kho và tạo lịch sử nằm trong cùng transaction. Giảm kho yêu cầu Admin xác nhận. Điều chỉnh kho thành công phải được ghi AuditLog theo phạm vi đã thống nhất.
+- Admin điều chỉnh tồn kho bằng cách nhập số tồn kho mục tiêu mới (`stockQuantity`); Backend tự tính mức chênh lệch so với tồn kho hiện tại. Admin có thể tăng/giảm tồn kho mà không bắt buộc nhập lý do/ghi chú. Mỗi điều chỉnh tạo bản ghi `InventoryAdjustment` bất biến, lưu số lượng trước/sau, Admin và thời điểm; cập nhật tồn kho và tạo bản ghi lịch sử nằm trong cùng transaction. Giảm kho yêu cầu Admin xác nhận. Điều chỉnh kho thành công phải được ghi AuditLog theo phạm vi đã thống nhất.
 - Variant đã xuất hiện trong Order không được xóa cứng; có thể ngừng kinh doanh. Variant ngừng kinh doanh trong Cart được giữ lại nhưng không thể Checkout.
 - Product đã xuất hiện trong Order không được xóa cứng. Product chưa từng xuất hiện trong Order và đủ điều kiện xóa có thể xóa cùng Variant và dữ liệu tồn kho liên quan.
 - MVP không có module nhập hàng riêng; Admin tăng/giảm tồn kho bằng chức năng điều chỉnh có lịch sử. Ngưỡng cảnh báo mặc định là 5/Variant và Admin có thể thay đổi.
@@ -655,7 +655,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 
 ### 8.6. Quản lý embedding ảnh sản phẩm
 - Embedding được tạo cho ảnh sản phẩm do Admin quản lý, không phải ảnh tìm kiếm của Guest/Customer.
-- Ngay sau khi ảnh sản phẩm được lưu thành công, hệ thống gửi ảnh tới AI Service tạo embedding. Khi thành công, lưu vector vào PostgreSQL/pgvector; khi thất bại, ảnh vẫn được lưu và hiển thị bình thường.
+- Ngay sau khi ảnh sản phẩm được lưu thành công, Backend gửi ảnh tới AI Service để tạo embedding. AI Service chỉ trả vector; Backend kiểm tra kết quả và lưu vector vào PostgreSQL/pgvector. Khi tạo embedding thất bại, ảnh vẫn được lưu và hiển thị bình thường.
 - Trạng thái embedding được lưu trực tiếp trên ProductImage, gồm: Chưa xử lý, Đang xử lý, Thành công, Thất bại.
 - Mỗi ảnh có tối đa một embedding đang được sử dụng. Ảnh chưa có embedding hợp lệ không tham gia tìm kiếm.
 - ProductImageEmbedding lưu vector embedding và phiên bản mô hình AI; không lưu kích thước vector hoặc thời điểm tạo riêng. Kích thước vector được xác định từ cấu hình mô hình/kiểu vector.
@@ -671,7 +671,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - EmbeddingHistory lưu lịch sử riêng theo ảnh: thời điểm bắt đầu, thời điểm kết thúc, kết quả Thành công/Thất bại, nguyên nhân lỗi nếu thất bại và nguồn kích hoạt (tự động khi lưu ảnh/Admin thử lại).
 - Mỗi lần Admin thử lại tạo bản ghi lịch sử mới; không ghi đè lịch sử trước. Admin được retry nhiều lần, chỉ chủ động; không tự động retry tạo embedding.
 - Nếu Backend/AI Service khởi động lại và ảnh còn trạng thái Đang xử lý nhưng tác vụ không còn hoạt động, chuyển trạng thái sang Thất bại để Admin chủ động retry. Không cần bảng EmbeddingTask.
-- Admin được xem trạng thái, lọc ảnh theo trạng thái, xem lịch sử và thử tạo embedding lại đối với ảnh thất bại. Chỉ Admin được truy cập các chức năng này.
+- Admin được xem trạng thái, lọc ảnh theo trạng thái và xem lịch sử. Chức năng embedding-retry chỉ áp dụng cho ảnh mới/ảnh hiện hành có `embeddingStatus = FAILED` và chưa có embedding hoạt động. Nếu một lần thay ảnh thất bại, ảnh cũ vẫn `SUCCESS`; Admin muốn thử lại ảnh thay thế phải tải lại file ứng viên qua chức năng cập nhật Product, không dùng embedding-retry. Chỉ Admin được truy cập các chức năng này.
 - Khi embedding thất bại, gửi In-app Notification tại biểu tượng chuông; nội dung xác định sản phẩm và ảnh; thông báo có trạng thái đã đọc/chưa đọc và dẫn tới khu vực quản lý ảnh liên quan. Không yêu cầu email/SMS.
 - Thông tin lỗi hiển thị cho Admin phải dễ hiểu; chi tiết kỹ thuật cần thiết lưu trong lịch sử/log phù hợp. Không hiển thị stack trace, đường dẫn máy chủ, thông tin kết nối hoặc dữ liệu nhạy cảm.
 - Khi ảnh bị xóa, xóa EmbeddingHistory tương ứng. AuditLog không bị xóa theo ảnh/sản phẩm.

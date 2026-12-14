@@ -70,10 +70,15 @@ Backend giao tiếp với AI Service thông qua API.
 ```text
 NNKB-Football-Shop/
 ├── docs/
+│   ├── design/
+│   │   ├── architecture.md
+│   │   ├── erd-logic.md
+│   │   ├── data-model.md
+│   │   └── api-design.md
 │   ├── requirements.md
-│   ├── use-case.md
 │   ├── functional-requirements.md
 │   ├── non-functional-requirements.md
+│   ├── use-case.md
 │   └── acceptance-criteria.md
 ├── PROJECT_PROGRESS.md
 └── README.md
@@ -89,7 +94,7 @@ Chi tiết phân công được quản lý trong `PROJECT_PROGRESS.md`.
 
 ## 8. Tiến độ
 
-Giai đoạn 1 – Requirements Analysis đã hoàn thành; bước tiếp theo là Giai đoạn 2 – System Design.
+Giai đoạn 1 – Requirements Analysis đã hoàn thành. Giai đoạn 2 – System Design đang tiếp tục; Step 2.1, 2.3, 2.4 và 2.6 đã hoàn thành. Công việc thiết kế tiếp theo được theo dõi tại `PROJECT_PROGRESS.md`.
 
 Xem chi tiết tại [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md).
 
