@@ -655,7 +655,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 
 ### 8.6. Quản lý embedding ảnh sản phẩm
 - Embedding được tạo cho ảnh sản phẩm do Admin quản lý, không phải ảnh tìm kiếm của Guest/Customer.
-- Ngay sau khi ảnh sản phẩm được lưu thành công, hệ thống gửi ảnh tới AI Service tạo embedding. Khi thành công, lưu vector vào PostgreSQL/pgvector; khi thất bại, ảnh vẫn được lưu và hiển thị bình thường.
+- Ngay sau khi ảnh sản phẩm được lưu thành công, Backend gửi ảnh tới AI Service để tạo embedding. AI Service chỉ trả vector; Backend kiểm tra kết quả và lưu vector vào PostgreSQL/pgvector. Khi tạo embedding thất bại, ảnh vẫn được lưu và hiển thị bình thường.
 - Trạng thái embedding được lưu trực tiếp trên ProductImage, gồm: Chưa xử lý, Đang xử lý, Thành công, Thất bại.
 - Mỗi ảnh có tối đa một embedding đang được sử dụng. Ảnh chưa có embedding hợp lệ không tham gia tìm kiếm.
 - ProductImageEmbedding lưu vector embedding và phiên bản mô hình AI; không lưu kích thước vector hoặc thời điểm tạo riêng. Kích thước vector được xác định từ cấu hình mô hình/kiểu vector.
