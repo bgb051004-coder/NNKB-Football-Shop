@@ -104,7 +104,7 @@ ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Create
 | GET | `/admin/products/:productId/images` | Admin | Danh sách ảnh, trạng thái, filter, thời điểm xử lý gần nhất |
 | GET | `/admin/products/:productId/images/:imageId/embedding-history` | Admin | Lịch sử embedding |
 | POST | `/admin/products/:productId/images/:imageId/embedding-retry` | Admin | Retry thủ công |
-Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ ảnh hiện hành FAILED; mỗi lần tạo EmbeddingHistory mới; không tự retry. Mỗi ảnh một tác vụ PROCESSING; mỗi Product tối đa một thao tác thay ảnh PROCESSING. Khi restart, tác vụ PROCESSING mất worker chuyển FAILED để Admin retry. Ảnh mới lưu PENDING và chưa searchable đến SUCCESS. Thay ảnh hiện hành lưu URL ứng viên vào pendingImageUrl; imageUrl/embedding cũ vẫn hoạt động, chỉ hoán đổi khi SUCCESS; FAILED xóa pendingImageUrl và giữ ảnh cũ. Xóa ảnh xóa embedding/history và vô hiệu hóa tác vụ muộn.
+Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh mới hiện hành có embeddingStatus=FAILED (chưa có embedding hoạt động). Nếu lần thay ảnh thất bại, ảnh hiện hành vẫn SUCCESS và được giữ nguyên; Admin muốn thử lại ảnh thay thế phải gửi lại file ứng viên qua PATCH Product, không dùng embedding-retry. Mỗi lần retry tạo EmbeddingHistory mới; không tự retry. Mỗi ảnh một tác vụ PROCESSING; mỗi Product tối đa một thao tác thay ảnh PROCESSING. Khi restart, tác vụ PROCESSING mất worker chuyển FAILED để Admin retry. Ảnh mới lưu PENDING và chưa searchable đến SUCCESS. Thay ảnh hiện hành lưu URL ứng viên vào pendingImageUrl; imageUrl/embedding cũ vẫn hoạt động, chỉ hoán đổi khi SUCCESS; FAILED xóa pendingImageUrl và giữ ảnh cũ. Xóa ảnh xóa embedding/history và vô hiệu hóa tác vụ muộn.
 
 ## 9. Inventory và Settings
 | Method | Endpoint | Actor | Mục đích |
@@ -496,7 +496,7 @@ Chỉ cập nhật field metadata được gửi: name, description, categoryId,
 - `primaryImageId`: ảnh hiện có hoặc ảnh mới được chọn làm ảnh chính.
 - Không cần upload lại ảnh không thay đổi.
 - Sau thao tác phải còn ít nhất một ảnh và đúng một ảnh chính.
-- Thay ảnh đang có phải tạo embedding cho ảnh ứng viên trước; lưu URL ứng viên vào pendingImageUrl. Trong thời gian chờ, imageUrl/embedding cũ tiếp tục hoạt động. Khi SUCCESS mới hoán đổi; FAILED giữ ảnh cũ. Một Product chỉ có một thao tác thay ảnh đang chạy; yêu cầu thay trùng trả 409.
+- Thay ảnh đang có phải tạo embedding cho ảnh ứng viên trước; lưu URL ứng viên vào pendingImageUrl. Trong thời gian chờ, imageUrl/embedding cũ tiếp tục hoạt động. Khi SUCCESS mới hoán đổi; FAILED giữ ảnh cũ và xóa pendingImageUrl. Vì embeddingStatus của ảnh cũ vẫn SUCCESS, thao tác embedding-retry không áp dụng cho lần thay ảnh thất bại; Admin cần upload lại ảnh ứng viên qua PATCH. Một Product chỉ có một thao tác thay ảnh đang chạy; yêu cầu thay trùng trả 409.
 - Thay đổi metadata/price/category không kích hoạt embedding; chỉ ảnh mới/thay ảnh mới kích hoạt.
 
 **Response 200 – data:** Product sau cập nhật; với ảnh mới trả embeddingStatus PENDING; với thay ảnh đang xử lý trả trạng thái ảnh hiện hành cùng pendingReplacement=true.
