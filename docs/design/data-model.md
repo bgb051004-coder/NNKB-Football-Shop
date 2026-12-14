@@ -437,7 +437,7 @@ Ghi chú:
 - Tất cả 24 thực thể có `id UUID PRIMARY KEY NOT NULL`.
 - CartItem có `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` và `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt`.
 - OrderItem không có created_at/updated_at trong mô hình đã chốt; không tự bổ sung.
-- ProductCode và OrderCode được Backend tự sinh; giới hạn lưu trữ hiện tại lần lượt VARCHAR(20) và VARCHAR(30), format/thuật toán vẫn là Open Point.
+- ProductCode và OrderCode được Backend tự sinh; giới hạn lưu trữ hiện tại lần lượt VARCHAR(20) và VARCHAR(30). ProductCode dùng Sequence riêng theo format SP- + 6 chữ số; OrderCode dùng Sequence riêng theo format DH- + 6 chữ số.
 - Các DEFAULT trạng thái chỉ áp dụng đúng những cột đã nêu; status của Product, Catalog, Order, Payment, Coupon và các ENUM còn lại do Backend truyền khi tạo.
 
 ## A.3. PostgreSQL ENUM
