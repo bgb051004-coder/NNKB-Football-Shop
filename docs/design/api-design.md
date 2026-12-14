@@ -542,3 +542,87 @@ GET `/admin/inventory` hỗ trợ phân trang và lọc theo keyword, Product, s
 
 GET `/admin/inventory/adjustments` hỗ trợ lọc theo Product/Variant, sourceType, khoảng thời gian và phân trang. Field lịch sử phải khớp Data Model: `id, variantId, quantityBefore, quantityAfter, sourceType, adminId, orderId, createdAt`; có thể join Product/Variant để hiển thị productCode, productName, size nhưng không được xem đó là snapshot lưu trong InventoryAdjustment. Không tự tạo reason/notes; endpoint GET không ghi AuditLog.
 
+
+
+## 20. Chi tiết hợp đồng API – Admin Order, Customer, Dashboard và Settings
+
+### 20.1. GET /admin/orders và GET /admin/orders/:orderId
+
+- Danh sách hỗ trợ page/limit, keyword theo OrderCode/thông tin Customer cần thiết, status, paymentStatus, khoảng ngày tạo và sort; mặc định mới nhất trước.
+- Response list chỉ chứa thông tin tổng quan: id, orderCode, customer snapshot/định danh hiển thị, status, paymentStatus, totalAmount, createdAt.
+- Detail trả Order snapshot, OrderItems snapshot, địa chỉ nhận hàng snapshot, Coupon snapshot, payment info, StatusHistory và DeliveryFailure.
+- Không lấy dữ liệu hiện tại của Product để ghi đè snapshot Order; không lộ dữ liệu xác thực Customer.
+
+### 20.2. POST /admin/orders/:orderId/confirm
+
+Không yêu cầu body. Chỉ cho phép PENDING_CONFIRMATION. Chuyển CONFIRMED, ghi OrderStatusHistory, AuditLog và Customer Notification trong luồng nghiệp vụ nhất quán. Nếu đã quá 24 giờ, Admin vẫn có thể xác nhận vì hệ thống chỉ cảnh báo quá hạn, không tự động khóa thao tác.
+
+**Response 200 – data:** Order sau chuyển trạng thái.
+
+### 20.3. POST /admin/orders/:orderId/reject
+
+**Request JSON:** `{ "reason": "Lý do từ chối" }`; reason bắt buộc.
+Chỉ cho phép PENDING_CONFIRMATION. Trong transaction: chuyển REJECTED, ghi history, hoàn stock và InventoryAdjustment, hoàn Coupon.usedCount nếu Order đã sử dụng Coupon. Thao tác không được thực hiện lặp. Ghi AuditLog và Customer Notification sau sự kiện nghiệp vụ thành công.
+
+### 20.4. POST /admin/orders/:orderId/ship
+
+Không yêu cầu carrier/tracking API. Chỉ cho phép CONFIRMED; chuyển SHIPPING, ghi history/AuditLog/Customer Notification. Giao hàng do shop tự giao hoặc đặt đơn vị giao ngoài hệ thống; MVP không tích hợp API hãng vận chuyển.
+
+### 20.5. POST /admin/orders/:orderId/delivery-failures
+
+**Request JSON:** `{ "reason": "Không liên hệ được người nhận" }`; reason bắt buộc.
+Chỉ ghi khi Order SHIPPING; lưu Admin và thời điểm. Backend khóa/kiểm soát đồng thời để không vượt 3 lần thất bại. Không tự động hủy Order ở lần thứ ba; Admin có thể quyết định hủy.
+
+### 20.6. POST /admin/orders/:orderId/cancel
+
+**Request JSON:** `{ "reason": "Đã giao thất bại đủ 3 lần" }`; reason bắt buộc.
+Chỉ cho phép Order SHIPPING có đúng 3 lần giao thất bại và chưa bị hủy. Trong transaction: chuyển CANCELLED, ghi history, hoàn stock/InventoryAdjustment và Coupon.usedCount đúng một lần. Ghi AuditLog và Customer Notification.
+
+### 20.7. POST /admin/orders/:orderId/confirm-payment
+
+Không nhận amount từ Client. Chỉ cho phép Order DELIVERED và paymentStatus UNPAID. Trong transaction tạo CODPayment với amount = Order.totalAmount, confirmedByAdminId từ Session, paidAt do Backend ghi nhận và chuyển paymentStatus PAID. Không cho xác nhận lần hai hoặc chuyển ngược UNPAID.
+
+### 20.8. Customer Management
+
+**GET /admin/customers**
+- Query: page, limit, keyword (fullName/email/phone), status, sort.
+- Chỉ trả Customer role; không trả passwordHash/session hoặc dữ liệu nhạy cảm.
+
+**GET /admin/customers/:customerId**
+- Trả thông tin hồ sơ cần cho Admin quản lý, trạng thái tài khoản, createdAt và số liệu tổng quan phù hợp.
+- Không cho sửa hồ sơ hoặc reset password qua API Admin.
+
+**GET /admin/customers/:customerId/orders**
+- Phân trang lịch sử Order của Customer, mới nhất trước; detail Order giữ nguyên snapshot.
+- Không được truy cập Customer khác bằng cách thay ID nếu không có quyền Admin.
+
+**PATCH /admin/customers/:customerId/status**
+- Request khóa: `{ "status": "LOCKED", "reason": "..." }`; reason bắt buộc.
+- Request mở khóa: `{ "status": "ACTIVE", "reason": "..." }`; reason optional.
+- Khóa/mở khóa thành công thu hồi toàn bộ Session Customer, ghi AuditLog và đúng một Customer Account Notification. Admin nhận Toast/Success Message, không tạo Admin Notification.
+- Nếu status không đổi, trả thành công nhưng không tạo AuditLog/Notification trùng.
+
+### 20.9. GET /admin/dashboard
+
+Không nhận accountId; Admin lấy từ Session. Response tổng hợp:
+- KPI doanh thu và số Order theo phạm vi thời gian.
+- Doanh thu theo ngày/tháng từ BusinessStatistic; DAILY_REVENUE chỉ ghi nhận Order DELIVERED.
+- DAILY_ORDER_COUNT theo ngày tạo Order.
+- Top Products chỉ tính Order DELIVERED, theo DAILY_PRODUCT_SALES.
+- Số Order theo trạng thái.
+- Danh sách Variant tồn kho thấp/hết hàng từ stock hiện tại và SystemConfiguration.low_stock_threshold.
+Frontend không tự cộng 30 ngày để tạo số liệu chính thức; Backend trả các series/aggregate cần hiển thị.
+
+### 20.10. GET/PATCH /admin/settings
+
+**GET response:** `{ shippingFee, lowStockThreshold }`.
+
+**PATCH request JSON**
+```json
+{
+  "shippingFee": 30000,
+  "lowStockThreshold": 5
+}
+```
+Cho phép gửi một hoặc cả hai field. Giá trị là số nguyên không âm. Backend cập nhật SystemConfiguration theo configKey, lưu Admin cập nhật và updatedAt. shippingFee mới chỉ áp dụng Order tạo sau thời điểm cập nhật; Order hiện có giữ snapshot. lowStockThreshold mới áp dụng phân loại/cảnh báo tồn kho từ thời điểm cập nhật; không sửa stock hoặc lịch sử cũ. Nếu giá trị không đổi, không tạo AuditLog trùng.
+
