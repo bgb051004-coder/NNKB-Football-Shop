@@ -181,10 +181,11 @@ Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node
 - COD collection: CODPayment và paymentStatus cùng transaction.
 - Notification/AuditLog lỗi không rollback nghiệp vụ đã thành công; retry/log theo FR/NFR.
 
-## 15. Open Points kỹ thuật
-- Danh sách giá trị hợp lệ của shirtType.
+## 15. Quy ước loại áo và ghi chú triển khai
 
-Phiên bản Prisma cụ thể là lựa chọn phụ thuộc môi trường triển khai; sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3. Đây không phải Open Point của hợp đồng API.
+`shirtType` chỉ phân loại mẫu/mục đích áo với các giá trị: `HOME` (sân nhà), `AWAY` (sân khách), `THIRD` (áo thứ ba), `GOALKEEPER` (thủ môn), `TRAINING` (áo tập). Không dùng `shirtType` để biểu diễn phiên bản Fan/Player; đây là thuộc tính khác và không thuộc phạm vi MVP.
+
+Phiên bản Prisma cụ thể sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3; không ảnh hưởng hợp đồng API.
 
 Các quyết định Session/CSRF, upload/lưu file, ProductCode/OrderCode, hợp đồng Node–AI Service, vector dimension và hướng xử lý PostgreSQL/Prisma được chốt tại Mục 24. Không Open Point nào được thay đổi quy tắc nghiệp vụ đã chốt.
 
@@ -475,7 +476,7 @@ Giá trị minh họa chỉ mô tả kiểu dữ liệu; Backend tính toàn b�
 - `page`, `limit` (chỉ 10 hoặc 15), `sortBy`, `sortOrder`.
 - `keyword`: tìm theo ProductCode, tên, Category, Team, Season; không phân biệt hoa/thường và dấu.
 - Bộ lọc `status`, `categoryId`, `teamId`, `seasonId`, `shirtType`.
-- Giá trị filter được kiểm tra enum/định dạng; đổi filter hoặc keyword thì Frontend về trang 1.
+- `shirtType` chỉ nhận `HOME`, `AWAY`, `THIRD`, `GOALKEEPER`, `TRAINING`; giá trị khác trả 422. Các filter còn lại được kiểm tra enum/định dạng; đổi filter hoặc keyword thì Frontend về trang 1.
 
 **Response 200 – mỗi item**
 `id, productCode, name, category { id, name, status }, team { id, name, status }, season { id, name, status } | null, shirtType, price, status, primaryImageUrl, createdAt, updatedAt`.
@@ -493,7 +494,7 @@ Admin nhìn thấy Product ACTIVE/INACTIVE và trạng thái Category/Team/Seaso
 ### 19.3. POST /admin/products
 
 **Request multipart/form-data**
-- `name`, `description?`, `categoryId`, `teamId`, `seasonId?`, `shirtType`, `price`.
+- `name`, `description?`, `categoryId`, `teamId`, `seasonId?`, `shirtType` (một trong `HOME`, `AWAY`, `THIRD`, `GOALKEEPER`, `TRAINING`), `price`.
 - `variants`: danh sách size và stock khởi tạo.
 - `images`: ít nhất một file ảnh; có thể chỉ định thứ tự và ảnh chính theo metadata request.
 - ProductCode do Backend sinh; không nhận ProductCode/status/embedding từ Client.
