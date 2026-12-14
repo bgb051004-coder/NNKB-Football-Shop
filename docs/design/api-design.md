@@ -181,7 +181,10 @@ Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node
 - Notification/AuditLog lỗi không rollback nghiệp vụ đã thành công; retry/log theo FR/NFR.
 
 ## 15. Open Points kỹ thuật
-Cookie Secure/SameSite, CSRF, Session store/thu hồi Session; format ProductCode/OrderCode; upload/lưu ảnh và import/export; timeout/circuit breaker/xác thực Backend–AI Service; SQL migration cho partial unique index, pgvector/HNSW và constraint Prisma chưa biểu diễn trực tiếp. Không Open Point nào được thay đổi quy tắc nghiệp vụ đã chốt.
+- Danh sách giá trị hợp lệ của shirtType.
+- Phiên bản Prisma cụ thể sẽ khóa khi thiết lập môi trường.
+
+Các quyết định Session/CSRF, upload/lưu file, ProductCode/OrderCode, hợp đồng Node–AI Service, vector dimension và hướng xử lý PostgreSQL/Prisma được chốt tại Mục 24. Không Open Point nào được thay đổi quy tắc nghiệp vụ đã chốt.
 
 
 ## 16. Chi tiết hợp đồng API – Auth và Admin Profile
@@ -908,3 +911,70 @@ Public Guest/Customer; chỉ trả Coupon ACTIVE, đã đến startAt, chưa h�
 - **POST /orders/:orderId/cancel:** body `{ "reason": "..." }`; reason bắt buộc. Chỉ Order PENDING_CONFIRMATION thuộc Customer hiện tại. Trong một transaction chuyển CANCELLED, tạo history, hoàn stock/InventoryAdjustment và Coupon.usedCount đúng một lần. Sau thành công tạo AuditLog và Customer Notification. Request lặp không được hoàn kho/Coupon hoặc tạo event lần hai.
 - COD là phương thức duy nhất của MVP; Order tạo mới luôn paymentMethod=COD, paymentStatus=UNPAID. UC-C07 chỉ hiển thị thông tin COD, không cần API chọn phương thức thanh toán riêng.
 
+
+
+## 24. Quyết định kỹ thuật nền tảng và hợp đồng nội bộ
+
+### 24.1. Session, lưu trữ Session và CSRF
+
+- Dùng express-session kết hợp PostgreSQL session store (ví dụ connect-pg-simple); không dùng MemoryStore trong môi trường chạy thực tế và chưa bổ sung Redis cho MVP.
+- Session store là bảng kỹ thuật phục vụ xác thực, không phải Entity nghiệp vụ và không bổ sung vào ERD Logic.
+- Session chỉ lưu định danh Account cần thiết (accountId); Backend phải đọc trạng thái và role hiện hành từ Database khi xác thực request nhạy cảm, không tin role do Client gửi.
+- Sau đăng nhập/đăng ký thành công, Backend gọi session.regenerate() trước khi lưu Session mới để hạn chế Session Fixation.
+- Khi khóa Customer hoặc đổi mật khẩu, Backend thu hồi các Session khác/các Session của tài khoản theo quy tắc Auth đã chốt. Khi Admin đăng nhập, Backend tuần tự hóa thao tác đăng nhập Admin, thu hồi Session Admin cũ rồi mới tạo Session mới; bảo đảm chỉ một Session Admin hoạt động.
+- Cookie Session dùng HttpOnly, SameSite=Lax, Secure=true khi chạy HTTPS; môi trường localhost HTTP được cấu hình Secure=false. Cookie có Path phù hợp và không đặt Domain rộng hơn mức cần thiết.
+- API thay đổi dữ liệu phải có CSRF protection. Backend cung cấp GET /api/v1/auth/csrf để cấp synchronizer token gắn với Session; Frontend gửi token qua header X-CSRF-Token cho request thay đổi trạng thái. Backend đồng thời kiểm tra Origin/Referer theo allowlist và cấu hình CORS chỉ cho phép origin Frontend đã khai báo, bật credentials khi cần.
+- CSRF token không phải Session ID; không ghi token hoặc cookie vào log. Các request đọc dữ liệu không làm thay đổi trạng thái không cần CSRF token.
+
+### 24.2. Lưu trữ file và quy trình upload
+
+- MVP lưu file trên ổ đĩa persistent của Backend; thư mục upload phải tồn tại qua restart/deploy và không nằm trong thư mục tạm hoặc Git repository. Database chỉ lưu storage key/đường dẫn tương đối, không lưu đường dẫn tuyệt đối của máy chủ.
+- Ảnh sản phẩm, logo đội bóng và file import được lưu với tên do Backend sinh ngẫu nhiên; không dùng tên file Client làm tên vật lý.
+- Backend kiểm tra phần mở rộng, MIME type, chữ ký file (magic bytes), dung lượng và khả năng giải mã ảnh. Không tin riêng Content-Type do Client gửi. Ảnh chỉ nhận JPG/JPEG/PNG, tối đa 10 MB.
+- File được nhận vào vùng staging; chỉ chuyển sang vùng chính thức sau khi kiểm tra hợp lệ. Nếu thao tác nghiệp vụ thất bại, Backend dọn file staging và file mồ côi theo cơ chế cleanup.
+- Với ảnh mới, lưu ảnh hợp lệ và trạng thái PENDING trước khi xử lý embedding bất đồng bộ; ảnh chưa SUCCESS không được dùng trong tìm kiếm vector.
+- Với thay ảnh hiện hành, lưu file ứng viên riêng và giữ file ảnh cũ/embedding cũ hoạt động. Chỉ sau khi embedding mới SUCCESS và Database hoán đổi thành công mới xóa file cũ. Nếu FAILED hoặc thao tác bị hủy, xóa file ứng viên và giữ nguyên ảnh cũ.
+- Xóa ProductImage phải vô hiệu hóa tác vụ đang chạy; file vật lý hiện hành và file ứng viên được dọn sau khi Database xác nhận xóa thành công.
+- File export được stream trực tiếp theo quy tắc AuditLog; không lưu file export tạm hoặc tạo URL công khai. File import được xử lý từ vùng staging và dọn sau khi hoàn tất.
+- Nếu chuyển sang object storage ở giai đoạn mở rộng, chỉ thay lớp lưu file; không thay đổi API nghiệp vụ hoặc quyền sở hữu dữ liệu.
+
+### 24.3. Sinh ProductCode và OrderCode
+
+- ProductCode dùng PostgreSQL Sequence riêng, định dạng SP- + số thứ tự có padding 6 chữ số, ví dụ SP-000001.
+- OrderCode dùng PostgreSQL Sequence riêng, định dạng DH- + số thứ tự có padding 6 chữ số, ví dụ DH-000001.
+- Sequence được Database cấp phát an toàn khi nhiều request đồng thời; UNIQUE constraint trên Product.productCode và Order.orderCode vẫn là lớp bảo vệ cuối.
+- Không dùng MAX(id) + 1, đếm số bản ghi hoặc tạo mã ở Frontend. Mã đã cấp không tái sử dụng.
+- Sequence có thể có khoảng trống khi transaction thất bại/rollback; mã không yêu cầu liên tục tuyệt đối. Không thêm bảng Counter nghiệp vụ.
+
+### 24.4. Hợp đồng nội bộ Node.js – FastAPI
+
+- AI Service chỉ nhận request từ Node Backend qua mạng nội bộ; không công khai endpoint nội bộ cho Frontend.
+- Backend xác thực service-to-service bằng shared secret trong header X-Internal-Service-Key; secret lấy từ biến môi trường, không hard-code, không ghi log. AI Service chỉ chấp nhận request có secret hợp lệ.
+- Endpoint nội bộ đề xuất: POST /internal/v1/embeddings/image, multipart/form-data field image; không nhận URL tùy ý để tự tải ảnh.
+- Response thành công gồm embedding (mảng số thực), modelName và dimensions. Node kiểm tra đúng 512 chiều, tất cả phần tử hữu hạn và modelName đúng cấu hình trước khi lưu; vector không được trả về Frontend.
+- Mô hình cố định cho MVP: OpenAI CLIP pretrained ViT-B/32, embedding ảnh 512 chiều. Không fine-tune hoặc huấn luyện lại model trong MVP. Cùng một model/version phải được dùng nhất quán cho ảnh sản phẩm và ảnh truy vấn.
+- Node áp dụng timeout phù hợp với giới hạn nghiệp vụ 30 giây của AI Visual Search; timeout/lỗi AI trả lỗi kiểm soát được, không lộ stack trace. Tác vụ embedding sản phẩm được ghi trạng thái/history theo quy tắc đã chốt; không tự retry. Retry chỉ do Admin gọi API retry.
+- FastAPI không truy cập PostgreSQL, không lưu ảnh truy vấn/lịch sử tìm kiếm và không tự quyết định Product nào được hiển thị. Backend chịu trách nhiệm lọc Product ACTIVE và truy vấn pgvector.
+- Không bổ sung Message Broker/Circuit Breaker độc lập cho MVP; giới hạn concurrency và timeout tại Backend, giải phóng tài nguyên khi request bị hủy/hết hạn.
+
+### 24.5. PostgreSQL, pgvector và Prisma
+
+- Prisma là ORM chính cho CRUD và transaction nghiệp vụ thông thường. Các cấu trúc PostgreSQL không được Prisma biểu diễn đầy đủ được tạo bằng SQL migration nằm trong lịch sử Prisma Migrate.
+- Bật extension vector bằng migration. Cột embedding dùng vector(512); HNSW index dùng cosine operator class vector_cosine_ops và chỉ lập index cho vector NOT NULL.
+- Các CHECK constraint, partial unique index, composite foreign key, Sequence và HNSW index cần thiết được quản lý bằng SQL migration; không tạo trùng hoặc để migration sau xóa các cấu trúc SQL tùy chỉnh.
+- Truy vấn pgvector có thể dùng Prisma raw query có tham số hóa; tuyệt đối không nối chuỗi dữ liệu Client trực tiếp vào SQL.
+- Partial unique index bảo đảm tối đa một ProductImage chính/Product và tối đa một EmbeddingHistory PROCESSING/ProductImage. Quy tắc tối thiểu một ảnh/Variant và các giới hạn liên bảng được Backend bảo đảm bằng transaction/locking như Data Model.
+- HNSW cosine index là phương án mặc định cho MVP; cần kiểm thử với dữ liệu thực tế trước khi điều chỉnh tham số index hoặc ngưỡng tìm kiếm.
+
+### 24.6. Transaction và xử lý đồng thời
+
+- Trừ kho khi tạo Order: cập nhật có điều kiện theo từng Variant (chỉ trừ khi stockQuantity hiện tại đủ) trong transaction; nếu bất kỳ Variant nào không đủ, rollback toàn bộ. Khi xử lý nhiều Variant, khóa/cập nhật theo thứ tự ID ổn định để giảm deadlock.
+- Admin điều chỉnh tồn kho: đọc/cập nhật Variant và tạo InventoryAdjustment trong cùng transaction; dùng row lock hoặc conditional update để không ghi đè thay đổi đồng thời.
+- Coupon: tăng usedCount bằng cập nhật có điều kiện (Coupon ACTIVE, còn hiệu lực và usedCount chưa đạt usageLimit) trong transaction tạo Order. Nếu không cập nhật được đúng một Coupon khi request yêu cầu Coupon, rollback Order. Hoàn lượt dùng chỉ khi chuyển trạng thái Order hợp lệ và chưa được hoàn trước đó.
+- Idempotency: UNIQUE (customerId, idempotencyKey) là lớp bảo vệ ở Database; Backend so requestHash để phân biệt retry cùng payload và tái sử dụng key với payload khác. Request đồng thời cùng key chỉ một request tạo dữ liệu; request còn lại đọc kết quả đã commit hoặc trả lỗi xung đột có kiểm soát.
+- DeliveryFailure: khóa Order trước khi đếm và thêm lần thất bại; chỉ thêm khi Order vẫn SHIPPING và tổng số lần hiện tại nhỏ hơn 3.
+- DELIVERED và thống kê: chuyển trạng thái bằng cập nhật có điều kiện status=SHIPPING; ghi OrderStatusHistory và UPSERT BusinessStatistic theo UNIQUE key trong cùng transaction. Request lặp không cộng doanh thu/sản phẩm lần hai.
+- Cancel/Reject: chuyển trạng thái có điều kiện từ trạng thái nguồn hợp lệ; chỉ request thắng cập nhật trạng thái mới được hoàn kho/Coupon và ghi lịch sử trong cùng transaction.
+- Notification/AuditLog: tiếp tục tách khỏi transaction nghiệp vụ theo quy tắc đã chốt; lỗi ghi log/thông báo không rollback giao dịch đã thành công và phải được ghi Technical Log/retry theo FR/NFR.
+
+Các quy tắc tại mục này là hướng triển khai kỹ thuật; không thay đổi trạng thái Order, chính sách tồn kho, Coupon, giới hạn giao thất bại hoặc quy tắc nghiệp vụ đã thống nhất.
