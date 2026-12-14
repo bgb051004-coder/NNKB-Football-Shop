@@ -44,10 +44,10 @@
 | 26 | Account – AuditLog | Account 1 : 0..N AuditLog | actorAccountId NULL |
 | 27 | ProductImage – ProductImageEmbedding | Image 1 : 0..1 Embedding | productImageId UNIQUE, NOT NULL |
 | 28 | Account – CartSyncRequest | Account 1 : 0..N CartSyncRequest | customerId NOT NULL; CASCADE khi xóa Customer |
-| 28 | ProductImage – EmbeddingHistory | Image 1 : 0..N History | productImageId NOT NULL |
-| 29 | Account – EmbeddingHistory (Admin) | Account 1 : 0..N History | triggeredByAdminId NULL |
-| 30 | Account – SystemConfiguration (Admin) | Account 1 : 0..N Configuration | updatedByAdminId NULL |
-| 31 | BusinessStatistic – nghiệp vụ gốc | Độc lập | Không có FK đến Account, Order, Product |
+| 29 | ProductImage – EmbeddingHistory | Image 1 : 0..N History | productImageId NOT NULL |
+| 30 | Account – EmbeddingHistory (Admin) | Account 1 : 0..N History | triggeredByAdminId NULL |
+| 31 | Account – SystemConfiguration (Admin) | Account 1 : 0..N Configuration | updatedByAdminId NULL |
+| 32 | BusinessStatistic – nghiệp vụ gốc | Độc lập | Không có FK đến Account, Order, Product |
 
 ## 3. Quy tắc ON DELETE cho FK
 
