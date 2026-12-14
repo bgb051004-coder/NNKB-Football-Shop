@@ -287,7 +287,7 @@ Các tiêu chí dưới đây đặc tả riêng phạm vi Step 1.7 và được
 | INV-AC-05 | Nếu tồn kho không đủ trước khi transaction tạo Order hoàn tất, toàn bộ yêu cầu thất bại và không trừ kho một phần. |
 | INV-AC-06 | Điều chỉnh kho sau khi Order thành công không thay đổi snapshot hoặc Quantity của Order đó. |
 | INV-AC-07 | Điều chỉnh kho lưu số lượng trước/sau, Admin và thời điểm; lịch sử không được sửa/xóa và không yêu cầu nhập lý do/ghi chú. |
-| INV-AC-08 | Admin phải xác nhận khi giảm kho; điều chỉnh tăng/giảm đều tạo lịch sử và không bắt buộc nhập lý do/ghi chú. |
+| INV-AC-08 | Admin nhập số tồn kho mục tiêu mới; hệ thống tự tính chênh lệch. Nếu số mới thấp hơn số hiện tại, Admin phải xác nhận; mọi thay đổi đều tạo lịch sử bất biến và không bắt buộc nhập lý do/ghi chú. |
 | INV-AC-09 | Variant đã được sử dụng trong Order không thể xóa cứng; có thể ngừng kinh doanh. |
 | INV-AC-10 | MVP không có module nhập hàng riêng; tăng tồn kho được ghi nhận bằng điều chỉnh có lịch sử. |
 | INV-AC-11 | Điều chỉnh tồn kho thành công phải được ghi AuditLog; nếu ghi thất bại, retry tối đa 3 lần rồi ghi Technical Log, không rollback nghiệp vụ đã thành công. |
