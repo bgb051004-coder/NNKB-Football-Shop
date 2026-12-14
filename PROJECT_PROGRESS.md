@@ -305,6 +305,10 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - `docs/use-case.md`
 - `docs/non-functional-requirements.md`
 - `docs/acceptance-criteria.md`
+- `docs/design/architecture.md`
+- `docs/design/erd-logic.md`
+- `docs/design/data-model.md`
+- `docs/design/api-design.md`
 - `PROJECT_PROGRESS.md`
 
 ## 9. Nguyên tắc thực hiện
