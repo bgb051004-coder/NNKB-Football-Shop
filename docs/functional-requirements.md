@@ -244,7 +244,6 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán chi 
 |---|---|---|
 | FR-COUPON-06 | Mỗi Order tối đa một Coupon; Coupon chỉ giảm trên Subtotal sản phẩm, không giảm phí ship. | Must |
 | FR-COUPON-07 | Discount không vượt Subtotal; Coupon 100% có thể đưa tiền hàng về 0 nhưng vẫn trả phí ship COD. | Must |
-| FR-COUPON-08 | Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá. | Must |
 | FR-COUPON-09 | Coupon đã xác nhận trong Request không bị thay đổi bởi cập nhật sau thời điểm Customer nhấn “Đặt hàng”. | Must |
 | FR-COUPON-10 | Xác nhận Coupon không giữ chỗ lượt; Backend kiểm tra và cập nhật lượt trong transaction tạo Order. | Must |
 | FR-COUPON-11 | Nếu Coupon hết lượt hoặc Customer đạt giới hạn tại thời điểm transaction, từ chối toàn bộ Request, không tự bỏ Coupon/đổi tổng tiền và giữ Cart. | Must |
