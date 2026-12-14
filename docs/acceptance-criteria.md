@@ -308,7 +308,6 @@ Các tiêu chí dưới đây đặc tả riêng phạm vi Step 1.7 và được
 | COUPON-AC-01 | Mỗi Order chỉ áp dụng tối đa một Coupon. |
 | COUPON-AC-02 | Coupon chỉ giảm trên Subtotal, không giảm phí ship; Discount không vượt Subtotal. |
 | COUPON-AC-03 | Coupon 100% có thể làm tiền hàng bằng 0 nhưng Customer vẫn trả phí ship COD. |
-| COUPON-AC-04 | Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá. |
 | COUPON-AC-05 | Backend kiểm tra giới hạn Coupon tổng thể và theo Customer trong transaction tạo Order. |
 | COUPON-AC-06 | Xác nhận Coupon không giữ chỗ lượt; khi hai Request tranh lượt cuối, tối đa một Request được dùng lượt đó. |
 | COUPON-AC-07 | Nếu Coupon hết lượt hoặc Customer đạt giới hạn tại transaction, từ chối toàn bộ Request, giữ Cart, không tự bỏ Coupon hoặc đổi tổng tiền. |
