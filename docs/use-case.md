@@ -184,7 +184,7 @@ Các Use Case đã được đặc tả chi tiết trong tài liệu:
 - **Xem chi tiết:** Xem thông tin chung, giá, kích thước, tồn kho từng kích thước, hình ảnh, trạng thái và thời gian tạo/cập nhật.
 - **Xóa:** Chọn một hoặc nhiều sản phẩm bằng checkbox và xác nhận thao tác.
 - **Tìm kiếm:** Tìm theo mã sản phẩm, tên sản phẩm, đội bóng, mùa giải, danh mục và trạng thái.
-- **Sao chép một sản phẩm:** Tạo sản phẩm mới từ thông tin và hình ảnh của sản phẩm gốc, sinh mã mới, tồn kho bằng 0 và mặc định trạng thái Ẩn.
+- **Sao chép một sản phẩm:** Tạo sản phẩm mới từ thông tin và hình ảnh của sản phẩm gốc, sinh mã mới, tồn kho bằng 0 và mặc định trạng thái INACTIVE (Ẩn).
 - **Sao chép nhiều sản phẩm:** Tạo bản sao độc lập cho từng sản phẩm được chọn, áp dụng quy tắc sao chép tương tự.
 - **Import/Export:** Nhập hoặc xuất dữ liệu sản phẩm bằng Excel (.xlsx), JSON (.json) và XML (.xml).
 - **Cấu hình cột:** Cho phép ẩn/hiện cột, khôi phục cấu hình mặc định và lưu cấu hình cho lần truy cập tiếp theo.
@@ -196,7 +196,7 @@ Các Use Case đã được đặc tả chi tiết trong tài liệu:
 **Luồng thay thế và ngoại lệ:**
 
 - **A1 – Dữ liệu không hợp lệ:** Hệ thống thông báo lỗi và không lưu dữ liệu không hợp lệ.
-- **A2 – Xóa sản phẩm đã có trong đơn hàng:** Hệ thống không cho phép xóa để bảo toàn lịch sử giao dịch. Admin có thể chuyển sản phẩm sang trạng thái ngừng kinh doanh.
+- **A2 – Xóa sản phẩm đã có trong đơn hàng:** Hệ thống chỉ cho phép xóa cứng Product khi chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc bất kỳ Variant nào của Product. Nếu không đủ điều kiện, Admin phải chuyển Product sang INACTIVE.
 - **A3 – Sao chép nhiều sản phẩm:** Nếu một số sản phẩm không thể sao chép, hệ thống thông báo cụ thể các sản phẩm bị lỗi; các sản phẩm hợp lệ vẫn được xử lý.
 - **A4 – Import có bản ghi lỗi:** Hệ thống xử lý độc lập từng bản ghi, lưu bản ghi hợp lệ và bỏ qua bản ghi không hợp lệ. Hệ thống thông báo số lượng thành công, thất bại và lý do lỗi; Admin có thể tải tệp chứa bản ghi lỗi để chỉnh sửa và nhập lại.
 - **A5 – Hủy thao tác:** Admin có thể hủy thao tác đang thực hiện bằng nút hủy hoặc phím `Esc`, nếu thao tác chưa được xác nhận hoàn tất.
@@ -206,7 +206,7 @@ Các Use Case đã được đặc tả chi tiết trong tài liệu:
 - Mã sản phẩm do hệ thống tự động sinh, duy nhất và không được chỉnh sửa.
 - Giá sản phẩm áp dụng thống nhất cho tất cả kích thước.
 - Sản phẩm được sao chép hoặc nhập mới có tồn kho ban đầu bằng 0.
-- Sản phẩm được sao chép mặc định ở trạng thái Ẩn.
+- Sản phẩm được sao chép mặc định ở trạng thái INACTIVE (Ẩn).
 - Sản phẩm đã phát sinh trong đơn hàng không được xóa.
 - Khi Import, lỗi của một bản ghi không làm hủy các bản ghi hợp lệ khác.
 - Checkbox và cột thao tác không được phép ẩn.
@@ -388,7 +388,7 @@ Các Use Case đã được đặc tả chi tiết trong tài liệu:
   1. Người dùng tải một ảnh JPG/JPEG hoặc PNG không quá 10 MB, hoặc chụp ảnh tĩnh nếu thiết bị hỗ trợ.
   2. Hệ thống kiểm tra định dạng, dung lượng và khả năng đọc ảnh.
   3. Người dùng xem trước, có thể thay ảnh, sau đó chủ động nhấn Tìm kiếm.
-  4. Frontend gửi ảnh tới Backend; Backend kiểm tra giới hạn 5 lượt/phút và chuyển ảnh hợp lệ tới AI Service.
+  4. Frontend gửi ảnh tới Backend; Backend áp dụng giới hạn 5 lượt/phút theo IP đối với Guest; Customer áp dụng giới hạn theo tài khoản và đồng thời theo IP, sau đó chuyển ảnh hợp lệ tới AI Service.
   5. AI Service tạo embedding truy vấn và tìm các embedding ảnh sản phẩm phù hợp trong pgvector.
   6. Backend kiểm tra lại trạng thái kinh doanh/hiển thị của sản phẩm, loại sản phẩm không còn hợp lệ và trả tối đa 10 kết quả đạt ngưỡng theo thứ tự tương đồng giảm dần.
   7. Frontend hiển thị Product Cards; người dùng có thể mở trang chi tiết sản phẩm.

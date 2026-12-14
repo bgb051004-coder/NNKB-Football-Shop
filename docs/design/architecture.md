@@ -180,3 +180,30 @@ Tài liệu này không quyết định trước:
 - [x] Đối chiếu kiến trúc với các nhóm NFR.
 - [x] Không đưa thêm hạ tầng không cần thiết cho MVP.
 - [x] Giữ các chi tiết database, API và triển khai cho đúng bước phân tích tiếp theo.
+
+
+## 11. Quyết định kỹ thuật nền tảng được chốt tại Step 2.6
+
+### 11.1. Session và bảo mật
+
+- Backend sử dụng express-session với PostgreSQL session store; chưa bổ sung Redis trong MVP. Bảng Session store là bảng kỹ thuật, không phải Entity nghiệp vụ.
+- Session cookie dùng HttpOnly, SameSite=Lax và Secure khi triển khai HTTPS. Backend dùng session regeneration sau đăng nhập/đăng ký; thu hồi Session theo quy tắc khóa tài khoản, đổi mật khẩu và đăng nhập Admin một phiên.
+- Các request thay đổi dữ liệu được bảo vệ bằng synchronizer CSRF token, kiểm tra Origin/Referer và CORS allowlist. Frontend không truy cập trực tiếp AI Service hoặc Database.
+
+### 11.2. File và upload
+
+- MVP lưu file trên persistent volume của Backend; Database chỉ lưu storage key/đường dẫn tương đối. File upload qua staging, kiểm tra định dạng thực tế, dung lượng và khả năng giải mã trước khi chuyển sang vùng chính thức.
+- Khi thay ảnh sản phẩm, ảnh cũ được giữ cho đến khi embedding ảnh mới thành công và Database đã hoán đổi thành công. File ứng viên được dọn nếu xử lý thất bại/hủy; file cũ chỉ được dọn sau khi thay thế thành công.
+- Có thể thay lớp lưu trữ bằng object storage ở giai đoạn mở rộng mà không thay đổi trách nhiệm nghiệp vụ của Backend.
+
+### 11.3. Mô hình AI và giao tiếp nội bộ
+
+- AI Service sử dụng OpenAI CLIP pretrained ViT-B/32, vector ảnh 512 chiều; không huấn luyện lại mô hình trong MVP.
+- Node Backend gọi FastAPI qua mạng nội bộ, xác thực bằng shared secret trong header. FastAPI không truy cập Database; Node kiểm tra vector 512 chiều và modelName trước khi lưu hoặc truy vấn pgvector.
+- PostgreSQL dùng pgvector vector(512) và HNSW cosine index. Prisma là ORM chính; các CHECK/partial unique/composite FK/Sequence/pgvector index cần thiết được quản lý bằng SQL migration trong Prisma Migrate.
+
+### 11.4. Mã định danh và tính đồng thời
+
+- ProductCode và OrderCode được sinh bằng PostgreSQL Sequence riêng, lần lượt theo định dạng SP- + 6 chữ số và DH- + 6 chữ số. Không dùng MAX(id)+1; mã không yêu cầu liên tục tuyệt đối.
+- Các nghiệp vụ cập nhật tồn kho, Coupon, chuyển trạng thái Order, DeliveryFailure và BusinessStatistic dùng transaction, conditional update/row locking và UNIQUE constraint để bảo vệ khi request đồng thời.
+- Không bổ sung Message Broker, Redis, API Gateway hoặc microservice nghiệp vụ riêng trong MVP.

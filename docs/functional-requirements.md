@@ -62,17 +62,17 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | FR-PROD-05 | Customer và Guest có thể xem danh sách và chi tiết sản phẩm. |
 | FR-PROD-06 | Customer và Guest có thể tìm kiếm và lọc sản phẩm. |
 | FR-PROD-07 | Admin xem danh sách sản phẩm theo phân trang; mặc định 10 sản phẩm/trang và cho phép chọn 10 hoặc 15 sản phẩm/trang. |
-| FR-PROD-08 | Admin thêm sản phẩm với tên, danh mục, đội bóng, loại áo, giá bán, hình ảnh và kích cỡ bắt buộc; mô tả và mùa giải không bắt buộc. |
+| FR-PROD-08 | Admin thêm sản phẩm với tên, danh mục, đội bóng, loại áo, giá bán, hình ảnh và kích cỡ bắt buộc; mô tả và mùa giải không bắt buộc. Loại áo gồm sân nhà (HOME), sân khách (AWAY), áo thứ ba (THIRD), thủ môn (GOALKEEPER) và áo tập (TRAINING). |
 | FR-PROD-09 | Hệ thống tự động sinh mã duy nhất khi tạo sản phẩm thành công; Admin không được nhập hoặc chỉnh sửa mã. |
 | FR-PROD-10 | Admin cập nhật thông tin sản phẩm nhưng không được thay đổi mã sản phẩm. |
 | FR-PROD-11 | Hệ thống kiểm tra tính hợp lệ của dữ liệu trước khi lưu sản phẩm hoặc cập nhật sản phẩm. |
 | FR-PROD-12 | Admin xem chi tiết sản phẩm, bao gồm thông tin chung, giá bán, kích cỡ, tồn kho từng kích cỡ, hình ảnh, trạng thái, ngày tạo và ngày cập nhật. |
 | FR-PROD-13 | Admin xóa một hoặc nhiều sản phẩm bằng checkbox và phải xác nhận trước khi xóa. |
-| FR-PROD-14 | Hệ thống không cho phép xóa sản phẩm đã phát sinh đơn hàng; Admin có thể chuyển sản phẩm sang trạng thái ngừng kinh doanh. |
+| FR-PROD-14 | Chỉ cho phép xóa cứng Product khi chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc bất kỳ Variant nào của Product; nếu một trong hai điều kiện không đạt, Admin phải chuyển Product sang INACTIVE. |
 | FR-PROD-15 | Admin tìm kiếm sản phẩm theo mã, tên, đội bóng, mùa giải, danh mục và trạng thái. |
 | FR-PROD-16 | Tìm kiếm không phân biệt chữ hoa/chữ thường và dấu tiếng Việt. |
-| FR-PROD-17 | Admin sao chép một sản phẩm; hệ thống sinh mã mới, sao chép thông tin và hình ảnh, đặt tồn kho tất cả kích cỡ bằng 0, trạng thái mặc định là Ẩn. |
-| FR-PROD-18 | Admin sao chép nhiều sản phẩm; mỗi sản phẩm được tạo thành một bản sao riêng với mã mới, tồn kho bằng 0 và trạng thái mặc định là Ẩn. |
+| FR-PROD-17 | Admin sao chép một sản phẩm; hệ thống sinh mã mới, sao chép thông tin và hình ảnh, đặt tồn kho tất cả kích cỡ bằng 0, trạng thái mặc định là INACTIVE (Ẩn). |
+| FR-PROD-18 | Admin sao chép nhiều sản phẩm; mỗi sản phẩm được tạo thành một bản sao riêng với mã mới, tồn kho bằng 0 và trạng thái mặc định là INACTIVE (Ẩn). |
 | FR-PROD-19 | Khi sao chép nhiều sản phẩm, hệ thống thông báo cụ thể sản phẩm không thể sao chép nhưng vẫn xử lý các sản phẩm hợp lệ. |
 | FR-PROD-20 | Admin Import/Export dữ liệu sản phẩm bằng Excel (.xlsx), JSON (.json) và XML (.xml). |
 | FR-PROD-21 | Hệ thống kiểm tra từng bản ghi khi Import; bản ghi hợp lệ được lưu, bản ghi lỗi không được lưu. |
@@ -95,7 +95,7 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | FR-INV-04 | Hệ thống kiểm tra tồn kho khi đặt hàng. |
 | FR-INV-05 | Hệ thống cập nhật tồn kho theo các quy tắc xử lý đơn hàng đã thống nhất. |
 
-Quy tắc đã chốt: không cho phép tồn kho âm; mọi lần điều chỉnh tăng/giảm tồn kho đều có lịch sử; MVP không có module nhập hàng riêng. Ngưỡng cảnh báo mặc định là 5 sản phẩm cho mỗi biến thể kích thước và Admin được phép thay đổi. Chi tiết xử lý transaction được bổ sung tại mục 2.11.
+Quy tắc đã chốt: không cho phép tồn kho âm; mọi lần điều chỉnh tăng/giảm tồn kho đều có lịch sử; MVP không có module nhập hàng riêng. Ngưỡng cảnh báo tồn kho thấp dùng chung toàn hệ thống, mặc định 5 sản phẩm và Admin có thể thay đổi trong SystemConfiguration; không lưu ngưỡng riêng trên từng Variant. Chi tiết transaction được bổ sung tại mục 2.11.
 
 ### 2.5. Cart Management
 Module này triển khai `FR-CART-01` đến `FR-CART-06`. Customer có thể quản lý giỏ hàng tài khoản; Guest cart được lưu localStorage; giỏ được đồng bộ sau đăng nhập/đăng ký và gộp số lượng theo cùng biến thể. Chi tiết xử lý thuộc Step 1.7.
@@ -124,7 +124,7 @@ Công thức: `Total Amount = Subtotal - Discount + Shipping Fee`. Order lưu sn
 | FR-COUPON-02 | Admin có thể cấu hình điều kiện áp dụng Coupon. |
 | FR-COUPON-03 | Customer có thể nhập Coupon khi đặt hàng. |
 | FR-COUPON-04 | Hệ thống kiểm tra tính hợp lệ của Coupon. |
-| FR-COUPON-05 | Hệ thống ghi nhận lịch sử sử dụng Coupon. |
+| FR-COUPON-05 | Hệ thống giới hạn và ghi nhận tổng lượt sử dụng Coupon bằng usageLimit/usedCount; không giới hạn lượt dùng theo từng Customer và không tạo CouponUsage riêng. |
 
 ### 2.8. Customer Management
 
@@ -244,7 +244,6 @@ Dashboard phải sử dụng dữ liệu thực tế. Quy tắc tính toán chi 
 |---|---|---|
 | FR-COUPON-06 | Mỗi Order tối đa một Coupon; Coupon chỉ giảm trên Subtotal sản phẩm, không giảm phí ship. | Must |
 | FR-COUPON-07 | Discount không vượt Subtotal; Coupon 100% có thể đưa tiền hàng về 0 nhưng vẫn trả phí ship COD. | Must |
-| FR-COUPON-08 | Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá. | Must |
 | FR-COUPON-09 | Coupon đã xác nhận trong Request không bị thay đổi bởi cập nhật sau thời điểm Customer nhấn “Đặt hàng”. | Must |
 | FR-COUPON-10 | Xác nhận Coupon không giữ chỗ lượt; Backend kiểm tra và cập nhật lượt trong transaction tạo Order. | Must |
 | FR-COUPON-11 | Nếu Coupon hết lượt hoặc Customer đạt giới hạn tại thời điểm transaction, từ chối toàn bộ Request, không tự bỏ Coupon/đổi tổng tiền và giữ Cart. | Must |
@@ -391,11 +390,11 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-AI-11 | Người dùng xem trước, thay ảnh và chỉ bắt đầu tìm kiếm khi nhấn nút Tìm kiếm. | Must |
 | FR-AI-12 | Hệ thống gửi ảnh từ Frontend tới Backend; Backend kiểm tra và chuyển ảnh hợp lệ tới AI Service riêng. | Must |
 | FR-AI-13 | Hệ thống chỉ trả tối đa 10 sản phẩm đang kinh doanh/được phép hiển thị và có điểm tương đồng đạt ngưỡng; sắp xếp giảm dần. | Must |
-| FR-AI-14 | Sản phẩm hết hàng vẫn có thể xuất hiện nếu còn kinh doanh và được phép hiển thị; sản phẩm ẩn/ngừng kinh doanh/đã xóa không được trả về. | Must |
+| FR-AI-14 | Sản phẩm hết hàng vẫn có thể xuất hiện nếu còn kinh doanh và được phép hiển thị; Product INACTIVE hoặc đã xóa không được trả về. | Must |
 | FR-AI-15 | Kết quả hiển thị bằng Product Cards, không hiển thị điểm tương đồng; nhấn thẻ mở chi tiết sản phẩm. | Must |
 | FR-AI-16 | Lượt tìm kiếm mới thay thế kết quả cũ; không phân trang và không trộn kết quả nhiều ảnh. | Must |
 | FR-AI-17 | Khi không có kết quả đạt ngưỡng, hiển thị thông báo đã thống nhất và giữ ảnh đầu vào để thử lại/thay ảnh. | Must |
-| FR-AI-18 | Hệ thống giới hạn 5 lượt/phút; Guest định danh theo phiên ổn định, Customer theo tài khoản; chỉ tính khi Backend tiếp nhận yêu cầu tìm kiếm. | Must |
+| FR-AI-18 | Hệ thống giới hạn 5 lượt/phút; Guest được giới hạn theo IP; Customer được giới hạn theo tài khoản và đồng thời áp dụng giới hạn theo IP để chống lạm dụng; chỉ tính khi Backend tiếp nhận yêu cầu tìm kiếm. | Must |
 | FR-AI-19 | Nút Tìm kiếm bị vô hiệu hóa trong lúc request đang xử lý để ngăn gửi trùng. | Must |
 | FR-AI-20 | Request tìm kiếm có thời gian xử lý tối đa ban đầu 30 giây; quá hạn kết thúc request, giải phóng dữ liệu tạm và cho phép thử lại. | Must |
 | FR-AI-21 | Khi AI Service lỗi hoặc timeout, hiển thị thông báo phù hợp, giữ ảnh trên giao diện, không trả kết quả không đầy đủ và không fallback sang từ khóa. | Must |
@@ -407,15 +406,15 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | Mã | Yêu cầu chức năng | Mức độ |
 |---|---|---|
 | FR-AI-25 | Sau khi ảnh sản phẩm được lưu, hệ thống khởi tạo quy trình tạo embedding riêng; lỗi AI không làm thao tác lưu ảnh thất bại. | Must |
-| FR-AI-26 | Hệ thống quản lý trạng thái embedding riêng cho từng ProductImage: Chưa xử lý, Đang xử lý, Thành công, Thất bại. | Must |
+| FR-AI-26 | Hệ thống quản lý trạng thái embedding riêng cho từng ProductImage theo PENDING, PROCESSING, SUCCESS, FAILED. Trạng thái phản ánh ảnh hiện hành; ảnh thay thế đang xử lý không làm mất trạng thái/embedding cũ. | Must |
 | FR-AI-27 | Admin xem danh sách ảnh, trạng thái embedding, lọc theo trạng thái và xem thời điểm xử lý gần nhất. | Must |
 | FR-AI-28 | Admin xem lịch sử xử lý embedding của từng ảnh, gồm thời điểm bắt đầu/kết thúc, kết quả, nguyên nhân lỗi và nguồn kích hoạt. | Must |
 | FR-AI-29 | Admin chủ động thử tạo embedding lại cho ảnh thất bại; mỗi lần thử tạo bản ghi lịch sử mới. | Must |
 | FR-AI-30 | Hệ thống không tự động retry tạo embedding; cùng một ảnh không có hai tác vụ tạo embedding hoạt động đồng thời. | Must |
-| FR-AI-31 | Khi thay ảnh, giữ embedding cũ đến khi embedding mới thành công; nếu thất bại, tiếp tục sử dụng embedding cũ. | Must |
-| FR-AI-32 | Mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý tại một thời điểm; Backend từ chối thao tác thay ảnh trùng/đồng thời. | Must |
+| FR-AI-31 | Khi thay ảnh, lưu URL ảnh ứng viên riêng trong pendingImageUrl; giữ imageUrl và embedding cũ đến khi embedding mới thành công. Khi thành công mới hoán đổi ảnh/embedding; khi thất bại xóa pendingImageUrl và tiếp tục sử dụng ảnh/embedding cũ. | Must |
+| FR-AI-32 | Mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý tại một thời điểm; Backend từ chối thao tác thay ảnh trùng/đồng thời. URL ảnh ứng viên phải được lưu bền vững để xử lý trạng thái sau khi Backend/AI Service restart. | Must |
 | FR-AI-33 | Khi xóa ảnh, xóa embedding và lịch sử liên quan; kết quả xử lý đến muộn không được tạo embedding cho ảnh đã xóa/thay thế. | Must |
-| FR-AI-34 | Khi Backend/AI Service restart, ảnh còn trạng thái Đang xử lý nhưng tác vụ không còn hoạt động được chuyển sang Thất bại để Admin chủ động retry. | Must |
+| FR-AI-34 | Khi Backend/AI Service restart, EmbeddingHistory còn PROCESSING nhưng không còn worker phải chuyển FAILED. Với ảnh mới chưa có embedding, ProductImage.embeddingStatus chuyển FAILED; với thao tác thay ảnh, xóa pendingImageUrl và giữ imageUrl/embedding/embeddingStatus cũ. Admin có thể chủ động retry theo quy tắc. | Must |
 | FR-AI-35 | Khi embedding thất bại, hệ thống gửi In-app Notification cho Admin, xác định sản phẩm/ảnh và liên kết tới khu vực quản lý ảnh. | Must |
 | FR-AI-36 | Chỉ Admin được xem trạng thái, lịch sử, lỗi embedding và thực hiện retry; Guest/Customer không nhận dữ liệu kỹ thuật nội bộ. | Must |
 

@@ -27,11 +27,11 @@
 | ADM-AC-19 | Admin có thể cập nhật thông tin sản phẩm, ngoại trừ mã sản phẩm. Hệ thống phải kiểm tra dữ liệu hợp lệ trước khi lưu và không lưu dữ liệu không hợp lệ. |
 | ADM-AC-20 | Admin có thể xem chi tiết sản phẩm, bao gồm thông tin chung, giá bán, kích thước, số lượng tồn kho từng kích thước, hình ảnh, trạng thái và thời gian tạo/cập nhật. |
 | ADM-AC-21 | Admin có thể chọn một hoặc nhiều sản phẩm bằng checkbox để thực hiện xóa. Hệ thống phải yêu cầu xác nhận trước khi thực hiện thao tác. |
-| ADM-AC-22 | Hệ thống không cho phép xóa sản phẩm đã phát sinh trong đơn hàng để bảo toàn lịch sử giao dịch. Admin có thể chuyển sản phẩm đó sang trạng thái ngừng kinh doanh. |
+| ADM-AC-22 | Hệ thống chỉ cho phép xóa cứng Product khi chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc bất kỳ Variant nào của Product. Nếu một trong hai điều kiện không đạt, Admin phải chuyển Product sang INACTIVE. |
 | ADM-AC-23 | Admin có thể tìm kiếm sản phẩm theo mã sản phẩm, tên sản phẩm, đội bóng, mùa giải, danh mục và trạng thái sản phẩm. |
 | ADM-AC-24 | Chức năng tìm kiếm không phân biệt chữ hoa/chữ thường và dấu tiếng Việt. Phím tắt tìm kiếm là `Alt + Q`. |
-| ADM-AC-25 | Admin có thể sao chép một sản phẩm. Sản phẩm mới được sao chép thông tin và hình ảnh từ sản phẩm gốc, được sinh mã sản phẩm mới, có tồn kho bằng 0 ở tất cả kích thước và mặc định ở trạng thái Ẩn. |
-| ADM-AC-26 | Admin có thể chọn nhiều sản phẩm để sao chép. Mỗi sản phẩm được chọn phải tạo thành một sản phẩm mới độc lập, áp dụng quy tắc sinh mã mới, tồn kho bằng 0 và trạng thái mặc định là Ẩn. |
+| ADM-AC-25 | Admin có thể sao chép một sản phẩm. Sản phẩm mới được sao chép thông tin và hình ảnh từ sản phẩm gốc, được sinh mã sản phẩm mới, có tồn kho bằng 0 ở tất cả kích thước và mặc định ở trạng thái INACTIVE (Ẩn). |
+| ADM-AC-26 | Admin có thể chọn nhiều sản phẩm để sao chép. Mỗi sản phẩm được chọn phải tạo thành một sản phẩm mới độc lập, áp dụng quy tắc sinh mã mới, tồn kho bằng 0 và trạng thái mặc định là INACTIVE (Ẩn). |
 | ADM-AC-27 | Khi sao chép nhiều sản phẩm, nếu có sản phẩm không thể sao chép, hệ thống phải thông báo cụ thể sản phẩm bị lỗi; các sản phẩm hợp lệ vẫn được xử lý. |
 | ADM-AC-28 | Admin có thể nhập và xuất dữ liệu sản phẩm bằng các định dạng Excel (`.xlsx`), JSON (`.json`) và XML (`.xml`). |
 | ADM-AC-29 | Khi nhập dữ liệu, hệ thống phải kiểm tra tính hợp lệ độc lập trên từng bản ghi. Bản ghi hợp lệ được lưu; bản ghi không hợp lệ không được lưu. Lỗi ở một bản ghi không làm hủy các bản ghi hợp lệ khác. |
@@ -308,7 +308,6 @@ Các tiêu chí dưới đây đặc tả riêng phạm vi Step 1.7 và được
 | COUPON-AC-01 | Mỗi Order chỉ áp dụng tối đa một Coupon. |
 | COUPON-AC-02 | Coupon chỉ giảm trên Subtotal, không giảm phí ship; Discount không vượt Subtotal. |
 | COUPON-AC-03 | Coupon 100% có thể làm tiền hàng bằng 0 nhưng Customer vẫn trả phí ship COD. |
-| COUPON-AC-04 | Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá. |
 | COUPON-AC-05 | Backend kiểm tra giới hạn Coupon tổng thể và theo Customer trong transaction tạo Order. |
 | COUPON-AC-06 | Xác nhận Coupon không giữ chỗ lượt; khi hai Request tranh lượt cuối, tối đa một Request được dùng lượt đó. |
 | COUPON-AC-07 | Nếu Coupon hết lượt hoặc Customer đạt giới hạn tại transaction, từ chối toàn bộ Request, giữ Cart, không tự bỏ Coupon hoặc đổi tổng tiền. |
@@ -346,7 +345,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AI-AC-04 | Sau khi chọn/chụp ảnh, người dùng xem trước/thay ảnh; hệ thống chỉ tìm kiếm khi nhấn Tìm kiếm. |
 | AI-AC-05 | Mỗi lượt chỉ sử dụng một ảnh; ảnh không đọc được hoặc dữ liệu ảnh không hợp lệ bị từ chối. |
 | AI-AC-06 | Hệ thống chỉ trả tối đa 10 sản phẩm đang kinh doanh, được phép hiển thị và đạt ngưỡng tương đồng; hết hàng vẫn có thể xuất hiện nếu còn kinh doanh. |
-| AI-AC-07 | Sản phẩm ẩn, ngừng kinh doanh hoặc đã xóa không xuất hiện; Backend kiểm tra lại trạng thái trước khi trả kết quả. |
+| AI-AC-07 | Product INACTIVE hoặc đã xóa không xuất hiện; Backend kiểm tra lại trạng thái trước khi trả kết quả. |
 | AI-AC-08 | Kết quả được sắp xếp giảm dần theo điểm tương đồng; không hiển thị điểm/phần trăm tương đồng. |
 | AI-AC-09 | Kết quả hiển thị Product Cards; nhấn thẻ mở trang chi tiết sản phẩm. |
 | AI-AC-10 | Tìm kiếm ảnh mới thay thế kết quả cũ; không trộn kết quả và không phân trang. |
@@ -355,7 +354,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 ### 6.2. Giới hạn, trạng thái và lỗi
 | Mã | Tiêu chí |
 |---|---|
-| AI-AC-12 | Hệ thống giới hạn 5 lượt/phút cho mỗi Guest session ổn định hoặc Customer account; chỉ tính khi Backend tiếp nhận request. |
+| AI-AC-12 | Hệ thống giới hạn 5 lượt/phút cho mỗi Guest IP; Customer giới hạn 5 lượt/phút theo tài khoản và đồng thời áp dụng giới hạn theo IP để chống lạm dụng; chỉ tính khi Backend tiếp nhận request. |
 | AI-AC-13 | Chọn/chụp/xem trước ảnh không tính lượt tìm kiếm. |
 | AI-AC-14 | Nút Tìm kiếm bị vô hiệu hóa trong lúc request đang xử lý; không gửi request trùng. |
 | AI-AC-15 | Request quá 30 giây kết thúc, giải phóng dữ liệu tạm, hiển thị thông báo timeout và cho phép thử lại. |

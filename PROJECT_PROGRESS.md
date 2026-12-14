@@ -19,7 +19,7 @@
 | Cơ sở dữ liệu | PostgreSQL |
 | ORM | Prisma |
 | Dịch vụ AI | Python + FastAPI |
-| Mô hình AI | CLIP được huấn luyện sẵn |
+| Mô hình AI | OpenAI CLIP pretrained ViT-B/32, embedding 512 chiều |
 | Tìm kiếm vector | pgvector |
 | Xác thực | express-session + bcrypt |
 | Kiểu API | REST API – `/api/v1` |
@@ -87,17 +87,31 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 2 – Thiết kế hệ thống
 
-**Trạng thái:** Đang thực hiện – Step 2.6: Thiết kế API.
+**Trạng thái:** Đang thực hiện – Step 2.6: Thiết kế API; đang đồng bộ API Design với Data Model/ERD và Functional Requirements.
 
 **Lộ trình và đầu ra dự kiến:**
 - Step 2.1–2.2: Các nội dung thiết kế nền tảng và mô hình dữ liệu theo kế hoạch Giai đoạn 2; trạng thái chi tiết được đối chiếu với lịch sử tài liệu thiết kế.
 - Step 2.3: Thiết kế ERD Logic.
 - Step 2.4: Thiết kế Physical ERD.
 - Step 2.5: Hoàn thiện và rà soát tài liệu Physical ERD.
-- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service.
+- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service (đã đặc tả endpoint/hợp đồng và truy vết Use Case; đang kiểm toán kỹ thuật, đồng bộ chéo và rà soát cuối).
 - Các bước thiết kế tiếp theo: thiết kế giao diện người dùng và luồng xử lý nghiệp vụ; xác định thứ tự và mã bước sau khi hoàn tất phạm vi API.
 
 **Đầu ra chính:** Bộ tài liệu thiết kế kiến trúc, dữ liệu, API, giao diện và luồng xử lý; làm cơ sở cho giai đoạn thiết lập và phát triển.
+
+### Cập nhật kiểm toán kỹ thuật Step 2.6 (14/12/2026)
+
+- Đã thống nhất Session dùng express-session với PostgreSQL session store; cookie HttpOnly/SameSite=Lax/Secure theo HTTPS; CSRF synchronizer token, Origin/Referer validation và CORS allowlist. Session store là bảng kỹ thuật, không phải Entity nghiệp vụ.
+- Đã thống nhất lưu file MVP trên persistent volume của Backend, upload qua staging, kiểm tra MIME/magic bytes; giữ ảnh cũ đến khi embedding ảnh thay thế thành công.
+- Đã chốt ProductCode theo PostgreSQL Sequence dạng SP- + 6 chữ số; OrderCode dạng DH- + 6 chữ số. Sequence có thể có khoảng trống.
+- Đã chốt giao tiếp Node–FastAPI qua mạng nội bộ, shared secret; FastAPI không truy cập Database.
+- Đã chốt OpenAI CLIP pretrained ViT-B/32, embedding 512 chiều; pgvector vector(512), HNSW cosine index. Không huấn luyện lại model trong MVP.
+- Đã thống nhất Prisma là ORM chính; các CHECK, partial unique index, composite FK, Sequence và pgvector/HNSW được quản lý bằng SQL migration trong Prisma Migrate.
+- Đã bổ sung nguyên tắc concurrency cho tồn kho, Coupon, idempotency, DeliveryFailure, chuyển DELIVERED, thống kê và hoàn kho/Coupon.
+- Các quyết định kỹ thuật đã được đồng bộ vào API Design, Data Model và Architecture trên branch docs/step-2-6-api-sync, PR #6. Đây là đặc tả thiết kế, chưa triển khai code.
+- Đã chốt `shirtType` là phân loại mẫu/mục đích áo với các giá trị HOME, AWAY, THIRD, GOALKEEPER, TRAINING; không dùng trường này cho phiên bản Fan/Player. Giá trị được đồng bộ vào Functional Requirements, API Design và Data Model.
+- Đợt rà soát chéo đã sửa các nội dung lệch quyết định: thống nhất Product chỉ có ACTIVE/INACTIVE (kể cả sao chép và AI Visual Search); điều kiện xóa cứng Product phải đồng thời chưa từng được OrderItem tham chiếu và không có InventoryAdjustment; AI rate limit Guest theo IP, Customer theo tài khoản kèm IP; loại bỏ quy tắc Coupon bị chặn khi Order có sản phẩm giảm giá vì MVP không có giá sale.
+- **Phần còn lại:** hoàn tất rà soát chéo API Design – Data Model – ERD – Functional Requirements – Use Case. Phiên bản Prisma sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3 vì không ảnh hưởng hợp đồng API hoặc mô hình dữ liệu logic.
 
 ### Giai đoạn 3 – Thiết lập môi trường và cấu trúc dự án
 
@@ -251,7 +265,7 @@ Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checko
 - Order lưu snapshot sản phẩm, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng.
 - Luồng Order: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Admin có 24 giờ xử lý; quá hạn không tự động hủy/từ chối.
 - COD bắt đầu Unpaid; Admin chỉ xác nhận đã thu tiền khi Order Delivered và Unpaid, không nhập số tiền; hệ thống tự ghi nhận theo tổng tiền COD trong snapshot Order.
-- Coupon tối đa một mã/Order; không áp dụng nếu có sản phẩm đang giảm giá; lượt sử dụng kiểm soát trong transaction và khôi phục đúng một lần khi hủy/từ chối.
+- Coupon tối đa một mã/Order; lượt sử dụng kiểm soát trong transaction và khôi phục đúng một lần khi hủy/từ chối.
 - Chi tiết CART-01..19, SYNC-01..09, PRICE-01..10, ORDER-01..40, INV-01..12, COD-01..06 và COUPON-01..20 được lưu tại docs/requirements.md.
 
 ### Step 1.6 – Quản lý sản phẩm
@@ -259,7 +273,7 @@ Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checko
 - Mã sản phẩm tự động sinh, duy nhất và không thể chỉnh sửa thủ công.
 - Giá sản phẩm áp dụng chung cho tất cả kích thước.
 - Không xóa sản phẩm đã phát sinh trong đơn hàng.
-- Sản phẩm sao chép có tồn kho bằng 0 và mặc định ở trạng thái Ẩn.
+- Sản phẩm sao chép có tồn kho bằng 0 và mặc định ở trạng thái INACTIVE (Ẩn).
 - Sao chép nhiều sản phẩm cho phép xử lý các sản phẩm hợp lệ ngay cả khi có sản phẩm không thể sao chép.
 - Import hỗ trợ .xlsx, .json và .xml.
 - Import kiểm tra độc lập từng bản ghi; bản ghi hợp lệ được lưu, bản ghi lỗi được báo cáo riêng.

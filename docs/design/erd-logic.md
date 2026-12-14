@@ -1,7 +1,7 @@
 # ERD Logic và quy tắc quan hệ – Step 2.3
 
 > Trạng thái: Đã rà soát và thống nhất.  
-> Số lượng thực thể: 23.  
+> Số lượng thực thể: 24.  
 > Tài liệu thuộc mức ERD Logic; kiểu dữ liệu vật lý PostgreSQL, index cụ thể và Prisma mapping được ghi nhận tại Phụ lục A của `docs/design/data-model.md` (Physical ERD, Step 2.4).
 
 ## 1. Nguyên tắc đọc
@@ -43,10 +43,11 @@
 | 25 | Account – Notification | Account 1 : 0..N Notification | recipientAccountId NOT NULL |
 | 26 | Account – AuditLog | Account 1 : 0..N AuditLog | actorAccountId NULL |
 | 27 | ProductImage – ProductImageEmbedding | Image 1 : 0..1 Embedding | productImageId UNIQUE, NOT NULL |
-| 28 | ProductImage – EmbeddingHistory | Image 1 : 0..N History | productImageId NOT NULL |
-| 29 | Account – EmbeddingHistory (Admin) | Account 1 : 0..N History | triggeredByAdminId NULL |
-| 30 | Account – SystemConfiguration (Admin) | Account 1 : 0..N Configuration | updatedByAdminId NULL |
-| 31 | BusinessStatistic – nghiệp vụ gốc | Độc lập | Không có FK đến Account, Order, Product |
+| 28 | Account – CartSyncRequest | Account 1 : 0..N CartSyncRequest | customerId NOT NULL; CASCADE khi xóa Customer |
+| 29 | ProductImage – EmbeddingHistory | Image 1 : 0..N History | productImageId NOT NULL |
+| 30 | Account – EmbeddingHistory (Admin) | Account 1 : 0..N History | triggeredByAdminId NULL |
+| 31 | Account – SystemConfiguration (Admin) | Account 1 : 0..N Configuration | updatedByAdminId NULL |
+| 32 | BusinessStatistic – nghiệp vụ gốc | Độc lập | Không có FK đến Account, Order, Product |
 
 ## 3. Quy tắc ON DELETE cho FK
 
@@ -107,11 +108,11 @@ Admin không bị hard-delete trong MVP; chỉ chuyển status LOCKED. Các FK l
 
 ### 4.3. Product, ProductVariant và ProductImage
 
-- Product chưa từng xuất hiện trong Order có thể xóa nếu đã xử lý các tham chiếu phụ thuộc.
-- Product đã xuất hiện trong Order không được xóa cứng.
+- Product chỉ được xóa cứng khi chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc bất kỳ Variant nào của Product.
+- Nếu có OrderItem hoặc InventoryAdjustment, không được xóa cứng; Admin phải chuyển Product sang INACTIVE.
 - ProductVariant đã xuất hiện trong Order không được xóa cứng.
 - Variant còn CartItem phải xử lý CartItem trước; Variant có InventoryAdjustment không được xóa cứng.
-- Ngừng kinh doanh bằng trạng thái DISCONTINUED/INACTIVE phù hợp, không xóa lịch sử.
+- Product chỉ dùng ACTIVE/INACTIVE; INACTIVE ẩn khỏi cửa hàng và không thể thêm Cart/Checkout.
 - ProductImage không được xóa nếu đó là ảnh cuối cùng của Product.
 - Khi xóa ProductImage, xóa ProductImageEmbedding, EmbeddingHistory và file ảnh; vô hiệu hóa tiến trình đang chạy để kết quả muộn không thể tạo lại dữ liệu.
 - Khi thay ảnh, ảnh cũ và embedding cũ chỉ bị thay sau khi ảnh mới xử lý thành công.
@@ -150,7 +151,8 @@ Không xóa cứng nếu còn Product tham chiếu. Có thể chuyển INACTIVE;
 | ProductVariant | UNIQUE(productId, size), UNIQUE(id, productId) phục vụ Composite FK |
 | Cart | UNIQUE(customerId) |
 | CartItem | UNIQUE(cartId, variantId) |
-| Order | UNIQUE(orderCode), UNIQUE(idempotencyKey) |
+| Order | UNIQUE(orderCode), UNIQUE(customerId, idempotencyKey) |
+| CartSyncRequest | UNIQUE(customerId, idempotencyKey) |
 | CODPayment | UNIQUE(orderId) |
 | Coupon | UNIQUE(code) |
 | Notification | UNIQUE(recipientAccountId, eventKey) |
@@ -174,13 +176,13 @@ Các giới hạn “tối đa một” có thể dùng UNIQUE/partial unique in
 
 Các điều kiện logic cần bảo đảm:
 - Product.price ≥ 0.
-- ProductVariant.stockQuantity ≥ 0; lowStockThreshold ≥ 0.
+- ProductVariant.stockQuantity ≥ 0; ngưỡng tồn kho thấp lấy từ SystemConfiguration, mặc định 5.
 - ProductImage.displayOrder ≥ 0.
 - CartItem.quantity > 0.
 - OrderItem.quantity > 0; unitPrice ≥ 0; lineTotal ≥ 0; lineTotal = unitPrice × quantity.
 - Order.subtotal ≥ 0; discountAmount ≥ 0 và discountAmount ≤ subtotal; shippingFee ≥ 0; totalAmount = subtotal - discountAmount + shippingFee.
-- InventoryAdjustment.quantityBefore ≥ 0; quantityAfter ≥ 0; quantityBefore ≠ quantityAfter. MANUAL yêu cầu adminId NOT NULL và orderId NULL; nguồn khác yêu cầu adminId NULL. Không bắt buộc orderId NOT NULL ở CHECK vì ON DELETE SET NULL phải giữ được lịch sử khi Order bị xóa hợp lệ.
-- Coupon.discountValue > 0; minOrderAmount ≥ 0; maxDiscountAmount > 0 nếu có; usageLimit > 0 nếu có; usedCount ≥ 0 và không vượt usageLimit; perCustomerLimit > 0 nếu có; endAt > startAt.
+- InventoryAdjustment.quantityBefore ≥ 0; quantityAfter ≥ 0; quantityBefore ≠ quantityAfter. MANUAL yêu cầu adminId NOT NULL và orderId NULL; nguồn Order yêu cầu adminId NULL và orderId NOT NULL tại thời điểm tạo. Sau khi Order bị xóa hợp lệ, FK ON DELETE SET NULL có thể chuyển orderId thành NULL.
+- Coupon.discountValue > 0; minOrderAmount ≥ 0; maxDiscountAmount > 0 nếu có; usageLimit > 0 nếu có; usedCount ≥ 0 và không vượt usageLimit; endAt > startAt. Không có giới hạn lượt dùng theo Customer.
 - EmbeddingHistory: PROCESSING → completedAt NULL và errorMessage NULL; SUCCESS → completedAt NOT NULL và errorMessage NULL; FAILED → completedAt NOT NULL và errorMessage NOT NULL; completedAt ≥ startedAt.
 - BusinessStatistic.metricValue ≥ 0.
 - Notification: `(isRead = FALSE AND readAt IS NULL) OR (isRead = TRUE AND readAt IS NOT NULL)`.
@@ -208,7 +210,7 @@ Trong một transaction:
 4. Trừ tồn kho và tạo InventoryAdjustment.
 5. Tăng Coupon.usedCount nếu áp dụng.
 6. Tạo OrderStatusHistory đầu tiên.
-7. Cập nhật BusinessStatistic cho DAILY_ORDER_COUNT và DAILY_PRODUCT_SALES.
+7. Cập nhật BusinessStatistic cho DAILY_ORDER_COUNT.
 8. Chỉ xóa các CartItem thuộc request đã được tạo Order thành công; CartItem được thêm/thay đổi sau đó phải được giữ.
 
 Nếu bất kỳ bước bắt buộc nào thất bại, rollback toàn bộ; Cart được giữ. Xử lý idempotency để request lặp không tạo Order hoặc trừ kho hai lần.
@@ -236,12 +238,12 @@ Chỉ ghi khi Order SHIPPING; khóa/kiểm soát đồng thời để không vư
 
 ### 7.5. Xử lý embedding ảnh
 
-Mỗi ProductImage chỉ có một tiến trình đang chạy. Mỗi lần xử lý tạo EmbeddingHistory mới. Chỉ cập nhật ảnh/embedding hiện hành sau khi thành công. Tác vụ cũ hoặc kết quả trả về muộn không được ghi đè tác vụ mới hoặc tạo lại ảnh đã xóa.
+Mỗi ProductImage chỉ có một tiến trình đang chạy. Mỗi lần xử lý tạo EmbeddingHistory mới. Với thay ảnh, pendingImageUrl lưu ảnh ứng viên trong lúc xử lý; imageUrl và embedding cũ tiếp tục hoạt động. Chỉ khi embedding mới SUCCESS mới hoán đổi ảnh/embedding; FAILED thì xóa pendingImageUrl và giữ ảnh/embedding cũ. Tác vụ cũ hoặc kết quả trả về muộn không được ghi đè tác vụ mới hoặc tạo lại ảnh đã xóa.
 
 ### 7.6. Thống kê
 
-- DAILY_ORDER_COUNT và DAILY_PRODUCT_SALES cập nhật cùng transaction tạo Order.
-- DAILY_REVENUE cập nhật cùng transaction chuyển Order sang DELIVERED.
+- DAILY_ORDER_COUNT cập nhật cùng transaction tạo Order.
+- DAILY_PRODUCT_SALES và DAILY_REVENUE cập nhật cùng transaction chuyển Order sang DELIVERED; chỉ Order DELIVERED mới được tính sản phẩm bán.
 - Cập nhật phải idempotent để không cộng hai lần.
 - BusinessStatistic độc lập với Order/Customer/Product và không bị cascade xóa.
 
@@ -273,6 +275,7 @@ Không tự ý thay đổi quy tắc nghiệp vụ đã chốt trong quá trình
 ## 10. Ghi chú nhất quán sau Step 2.4
 
 - `InventoryAdjustment.orderId` bắt buộc tại thời điểm tạo bản ghi từ nguồn Order; `adminId` phải NULL. Khi Order bị xóa hợp lệ theo chính sách xóa Account, FK `order_id ON DELETE SET NULL` cho phép giữ lại bản ghi InventoryAdjustment mà không giữ tham chiếu đến Order đã xóa.
+- CartSyncRequest lưu requestHash và responseSnapshot để POST /cart/sync retry idempotent; UNIQUE `(customerId, idempotencyKey)`, CASCADE khi xóa Customer.
 - `OrderItem.productId` phải khớp `ProductVariant.productId`; Physical ERD bổ sung composite FK để Database thực thi ràng buộc này, bên cạnh kiểm tra nghiệp vụ ở Backend.
 - `SystemConfiguration.updatedByAdminId` sử dụng `ON DELETE RESTRICT`.
 - Chi tiết kiểu dữ liệu, CHECK, partial unique index, HNSW/pgvector và Prisma mapping được quản lý trong Phụ lục A của `docs/design/data-model.md`; không lặp lại toàn bộ định nghĩa vật lý trong tài liệu Logical ERD.
