@@ -6,7 +6,7 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Hoàn thành Giai đoạn 1; đang thực hiện Giai đoạn 2 – Thiết kế hệ thống (Step 2.6: Thiết kế API).
+- **Trạng thái hiện tại:** Hoàn thành Giai đoạn 1; Step 2.1, 2.3, 2.4 và 2.6 của Giai đoạn 2 đã hoàn thành. Tiếp tục xác định bước thiết kế tiếp theo theo lộ trình.
 - **Giai đoạn hiện tại:** Giai đoạn 2 – Thiết kế hệ thống. Sau khi hoàn thành từng giai đoạn, cập nhật trạng thái và xác định rõ hướng triển khai tiếp theo trong lộ trình.
 
 ## 2. Công nghệ đã thống nhất
@@ -87,14 +87,14 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 2 – Thiết kế hệ thống
 
-**Trạng thái:** Đang thực hiện – Step 2.6: Thiết kế API; đang đồng bộ API Design với Data Model/ERD và Functional Requirements.
+**Trạng thái:** Hoàn thành – Step 2.6: Thiết kế API. Đặc tả đã được rà soát chéo, đồng bộ và merge vào main qua PR #6.
 
 **Lộ trình và đầu ra dự kiến:**
 - Step 2.1–2.2: Các nội dung thiết kế nền tảng và mô hình dữ liệu theo kế hoạch Giai đoạn 2; trạng thái chi tiết được đối chiếu với lịch sử tài liệu thiết kế.
 - Step 2.3: Thiết kế ERD Logic.
 - Step 2.4: Thiết kế Physical ERD.
 - Step 2.5: Hoàn thiện và rà soát tài liệu Physical ERD.
-- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service (đã đặc tả endpoint/hợp đồng và truy vết Use Case; đang kiểm toán kỹ thuật, đồng bộ chéo và rà soát cuối).
+- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service (đã hoàn thiện đặc tả endpoint/hợp đồng, truy vết Use Case, kiểm toán kỹ thuật và rà soát chéo; PR #6 đã merge vào main).
 - Các bước thiết kế tiếp theo: thiết kế giao diện người dùng và luồng xử lý nghiệp vụ; xác định thứ tự và mã bước sau khi hoàn tất phạm vi API.
 
 **Đầu ra chính:** Bộ tài liệu thiết kế kiến trúc, dữ liệu, API, giao diện và luồng xử lý; làm cơ sở cho giai đoạn thiết lập và phát triển.
@@ -111,7 +111,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Các quyết định kỹ thuật đã được đồng bộ vào API Design, Data Model và Architecture trên branch docs/step-2-6-api-sync, PR #6. Đây là đặc tả thiết kế, chưa triển khai code.
 - Đã chốt `shirtType` là phân loại mẫu/mục đích áo với các giá trị HOME, AWAY, THIRD, GOALKEEPER, TRAINING; không dùng trường này cho phiên bản Fan/Player. Giá trị được đồng bộ vào Functional Requirements, API Design và Data Model.
 - Đợt rà soát chéo đã sửa các nội dung lệch quyết định: thống nhất Product chỉ có ACTIVE/INACTIVE (kể cả sao chép và AI Visual Search); điều kiện xóa cứng Product phải đồng thời chưa từng được OrderItem tham chiếu và không có InventoryAdjustment; AI rate limit Guest theo IP, Customer theo tài khoản kèm IP; loại bỏ quy tắc Coupon bị chặn khi Order có sản phẩm giảm giá vì MVP không có giá sale.
-- **Phần còn lại:** hoàn tất rà soát chéo API Design – Data Model – ERD – Functional Requirements – Use Case. Phiên bản Prisma sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3 vì không ảnh hưởng hợp đồng API hoặc mô hình dữ liệu logic.
+- **Kết quả:** không còn Open Point nghiệp vụ/kỹ thuật đã biết trong phạm vi Step 2.6. Phiên bản Prisma sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3 vì không ảnh hưởng hợp đồng API hoặc mô hình dữ liệu logic.
 
 ### Giai đoạn 3 – Thiết lập môi trường và cấu trúc dự án
 
