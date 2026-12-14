@@ -62,7 +62,7 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | FR-PROD-05 | Customer và Guest có thể xem danh sách và chi tiết sản phẩm. |
 | FR-PROD-06 | Customer và Guest có thể tìm kiếm và lọc sản phẩm. |
 | FR-PROD-07 | Admin xem danh sách sản phẩm theo phân trang; mặc định 10 sản phẩm/trang và cho phép chọn 10 hoặc 15 sản phẩm/trang. |
-| FR-PROD-08 | Admin thêm sản phẩm với tên, danh mục, đội bóng, loại áo, giá bán, hình ảnh và kích cỡ bắt buộc; mô tả và mùa giải không bắt buộc. |
+| FR-PROD-08 | Admin thêm sản phẩm với tên, danh mục, đội bóng, loại áo, giá bán, hình ảnh và kích cỡ bắt buộc; mô tả và mùa giải không bắt buộc. Loại áo gồm sân nhà (HOME), sân khách (AWAY), áo thứ ba (THIRD), thủ môn (GOALKEEPER) và áo tập (TRAINING). |
 | FR-PROD-09 | Hệ thống tự động sinh mã duy nhất khi tạo sản phẩm thành công; Admin không được nhập hoặc chỉnh sửa mã. |
 | FR-PROD-10 | Admin cập nhật thông tin sản phẩm nhưng không được thay đổi mã sản phẩm. |
 | FR-PROD-11 | Hệ thống kiểm tra tính hợp lệ của dữ liệu trước khi lưu sản phẩm hoặc cập nhật sản phẩm. |
