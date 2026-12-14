@@ -183,7 +183,8 @@ Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node
 
 ## 15. Open Points kỹ thuật
 - Danh sách giá trị hợp lệ của shirtType.
-- Phiên bản Prisma cụ thể sẽ khóa khi thiết lập môi trường.
+
+Phiên bản Prisma cụ thể là lựa chọn phụ thuộc môi trường triển khai; sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3. Đây không phải Open Point của hợp đồng API.
 
 Các quyết định Session/CSRF, upload/lưu file, ProductCode/OrderCode, hợp đồng Node–AI Service, vector dimension và hướng xử lý PostgreSQL/Prisma được chốt tại Mục 24. Không Open Point nào được thay đổi quy tắc nghiệp vụ đã chốt.
 
