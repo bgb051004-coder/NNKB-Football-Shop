@@ -8,7 +8,7 @@
 - Upload dùng multipart/form-data; ảnh JPG/JPEG/PNG tối đa 10 MB.
 - Session dùng express-session, không dùng JWT. Backend suy ra Account/role từ Session; không tin accountId/customerId/adminId/role do Frontend gửi.
 - Success: `{ success: true, data: {}, message: "..." }`; Error: `{ success: false, error: { code, message, details: [] } }`. Không trả stack trace, SQL, secret/token hoặc lỗi kỹ thuật nội bộ.
-- Status: 200, 201, 204, 400, 401, 403, 404, 409, 422, 429, 500, 503.
+- Status: 200, 201, 204, 400, 401, 403, 404, 409, 413 (payload/file quá giới hạn), 422, 429, 500, 503.
 - Pagination: page, limit, sortBy, sortOrder; response gồm items và pagination. Danh sách Admin mặc định 10/trang; Product Admin chọn 10/15.
 
 ## 2. Auth và Session
