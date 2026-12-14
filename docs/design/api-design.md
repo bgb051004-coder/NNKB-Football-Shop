@@ -787,3 +787,124 @@ Không trả similarity/score/vector. Nếu không có kết quả phù hợp, t
 
 **Lỗi chính:** 400 file thiếu/sai định dạng; 413 file quá 10 MB; 429 rate limit/concurrency limit; 503 AI Service không sẵn sàng/timeout. Không partial result, keyword fallback hoặc automatic retry. Không lưu ảnh truy vấn hoặc lịch sử tìm kiếm. Lỗi tạo embedding ảnh Product được xử lý theo FR-AI-25 đến FR-AI-36 và gửi Admin Notification khi thất bại.
 
+
+
+## 23. Chi tiết hợp đồng API – Customer Profile, Address, Coupon và Customer Order
+
+### 23.1. GET/PATCH /customers/me
+
+**GET response 200 – data**
+```json
+{
+  "profile": {
+    "id": "account-uuid",
+    "fullName": "Nguyen Van A",
+    "email": "customer@example.com",
+    "phone": "0912345678"
+  }
+}
+```
+Customer được xác định từ Session; không nhận customerId. Email không thể thay đổi.
+
+**PATCH request JSON**
+```json
+{
+  "fullName": "Nguyen Van B",
+  "phone": null
+}
+```
+- Chỉ cập nhật fullName và phone; chỉ field được gửi mới được cập nhật.
+- phone optional; null hoặc chuỗi rỗng dùng để xóa phone; nếu có giá trị phải khớp `^0[0-9]{9}$`.
+- Không xác minh OTP/sự tồn tại của số điện thoại.
+- Không tạo AuditLog cho thao tác Customer tự cập nhật hồ sơ.
+
+**Response 200:** profile sau cập nhật. Lỗi 401 Session không hợp lệ; 422 fullName/phone không hợp lệ.
+
+### 23.2. DELETE /customers/me
+
+**Request JSON**
+```json
+{
+  "currentPassword": "example123"
+}
+```
+- Backend xác minh mật khẩu hiện tại và kiểm tra lại Account ACTIVE.
+- Từ chối nếu Customer có Order PENDING_CONFIRMATION, CONFIRMED hoặc SHIPPING.
+- Transaction xóa Account Customer và dữ liệu phụ thuộc gồm Address, Cart/CartItem, CartSyncRequest, Order/OrderItem, OrderStatusHistory, DeliveryFailure, CODPayment và Customer Notification theo quan hệ đã chốt.
+- Giữ InventoryAdjustment (Order FK có thể SET NULL), Admin Notification, AuditLog và BusinessStatistic tổng hợp.
+- Chỉ sau transaction thành công mới thu hồi Session. Không tạo Customer Notification hoặc AuditLog cho thao tác tự xóa.
+
+**Response:** 204 No Content. Lỗi 401 mật khẩu sai/Session không hợp lệ; 403 tài khoản không ACTIVE; 409 còn Order chưa hoàn tất.
+
+### 23.3. Address CRUD
+
+**GET /customers/me/addresses:** trả danh sách Address thuộc Customer hiện tại, sắp xếp default trước rồi createdAt tăng dần.
+
+**POST /customers/me/addresses – Request**
+```json
+{
+  "recipientName": "Nguyen Van A",
+  "recipientPhone": "0912345678",
+  "province": "Ha Noi",
+  "ward": "Phuong X",
+  "detailAddress": "So nha, ten duong",
+  "isDefault": true
+}
+```
+- recipientName, recipientPhone, province, ward, detailAddress bắt buộc; recipientPhone khớp `^0[0-9]{9}$`.
+- Tối đa 5 Address/Customer. Address đầu tiên tự động là default. Nếu chọn Address mới làm default, transaction bỏ default của Address cũ.
+- Không có trường district.
+
+**PATCH /customers/me/addresses/:addressId:** nhận các field được gửi trong Address; kiểm tra ownership. Nếu isDefault=true, chuyển default trong cùng transaction. Không cho xóa/chỉnh Address thuộc Customer khác.
+
+**DELETE /customers/me/addresses/:addressId:** từ chối nếu Address đang được Order chưa kết thúc tham chiếu. Nếu xóa Address mặc định và còn Address khác, chọn Address có createdAt sớm nhất làm default. Xóa Address không làm thay đổi snapshot địa chỉ của Order đã tạo.
+
+**Response:** POST trả 201 + Address; GET/PATCH trả 200; DELETE trả 204. Lỗi chính: 401, 404, 409 ADDRESS_LIMIT_REACHED/ADDRESS_IN_USE, 422 dữ liệu hoặc số điện thoại không hợp lệ.
+
+### 23.4. POST /coupons/validate
+
+**Request JSON:** `{ "code": "NNKB10" }`.
+
+Backend chuẩn hóa code, lấy Customer và Cart từ Session/Database, tính subtotal từ giá hiện tại và quantity trong Cart; không nhận customerId/subtotal từ Client. Kiểm tra Coupon ACTIVE, thời gian hiệu lực, minOrderAmount, usageLimit/usedCount. Không reserve Coupon và không tăng usedCount.
+
+**Response 200 – data**
+```json
+{
+  "coupon": {
+    "id": "coupon-uuid",
+    "code": "NNKB10",
+    "discountType": "PERCENTAGE",
+    "discountValue": 10,
+    "discountAmount": 90000,
+    "minOrderAmount": 300000,
+    "maxDiscountAmount": 150000,
+    "endAt": "2026-12-31T16:59:59.000Z"
+  },
+  "subtotal": 900000
+}
+```
+discountAmount do Backend tính; không giảm shippingFee. Lỗi 404 COUPON_NOT_FOUND; 409 COUPON_INACTIVE/COUPON_NOT_STARTED/COUPON_EXPIRED/COUPON_EXHAUSTED; 422 MIN_ORDER_AMOUNT_NOT_MET hoặc Cart không hợp lệ. Checkout luôn validate lại.
+
+### 23.5. GET /coupons
+
+Public Guest/Customer; chỉ trả Coupon ACTIVE, đã đến startAt, chưa hết endAt và chưa hết usageLimit. Phân trang mặc định page=1, limit=10; sắp xếp endAt ASC. Response chỉ chứa thông tin cần công khai: id, code, description, discountType, discountValue, minOrderAmount, maxDiscountAmount, startAt, endAt; không trả usedCount nội bộ hoặc dữ liệu quản trị.
+
+### 23.6. Admin Coupon CRUD
+
+- **GET /admin/coupons:** page/limit, keyword theo code, status, discountType, sort; trả thêm usedCount/usageLimit để Admin quản lý.
+- **POST /admin/coupons:** body gồm code, description?, discountType (PERCENTAGE/FIXED_AMOUNT), discountValue, minOrderAmount, maxDiscountAmount?, startAt, endAt, usageLimit?. Backend chuẩn hóa code, tạo status ACTIVE và usedCount=0.
+- **GET /admin/coupons/:couponId:** trả toàn bộ field Coupon theo Data Model.
+- **PATCH /admin/coupons/:couponId:** chỉ cập nhật description, discountType, discountValue, minOrderAmount, maxDiscountAmount, startAt, endAt, usageLimit. Không đổi code/status/usedCount tại endpoint này. Validate dữ liệu sau khi merge với giá trị cũ; usageLimit không được thấp hơn usedCount hiện tại.
+- **PATCH /admin/coupons/:couponId/status:** body `{ "status": "ACTIVE" | "INACTIVE" }`. Khi kích hoạt lại, từ chối nếu Coupon hết hạn, đã hết lượt hoặc có giới hạn/ngày hiệu lực không hợp lệ. startAt trong tương lai vẫn có thể ACTIVE; public listing chỉ xuất hiện khi đã tới thời gian hiệu lực.
+- Không có CouponUsage và không giới hạn số lần dùng theo Customer.
+
+**Response:** POST 201; GET/PATCH 200. Lỗi 409 code trùng hoặc giới hạn usage thấp hơn usedCount; 422 discount/date/amount không hợp lệ.
+
+### 23.7. Customer Order read/cancel
+
+- **GET /orders:** chỉ Order thuộc Customer trong Session; page mặc định 1, limit 10; createdAt DESC. Có thể lọc status và paymentStatus. Không cho Client truyền customerId.
+- **GET /orders/:orderId:** xác minh ownership; trả Order snapshot, OrderItem snapshot, địa chỉ snapshot, Coupon snapshot, paymentStatus, CODPayment nếu đã xác nhận, DeliveryFailure (reason/attemptedAt) và canCancel. Không lấy giá/tên hiện tại của Product để ghi đè snapshot.
+- **GET /orders/:orderId/status-history:** xác minh ownership; trả lịch sử tăng dần theo createdAt, gồm oldStatus, newStatus, changedBy (SYSTEM/ADMIN/CUSTOMER), reason nếu có và createdAt; không trả changedByAccountId.
+- **POST /orders/:orderId/cancel:** body `{ "reason": "..." }`; reason bắt buộc. Chỉ Order PENDING_CONFIRMATION thuộc Customer hiện tại. Trong một transaction chuyển CANCELLED, tạo history, hoàn stock/InventoryAdjustment và Coupon.usedCount đúng một lần. Sau thành công tạo AuditLog và Customer Notification. Request lặp không được hoàn kho/Coupon hoặc tạo event lần hai.
+- COD là phương thức duy nhất của MVP; Order tạo mới luôn paymentMethod=COD, paymentStatus=UNPAID. UC-C07 chỉ hiển thị thông tin COD, không cần API chọn phương thức thanh toán riêng.
+
