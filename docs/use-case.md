@@ -57,7 +57,7 @@ Cách chia nhóm bên dưới dựa trên mã định danh để tiện quản l
 | UC-A05 | Manage Product Images | Admin | Quản lý hình ảnh sản phẩm. |
 | UC-A06 | Manage Product Variants | Admin | Quản lý biến thể và size. |
 | UC-A07 | Manage Inventory | Admin | Quản lý tồn kho. |
-| UC-A08 | View Stock Movements | Admin | Xem lịch sử biến động kho. |
+| UC-A08 | View Inventory Adjustments | Admin | Xem lịch sử biến động kho. |
 | UC-A09 | Manage Orders | Admin | Xem danh sách đơn hàng, tìm kiếm, lọc và xem thông tin tổng quan đơn hàng. |
 | UC-A10 | Update Order Status | Admin | Cập nhật trạng thái đơn hàng theo luồng hợp lệ. |
 | UC-A11 | Record COD Collection | Admin | Admin xác nhận đã thu tiền COD, không cần nhập số tiền; hệ thống ghi nhận theo tổng tiền của Order. |
@@ -927,43 +927,43 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 | Actor chính | Admin |
 | Mục tiêu | Cho phép Admin theo dõi và điều chỉnh tồn kho theo từng Product Variant, đồng thời lưu lịch sử biến động kho. |
 | Tiền điều kiện | Admin đăng nhập bằng session hợp lệ; Product Variant tồn tại. |
-| Hậu điều kiện thành công | Tồn kho được cập nhật; Stock Movement lưu bất biến số lượng trước/sau, Admin và thời điểm. Không yêu cầu nhập lý do/ghi chú. |
-| Phạm vi ngoài Use Case | Xem Stock Movement thuộc UC-A08; trừ/hoàn kho do Order thuộc UC-C06, UC-C11 và UC-A10. |
+| Hậu điều kiện thành công | Tồn kho được cập nhật; InventoryAdjustment lưu bất biến số lượng trước/sau, Admin và thời điểm. Không yêu cầu nhập lý do/ghi chú. |
+| Phạm vi ngoài Use Case | Xem InventoryAdjustment thuộc UC-A08; trừ/hoàn kho do Order thuộc UC-C06, UC-C11 và UC-A10. |
 
 **Luồng sự kiện chính:**
 1. Admin truy cập khu vực quản lý tồn kho.
 2. Backend xác thực session/quyền Admin và trả tồn kho theo từng Product Variant.
-3. Admin chọn Variant, thao tác tăng hoặc giảm tồn kho và nhập số lượng điều chỉnh.
+3. Admin chọn Variant và nhập số tồn kho mục tiêu mới (`stockQuantity`).
 4. Nếu giảm tồn kho, hệ thống hiển thị thông tin thay đổi và yêu cầu xác nhận; Admin có thể hủy trước khi xác nhận.
 5. Backend kiểm tra lại Variant, số lượng, quyền Admin và tồn kho hiện tại.
-6. Backend tính tồn kho sau điều chỉnh; từ chối nếu dữ liệu không hợp lệ hoặc kết quả âm.
-7. Backend cập nhật tồn kho và tạo Stock Movement gồm số lượng trước/sau, mức điều chỉnh, Admin và thời điểm trong cùng transaction.
-8. Sau khi cập nhật tồn kho và Stock Movement thành công, hệ thống ghi AuditLog cho thao tác điều chỉnh kho, gồm Admin thực hiện, Variant liên quan, số lượng trước/sau, thời điểm và kết quả.
+6. Backend tính mức chênh lệch so với tồn kho hiện tại và xác định tồn kho sau điều chỉnh; từ chối nếu dữ liệu không hợp lệ hoặc kết quả âm.
+7. Backend cập nhật tồn kho và tạo InventoryAdjustment gồm số lượng trước/sau, Admin và thời điểm trong cùng transaction.
+8. Sau khi cập nhật tồn kho và InventoryAdjustment thành công, hệ thống ghi AuditLog cho thao tác điều chỉnh kho, gồm Admin thực hiện, Variant liên quan, số lượng trước/sau, thời điểm và kết quả.
 9. Nếu ghi AuditLog thất bại, hệ thống retry tối đa 3 lần; nếu vẫn thất bại, ghi Technical Log. Không rollback điều chỉnh kho đã thành công và không tự thực hiện lại thao tác nghiệp vụ chỉ vì AuditLog lỗi.
 10. Hệ thống thông báo kết quả và hiển thị tồn kho mới.
 
 **Luồng thay thế và ngoại lệ:**
-- **A1 – Số lượng không hợp lệ:** Từ chối; không thay đổi tồn kho hoặc tạo Stock Movement.
+- **A1 – Số lượng không hợp lệ:** Từ chối; không thay đổi tồn kho hoặc tạo InventoryAdjustment.
 - **A2 – Giảm kho khiến tồn kho âm:** Từ chối; tồn kho giữ nguyên.
-- **A4 – Admin hủy xác nhận giảm kho:** Không cập nhật tồn kho và không tạo Stock Movement.
+- **A4 – Admin hủy xác nhận giảm kho:** Không cập nhật tồn kho và không tạo InventoryAdjustment.
 - **A5 – Variant không tồn tại/đã xóa:** Từ chối thao tác.
 - **A6 – Order đồng thời trừ/hoàn kho:** Backend xử lý nhất quán, ngăn oversell, tồn kho âm và lost update; không làm thay đổi snapshot Order.
-- **A7 – Transaction thất bại:** Rollback cả cập nhật tồn kho và Stock Movement.
-- **A8 – Stock Movement đã tạo:** Không cho phép sửa hoặc xóa lịch sử qua chức năng quản trị.
-- **A9 – AuditLog thất bại:** Retry tối đa 3 lần; nếu vẫn thất bại ghi Technical Log; không rollback cập nhật tồn kho/Stock Movement đã thành công và không chạy lại thao tác điều chỉnh.
+- **A7 – Transaction thất bại:** Rollback cả cập nhật tồn kho và InventoryAdjustment.
+- **A8 – InventoryAdjustment đã tạo:** Không cho phép sửa hoặc xóa lịch sử qua chức năng quản trị.
+- **A9 – AuditLog thất bại:** Retry tối đa 3 lần; nếu vẫn thất bại ghi Technical Log; không rollback cập nhật tồn kho/InventoryAdjustment đã thành công và không chạy lại thao tác điều chỉnh.
 
 **Quy tắc nghiệp vụ:**
 - Tồn kho quản lý riêng theo từng Variant và không bao giờ âm.
 - Admin không bắt buộc nhập lý do/ghi chú khi điều chỉnh tăng/giảm tồn kho; giảm kho phải xác nhận.
-- Cập nhật tồn kho và tạo Stock Movement nằm trong cùng transaction.
-- Stock Movement lưu số lượng trước/sau, Admin và thời điểm; lịch sử bất biến.
+- Cập nhật tồn kho và tạo InventoryAdjustment nằm trong cùng transaction.
+- InventoryAdjustment lưu số lượng trước/sau, Admin và thời điểm; lịch sử bất biến.
 - Điều chỉnh kho thành công phải được ghi AuditLog; lỗi ghi AuditLog không rollback nghiệp vụ, retry tối đa 3 lần rồi ghi Technical Log.
 - Variant đã được sử dụng trong Order không được xóa cứng.
 - MVP không có module nhập hàng riêng; Admin tăng tồn kho bằng chức năng điều chỉnh có lịch sử.
 - Điều chỉnh kho không thay đổi snapshot hoặc Quantity của Order đã tạo.
 - Ngưỡng tồn kho thấp mặc định là 5/Variant và Admin có thể cấu hình.
 
-**Use Case liên quan:** UC-A01 – Manage Products; UC-A06 – Manage Product Variants; UC-A08 – View Stock Movements; UC-C06 – Place Order; UC-C11 – Cancel Order; UC-A10 – Update Order Status.
+**Use Case liên quan:** UC-A01 – Manage Products; UC-A06 – Manage Product Variants; UC-A08 – View Inventory Adjustments; UC-C06 – Place Order; UC-C11 – Cancel Order; UC-A10 – Update Order Status.
 
 ## 7. Ràng buộc phi chức năng
 Tất cả Use Case trong tài liệu phải tuân thủ các yêu cầu phi chức năng đã thống nhất tại [docs/non-functional-requirements.md](non-functional-requirements.md). NFR quy định chất lượng và giới hạn vận hành của hệ thống, không tạo thêm Actor hoặc Use Case nghiệp vụ mới. Các luồng AI Visual Search và AuditLog tiếp tục tuân thủ những ràng buộc chuyên biệt đã xác định ở Step 1.8.
