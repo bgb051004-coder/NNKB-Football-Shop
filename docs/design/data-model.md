@@ -1,10 +1,10 @@
 # Mô hình dữ liệu và đặc tả Physical – Step 2.2/2.3/2.4
 
-> Trạng thái: ERD Logic và thiết kế Physical cho 23 thực thể đã được thống nhất.  
+> Trạng thái: ERD Logic và thiết kế Physical cho 24 thực thể đã được đồng bộ theo các quyết định mới nhất.  
 > Phạm vi: Phần đầu tài liệu mô tả mô hình dữ liệu logic và quy tắc nghiệp vụ; Phụ lục A ghi nhận kiểu dữ liệu PostgreSQL, khóa, ràng buộc, index và các lưu ý triển khai Physical ERD. Đây chưa phải Prisma Schema hoàn chỉnh.  
 > Quy ước: Tên thuộc tính trong mô hình logic dùng camelCase; tên bảng/cột PostgreSQL dùng snake_case. Prisma ánh xạ bằng `@map`/`@@map` khi cần.
 
-## 1. Danh sách 23 thực thể
+## 1. Danh sách 24 thực thể
 
 | STT | Thực thể | Mục đích |
 |---:|---|---|
@@ -31,6 +31,7 @@
 | 21 | EmbeddingHistory | Lịch sử từng lần xử lý embedding |
 | 22 | SystemConfiguration | Cấu hình nghiệp vụ hệ thống |
 | 23 | BusinessStatistic | Số liệu thống kê tổng hợp theo ngày |
+| 24 | CartSyncRequest | Idempotency và snapshot kết quả đồng bộ Guest Cart |
 
 ## 2. Tài khoản và địa chỉ
 
@@ -80,10 +81,10 @@ Mỗi Customer có 0–5 Address và tối đa một Address mặc định. Mỗ
 | seasonId | FK → Season.id, NULL được phép |
 | shirtType | Loại áo |
 | price | Giá sản phẩm; số nguyên VND ở mức nghiệp vụ |
-| status | ENUM: HIDDEN, ACTIVE, DISCONTINUED |
+| status | ENUM: ACTIVE, INACTIVE |
 | createdAt, updatedAt | Thời điểm tạo/cập nhật |
 
-Product có giá chung cho mọi size; giá không đặt ở ProductVariant. Product HIDDEN không hiển thị ở cửa hàng; Product DISCONTINUED không được thêm vào Cart hoặc Checkout.
+Product có giá chung cho mọi size; giá không đặt ở ProductVariant. Product ACTIVE được hiển thị; Product INACTIVE bị ẩn và không được thêm vào Cart hoặc Checkout.
 
 ### 3.2. Category, Team, Season
 
@@ -104,11 +105,10 @@ Không xóa cứng Category/Team/Season khi còn Product tham chiếu. Khi chuy�
 | productId | FK → Product.id, NOT NULL |
 | size | Size áo |
 | stockQuantity | Tồn kho, mặc định 0, không âm |
-| lowStockThreshold | Ngưỡng cảnh báo, mặc định 5, không âm |
 | status | ENUM ACTIVE/INACTIVE, mặc định ACTIVE |
 | createdAt, updatedAt | Thời điểm tạo/cập nhật |
 
-UNIQUE `(productId, size)`. Variant INACTIVE không được thêm vào Cart; nếu đã có trong Cart thì giữ lại kèm cảnh báo và chặn Checkout. Không tái kích hoạt Variant nếu Product đang HIDDEN hoặc DISCONTINUED. Không xóa cứng Variant đang được Order, CartItem hoặc InventoryAdjustment tham chiếu.
+UNIQUE `(productId, size)`. Ngưỡng tồn kho thấp dùng chung từ `SystemConfiguration.low_stock_threshold` (mặc định 5). Variant INACTIVE không được thêm vào Cart; nếu đã có trong Cart thì giữ lại kèm cảnh báo và chặn Checkout. Không tái kích hoạt Variant nếu Product đang INACTIVE. Không xóa cứng Variant đang được Order, CartItem hoặc InventoryAdjustment tham chiếu.
 
 ### 3.4. ProductImage
 
@@ -119,10 +119,11 @@ UNIQUE `(productId, size)`. Variant INACTIVE không được thêm vào Cart; n�
 | imageUrl | Đường dẫn ảnh |
 | isPrimary | Ảnh chính hay không |
 | displayOrder | Thứ tự hiển thị, số nguyên không âm, bắt đầu từ 0 |
-| embeddingStatus | ENUM NOT_PROCESSED, PROCESSING, SUCCESS, FAILED |
+| embeddingStatus | ENUM PENDING, PROCESSING, SUCCESS, FAILED |
+| pendingImageUrl | URL ảnh thay thế đang chờ embedding thành công, NULL nếu không có tác vụ thay ảnh |
 | createdAt | Thời điểm tạo |
 
-Mỗi Product phải có ít nhất một ảnh và tối đa một ảnh chính. Khi xóa ảnh chính, phải chọn ảnh khác làm ảnh chính trước khi xóa. Thay ảnh chính chỉ hoàn tất sau khi embedding ảnh mới thành công. Ảnh được sắp xếp theo displayOrder tăng dần; Backend gán thứ tự và xử lý reorder trong transaction.
+Mỗi Product phải có ít nhất một ảnh và tối đa một ảnh chính. Khi xóa ảnh chính, phải chọn ảnh khác làm ảnh chính trước khi xóa. Khi thêm ảnh mới, embeddingStatus bắt đầu PENDING và xử lý bất đồng bộ. Khi thay ảnh hiện tại, lưu URL ảnh mới vào pendingImageUrl; giữ imageUrl, embedding và embeddingStatus hiện tại cho đến khi embedding mới SUCCESS. Khi thành công, Backend hoán đổi pendingImageUrl vào imageUrl và cập nhật embedding trong transaction; khi FAILED, xóa pendingImageUrl và giữ nguyên ảnh/embedding cũ. Ảnh được sắp xếp theo displayOrder tăng dần; Backend gán thứ tự và xử lý reorder trong transaction.
 
 ## 4. Tồn kho và giỏ hàng
 
@@ -163,6 +164,19 @@ Mỗi Customer có tối đa một Cart. Guest Cart chỉ tồn tại ở localS
 
 UNIQUE `(cartId, variantId)`. Cùng một Variant được thêm lần nữa thì tăng quantity. Cart có thể giữ số lượng vượt tồn kho; Backend kiểm tra lại khi Checkout.
 
+### 4.3. CartSyncRequest
+
+| Thuộc tính | Ý nghĩa / quy tắc |
+|---|---|
+| id | PK |
+| customerId | FK → Account.id, NOT NULL |
+| idempotencyKey | Khóa idempotency do Client gửi, NOT NULL |
+| requestHash | Hash payload đã chuẩn hóa, NOT NULL |
+| responseSnapshot | JSON snapshot kết quả đồng bộ đã trả về, NOT NULL |
+| createdAt | Thời điểm tạo |
+
+UNIQUE `(customerId, idempotencyKey)`. Cùng khóa và cùng requestHash trả responseSnapshot đã lưu, không merge lần hai; cùng khóa nhưng payload khác trả 409. Cập nhật Cart, tạo CartSyncRequest và lưu responseSnapshot trong cùng transaction. Transaction lỗi không tạo bản ghi thành công. Không TTL; bản ghi được giữ đến khi Customer bị xóa, khi đó CASCADE.
+
 ## 5. Đơn hàng, giao hàng và thanh toán
 
 ### 5.1. Order
@@ -178,7 +192,8 @@ Các thuộc tính:
 - `couponId`: FK → Coupon.id, NULL.
 - `couponCodeSnapshot`: mã Coupon tại thời điểm đặt hàng.
 - Snapshot địa chỉ: `recipientNameSnapshot`, `recipientPhoneSnapshot`, `provinceSnapshot`, `wardSnapshot`, `detailAddressSnapshot`.
-- `idempotencyKey`: UNIQUE.
+- `idempotencyKey`: NOT NULL; `requestHash`: NOT NULL.
+- UNIQUE `(customerId, idempotencyKey)`; cùng Customer/key/hash trả Order hiện có, cùng Customer/key nhưng hash khác trả 409.
 - `createdAt`, `updatedAt`.
 
 Quy tắc tính: subtotal = tổng lineTotal; totalAmount = subtotal - discountAmount + shippingFee; discountAmount không âm và không vượt subtotal; shippingFee không âm. Backend tự tính, không tin tổng tiền Frontend gửi lên. Mỗi Order phải có ít nhất một OrderItem.
@@ -252,10 +267,10 @@ Các thuộc tính:
 - `discountType`, `discountValue`.
 - `minOrderAmount`, `maxDiscountAmount`.
 - `startAt`, `endAt`.
-- `usageLimit`, `usedCount`, `perCustomerLimit`.
+- `usageLimit`, `usedCount`.
 - `status`, `createdAt`, `updatedAt`.
 
-Ràng buộc nghiệp vụ: discountValue > 0; minOrderAmount ≥ 0; maxDiscountAmount > 0 nếu có; usageLimit > 0 nếu có; usedCount ≥ 0 và không vượt usageLimit; perCustomerLimit > 0 nếu có; endAt > startAt. usedCount chỉ tăng khi tạo Order thành công và được khôi phục đúng một lần khi Order bị hủy/từ chối hợp lệ. Tối đa một Coupon/Order; giảm trên subtotal, không giảm shippingFee; không áp dụng nếu có item sale. Không tạo CouponUsage.
+Ràng buộc nghiệp vụ: discountValue > 0; minOrderAmount ≥ 0; maxDiscountAmount > 0 nếu có; usageLimit > 0 nếu có; usedCount ≥ 0 và không vượt usageLimit; endAt > startAt. Chỉ áp dụng giới hạn tổng lượt dùng, không giới hạn theo Customer. usedCount chỉ tăng khi tạo Order thành công và được khôi phục đúng một lần khi Order bị hủy/từ chối hợp lệ. Tối đa một Coupon/Order; giảm trên subtotal, không giảm shippingFee. MVP không có giá sale/chương trình khuyến mại trực tiếp trên Product; không tạo CouponUsage.
 
 ### 6.2. Notification
 
@@ -318,7 +333,7 @@ Mỗi ProductImage có tối đa một embedding hiện hành. Không có status
 | completedAt | Thời điểm kết thúc, NULL khi PROCESSING |
 | errorMessage | Thông tin lỗi, NULL trừ FAILED |
 
-Mỗi lần xử lý/retry tạo bản ghi mới. PROCESSING yêu cầu completedAt và errorMessage NULL; SUCCESS yêu cầu completedAt NOT NULL, errorMessage NULL; FAILED yêu cầu completedAt và errorMessage NOT NULL. completedAt không trước startedAt. Khi service khởi động lại, tác vụ PROCESSING bị treo được đánh dấu FAILED. Không tự retry; Admin retry thủ công. ProductImage.embeddingStatus đồng bộ với lần xử lý mới nhất. Nếu thay ảnh thất bại, giữ ảnh và embedding cũ. Xóa ProductImage thì xóa embedding/history và vô hiệu hóa tác vụ đang chạy để kết quả đến muộn không thể tạo lại dữ liệu.
+Mỗi lần xử lý/retry tạo bản ghi mới. PROCESSING yêu cầu completedAt và errorMessage NULL; SUCCESS yêu cầu completedAt NOT NULL, errorMessage NULL; FAILED yêu cầu completedAt và errorMessage NOT NULL. completedAt không trước startedAt. Khi service khởi động lại, tác vụ PROCESSING bị treo được đánh dấu FAILED. Không tự retry; Admin retry thủ công. ProductImage.embeddingStatus mô tả trạng thái ảnh hiện hành, không bị đổi khỏi SUCCESS trong lúc ảnh thay thế đang xử lý. pendingImageUrl lưu ảnh ứng viên bền vững qua restart; kết quả SUCCESS mới hoán đổi ảnh/embedding; FAILED xóa pendingImageUrl và giữ ảnh/embedding cũ. Xóa ProductImage thì xóa embedding/history, xóa ảnh ứng viên và vô hiệu hóa tác vụ đang chạy để kết quả đến muộn không thể tạo lại dữ liệu.
 
 ## 8. Cấu hình và thống kê
 
@@ -351,7 +366,7 @@ Các khóa bắt buộc gồm shipping_fee và low_stock_threshold (mặc địn
 UNIQUE `(statisticDate, metricType, dimensionType, dimensionKey)`. Thống kê tổng không phân loại dùng dimensionType = ALL và dimensionKey = ALL. Thống kê sản phẩm dùng dimensionType = PRODUCT và dimensionKey là Product ID dạng chuỗi; dimensionLabelSnapshot giữ tên/nhãn tại thời điểm ghi. Không tạo FK đến Account, Order hoặc Product.
 
 - DAILY_ORDER_COUNT: tăng khi Order tạo thành công, ghi theo ngày tạo Order.
-- DAILY_PRODUCT_SALES: tăng số lượng sản phẩm được đặt khi Order tạo thành công, ghi theo ngày tạo Order.
+- DAILY_PRODUCT_SALES: tăng số lượng sản phẩm trong Order khi Order chuyển sang DELIVERED, ghi theo ngày giao thành công.
 - DAILY_REVENUE: cập nhật khi Order chuyển sang DELIVERED, theo ngày chuyển sang DELIVERED; giá trị dựa trên Order.totalAmount.
 - Cập nhật phải idempotent và nằm cùng transaction với sự kiện nghiệp vụ tương ứng.
 - Thống kê tháng/năm tổng hợp từ thống kê ngày; không cần Scheduler nửa đêm.
@@ -387,7 +402,7 @@ Các nội dung này hoặc là cơ chế kỹ thuật, hoặc được xử lý
 - Các cột thời gian tạo dùng `DEFAULT CURRENT_TIMESTAMP`; trường cập nhật do Prisma `@updatedAt` quản lý. Nếu có thao tác ghi SQL trực tiếp ngoài Prisma thì cần cơ chế cập nhật tương ứng.
 - Email được Backend chuẩn hóa lowercase trước khi ghi; không dùng CITEXT.
 
-## A.2. Kiểu dữ liệu, NULL/NOT NULL và DEFAULT theo 23 thực thể
+## A.2. Kiểu dữ liệu, NULL/NOT NULL và DEFAULT theo 24 thực thể
 
 Quy ước: mọi `id` là `UUID PRIMARY KEY NOT NULL`; các trường FK được ghi rõ NULL/NOT NULL. Trường thời gian tạo dùng `TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; trường cập nhật dùng `TIMESTAMPTZ(3) NOT NULL` do Prisma `@updatedAt` quản lý, trừ khi ghi khác. Không tự đặt DEFAULT cho ENUM nghiệp vụ nếu không được nêu.
 
@@ -399,26 +414,27 @@ Quy ước: mọi `id` là `UUID PRIMARY KEY NOT NULL`; các trường FK đư�
 | Category | `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
 | Team | Cùng cấu trúc Category: `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
 | Season | Cùng cấu trúc Category: `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
-| ProductVariant | `product_id UUID NOT NULL FK`; `size VARCHAR(10) NOT NULL`; `stock_quantity INTEGER NOT NULL DEFAULT 0`; `low_stock_threshold INTEGER NOT NULL DEFAULT 5`; `status VariantStatus NOT NULL DEFAULT 'ACTIVE'`; created/updated timestamps theo quy ước |
-| ProductImage | `product_id UUID NOT NULL FK`; `image_url VARCHAR(2048) NOT NULL`; `is_primary BOOLEAN NOT NULL DEFAULT FALSE`; `display_order INTEGER NOT NULL DEFAULT 0`; `embedding_status EmbeddingStatus NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; không có updated_at |
+| ProductVariant | `product_id UUID NOT NULL FK`; `size VARCHAR(10) NOT NULL`; `stock_quantity INTEGER NOT NULL DEFAULT 0`; `status VariantStatus NOT NULL DEFAULT 'ACTIVE'`; created/updated timestamps theo quy ước |
+| ProductImage | `product_id UUID NOT NULL FK`; `image_url VARCHAR(2048) NOT NULL`; `pending_image_url VARCHAR(2048) NULL`; `is_primary BOOLEAN NOT NULL DEFAULT FALSE`; `display_order INTEGER NOT NULL DEFAULT 0`; `embedding_status EmbeddingStatus NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; không có updated_at |
 | InventoryAdjustment | `variant_id UUID NOT NULL FK`; `admin_id UUID NULL FK`; `order_id UUID NULL FK`; `source_type InventoryAdjustmentSource NOT NULL`; `quantity_before INTEGER NOT NULL`; `quantity_after INTEGER NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
 | Cart | `customer_id UUID NOT NULL UNIQUE FK`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
 | CartItem | `cart_id UUID NOT NULL FK`; `variant_id UUID NOT NULL FK`; `quantity INTEGER NOT NULL`; created/updated timestamps theo quy ước |
-| Order | `order_code VARCHAR(30) NOT NULL UNIQUE`; `customer_id UUID NOT NULL FK`; `source_address_id UUID NULL FK`; `status OrderStatus NOT NULL`; `payment_method PaymentMethod NOT NULL`; `payment_status PaymentStatus NOT NULL`; `subtotal BIGINT NOT NULL`; `discount_amount BIGINT NOT NULL`; `shipping_fee BIGINT NOT NULL`; `total_amount BIGINT NOT NULL`; `coupon_id UUID NULL FK`; `coupon_code_snapshot VARCHAR(50) NULL`; `recipient_name_snapshot VARCHAR(100) NOT NULL`; `recipient_phone_snapshot VARCHAR(15) NOT NULL`; `province_snapshot VARCHAR(100) NOT NULL`; `ward_snapshot VARCHAR(100) NOT NULL`; `detail_address_snapshot VARCHAR(255) NOT NULL`; `idempotency_key VARCHAR(100) NOT NULL UNIQUE`; created/updated timestamps theo quy ước |
+| Order | `order_code VARCHAR(30) NOT NULL UNIQUE`; `customer_id UUID NOT NULL FK`; `source_address_id UUID NULL FK`; `status OrderStatus NOT NULL`; `payment_method PaymentMethod NOT NULL`; `payment_status PaymentStatus NOT NULL`; `subtotal BIGINT NOT NULL`; `discount_amount BIGINT NOT NULL`; `shipping_fee BIGINT NOT NULL`; `total_amount BIGINT NOT NULL`; `coupon_id UUID NULL FK`; `coupon_code_snapshot VARCHAR(50) NULL`; `recipient_name_snapshot VARCHAR(100) NOT NULL`; `recipient_phone_snapshot VARCHAR(15) NOT NULL`; `province_snapshot VARCHAR(100) NOT NULL`; `ward_snapshot VARCHAR(100) NOT NULL`; `detail_address_snapshot VARCHAR(255) NOT NULL`; `idempotency_key VARCHAR(100) NOT NULL`; `request_hash CHAR(64) NOT NULL`; created/updated timestamps theo quy ước |
 | OrderItem | `order_id UUID NOT NULL FK`; `product_id UUID NOT NULL FK`; `variant_id UUID NOT NULL FK`; `product_code_snapshot VARCHAR(20) NOT NULL`; `product_name_snapshot VARCHAR(200) NOT NULL`; `shirt_type_snapshot VARCHAR(30) NOT NULL`; `size_snapshot VARCHAR(10) NOT NULL`; `unit_price INTEGER NOT NULL`; `quantity INTEGER NOT NULL`; `line_total BIGINT NOT NULL` |
 | OrderStatusHistory | `order_id UUID NOT NULL FK`; `old_status OrderStatus NULL`; `new_status OrderStatus NOT NULL`; `changed_by_account_id UUID NULL FK`; `changed_by_name_snapshot VARCHAR(100) NOT NULL`; `reason TEXT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
 | DeliveryFailure | `order_id UUID NOT NULL FK`; `admin_id UUID NOT NULL FK`; `reason TEXT NOT NULL`; `attempted_at TIMESTAMPTZ(3) NOT NULL` |
 | CODPayment | `order_id UUID NOT NULL UNIQUE FK`; `amount BIGINT NOT NULL`; `confirmed_by_admin_id UUID NOT NULL FK`; `paid_at TIMESTAMPTZ(3) NOT NULL` |
-| Coupon | `code VARCHAR(50) NOT NULL UNIQUE`; `description TEXT NULL`; `discount_type DiscountType NOT NULL`; `discount_value BIGINT NOT NULL`; `min_order_amount BIGINT NOT NULL DEFAULT 0`; `max_discount_amount BIGINT NULL`; `start_at TIMESTAMPTZ(3) NOT NULL`; `end_at TIMESTAMPTZ(3) NOT NULL`; `usage_limit INTEGER NULL`; `used_count INTEGER NOT NULL DEFAULT 0`; `per_customer_limit INTEGER NULL`; `status CouponStatus NOT NULL`; created/updated timestamps theo quy ước |
+| Coupon | `code VARCHAR(50) NOT NULL UNIQUE`; `description TEXT NULL`; `discount_type DiscountType NOT NULL`; `discount_value BIGINT NOT NULL`; `min_order_amount BIGINT NOT NULL DEFAULT 0`; `max_discount_amount BIGINT NULL`; `start_at TIMESTAMPTZ(3) NOT NULL`; `end_at TIMESTAMPTZ(3) NOT NULL`; `usage_limit INTEGER NULL`; `used_count INTEGER NOT NULL DEFAULT 0`; `status CouponStatus NOT NULL`; created/updated timestamps theo quy ước |
 | Notification | `recipient_account_id UUID NOT NULL FK`; `recipient_role AccountRole NOT NULL`; `type VARCHAR(50) NOT NULL`; `title VARCHAR(200) NOT NULL`; `content TEXT NOT NULL`; `is_read BOOLEAN NOT NULL DEFAULT FALSE`; `related_entity_type VARCHAR(50) NULL`; `related_entity_id UUID NULL`; `event_key VARCHAR(150) NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `read_at TIMESTAMPTZ(3) NULL` |
 | AuditLog | `actor_account_id UUID NULL FK`; `actor_name_snapshot VARCHAR(100) NOT NULL`; `action VARCHAR(100) NOT NULL`; `entity_type VARCHAR(50) NOT NULL`; `entity_id UUID NULL`; `entity_label_snapshot VARCHAR(200) NULL`; `result AuditResult NOT NULL`; `old_data JSONB NULL`; `new_data JSONB NULL`; `metadata JSONB NULL`; `reason TEXT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
 | ProductImageEmbedding | `product_image_id UUID NOT NULL UNIQUE FK`; `embedding VECTOR(512) NULL`; `model_name VARCHAR(100) NULL`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
 | EmbeddingHistory | `product_image_id UUID NOT NULL FK`; `triggered_by_admin_id UUID NULL FK`; `source EmbeddingSource NOT NULL`; `status EmbeddingHistoryStatus NOT NULL`; `started_at TIMESTAMPTZ(3) NOT NULL`; `completed_at TIMESTAMPTZ(3) NULL`; `error_message TEXT NULL` |
 | SystemConfiguration | `config_key VARCHAR(100) NOT NULL UNIQUE`; `config_value JSONB NOT NULL`; `description TEXT NULL`; `updated_by_admin_id UUID NULL FK`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
 | BusinessStatistic | `statistic_date DATE NOT NULL`; `metric_type StatisticMetricType NOT NULL`; `dimension_type StatisticDimensionType NOT NULL`; `dimension_key VARCHAR(100) NOT NULL`; `dimension_label_snapshot VARCHAR(200) NOT NULL`; `metric_value BIGINT NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
+| CartSyncRequest | `customer_id UUID NOT NULL FK`; `idempotency_key VARCHAR(100) NOT NULL`; `request_hash CHAR(64) NOT NULL`; `response_snapshot JSONB NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
 
 Ghi chú:
-- Tất cả 23 thực thể có `id UUID PRIMARY KEY NOT NULL`.
+- Tất cả 24 thực thể có `id UUID PRIMARY KEY NOT NULL`.
 - CartItem có `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` và `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt`.
 - OrderItem không có created_at/updated_at trong mô hình đã chốt; không tự bổ sung.
 - ProductCode và OrderCode được Backend tự sinh; giới hạn lưu trữ hiện tại lần lượt VARCHAR(20) và VARCHAR(30), format/thuật toán vẫn là Open Point.
@@ -429,9 +445,9 @@ Ghi chú:
 - `AccountRole`: ADMIN, CUSTOMER.
 - `AccountStatus`: ACTIVE, LOCKED.
 - `CatalogStatus`: ACTIVE, INACTIVE.
-- `ProductStatus`: HIDDEN, ACTIVE, DISCONTINUED.
+- `ProductStatus`: ACTIVE, INACTIVE.
 - `VariantStatus`: ACTIVE, INACTIVE.
-- `EmbeddingStatus`: NOT_PROCESSED, PROCESSING, SUCCESS, FAILED.
+- `EmbeddingStatus`: PENDING, PROCESSING, SUCCESS, FAILED.
 - `InventoryAdjustmentSource`: MANUAL, ORDER_CREATED, ORDER_CANCELLED, ORDER_REJECTED, DELIVERY_FAILURE_CANCELLED.
 - `OrderStatus`: PENDING_CONFIRMATION, CONFIRMED, REJECTED, CANCELLED, SHIPPING, DELIVERED.
 - `PaymentMethod`: COD.
@@ -451,7 +467,7 @@ Ghi chú:
 
 - Account(email); Product(product_code); ProductVariant(product_id, size).
 - Cart(customer_id); CartItem(cart_id, variant_id).
-- Order(order_code), Order(idempotency_key); CODPayment(order_id); Coupon(code).
+- Order(order_code); Order(customer_id, idempotency_key); CartSyncRequest(customer_id, idempotency_key); CODPayment(order_id); Coupon(code).
 - Notification(recipient_account_id, event_key).
 - ProductImageEmbedding(product_image_id); SystemConfiguration(config_key).
 - ProductVariant (id, product_id) để làm đích cho Composite FK của OrderItem (chi tiết tại A.7).
@@ -473,16 +489,18 @@ ON embedding_history (product_image_id) WHERE status = 'PROCESSING';
 ### CHECK
 
 - Product: `price >= 0`.
-- ProductVariant: `stock_quantity >= 0`, `low_stock_threshold >= 0`.
+- ProductVariant: `stock_quantity >= 0`.
 - ProductImage: `display_order >= 0`.
 - CartItem: `quantity > 0`.
 - InventoryAdjustment: `quantity_before >= 0`, `quantity_after >= 0`, hai giá trị phải khác nhau; MANUAL yêu cầu admin_id NOT NULL và order_id NULL; nguồn khác yêu cầu admin_id NULL.
 - Order: subtotal, discount_amount, shipping_fee không âm; discount_amount không vượt subtotal; total_amount = subtotal - discount_amount + shipping_fee.
 - OrderItem: unit_price, line_total không âm; quantity > 0; line_total = unit_price::BIGINT * quantity.
-- Coupon: discount_value > 0; min_order_amount >= 0; max_discount_amount NULL hoặc > 0; usage_limit NULL hoặc > 0; used_count >= 0 và không vượt usage_limit nếu có; per_customer_limit NULL hoặc > 0; end_at > start_at.
+- Coupon: discount_value > 0; min_order_amount >= 0; max_discount_amount NULL hoặc > 0; usage_limit NULL hoặc > 0; used_count >= 0 và không vượt usage_limit nếu có; end_at > start_at.
 - CODPayment: amount >= 0.
 - Notification: `(is_read = FALSE AND read_at IS NULL) OR (is_read = TRUE AND read_at IS NOT NULL)`.
 - Order: `payment_status = 'UNPAID' OR (payment_status = 'PAID' AND status = 'DELIVERED')`.
+- ProductImage: `pending_image_url` chỉ có giá trị trong lúc thao tác thay ảnh đang PROCESSING; mỗi Product tối đa một thao tác thay ảnh.
+- CartSyncRequest: response_snapshot bắt buộc; request_hash là SHA-256 payload đã chuẩn hóa.
 - ProductImageEmbedding: embedding và model_name cùng NULL hoặc cùng NOT NULL.
 - EmbeddingHistory: PROCESSING yêu cầu completed_at/error_message NULL; SUCCESS yêu cầu completed_at NOT NULL và error_message NULL; FAILED yêu cầu completed_at/error_message NOT NULL; completed_at >= started_at nếu có.
 - BusinessStatistic: metric_value >= 0.
@@ -501,6 +519,7 @@ Các giới hạn tối thiểu/tối đa liên bảng như Product phải có �
 | InventoryAdjustment.admin_id → Account | RESTRICT |
 | InventoryAdjustment.order_id → Order | SET NULL |
 | Cart.customer_id → Account | CASCADE |
+| CartSyncRequest.customer_id → Account | CASCADE |
 | CartItem.cart_id → Cart | CASCADE |
 | CartItem.variant_id → ProductVariant | RESTRICT |
 | Order.customer_id → Account | CASCADE, chỉ sau khi Backend xác nhận điều kiện xóa Account |
@@ -533,6 +552,7 @@ Các index dưới đây được chọn theo truy vấn MVP; không mặc đị
 - ProductImage: index `product_id`; partial unique index ảnh chính/Product không thay thế index này.
 - InventoryAdjustment: index `(variant_id, created_at DESC)`.
 - Cart: UNIQUE `customer_id`; CartItem UNIQUE `(cart_id, variant_id)` đã hỗ trợ truy vấn theo `cart_id`, không tạo index riêng trùng lặp.
+- CartSyncRequest: UNIQUE `(customer_id, idempotency_key)`; index `(customer_id, created_at DESC)` phục vụ truy vấn theo Customer.
 - Order: index `(customer_id, created_at DESC)` phục vụ lịch sử đơn của Customer; index `(status, created_at DESC)` phục vụ danh sách đơn theo trạng thái cho Admin. Hai index kết hợp này thay cho index đơn lẻ tương ứng.
 - OrderItem: index `order_id`.
 - OrderStatusHistory: index `(order_id, created_at DESC)`.
