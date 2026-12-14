@@ -617,7 +617,8 @@ Giữ các FK riêng đến Product và ProductVariant nếu được khai báo 
 ## A.9. Các điểm triển khai chưa chốt
 
 - Danh sách giá trị shirt_type.
-- Phiên bản Prisma cụ thể.
+
+Phiên bản Prisma cụ thể sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3; không làm thay đổi mô hình dữ liệu hoặc hợp đồng API đã thiết kế.
 
 Các quyết định ProductCode/OrderCode đã được chốt tại API Design: PostgreSQL Sequence riêng, định dạng SP- + 6 chữ số và DH- + 6 chữ số. Embedding dùng OpenAI CLIP pretrained ViT-B/32, vector 512 chiều. Các cấu trúc PostgreSQL bổ sung (CHECK, partial unique index, composite FK, Sequence, pgvector/HNSW) được quản lý bằng SQL migration trong Prisma Migrate. Đây là quyết định kỹ thuật triển khai, không tạo Entity nghiệp vụ mới.
 
