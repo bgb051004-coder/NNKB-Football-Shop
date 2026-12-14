@@ -310,7 +310,7 @@ Admin được phép quản lý thông tin và dữ liệu sản phẩm áo bón
 - Mã sản phẩm do hệ thống tự động sinh, duy nhất và không cho phép Admin chỉnh sửa.
 - Giá bán được quản lý ở cấp sản phẩm và áp dụng thống nhất cho tất cả kích thước.
 - Sản phẩm được sao chép hoặc nhập mới có tồn kho ban đầu bằng 0.
-- Sản phẩm được sao chép mặc định ở trạng thái Ẩn.
+- Sản phẩm được sao chép mặc định ở trạng thái INACTIVE (Ẩn).
 - Không cho phép xóa sản phẩm đã phát sinh trong đơn hàng để bảo toàn lịch sử giao dịch.
 - Khi Import, hệ thống xử lý độc lập từng bản ghi; lỗi ở một bản ghi không làm hủy các bản ghi hợp lệ khác.
 
@@ -624,7 +624,7 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Kiểm tra nội dung ảnh ở mức kỹ thuật; không bắt buộc ảnh phải chứa áo bóng đá. Ảnh không liên quan vẫn được xử lý và có thể không có kết quả phù hợp.
 
 ### 8.3. Quy tắc tìm kiếm và kết quả
-- Chỉ sản phẩm đang kinh doanh và được phép hiển thị cho khách hàng được tham gia tìm kiếm. Sản phẩm ẩn, ngừng kinh doanh hoặc đã xóa không được trả về.
+- Chỉ sản phẩm đang kinh doanh và được phép hiển thị cho khách hàng được tham gia tìm kiếm. Product INACTIVE hoặc đã xóa không được trả về.
 - Sản phẩm hết hàng vẫn có thể xuất hiện nếu còn kinh doanh và được phép hiển thị.
 - Chỉ ảnh sản phẩm hợp lệ đã có embedding mới tham gia tìm kiếm.
 - Mỗi ảnh sản phẩm có một embedding riêng. Khi sản phẩm có nhiều ảnh, hệ thống so sánh với tất cả embedding; điểm đại diện của sản phẩm là độ tương đồng cao nhất trong các ảnh.
@@ -664,8 +664,8 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - Mỗi sản phẩm chỉ được có một thao tác thay ảnh đang xử lý tại một thời điểm. Backend phải kiểm tra và từ chối thao tác thay ảnh trùng/đồng thời trên cùng sản phẩm, thông báo ảnh của sản phẩm đang được xử lý.
 - Khi thay ảnh, giữ embedding đang dùng cho đến khi embedding của ảnh mới được tạo và lưu thành công; sau đó chuyển sang embedding mới và loại bỏ embedding cũ. Nếu tạo embedding mới thất bại, giữ ảnh/embedding cũ đang hoạt động.
 - Khi xóa ảnh, xóa embedding và lịch sử xử lý tương ứng; kết quả AI đến muộn của ảnh đã xóa/thay thế không được lưu.
-- Khi sản phẩm ẩn hoặc ngừng kinh doanh, giữ ảnh và embedding nhưng không tham gia tìm kiếm; khi mở bán lại, embedding hợp lệ được dùng mà không cần tạo lại nếu ảnh không đổi. Thay đổi thông tin văn bản sản phẩm không yêu cầu tạo lại embedding.
-- Sản phẩm đã có đơn hàng liên quan không được xóa cứng; có thể ẩn/ngừng kinh doanh. Sản phẩm không có đơn hàng liên quan có thể xóa; dữ liệu ảnh, embedding và lịch sử được xử lý theo vòng đời ảnh.
+- Khi Product chuyển sang INACTIVE, giữ ảnh và embedding nhưng không tham gia tìm kiếm; khi chuyển lại ACTIVE, embedding hợp lệ được dùng mà không cần tạo lại nếu ảnh không đổi. Thay đổi thông tin văn bản sản phẩm không yêu cầu tạo lại embedding.
+- Product đã có đơn hàng liên quan không được xóa cứng; có thể chuyển sang INACTIVE. Sản phẩm không có đơn hàng liên quan có thể xóa; dữ liệu ảnh, embedding và lịch sử được xử lý theo vòng đời ảnh.
 - Nếu việc xóa file ảnh cũ trong quá trình dọn dẹp sau khi thay ảnh thành công gặp lỗi, ghi nhận lỗi trong log kỹ thuật; không tạo bảng quản lý dọn dẹp và không tự động retry. Admin có thể thực hiện xóa lại thủ công. Lỗi này không làm mất khả năng sử dụng ảnh/embedding mới.
 
 ### 8.7. Lịch sử embedding và thông báo Admin
