@@ -19,7 +19,7 @@
 | Cơ sở dữ liệu | PostgreSQL |
 | ORM | Prisma |
 | Dịch vụ AI | Python + FastAPI |
-| Mô hình AI | CLIP được huấn luyện sẵn |
+| Mô hình AI | OpenAI CLIP pretrained ViT-B/32, embedding 512 chiều |
 | Tìm kiếm vector | pgvector |
 | Xác thực | express-session + bcrypt |
 | Kiểu API | REST API – `/api/v1` |
@@ -94,10 +94,22 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Step 2.3: Thiết kế ERD Logic.
 - Step 2.4: Thiết kế Physical ERD.
 - Step 2.5: Hoàn thiện và rà soát tài liệu Physical ERD.
-- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service (đang hoàn thiện đặc tả và truy vết Use Case).
+- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service (đã đặc tả endpoint/hợp đồng và truy vết Use Case; đang kiểm toán kỹ thuật, đồng bộ chéo và rà soát cuối).
 - Các bước thiết kế tiếp theo: thiết kế giao diện người dùng và luồng xử lý nghiệp vụ; xác định thứ tự và mã bước sau khi hoàn tất phạm vi API.
 
 **Đầu ra chính:** Bộ tài liệu thiết kế kiến trúc, dữ liệu, API, giao diện và luồng xử lý; làm cơ sở cho giai đoạn thiết lập và phát triển.
+
+### Cập nhật kiểm toán kỹ thuật Step 2.6 (14/12/2026)
+
+- Đã thống nhất Session dùng express-session với PostgreSQL session store; cookie HttpOnly/SameSite=Lax/Secure theo HTTPS; CSRF synchronizer token, Origin/Referer validation và CORS allowlist. Session store là bảng kỹ thuật, không phải Entity nghiệp vụ.
+- Đã thống nhất lưu file MVP trên persistent volume của Backend, upload qua staging, kiểm tra MIME/magic bytes; giữ ảnh cũ đến khi embedding ảnh thay thế thành công.
+- Đã chốt ProductCode theo PostgreSQL Sequence dạng SP- + 6 chữ số; OrderCode dạng DH- + 6 chữ số. Sequence có thể có khoảng trống.
+- Đã chốt giao tiếp Node–FastAPI qua mạng nội bộ, shared secret; FastAPI không truy cập Database.
+- Đã chốt OpenAI CLIP pretrained ViT-B/32, embedding 512 chiều; pgvector vector(512), HNSW cosine index. Không huấn luyện lại model trong MVP.
+- Đã thống nhất Prisma là ORM chính; các CHECK, partial unique index, composite FK, Sequence và pgvector/HNSW được quản lý bằng SQL migration trong Prisma Migrate.
+- Đã bổ sung nguyên tắc concurrency cho tồn kho, Coupon, idempotency, DeliveryFailure, chuyển DELIVERED, thống kê và hoàn kho/Coupon.
+- Các quyết định kỹ thuật đã được đồng bộ vào API Design, Data Model và Architecture trên branch docs/step-2-6-api-sync, PR #6. Đây là đặc tả thiết kế, chưa triển khai code.
+- **Phần còn lại:** rà soát toàn bộ tài liệu sau cập nhật, kiểm tra mâu thuẫn/điểm thiếu và chốt hai Open Point kỹ thuật còn lại: danh sách giá trị shirtType và phiên bản Prisma cụ thể. Không tự suy diễn hai lựa chọn này khi chưa có căn cứ.
 
 ### Giai đoạn 3 – Thiết lập môi trường và cấu trúc dự án
 
