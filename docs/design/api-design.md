@@ -18,6 +18,7 @@
 | POST | `/auth/login` | Guest/Admin | Đăng nhập chung |
 | POST | `/auth/logout` | Customer/Admin | Hủy Session |
 | GET | `/auth/me` | Customer/Admin | Account hiện tại |
+| GET | `/auth/csrf` | Guest/Customer/Admin | Cấp synchronizer CSRF token cho Session hiện tại |
 | PATCH | `/auth/password` | Customer/Admin | Đổi mật khẩu |
 | GET | `/admin/profile` | Admin | Xem hồ sơ Admin hiện tại |
 | PATCH | `/admin/profile` | Admin | Cập nhật fullName của Admin hiện tại |
