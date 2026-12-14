@@ -409,7 +409,7 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-AI-26 | Hệ thống quản lý trạng thái embedding riêng cho từng ProductImage theo PENDING, PROCESSING, SUCCESS, FAILED. Trạng thái phản ánh ảnh hiện hành; ảnh thay thế đang xử lý không làm mất trạng thái/embedding cũ. | Must |
 | FR-AI-27 | Admin xem danh sách ảnh, trạng thái embedding, lọc theo trạng thái và xem thời điểm xử lý gần nhất. | Must |
 | FR-AI-28 | Admin xem lịch sử xử lý embedding của từng ảnh, gồm thời điểm bắt đầu/kết thúc, kết quả, nguyên nhân lỗi và nguồn kích hoạt. | Must |
-| FR-AI-29 | Admin chủ động thử tạo embedding lại cho ảnh thất bại; mỗi lần thử tạo bản ghi lịch sử mới. | Must |
+| FR-AI-29 | Admin chỉ được dùng embedding-retry cho ảnh mới/ảnh hiện hành có `embeddingStatus = FAILED` và chưa có embedding hoạt động; mỗi lần retry tạo bản ghi lịch sử mới. Nếu thay ảnh thất bại, ảnh cũ vẫn `SUCCESS`; muốn thử lại ảnh thay thế phải tải lại file ứng viên qua PATCH Product. | Must |
 | FR-AI-30 | Hệ thống không tự động retry tạo embedding; cùng một ảnh không có hai tác vụ tạo embedding hoạt động đồng thời. | Must |
 | FR-AI-31 | Khi thay ảnh, lưu URL ảnh ứng viên riêng trong pendingImageUrl; giữ imageUrl và embedding cũ đến khi embedding mới thành công. Khi thành công mới hoán đổi ảnh/embedding; khi thất bại xóa pendingImageUrl và tiếp tục sử dụng ảnh/embedding cũ. | Must |
 | FR-AI-32 | Mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý tại một thời điểm; Backend từ chối thao tác thay ảnh trùng/đồng thời. URL ảnh ứng viên phải được lưu bền vững để xử lý trạng thái sau khi Backend/AI Service restart. | Must |
