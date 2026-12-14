@@ -87,14 +87,14 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 2 – Thiết kế hệ thống
 
-**Trạng thái:** Đang thực hiện – Step 2.6: Thiết kế API.
+**Trạng thái:** Đang thực hiện – Step 2.6: Thiết kế API; đang đồng bộ API Design với Data Model/ERD và Functional Requirements.
 
 **Lộ trình và đầu ra dự kiến:**
 - Step 2.1–2.2: Các nội dung thiết kế nền tảng và mô hình dữ liệu theo kế hoạch Giai đoạn 2; trạng thái chi tiết được đối chiếu với lịch sử tài liệu thiết kế.
 - Step 2.3: Thiết kế ERD Logic.
 - Step 2.4: Thiết kế Physical ERD.
 - Step 2.5: Hoàn thiện và rà soát tài liệu Physical ERD.
-- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service.
+- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service (đang hoàn thiện đặc tả và truy vết Use Case).
 - Các bước thiết kế tiếp theo: thiết kế giao diện người dùng và luồng xử lý nghiệp vụ; xác định thứ tự và mã bước sau khi hoàn tất phạm vi API.
 
 **Đầu ra chính:** Bộ tài liệu thiết kế kiến trúc, dữ liệu, API, giao diện và luồng xử lý; làm cơ sở cho giai đoạn thiết lập và phát triển.
