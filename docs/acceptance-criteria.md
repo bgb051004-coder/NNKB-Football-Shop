@@ -375,7 +375,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AI-AC-26 | Khi thay ảnh, embedding cũ tiếp tục được dùng đến khi embedding mới thành công; nếu thất bại, embedding cũ vẫn hoạt động. |
 | AI-AC-27 | Kết quả tạo embedding đến muộn của ảnh đã xóa/thay thế không được lưu hoặc ghi đè embedding đang dùng. |
 | AI-AC-28 | Xóa ảnh sẽ xóa embedding và EmbeddingHistory tương ứng; AuditLog vẫn được bảo toàn. |
-| AI-AC-29 | Backend/AI Service restart khiến tác vụ không còn hoạt động: ảnh đang Đang xử lý được chuyển Thất bại để Admin chủ động retry. |
+| AI-AC-29 | Khi Backend/AI Service restart, EmbeddingHistory còn PROCESSING nhưng không còn worker phải chuyển FAILED. Nếu là ảnh mới chưa có embedding hoạt động, ProductImage.embeddingStatus chuyển FAILED để Admin retry; nếu là thao tác thay ảnh, xóa pendingImageUrl và giữ nguyên ảnh/embedding/status SUCCESS hiện hành. |
 | AI-AC-30 | Khi embedding thất bại, Admin nhận In-app Notification xác định sản phẩm/ảnh và có thể mở khu vực quản lý ảnh liên quan. |
 | AI-AC-31 | Guest/Customer không truy cập được trạng thái, lịch sử, nguyên nhân lỗi kỹ thuật hoặc chức năng retry embedding. |
 
