@@ -264,7 +264,7 @@ Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checko
 - Order lưu snapshot sản phẩm, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng.
 - Luồng Order: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Admin có 24 giờ xử lý; quá hạn không tự động hủy/từ chối.
 - COD bắt đầu Unpaid; Admin chỉ xác nhận đã thu tiền khi Order Delivered và Unpaid, không nhập số tiền; hệ thống tự ghi nhận theo tổng tiền COD trong snapshot Order.
-- Coupon tối đa một mã/Order; không áp dụng nếu có sản phẩm đang giảm giá; lượt sử dụng kiểm soát trong transaction và khôi phục đúng một lần khi hủy/từ chối.
+- Coupon tối đa một mã/Order; lượt sử dụng kiểm soát trong transaction và khôi phục đúng một lần khi hủy/từ chối.
 - Chi tiết CART-01..19, SYNC-01..09, PRICE-01..10, ORDER-01..40, INV-01..12, COD-01..06 và COUPON-01..20 được lưu tại docs/requirements.md.
 
 ### Step 1.6 – Quản lý sản phẩm
