@@ -398,11 +398,13 @@ Không có body. Backend lấy Cart theo Customer trong Session.
     {
       "variantId": "variant-uuid",
       "quantity": 2,
+      "expectedUnitPrice": 450000,
       "cartItemId": "cart-item-uuid",
       "cartItemUpdatedAt": "2026-12-14T08:30:00.000Z"
     }
   ],
-  "couponCode": "NNKB10"
+  "couponCode": "NNKB10",
+  "expectedShippingFee": 30000
 }
 ```
 `couponCode` có thể null hoặc bỏ qua nếu không dùng Coupon. Không nhận subtotal, discountAmount, shippingFee hoặc totalAmount như dữ liệu đáng tin cậy.
@@ -411,7 +413,7 @@ Không có body. Backend lấy Cart theo Customer trong Session.
 1. Xác định Customer từ Session; chuẩn hóa request và tính requestHash.
 2. Kiểm tra idempotency theo UNIQUE (customerId, idempotencyKey). Cùng key/hash trả Order đã tạo; cùng key khác hash trả 409; request đồng thời chỉ một request được tạo Order.
 3. Kiểm tra Address thuộc Customer; kiểm tra Product/Variant ACTIVE, số lượng, stock, giá hiện tại, shippingFee hiện tại và Coupon.
-4. So sánh giá/phí hiện tại với snapshot Frontend đã xác nhận theo payload thiết kế. Nếu bất kỳ dòng nào lệch hoặc điều kiện không hợp lệ, từ chối toàn bộ; không tạo Order và giữ Cart.
+4. So sánh current unit price và shippingFee với expectedUnitPrice/expectedShippingFee từ snapshot Frontend đã xác nhận. Nếu bất kỳ dòng nào lệch hoặc điều kiện không hợp lệ, từ chối toàn bộ; không tạo Order và giữ Cart.
 5. Trong một transaction tạo Order/OrderItem/snapshot, trừ stock và tạo InventoryAdjustment, tăng Coupon.usedCount, tạo OrderStatusHistory đầu tiên, cập nhật DAILY_ORDER_COUNT.
 6. Chỉ xóa CartItem nếu cartItemId và cartItemUpdatedAt vẫn khớp phiên bản đã gửi. CartItem mới hoặc đã thay đổi sau lúc Frontend xác nhận phải được giữ.
 7. Response thành công mới xác nhận Order đã tạo; mọi lỗi transaction rollback các thay đổi nghiệp vụ.
@@ -421,7 +423,7 @@ Không có body. Backend lấy Cart theo Customer trong Session.
 {
   "order": {
     "id": "order-uuid",
-    "orderCode": "NNKB-20261214-0001",
+    "orderCode": "string",
     "status": "PENDING_CONFIRMATION",
     "paymentMethod": "COD",
     "paymentStatus": "UNPAID",
