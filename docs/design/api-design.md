@@ -19,6 +19,8 @@
 | POST | `/auth/logout` | Customer/Admin | Hủy Session |
 | GET | `/auth/me` | Customer/Admin | Account hiện tại |
 | PATCH | `/auth/password` | Customer/Admin | Đổi mật khẩu |
+| GET | `/admin/profile` | Admin | Xem hồ sơ Admin hiện tại |
+| PATCH | `/admin/profile` | Admin | Cập nhật fullName của Admin hiện tại |
 Admin tạo thủ công; không đăng ký Admin hoặc reset password MVP. Customer password tối thiểu 8 ký tự, có chữ và số, bcrypt. Login Admin mới vô hiệu hóa Session Admin trước. Đổi password xác minh mật khẩu hiện tại, thu hồi Session khác và giữ Session hiện tại. Customer LOCKED không đăng nhập được, Session hiện có bị thu hồi.
 
 ## 3. Public Catalog và Customer
