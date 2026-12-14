@@ -181,3 +181,128 @@ Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node
 
 ## 15. Open Points kỹ thuật
 Cookie Secure/SameSite, CSRF, Session store/thu hồi Session; format ProductCode/OrderCode; upload/lưu ảnh và import/export; timeout/circuit breaker/xác thực Backend–AI Service; SQL migration cho partial unique index, pgvector/HNSW và constraint Prisma chưa biểu diễn trực tiếp. Không Open Point nào được thay đổi quy tắc nghiệp vụ đã chốt.
+
+
+## 16. Chi tiết hợp đồng API – Auth và Admin Profile
+
+Quy ước trong các ví dụ: các response thành công được bọc trong `{ success: true, data, message }`; lỗi theo envelope tại mục 1. Những field không liệt kê không được tự ý trả về.
+
+### 16.1. POST /auth/register
+
+**Request JSON**
+```json
+{
+  "fullName": "Nguyen Van A",
+  "email": "customer@example.com",
+  "password": "example123",
+  "phone": "0912345678"
+}
+```
+- `phone` optional; nếu có phải đúng 10 chữ số và bắt đầu bằng 0.
+- Email chuẩn hóa nhất quán trước khi kiểm tra UNIQUE.
+- Password tối thiểu 8 ký tự, có ít nhất một chữ cái và một chữ số.
+- Backend tạo Account role CUSTOMER, hash bcrypt và tạo Session trong cùng luồng đăng ký.
+
+**Response 201 – data**
+```json
+{
+  "account": {
+    "id": "uuid",
+    "fullName": "Nguyen Van A",
+    "email": "customer@example.com",
+    "phone": "0912345678",
+    "role": "CUSTOMER"
+  }
+}
+```
+Không trả password/passwordHash hoặc session identifier.
+
+**Lỗi chính:** 400 thiếu/sai cấu trúc; 409 email đã tồn tại; 422 password/phone không đạt quy tắc.
+
+### 16.2. POST /auth/login
+
+**Request JSON**
+```json
+{
+  "email": "customer@example.com",
+  "password": "example123"
+}
+```
+**Response 200 – data:** `{ account: { id, fullName, email, role } }`; Session được thiết lập bằng cookie HttpOnly do Backend quản lý.
+
+**Lỗi chính:** 401 thông tin đăng nhập không hợp lệ; 403 tài khoản LOCKED; 429 vượt giới hạn đăng nhập. Không tiết lộ email có tồn tại hay không. Với Admin, đăng nhập mới phải vô hiệu hóa Session Admin đang hoạt động trước khi tạo Session mới.
+
+### 16.3. POST /auth/logout
+
+Không yêu cầu body. Hủy Session hiện tại và xóa cookie Session.
+
+**Response:** 204 No Content. Gọi lặp khi Session đã hết hạn vẫn được xử lý an toàn.
+
+### 16.4. GET /auth/me
+
+Không yêu cầu query/body. Actor Customer hoặc Admin có Session hợp lệ.
+
+**Response 200 – data**
+```json
+{
+  "account": {
+    "id": "uuid",
+    "fullName": "Nguyen Van A",
+    "email": "customer@example.com",
+    "role": "CUSTOMER"
+  }
+}
+```
+Phone có thể trả thêm cho Customer nếu cần hiển thị hồ sơ; không trả passwordHash, session ID hoặc thông tin xác thực.
+
+**Lỗi chính:** 401 Session không hợp lệ/hết hạn/bị thu hồi.
+
+### 16.5. PATCH /auth/password
+
+**Request JSON**
+```json
+{
+  "currentPassword": "oldExample123",
+  "newPassword": "newExample456",
+  "confirmNewPassword": "newExample456"
+}
+```
+- Áp dụng cho Customer và Admin đang đăng nhập.
+- Xác minh currentPassword; newPassword tối thiểu 8 ký tự, có chữ và số, không trùng mật khẩu hiện tại; confirmNewPassword phải khớp.
+- Hash bcrypt; thu hồi các Session khác của Account và giữ Session hiện tại.
+
+**Response 200 – data:** `{ passwordChanged: true }`.
+
+**Lỗi chính:** 401 sai mật khẩu hiện tại/Session không hợp lệ; 422 mật khẩu mới không đạt quy tắc hoặc xác nhận không khớp.
+
+### 16.6. GET /admin/profile
+
+Admin hiện tại được xác định từ Session, không nhận adminId.
+
+**Response 200 – data**
+```json
+{
+  "profile": {
+    "id": "uuid",
+    "fullName": "Admin",
+    "email": "admin@example.com",
+    "role": "ADMIN"
+  }
+}
+```
+Email không được chỉnh sửa.
+
+### 16.7. PATCH /admin/profile
+
+**Request JSON**
+```json
+{
+  "fullName": "Admin mới"
+}
+```
+Chỉ fullName được phép cập nhật. Nếu không đổi giá trị, trả thành công nhưng không tạo AuditLog.
+
+**Response 200 – data:** `{ profile: { id, fullName, email, role } }`.
+
+**Lỗi chính:** 401 Session không hợp lệ; 403 không phải Admin; 422 fullName rỗng/vượt giới hạn.
+
