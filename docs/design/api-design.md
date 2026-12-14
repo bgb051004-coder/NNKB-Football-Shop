@@ -540,5 +540,5 @@ Backend xử lý từng Product, không xóa Product đã có OrderItem hoặc c
 
 GET `/admin/inventory` hỗ trợ phân trang và lọc theo keyword, Product, size, trạng thái Product/Variant, low-stock/out-of-stock. Trả từng Variant cùng Product name/code, size, stockQuantity, status và global lowStockThreshold; bao gồm cả Variant INACTIVE. Low-stock bao gồm stock = 0.
 
-GET `/admin/inventory/adjustments` hỗ trợ lọc theo Product/Variant, sourceType, khoảng thời gian và phân trang. Field lịch sử phải khớp Data Model: `id, variantId, productId, productCodeSnapshot nếu có, size, quantityBefore, quantityAfter, sourceType, adminId, orderId, createdAt`. Không tự tạo reason/notes; endpoint GET không ghi AuditLog.
+GET `/admin/inventory/adjustments` hỗ trợ lọc theo Product/Variant, sourceType, khoảng thời gian và phân trang. Field lịch sử phải khớp Data Model: `id, variantId, quantityBefore, quantityAfter, sourceType, adminId, orderId, createdAt`; có thể join Product/Variant để hiển thị productCode, productName, size nhưng không được xem đó là snapshot lưu trong InventoryAdjustment. Không tự tạo reason/notes; endpoint GET không ghi AuditLog.
 
