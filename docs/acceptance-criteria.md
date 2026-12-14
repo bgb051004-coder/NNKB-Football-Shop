@@ -369,7 +369,7 @@ Các tiêu chí cho 11 chức năng Product Management đã có tại ADM-AC-16 
 | AI-AC-20 | Mỗi ProductImage có một trạng thái trong bốn trạng thái: Chưa xử lý, Đang xử lý, Thành công, Thất bại. |
 | AI-AC-21 | Ảnh chưa có embedding hợp lệ không tham gia tìm kiếm; sản phẩm có ít nhất một ảnh có embedding hợp lệ vẫn có thể tham gia nếu đủ điều kiện hiển thị. |
 | AI-AC-22 | Admin xem trạng thái từng ảnh, lọc theo trạng thái và xem lịch sử xử lý. |
-| AI-AC-23 | Admin retry ảnh thất bại; mỗi lần retry tạo lịch sử mới và không tự động retry. |
+| AI-AC-23 | Admin chỉ retry ảnh mới/ảnh hiện hành có trạng thái FAILED và chưa có embedding hoạt động; mỗi lần retry tạo lịch sử mới, không tự động retry. Nếu thay ảnh thất bại, ảnh cũ vẫn SUCCESS và Admin phải tải lại ảnh ứng viên qua chức năng cập nhật Product. |
 | AI-AC-24 | Cùng một ảnh không có hai tác vụ tạo embedding đang hoạt động; request retry trùng bị từ chối. |
 | AI-AC-25 | Mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý; thao tác thay ảnh thứ hai bị từ chối cho đến khi thao tác trước kết thúc. |
 | AI-AC-26 | Khi thay ảnh, embedding cũ tiếp tục được dùng đến khi embedding mới thành công; nếu thất bại, embedding cũ vẫn hoạt động. |
