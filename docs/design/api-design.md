@@ -626,3 +626,90 @@ Frontend không tự cộng 30 ngày để tạo số liệu chính thức; Back
 ```
 Cho phép gửi một hoặc cả hai field. Giá trị là số nguyên không âm. Backend cập nhật SystemConfiguration theo configKey, lưu Admin cập nhật và updatedAt. shippingFee mới chỉ áp dụng Order tạo sau thời điểm cập nhật; Order hiện có giữ snapshot. lowStockThreshold mới áp dụng phân loại/cảnh báo tồn kho từ thời điểm cập nhật; không sửa stock hoặc lịch sử cũ. Nếu giá trị không đổi, không tạo AuditLog trùng.
 
+
+
+## 21. Chi tiết hợp đồng API – Notification và AuditLog
+
+### 21.1. GET /admin/notifications và GET /customers/me/notifications
+
+Query:
+- `page`, `limit` (mặc định 10), `type`, `isRead`.
+- Admin hỗ trợ 6 nhóm Order, Inventory, AI, System, Security, Backup và trạng thái ALL/UNREAD/READ.
+- Customer chỉ có nhóm Order/Account.
+- Sắp xếp createdAt giảm dần; nếu trùng thời điểm dùng ID/thứ tự tạo làm tiêu chí phụ ổn định.
+- List không đánh dấu đã đọc. Backend trả unreadCount thực tế; UI chỉ hiển thị tối đa 99+.
+
+**Response 200 – data**
+```json
+{
+  "items": [
+    {
+      "id": "uuid",
+      "type": "ORDER",
+      "title": "Có đơn hàng mới",
+      "content": "Đơn hàng vừa được tạo.",
+      "isRead": false,
+      "createdAt": "2026-12-14T08:35:00.000Z",
+      "relatedEntityType": "ORDER",
+      "relatedEntityId": "order-uuid"
+    }
+  ],
+  "unreadCount": 1,
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "totalItems": 1,
+    "totalPages": 1
+  }
+}
+```
+Dữ liệu minh họa; nội dung Notification do Backend tạo và không chứa secret/credential.
+
+### 21.2. GET detail và PATCH read
+
+- GET `/admin/notifications/:notificationId` hoặc `/customers/me/notifications/:notificationId`: xác minh đúng recipient theo Session. Nếu unread, đánh dấu read và set readAt trong thao tác đọc chi tiết; nếu đã read, không thay đổi.
+- PATCH `/:notificationId/read`: đánh dấu một Notification read; idempotent.
+- PATCH `/read-all`: đánh dấu tất cả Notification chưa đọc thuộc recipient hiện tại; không tác động recipient khác.
+- Chỉ cập nhật giao diện/badge sau khi Backend xác nhận thành công.
+
+**Response:** detail trả notification đầy đủ; các thao tác mark read trả số lượng cập nhật hoặc trạng thái đã đọc.
+
+### 21.3. DELETE một và POST bulk-delete
+
+- DELETE một Notification chỉ xóa bản ghi thuộc recipient hiện tại.
+- POST bulk-delete body: `{ "notificationIds": ["uuid-1", "uuid-2"] }`.
+- Nếu lựa chọn có ít nhất một Notification unread, Frontend phải yêu cầu xác nhận trước khi gửi request; Backend vẫn kiểm tra ownership và existence.
+- Bulk delete hỗ trợ partial success; response phân tách deletedIds và failures [{ id, code, message }]. Không giả định tất cả đã xóa nếu có lỗi.
+- Không có mark unread. Xóa Notification không xóa AuditLog hoặc Technical Log.
+- Các thao tác đọc/list/filter/pagination/mark read/delete Notification không tạo AuditLog.
+
+### 21.4. Notification event và chống trùng
+
+- Admin Notification có sáu nhóm Order/Inventory/AI/System/Security/Backup; Customer Notification có Order/Account.
+- Mỗi sự kiện nghiệp vụ thành công chỉ tạo tối đa một Notification cho recipient/event; dùng eventKey hoặc Event ID chống trùng.
+- Lỗi Notification không rollback nghiệp vụ; retry Notification không chạy lại nghiệp vụ và không tạo trùng.
+- Lock/unlock Customer tạo đúng một Customer Account Notification cho mỗi lần đổi trạng thái thành công; Admin chỉ nhận Toast, không tạo Admin Notification.
+- Admin Notification giữ content snapshot và tồn tại khi entity liên quan bị xóa; điều hướng chỉ thực hiện nếu entity còn tồn tại và Admin còn quyền.
+- Customer Notification bị xóa khi Customer bị xóa; giữ khi Customer chỉ bị LOCKED.
+
+### 21.5. GET /admin/audit-logs
+
+Query hỗ trợ page, limit (10 hoặc 15), action, result, entityType, keyword, from/to. Keyword tìm tên/mã Product theo partial match, không phân biệt hoa/thường/dấu; trim khoảng trắng đầu/cuối. Sort createdAt DESC, AuditLog ID DESC khi trùng thời điểm.
+
+**Response item** dùng đúng Data Model: `id, actorAccountId, actorNameSnapshot, action, entityType, entityId, entityLabelSnapshot, result, oldData, newData, metadata, reason, createdAt`. Không tự thêm adminId, description hoặc ipAddress.
+
+### 21.6. GET /admin/audit-logs/:auditLogId
+
+Trả một bản ghi đầy đủ theo snapshot đã lưu. AuditLog bất biến; không có API PATCH/DELETE. Không ghi AuditLog cho hành động đọc AuditLog.
+
+### 21.7. GET /admin/audit-logs/export
+
+- Query filter giống GET list; export toàn bộ phạm vi filter, không chỉ trang hiện tại.
+- Backend cố định tập dữ liệu tại thời điểm nhận yêu cầu, đọc theo batch và stream file .xlsx trực tiếp cho trình duyệt.
+- Không lưu file tạm trên server, không tạo URL công khai. Chống request export trùng từ cùng Session Admin.
+- Tên file: `admin-audit-log_YYYYMMDD_HHmmss.xlsx` theo UTC+7; cột gồm STT, Admin thực hiện, Hành động, Đối tượng liên quan, Thời điểm, Kết quả, Nguyên nhân thất bại.
+- Escape nội dung có nguy cơ Formula Injection trong file, không thay đổi dữ liệu Database.
+- Chỉ xác định thành công khi file tạo xong và gửi hết qua kết nối mà không phát hiện lỗi; không khẳng định người dùng đã lưu/mở file.
+- Sau khi export kết thúc, ghi AuditLog cho chính thao tác export, gồm kết quả, số lượng record và lý do thất bại nếu có. Record này không xuất hiện trong file vừa tạo.
+- AuditLog write retry tối đa 3 lần rồi ghi Technical Log; không rollback export/nghiệp vụ đã thành công, không tự chạy export lại chỉ vì lỗi ghi log.
+
