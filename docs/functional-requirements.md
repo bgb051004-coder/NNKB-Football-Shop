@@ -395,7 +395,7 @@ Lưu ý: `ADM-FR-05` đã được phân rã chi tiết trong các yêu cầu `F
 | FR-AI-15 | Kết quả hiển thị bằng Product Cards, không hiển thị điểm tương đồng; nhấn thẻ mở chi tiết sản phẩm. | Must |
 | FR-AI-16 | Lượt tìm kiếm mới thay thế kết quả cũ; không phân trang và không trộn kết quả nhiều ảnh. | Must |
 | FR-AI-17 | Khi không có kết quả đạt ngưỡng, hiển thị thông báo đã thống nhất và giữ ảnh đầu vào để thử lại/thay ảnh. | Must |
-| FR-AI-18 | Hệ thống giới hạn 5 lượt/phút; Guest định danh theo phiên ổn định, Customer theo tài khoản; chỉ tính khi Backend tiếp nhận yêu cầu tìm kiếm. | Must |
+| FR-AI-18 | Hệ thống giới hạn 5 lượt/phút; Guest được giới hạn theo IP; Customer được giới hạn theo tài khoản và đồng thời áp dụng giới hạn theo IP để chống lạm dụng; chỉ tính khi Backend tiếp nhận yêu cầu tìm kiếm. | Must |
 | FR-AI-19 | Nút Tìm kiếm bị vô hiệu hóa trong lúc request đang xử lý để ngăn gửi trùng. | Must |
 | FR-AI-20 | Request tìm kiếm có thời gian xử lý tối đa ban đầu 30 giây; quá hạn kết thúc request, giải phóng dữ liệu tạm và cho phép thử lại. | Must |
 | FR-AI-21 | Khi AI Service lỗi hoặc timeout, hiển thị thông báo phù hợp, giữ ảnh trên giao diện, không trả kết quả không đầy đủ và không fallback sang từ khóa. | Must |
