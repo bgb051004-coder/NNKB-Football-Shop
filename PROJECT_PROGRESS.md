@@ -110,6 +110,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Đã bổ sung nguyên tắc concurrency cho tồn kho, Coupon, idempotency, DeliveryFailure, chuyển DELIVERED, thống kê và hoàn kho/Coupon.
 - Các quyết định kỹ thuật đã được đồng bộ vào API Design, Data Model và Architecture trên branch docs/step-2-6-api-sync, PR #6. Đây là đặc tả thiết kế, chưa triển khai code.
 - Đã chốt `shirtType` là phân loại mẫu/mục đích áo với các giá trị HOME, AWAY, THIRD, GOALKEEPER, TRAINING; không dùng trường này cho phiên bản Fan/Player. Giá trị được đồng bộ vào Functional Requirements, API Design và Data Model.
+- Đợt rà soát chéo đã sửa các nội dung lệch quyết định: thống nhất Product chỉ có ACTIVE/INACTIVE (kể cả sao chép và AI Visual Search); điều kiện xóa cứng Product phải đồng thời chưa từng được OrderItem tham chiếu và không có InventoryAdjustment; AI rate limit Guest theo IP, Customer theo tài khoản kèm IP; loại bỏ quy tắc Coupon bị chặn khi Order có sản phẩm giảm giá vì MVP không có giá sale.
 - **Phần còn lại:** hoàn tất rà soát chéo API Design – Data Model – ERD – Functional Requirements – Use Case. Phiên bản Prisma sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3 vì không ảnh hưởng hợp đồng API hoặc mô hình dữ liệu logic.
 
 ### Giai đoạn 3 – Thiết lập môi trường và cấu trúc dự án
