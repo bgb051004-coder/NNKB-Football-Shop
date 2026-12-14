@@ -65,7 +65,7 @@ Mỗi Order tối đa một Coupon; giảm subtotal, không giảm shippingFee. 
 | GET | `/orders/:orderId` | Customer | Chi tiết Order của mình |
 | GET | `/orders/:orderId/status-history` | Customer | Lịch sử trạng thái |
 | POST | `/orders/:orderId/cancel` | Customer | Hủy PENDING_CONFIRMATION |
-POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, idempotencyKey)`: cùng key/hash trả Order hiện có; cùng key khác hash trả 409; request đồng thời chỉ tạo một Order. Request gồm addressId, các dòng variantId/quantity/cartItemId/cartItemUpdatedAt và couponCode nullable; không tin tổng tiền Frontend. Backend kiểm tra giá/phí ship hiện hành, Address ownership, Product/Variant, stock, Coupon. Nếu sai lệch/không hợp lệ, từ chối toàn bộ và giữ Cart. Tạo Order snapshot, OrderItem, trừ stock + InventoryAdjustment, tăng Coupon.usedCount, OrderStatusHistory đầu tiên và DAILY_ORDER_COUNT trong cùng transaction. Chỉ xóa CartItem khớp cartItemId + cartItemUpdatedAt; dòng thêm/sửa sau đó giữ nguyên. Order mới PENDING_CONFIRMATION, COD, UNPAID; snapshot không đổi bởi giá/phí ship sau này. GET detail trả snapshot, OrderItems, DeliveryFailure, canCancel. Status history tăng dần, changedBy chỉ SYSTEM/ADMIN/CUSTOMER, không trả changedByAccountId. Customer chỉ hủy PENDING_CONFIRMATION, reason bắt buộc.
+POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, idempotencyKey)`: cùng key/hash trả Order hiện có; cùng key khác hash trả 409; request đồng thời chỉ tạo một Order. Request gồm addressId, các dòng variantId/quantity/expectedUnitPrice/cartItemId/cartItemUpdatedAt, một coupon object hoặc null và expectedShippingFee; không tin tổng tiền Frontend. Backend kiểm tra giá/phí ship hiện hành, Address ownership, Product/Variant, stock, Coupon. Nếu sai lệch/không hợp lệ, từ chối toàn bộ và giữ Cart. Tạo Order snapshot, OrderItem, trừ stock + InventoryAdjustment, tăng Coupon.usedCount, OrderStatusHistory đầu tiên và DAILY_ORDER_COUNT trong cùng transaction. Chỉ xóa CartItem khớp cartItemId + cartItemUpdatedAt; dòng thêm/sửa sau đó giữ nguyên. Order mới PENDING_CONFIRMATION, COD, UNPAID; snapshot không đổi bởi giá/phí ship sau này. GET detail trả snapshot, OrderItems, DeliveryFailure, canCancel. Status history tăng dần, changedBy chỉ SYSTEM/ADMIN/CUSTOMER, không trả changedByAccountId. Customer chỉ hủy PENDING_CONFIRMATION, reason bắt buộc.
 
 ## 7. Admin Order và COD
 | Method | Endpoint | Actor | Mục đích |
@@ -424,11 +424,11 @@ Không có body. Backend lấy Cart theo Customer trong Session.
       "cartItemUpdatedAt": "2026-12-14T08:30:00.000Z"
     }
   ],
-  "couponCode": "NNKB10",
+  "coupon": { "code": "NNKB10" },
   "expectedShippingFee": 30000
 }
 ```
-`couponCode` có thể null hoặc bỏ qua nếu không dùng Coupon. Không nhận subtotal, discountAmount, shippingFee hoặc totalAmount như dữ liệu đáng tin cậy.
+`coupon` là object `{ "code": string }`, hoặc null/bỏ qua nếu không dùng Coupon. Mỗi Order chỉ nhận tối đa một Coupon; không nhận mảng Coupon. Không nhận subtotal, discountAmount, shippingFee hoặc totalAmount như dữ liệu đáng tin cậy.
 
 **Xử lý bắt buộc**
 1. Xác định Customer từ Session; chuẩn hóa request và tính requestHash.
