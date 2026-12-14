@@ -79,7 +79,7 @@ Mỗi Customer có 0–5 Address và tối đa một Address mặc định. Mỗ
 | categoryId | FK → Category.id, NOT NULL |
 | teamId | FK → Team.id, NOT NULL |
 | seasonId | FK → Season.id, NULL được phép |
-| shirtType | Loại áo |
+| shirtType | Loại áo theo mẫu/mục đích: `HOME`, `AWAY`, `THIRD`, `GOALKEEPER` hoặc `TRAINING`. Không dùng trường này để phân loại phiên bản Fan/Player. |
 | price | Giá sản phẩm; số nguyên VND ở mức nghiệp vụ |
 | status | ENUM: ACTIVE, INACTIVE |
 | createdAt, updatedAt | Thời điểm tạo/cập nhật |
@@ -459,7 +459,7 @@ Ghi chú:
 - `EmbeddingHistoryStatus`: PROCESSING, SUCCESS, FAILED.
 - `StatisticMetricType`: DAILY_REVENUE, DAILY_ORDER_COUNT, DAILY_PRODUCT_SALES.
 - `StatisticDimensionType`: ALL, PRODUCT.
-- Notification tái sử dụng `AccountRole`; `shirt_type` giữ VARCHAR(30), chưa chuyển thành ENUM vì danh sách giá trị chưa chốt.
+- Notification tái sử dụng `AccountRole`; `shirt_type` giữ VARCHAR(30) và được giới hạn bằng CHECK: `HOME`, `AWAY`, `THIRD`, `GOALKEEPER`, `TRAINING`. `shirt_type_snapshot` lưu giá trị tại thời điểm đặt hàng.
 
 ## A.4. UNIQUE, CHECK và partial unique index
 
@@ -488,7 +488,7 @@ ON embedding_history (product_image_id) WHERE status = 'PROCESSING';
 
 ### CHECK
 
-- Product: `price >= 0`.
+- Product: `price >= 0`; `shirt_type IN ('HOME', 'AWAY', 'THIRD', 'GOALKEEPER', 'TRAINING')`.
 - ProductVariant: `stock_quantity >= 0`.
 - ProductImage: `display_order >= 0`.
 - CartItem: `quantity > 0`.
@@ -614,9 +614,7 @@ Giữ các FK riêng đến Product và ProductVariant nếu được khai báo 
 - BusinessStatistic cập nhật idempotent; doanh thu ghi nhận khi Order DELIVERED.
 - Account chỉ được xóa khi không còn Order PENDING_CONFIRMATION, CONFIRMED hoặc SHIPPING; dữ liệu thống kê tổng hợp phải tồn tại độc lập.
 
-## A.9. Các điểm triển khai chưa chốt
-
-- Danh sách giá trị shirt_type.
+## A.9. Ghi chú triển khai
 
 Phiên bản Prisma cụ thể sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3; không làm thay đổi mô hình dữ liệu hoặc hợp đồng API đã thiết kế.
 
