@@ -306,3 +306,139 @@ Chỉ fullName được phép cập nhật. Nếu không đổi giá trị, tr�
 
 **Lỗi chính:** 401 Session không hợp lệ; 403 không phải Admin; 422 fullName rỗng/vượt giới hạn.
 
+
+
+## 17. Chi tiết hợp đồng API – Cart và Cart Sync
+
+### 17.1. POST /cart/sync
+
+**Header:** `Idempotency-Key: <opaque-client-key>`.
+
+**Request JSON**
+```json
+{
+  "items": [
+    { "variantId": "uuid-1", "quantity": 2 },
+    { "variantId": "uuid-2", "quantity": 1 }
+  ]
+}
+```
+- Chỉ Customer đã đăng nhập; Guest Cart gốc vẫn do Frontend lưu.
+- Backend chuẩn hóa danh sách (gộp Variant trùng, sắp xếp ổn định) trước khi tính SHA-256 requestHash.
+- Tạo CartSyncRequest và thay đổi Cart trong cùng transaction; responseSnapshot phải là response sẽ trả cho Client.
+- Cùng Customer/key/hash: trả lại responseSnapshot đã lưu, không merge lại. Cùng Customer/key nhưng hash khác: 409 IDEMPOTENCY_KEY_REUSED.
+- Nếu transaction thất bại, không để lại CartSyncRequest biểu thị thành công; Client retry bằng cùng key.
+- Variant không tồn tại/không còn hợp lệ được bỏ qua và trả warning, không làm hỏng các dòng hợp lệ khác. Tổng quantity vượt tồn kho vẫn được giữ trong Cart.
+- Frontend chỉ xóa Guest Cart sau response thành công.
+
+**Response 200 – data**
+```json
+{
+  "items": [
+    {
+      "cartItemId": "uuid",
+      "variantId": "uuid-1",
+      "productId": "uuid",
+      "productName": "Home Shirt",
+      "size": "L",
+      "quantity": 2,
+      "unitPrice": 450000,
+      "canCheckout": true,
+      "warningCode": null,
+      "warningMessage": null
+    }
+  ],
+  "warnings": []
+}
+```
+Không trả stock quantity. WarningCode hợp lệ: PRODUCT_INACTIVE, VARIANT_INACTIVE, INSUFFICIENT_STOCK.
+
+### 17.2. GET /cart
+
+Không có body. Backend lấy Cart theo Customer trong Session.
+
+**Response 200 – data:** `{ items: [...], subtotal: 900000 }`; từng item có cartItemId, variantId, productId, productName, size, quantity, current unitPrice, lineTotal, canCheckout, warningCode, warningMessage. Không trả tồn kho thực tế. GET không tự xóa hoặc sửa CartItem.
+
+### 17.3. POST /cart/items
+
+**Request JSON:** `{ "variantId": "uuid", "quantity": 1 }`.
+- Nếu Variant đã có trong Cart, cộng quantity theo quy tắc add/increment.
+- Chấp nhận quantity vượt stock; response trả warning INSUFFICIENT_STOCK.
+- Từ chối Product INACTIVE hoặc Variant INACTIVE; không tạo dòng mới.
+
+**Response:** 200 với CartItem sau cập nhật và các trường cảnh báo.
+
+### 17.4. PATCH /cart/items/:cartItemId
+
+**Request JSON:** `{ "quantity": 3 }`. Quantity phải là số nguyên dương. Backend kiểm tra quyền sở hữu CartItem qua Session; cho phép vượt stock và trả warning tương ứng.
+
+**Response:** 200 với CartItem sau cập nhật.
+
+### 17.5. DELETE /cart/items/:cartItemId và DELETE /cart
+
+- DELETE một dòng chỉ xóa CartItem thuộc Customer hiện tại; không tìm thấy/không thuộc quyền trả 404 theo chính sách không tiết lộ tài nguyên.
+- DELETE /cart xóa toàn bộ CartItem nhưng giữ Cart.
+- Cả hai thao tác idempotent khi mục tiêu đã không còn tồn tại.
+
+**Response:** 204 No Content.
+
+**Lỗi nghiệp vụ chính:** 401 chưa đăng nhập; 404 CartItem không tồn tại/không thuộc Customer; 409 idempotency key dùng lại với payload khác; 422 quantity/variant không hợp lệ.
+
+## 18. Chi tiết hợp đồng API – Tạo Order
+
+### 18.1. POST /orders
+
+**Header bắt buộc:** `Idempotency-Key`.
+
+**Request JSON**
+```json
+{
+  "addressId": "address-uuid",
+  "items": [
+    {
+      "variantId": "variant-uuid",
+      "quantity": 2,
+      "cartItemId": "cart-item-uuid",
+      "cartItemUpdatedAt": "2026-12-14T08:30:00.000Z"
+    }
+  ],
+  "couponCode": "NNKB10"
+}
+```
+`couponCode` có thể null hoặc bỏ qua nếu không dùng Coupon. Không nhận subtotal, discountAmount, shippingFee hoặc totalAmount như dữ liệu đáng tin cậy.
+
+**Xử lý bắt buộc**
+1. Xác định Customer từ Session; chuẩn hóa request và tính requestHash.
+2. Kiểm tra idempotency theo UNIQUE (customerId, idempotencyKey). Cùng key/hash trả Order đã tạo; cùng key khác hash trả 409; request đồng thời chỉ một request được tạo Order.
+3. Kiểm tra Address thuộc Customer; kiểm tra Product/Variant ACTIVE, số lượng, stock, giá hiện tại, shippingFee hiện tại và Coupon.
+4. So sánh giá/phí hiện tại với snapshot Frontend đã xác nhận theo payload thiết kế. Nếu bất kỳ dòng nào lệch hoặc điều kiện không hợp lệ, từ chối toàn bộ; không tạo Order và giữ Cart.
+5. Trong một transaction tạo Order/OrderItem/snapshot, trừ stock và tạo InventoryAdjustment, tăng Coupon.usedCount, tạo OrderStatusHistory đầu tiên, cập nhật DAILY_ORDER_COUNT.
+6. Chỉ xóa CartItem nếu cartItemId và cartItemUpdatedAt vẫn khớp phiên bản đã gửi. CartItem mới hoặc đã thay đổi sau lúc Frontend xác nhận phải được giữ.
+7. Response thành công mới xác nhận Order đã tạo; mọi lỗi transaction rollback các thay đổi nghiệp vụ.
+
+**Response 201 – data**
+```json
+{
+  "order": {
+    "id": "order-uuid",
+    "orderCode": "NNKB-20261214-0001",
+    "status": "PENDING_CONFIRMATION",
+    "paymentMethod": "COD",
+    "paymentStatus": "UNPAID",
+    "subtotal": 900000,
+    "discountAmount": 90000,
+    "shippingFee": 30000,
+    "totalAmount": 840000,
+    "createdAt": "2026-12-14T08:35:00.000Z"
+  }
+}
+```
+Giá trị minh họa chỉ mô tả kiểu dữ liệu; Backend tính toàn bộ số tiền. Chi tiết Order trả snapshot đầy đủ ở endpoint GET detail.
+
+**Lỗi chính**
+- 401 Session không hợp lệ.
+- 404 Address/Variant không tồn tại hoặc không thuộc phạm vi Customer.
+- 409 IDEMPOTENCY_KEY_REUSED, stock thay đổi đồng thời hoặc trạng thái không còn cho phép.
+- 422 PRICE_CHANGED, SHIPPING_FEE_CHANGED, PRODUCT_INACTIVE, VARIANT_INACTIVE, INSUFFICIENT_STOCK, COUPON_INVALID, ADDRESS_INVALID.
+- 503 AI Service không liên quan đến bước tạo Order; lỗi phụ thuộc ngoài phạm vi không được làm sai trạng thái transaction.
+
