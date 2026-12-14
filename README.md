@@ -1,100 +1,182 @@
 # NNKB Football Shop
 
+Website quản lý và kinh doanh áo bóng đá tích hợp AI Visual Product Search.
+
 ## 1. Giới thiệu
 
-**NNKB Football Shop** là website quản lý và kinh doanh áo bóng đá tích hợp AI Visual Product Search.
+NNKB Football Shop hỗ trợ một cửa hàng quản lý sản phẩm, danh mục, đội bóng, mùa giải, kích thước, tồn kho, khách hàng, giỏ hàng, đơn hàng và hoạt động kinh doanh. Khách hàng có thể tìm kiếm sản phẩm và sử dụng AI Visual Search để tìm các sản phẩm có hình ảnh tương đồng.
 
-Hệ thống hỗ trợ cửa hàng quản lý sản phẩm, biến thể kích thước, tồn kho, khách hàng, đơn hàng và hoạt động kinh doanh. Khách hàng có thể tìm kiếm, xem sản phẩm, thêm vào giỏ hàng và đặt hàng trực tuyến.
+## 2. Công nghệ
 
-Điểm nổi bật của dự án là tính năng tìm kiếm sản phẩm bằng hình ảnh sử dụng mô hình CLIP và cơ sở dữ liệu vector pgvector.
+| Thành phần | Công nghệ |
+|---|---|
+| Frontend | React, Vite, JavaScript, Bootstrap 5 |
+| Backend | Node.js, Express.js, JavaScript, Prisma 7 |
+| Database | PostgreSQL 17, pgvector |
+| AI Service | Python 3.11, FastAPI, CLIP pretrained ViT-B/32 |
 
-## 2. Mục tiêu
+Kiến trúc: Modular Monolith cho Backend kết hợp AI Service riêng. **Chỉ Backend được phép truy cập PostgreSQL**; AI Service giao tiếp với Backend qua HTTP API và không kết nối Database trực tiếp.
 
-- Xây dựng website thương mại điện tử chuyên kinh doanh áo bóng đá.
-- Quản lý tập trung sản phẩm, danh mục, đội bóng, mùa giải và tồn kho.
-- Hỗ trợ quy trình mua hàng và quản lý đơn hàng.
-- Cung cấp dashboard hỗ trợ Admin theo dõi hoạt động kinh doanh.
-- Tích hợp AI để tìm kiếm các sản phẩm có hình ảnh tương đồng với ảnh người dùng tải lên.
-
-## 3. Công nghệ sử dụng
-
-### Frontend
-- React
-- Vite
-- Bootstrap 5
-
-### Backend
-- Node.js
-- Express.js
-- JavaScript
-- Prisma ORM
-
-### Database
-- PostgreSQL
-- pgvector
-
-### AI Service
-- Python
-- FastAPI
-- Pretrained CLIP
-
-## 4. Kiến trúc tổng quan
-
-Hệ thống gồm ba ứng dụng chính:
-
-1. **Frontend:** Giao diện dành cho Admin và Customer.
-2. **Backend:** Xử lý nghiệp vụ, xác thực, quản lý dữ liệu và REST API.
-3. **AI Service:** Xử lý hình ảnh, tạo vector embedding bằng CLIP và hỗ trợ tìm kiếm hình ảnh tương đồng.
-
-Backend giao tiếp với AI Service thông qua API.
-
-## 5. Các chức năng chính
+## 3. Chức năng mục tiêu
 
 ### Admin
-- Quản lý tài khoản và khách hàng.
-- Quản lý danh mục, đội bóng và mùa giải.
-- Quản lý sản phẩm và hình ảnh.
-- Quản lý kích thước và tồn kho.
-- Quản lý đơn hàng và mã giảm giá.
-- Theo dõi dashboard kinh doanh.
+- Quản lý tài khoản, khách hàng và phân quyền.
+- Quản lý danh mục, đội bóng, mùa giải, sản phẩm, hình ảnh và tồn kho.
+- Quản lý đơn hàng, COD, mã giảm giá và cấu hình cửa hàng.
+- Theo dõi dashboard, thông báo và nhật ký quản trị.
 
 ### Customer
-- Đăng ký, đăng nhập và quản lý tài khoản.
-- Xem và tìm kiếm sản phẩm.
-- Tìm sản phẩm bằng hình ảnh AI.
-- Quản lý giỏ hàng.
-- Đặt hàng và theo dõi trạng thái đơn hàng.
+- Đăng ký, đăng nhập và quản lý hồ sơ.
+- Xem, tìm kiếm và lọc sản phẩm.
+- Tìm kiếm sản phẩm bằng hình ảnh AI.
+- Quản lý giỏ hàng, đặt hàng và theo dõi đơn hàng.
 
-## 6. Cấu trúc dự án
+## 4. Cấu trúc dự án
 
 ```text
 NNKB-Football-Shop/
+├── frontend/
+│   ├── public/
+│   └── src/
+│       ├── assets/
+│       ├── components/
+│       ├── layouts/
+│       ├── pages/
+│       ├── services/
+│       ├── hooks/
+│       ├── utils/
+│       ├── App.jsx
+│       └── main.jsx
+├── backend/
+│   ├── prisma/
+│   │   └── migrations/
+│   └── src/
+│       ├── config/
+│       ├── middlewares/
+│       ├── modules/
+│       ├── routes/
+│       ├── services/
+│       ├── utils/
+│       ├── app.js
+│       └── server.js
+├── ai-service/
+│   └── app/
+│       ├── api/
+│       ├── core/
+│       ├── services/
+│       └── main.py
 ├── docs/
-│   ├── design/
-│   │   ├── architecture.md
-│   │   ├── erd-logic.md
-│   │   ├── data-model.md
-│   │   └── api-design.md
-│   ├── requirements.md
-│   ├── functional-requirements.md
-│   ├── non-functional-requirements.md
-│   ├── use-case.md
-│   └── acceptance-criteria.md
-├── PROJECT_PROGRESS.md
-└── README.md
+│   └── design/
+├── .env.example
+├── docker-compose.yml
+├── README.md
+└── PROJECT_PROGRESS.md
 ```
 
-Các thư mục triển khai Frontend, Backend và AI Service sẽ được bổ sung ở giai đoạn thiết lập dự án.
+## 5. Yêu cầu môi trường
 
-## 7. Thành viên
+- Git.
+- Node.js 22.x và npm.
+- Python 3.11.
+- Docker Desktop có Docker Compose.
 
-Dự án được thực hiện bởi nhóm 3 thành viên.
+## 6. Cài đặt và chạy dự án
 
-Chi tiết phân công được quản lý trong `PROJECT_PROGRESS.md`.
+Thực hiện các lệnh từ thư mục gốc `NNKB-Football-Shop`. Mở các terminal riêng cho Database, AI Service, Backend và Frontend để chạy đồng thời.
 
-## 8. Tiến độ
+### 6.1. Cấu hình biến môi trường
 
-Giai đoạn 1 – Requirements Analysis đã hoàn thành. Giai đoạn 2 – System Design đang tiếp tục; Step 2.1, 2.3, 2.4 và 2.6 đã hoàn thành. Công việc thiết kế tiếp theo được theo dõi tại `PROJECT_PROGRESS.md`.
+Tạo file môi trường từ các file mẫu:
 
-Xem chi tiết tại [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md).
+```powershell
+Copy-Item .env.example .env
+Copy-Item .\backend\.env.example .\backend\.env
+```
+
+Mở `.env` và `backend/.env`, kiểm tra thông tin Database phải trùng khớp. Thay mật khẩu mẫu bằng mật khẩu local của bạn; không commit các file `.env`.
+
+Frontend có file `frontend/.env.example` để tham khảo địa chỉ Backend. Hiện tại Frontend chưa cần biến này để khởi chạy.
+
+### 6.2. Khởi động PostgreSQL + pgvector
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+Dịch vụ PostgreSQL của dự án sử dụng cổng `5433` trên máy host để tránh xung đột với PostgreSQL khác đang dùng cổng `5432`.
+
+### 6.3. Cài đặt và chạy Backend
+
+```powershell
+cd backend
+npm install
+npx prisma validate
+npx prisma generate
+npm run dev
+```
+
+Backend chạy tại `http://localhost:5000`.
+
+### 6.4. Cài đặt và chạy AI Service
+
+Mở terminal mới tại thư mục gốc dự án:
+
+```powershell
+py -3.11 -m venv ai-service/.venv
+.\ai-service\.venv\Scripts\Activate.ps1
+pip install -r ai-service/requirements.txt
+uvicorn app.main:app --reload --app-dir .\ai-service --host 0.0.0.0 --port 8000
+```
+
+AI Service chạy tại `http://localhost:8000`. Tài liệu API FastAPI: `http://localhost:8000/docs`.
+
+### 6.5. Cài đặt và chạy Frontend
+
+Mở terminal mới tại thư mục gốc dự án:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Vite hiển thị địa chỉ truy cập Frontend trong terminal, mặc định là `http://localhost:5173`.
+
+## 7. Kiểm tra hoạt động
+
+Khi Backend và AI Service cùng chạy, có thể kiểm tra:
+
+| Thành phần | URL |
+|---|---|
+| Frontend | `http://localhost:5173` |
+| Backend health | `http://localhost:5000/api/health` |
+| Backend kiểm tra kết nối AI Service | `http://localhost:5000/api/ai/health` |
+| AI Service health | `http://localhost:8000/api/health` |
+| AI Service API docs | `http://localhost:8000/docs` |
+
+Endpoint `/api/ai/health` của Backend yêu cầu AI Service đang hoạt động.
+
+## 8. Trạng thái triển khai
+
+Giai đoạn 3 đã thiết lập và kiểm tra thành công môi trường Frontend, Backend, PostgreSQL + pgvector và AI Service; Backend kết nối được với Database và gọi được AI Service.
+
+**Lưu ý:** Đây mới là bộ khung kỹ thuật. Các bảng nghiệp vụ, API nghiệp vụ, giao diện chức năng hoàn chỉnh và tích hợp mô hình CLIP sẽ được triển khai ở các giai đoạn tiếp theo. Chưa chạy `prisma db push` để tạo schema nghiệp vụ; việc tạo Database sẽ bám theo Data Model đã duyệt và được quản lý bằng Prisma Migrate cùng SQL migration khi cần.
+
+## 9. Tài liệu dự án
+
+- `docs/requirements.md` – yêu cầu tổng quan.
+- `docs/functional-requirements.md` – yêu cầu chức năng.
+- `docs/non-functional-requirements.md` – yêu cầu phi chức năng.
+- `docs/use-case.md` – Use Case.
+- `docs/acceptance-criteria.md` – tiêu chí nghiệm thu.
+- `docs/design/architecture.md` – kiến trúc hệ thống.
+- `docs/design/erd-logic.md` – ERD Logic.
+- `docs/design/data-model.md` – mô hình dữ liệu vật lý.
+- `docs/design/api-design.md` – thiết kế API.
+- `PROJECT_PROGRESS.md` – tiến độ, quyết định và lộ trình dự án.
+
+## 10. Nhóm thực hiện
+
+Dự án được thực hiện bởi nhóm 3 thành viên. Chi tiết phân công được quản lý trong `PROJECT_PROGRESS.md`.
 
