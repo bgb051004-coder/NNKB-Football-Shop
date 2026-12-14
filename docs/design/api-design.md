@@ -528,7 +528,7 @@ Chỉ cập nhật field metadata được gửi: name, description, categoryId,
 ### 19.7. POST /admin/products/bulk-delete
 
 **Request JSON:** `{ "productIds": ["uuid-1", "uuid-2"] }`.
-Backend xử lý từng Product, không xóa Product đã có OrderItem hoặc có InventoryAdjustment thuộc bất kỳ Variant nào. Kết quả partial success gồm danh sách deleted và failed với productId, errorCode, message. Một yêu cầu hàng loạt tạo một AuditLog tổng hợp số thành công/thất bại và các đối tượng thất bại. Xác nhận trước khi xóa do Frontend thực hiện.
+Backend xử lý từng Product, không xóa Product đã có OrderItem hoặc có InventoryAdjustment thuộc bất kỳ Variant nào. Với Product đủ điều kiện, Backend xóa CartItem tham chiếu các Variant của Product trong cùng transaction trước khi xóa Product để đáp ứng FK RESTRICT; Guest Cart localStorage không bị Backend can thiệp, các dòng Variant không còn tồn tại sẽ bị bỏ qua ở lần sync tiếp theo. Kết quả partial success gồm danh sách deleted và failed với productId, errorCode, message. Một yêu cầu hàng loạt tạo một AuditLog tổng hợp số thành công/thất bại và các đối tượng thất bại. Xác nhận trước khi xóa do Frontend thực hiện.
 
 ### 19.8. Product copy/import/export
 
