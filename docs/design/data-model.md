@@ -377,7 +377,7 @@ UNIQUE `(statisticDate, metricType, dimensionType, dimensionKey)`. Thống kê t
 Không tạo các thực thể sau trong MVP:
 - CustomerProfile, Admin, Role, Guest, Session.
 - CouponUsage.
-- StockMovement.
+- Không tạo thực thể `StockMovement` riêng; `InventoryAdjustment` là thực thể duy nhất lưu lịch sử biến động tồn kho.
 - Supplier, PurchaseOrder, GoodsReceipt, StockReservation.
 - EmbeddingTask, EmbeddingVersion, AIStatistics.
 - SecurityLog, TechnicalLog.
