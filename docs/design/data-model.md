@@ -84,7 +84,7 @@ Mỗi Customer có 0–5 Address và tối đa một Address mặc định. Mỗ
 | status | ENUM: ACTIVE, INACTIVE |
 | createdAt, updatedAt | Thời điểm tạo/cập nhật |
 
-Product có giá chung cho mọi size; giá không đặt ở ProductVariant. Product ACTIVE được hiển thị; Product INACTIVE bị ẩn và không được thêm vào Cart hoặc Checkout. Product chỉ được xóa cứng khi chưa từng được OrderItem tham chiếu và không tồn tại InventoryAdjustment thuộc bất kỳ Variant nào của Product; nếu không, Admin phải chuyển Product sang INACTIVE.
+Product có giá chung cho mọi size; giá không đặt ở ProductVariant. Product ACTIVE được hiển thị; Product INACTIVE bị ẩn và không được thêm vào Cart hoặc Checkout. Product chỉ được xóa cứng khi chưa từng được OrderItem tham chiếu và không tồn tại InventoryAdjustment thuộc bất kỳ Variant nào của Product; nếu không, Admin phải chuyển Product sang INACTIVE. Khi xóa cứng hợp lệ, Backend xóa các CartItem đang tham chiếu Variant của Product trong cùng transaction trước khi xóa Product để đáp ứng FK CartItem.variantId ON DELETE RESTRICT; Guest Cart trên Frontend không thể được xóa từ Backend và dòng cũ sẽ bị bỏ qua ở lần sync tiếp theo.
 
 ### 3.2. Category, Team, Season
 
