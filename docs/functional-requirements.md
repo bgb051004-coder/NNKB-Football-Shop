@@ -72,7 +72,7 @@ Quy tắc: dữ liệu Category, Team hoặc Season đang được sản phẩm 
 | FR-PROD-15 | Admin tìm kiếm sản phẩm theo mã, tên, đội bóng, mùa giải, danh mục và trạng thái. |
 | FR-PROD-16 | Tìm kiếm không phân biệt chữ hoa/chữ thường và dấu tiếng Việt. |
 | FR-PROD-17 | Admin sao chép một sản phẩm; hệ thống sinh mã mới, sao chép thông tin và hình ảnh, đặt tồn kho tất cả kích cỡ bằng 0, trạng thái mặc định là INACTIVE (Ẩn). |
-| FR-PROD-18 | Admin sao chép nhiều sản phẩm; mỗi sản phẩm được tạo thành một bản sao riêng với mã mới, tồn kho bằng 0 và trạng thái mặc định là Ẩn. |
+| FR-PROD-18 | Admin sao chép nhiều sản phẩm; mỗi sản phẩm được tạo thành một bản sao riêng với mã mới, tồn kho bằng 0 và trạng thái mặc định là INACTIVE (Ẩn). |
 | FR-PROD-19 | Khi sao chép nhiều sản phẩm, hệ thống thông báo cụ thể sản phẩm không thể sao chép nhưng vẫn xử lý các sản phẩm hợp lệ. |
 | FR-PROD-20 | Admin Import/Export dữ liệu sản phẩm bằng Excel (.xlsx), JSON (.json) và XML (.xml). |
 | FR-PROD-21 | Hệ thống kiểm tra từng bản ghi khi Import; bản ghi hợp lệ được lưu, bản ghi lỗi không được lưu. |
