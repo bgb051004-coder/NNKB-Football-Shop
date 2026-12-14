@@ -389,7 +389,7 @@ Các Use Case đã được đặc tả chi tiết trong tài liệu:
   2. Hệ thống kiểm tra định dạng, dung lượng và khả năng đọc ảnh.
   3. Người dùng xem trước, có thể thay ảnh, sau đó chủ động nhấn Tìm kiếm.
   4. Frontend gửi ảnh tới Backend; Backend áp dụng giới hạn 5 lượt/phút theo IP đối với Guest; Customer áp dụng giới hạn theo tài khoản và đồng thời theo IP, sau đó chuyển ảnh hợp lệ tới AI Service.
-  5. AI Service tạo embedding truy vấn và tìm các embedding ảnh sản phẩm phù hợp trong pgvector.
+  5. AI Service tạo query embedding bằng CLIP và trả vector cho Node Backend; Node Backend truy vấn PostgreSQL/pgvector để tìm các ảnh sản phẩm tương đồng.
   6. Backend kiểm tra lại trạng thái kinh doanh/hiển thị của sản phẩm, loại sản phẩm không còn hợp lệ và trả tối đa 10 kết quả đạt ngưỡng theo thứ tự tương đồng giảm dần.
   7. Frontend hiển thị Product Cards; người dùng có thể mở trang chi tiết sản phẩm.
   8. Hệ thống giải phóng ảnh và embedding truy vấn tạm sau xử lý.
@@ -407,7 +407,7 @@ Ngoài thêm/xem/thay/xóa ảnh sản phẩm, UC-A05 bao gồm:
 - Xem trạng thái embedding riêng của từng ảnh.
 - Lọc ảnh theo trạng thái Chưa xử lý/Đang xử lý/Thành công/Thất bại.
 - Xem lịch sử xử lý embedding của ảnh.
-- Chủ động thử tạo embedding lại khi thất bại.
+- Chỉ chủ động retry ảnh mới/ảnh hiện hành có `embeddingStatus = FAILED` và chưa có embedding hoạt động; mỗi lần retry tạo lịch sử mới. Nếu thao tác thay ảnh thất bại, ảnh cũ vẫn `SUCCESS`; Admin phải tải lại ảnh ứng viên qua chức năng cập nhật Product, không dùng embedding-retry.
 - Nhận và mở In-app Notification khi tạo embedding thất bại.
 - Mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý tại một thời điểm; thao tác trùng bị Backend từ chối.
 - Khi thay ảnh, giữ embedding cũ đến khi embedding mới thành công; nếu thất bại, giữ embedding cũ.
