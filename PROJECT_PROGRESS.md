@@ -272,7 +272,7 @@ Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checko
 - Mã sản phẩm tự động sinh, duy nhất và không thể chỉnh sửa thủ công.
 - Giá sản phẩm áp dụng chung cho tất cả kích thước.
 - Không xóa sản phẩm đã phát sinh trong đơn hàng.
-- Sản phẩm sao chép có tồn kho bằng 0 và mặc định ở trạng thái Ẩn.
+- Sản phẩm sao chép có tồn kho bằng 0 và mặc định ở trạng thái INACTIVE (Ẩn).
 - Sao chép nhiều sản phẩm cho phép xử lý các sản phẩm hợp lệ ngay cả khi có sản phẩm không thể sao chép.
 - Import hỗ trợ .xlsx, .json và .xml.
 - Import kiểm tra độc lập từng bản ghi; bản ghi hợp lệ được lưu, bản ghi lỗi được báo cáo riêng.
