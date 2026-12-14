@@ -109,7 +109,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Đã thống nhất Prisma là ORM chính; các CHECK, partial unique index, composite FK, Sequence và pgvector/HNSW được quản lý bằng SQL migration trong Prisma Migrate.
 - Đã bổ sung nguyên tắc concurrency cho tồn kho, Coupon, idempotency, DeliveryFailure, chuyển DELIVERED, thống kê và hoàn kho/Coupon.
 - Các quyết định kỹ thuật đã được đồng bộ vào API Design, Data Model và Architecture trên branch docs/step-2-6-api-sync, PR #6. Đây là đặc tả thiết kế, chưa triển khai code.
-- **Phần còn lại:** rà soát toàn bộ tài liệu sau cập nhật, kiểm tra mâu thuẫn/điểm thiếu và chốt hai Open Point kỹ thuật còn lại: danh sách giá trị shirtType và phiên bản Prisma cụ thể. Không tự suy diễn hai lựa chọn này khi chưa có căn cứ.
+- **Phần còn lại:** hoàn tất rà soát chéo API Design – Data Model – ERD – Functional Requirements – Use Case; chỉ còn một Open Point thiết kế cần quyết định là danh sách giá trị hợp lệ của shirtType. Phiên bản Prisma sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3 vì không ảnh hưởng hợp đồng API hoặc mô hình dữ liệu logic.
 
 ### Giai đoạn 3 – Thiết lập môi trường và cấu trúc dự án
 
