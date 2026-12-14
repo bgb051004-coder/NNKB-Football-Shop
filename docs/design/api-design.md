@@ -489,8 +489,9 @@ Admin nhìn thấy Product ACTIVE/INACTIVE và trạng thái Category/Team/Seaso
 Chỉ cập nhật field metadata được gửi: name, description, categoryId, teamId, seasonId, shirtType, price. Không cho sửa productCode/id/timestamps/stock/status/embedding tại endpoint này.
 
 **Request multipart/form-data** khi có thay đổi ảnh; nếu chỉ sửa metadata có thể dùng JSON.
-- `images`: ảnh mới thêm vào Product.
-- `removeImageIds`: danh sách ảnh cần xóa.
+- `images`: danh sách file ảnh mới; metadata đi kèm mỗi file có thể có `replaceImageId` để chỉ rõ ProductImage hiện tại cần thay, hoặc không có `replaceImageId` nếu chỉ thêm ảnh.
+- `removeImageIds`: danh sách ảnh cần xóa độc lập, không trùng với replaceImageId.
+- Khi có replaceImageId, Backend lưu file ứng viên và URL vào pendingImageUrl của ảnh cũ; ảnh cũ/embedding cũ vẫn hoạt động. Chỉ sau SUCCESS mới hoán đổi imageUrl/embedding và hoàn tất xóa ảnh cũ; FAILED thì giữ ảnh cũ. Backend từ chối nếu Product đã có tác vụ thay ảnh đang chạy.
 - `primaryImageId`: ảnh hiện có hoặc ảnh mới được chọn làm ảnh chính.
 - Không cần upload lại ảnh không thay đổi.
 - Sau thao tác phải còn ít nhất một ảnh và đúng một ảnh chính.
