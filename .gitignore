@@ -31,3 +31,12 @@ Thumbs.db
 *.db
 *.dump
 *.backup
+
+# Python cache and test files
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+# Generated Prisma Client
+backend/src/generated/prisma/
