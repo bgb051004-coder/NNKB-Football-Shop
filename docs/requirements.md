@@ -556,7 +556,6 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 
 ### 7.8. Coupon – COUPON-01..COUPON-20
 - Mỗi Order chỉ áp dụng tối đa một Coupon; Coupon chỉ giảm trên Subtotal sản phẩm, không giảm phí vận chuyển. Discount không vượt Subtotal; Coupon 100% có thể làm tiền hàng bằng 0 nhưng vẫn phải trả phí ship COD.
-- Coupon không áp dụng nếu Order có ít nhất một sản phẩm đang giảm giá.
 - Coupon/mức giảm đã xác nhận được giữ nguyên trong Request sau khi Customer nhấn “Đặt hàng”; cập nhật từ Admin/Customer không ghi đè dữ liệu Request.
 - Tại thời điểm Backend tiếp nhận Request, Coupon phải còn hiệu lực và đáp ứng điều kiện áp dụng. Nếu không, từ chối toàn bộ Request, thông báo lý do và giữ Cart; không tự bỏ Coupon hoặc tính lại tổng tiền.
 - Xác nhận Coupon không giữ chỗ lượt sử dụng. Backend kiểm tra và tăng lượt trong transaction tạo Order, bảo đảm giới hạn tổng và giới hạn theo Customer; nếu hết lượt/đạt giới hạn tại transaction, từ chối toàn bộ Request và giữ Cart.
