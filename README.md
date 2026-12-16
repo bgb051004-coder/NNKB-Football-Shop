@@ -172,7 +172,15 @@ Endpoint `/api/ai/health` của Backend yêu cầu AI Service đang hoạt độ
 - Đăng nhập Admin đồng thời: dùng PostgreSQL advisory lock để tuần tự hóa quá trình tạo Session Admin mới.
 - Đã chạy 8 unit tests Auth/CSRF, kiểm tra cú pháp/import, health endpoint, smoke test Session và kiểm tra cơ chế advisory lock độc lập.
 
-**Phạm vi chưa hoàn thành:** Chưa kiểm thử toàn bộ luồng với tài khoản Customer/Admin chuyên dụng, gồm Customer LOCKED, đổi mật khẩu và hai request đăng nhập Admin hoàn chỉnh đồng thời. Các module nghiệp vụ còn lại, Frontend chức năng và kiểm thử tích hợp/bảo mật toàn hệ thống vẫn thuộc các bước tiếp theo.
+**Kiểm thử tích hợp Auth đã thực hiện thủ công bằng Thunder Client với tài khoản Customer local chuyên dụng:**
+- Lấy CSRF Token thành công; đăng ký Customer trả HTTP 201 và tự động đăng nhập.
+- GET `/auth/me` sau đăng ký trả đúng Customer; đối chiếu PostgreSQL xác nhận Session có `accountId` tương ứng và không có `password`/`passwordHash`.
+- Đăng nhập Customer thành công; GET `/auth/me` tiếp tục trả đúng tài khoản.
+- Logout trả HTTP 204; gọi lại `/auth/me` sau logout trả HTTP 401.
+- Đăng nhập với mật khẩu sai và email không tồn tại đều trả HTTP 401 cùng mã `INVALID_CREDENTIALS` và thông báo chung, không tiết lộ sự tồn tại của email.
+- Các kết quả trên xác nhận những luồng cơ bản đã kiểm tra trong môi trường local; chưa thay thế kiểm thử tự động/tích hợp toàn diện.
+
+**Kiểm thử còn hoãn:** Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog, hai request đăng nhập Admin hoàn chỉnh đồng thời, cùng các kiểm thử bảo mật và concurrency toàn hệ thống. Các module nghiệp vụ còn lại và Frontend chức năng vẫn đang chờ triển khai.
 
 Các trạng thái trên phản ánh phần đã triển khai trong môi trường phát triển, không có nghĩa toàn bộ Backend hoặc hệ thống MVP đã hoàn thành. `docs/design/api-design.md` vẫn là đặc tả hợp đồng API; mã nguồn triển khai phải tuân thủ tài liệu này.
 
