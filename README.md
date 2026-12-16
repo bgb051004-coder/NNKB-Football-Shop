@@ -169,9 +169,15 @@ Endpoint `/api/ai/health` của Backend yêu cầu AI Service đang hoạt độ
 - Các middleware nền tảng cho xử lý lỗi, upload/kiểm tra ảnh, giới hạn tốc độ và giới hạn tác vụ đồng thời.
 - Các dependency Backend cần cho Auth (bao gồm `bcrypt` và `zod`) đã được khai báo.
 
-**Phạm vi chưa hoàn thành:** Auth Module (Register, Login, Logout, xác thực/phân quyền, CSRF, đổi mật khẩu và Admin Profile) chưa được triển khai. Các module nghiệp vụ còn lại, Frontend chức năng và kiểm thử tích hợp toàn hệ thống vẫn thuộc các bước tiếp theo.
+- **Auth Module và Admin Profile:** đã triển khai đăng ký Customer, đăng nhập/đăng xuất, `/me`, cấp CSRF, đổi mật khẩu và xem/cập nhật `fullName` Admin; sử dụng Zod, bcrypt, rate limit và error envelope theo API.
+- **Session và bảo mật:** xác thực Account/role/status từ Database mỗi request; CSRF dùng constant-time comparison và kiểm tra Origin/Referer; CORS lấy origin từ cấu hình; có service thu hồi Session theo Account.
+- **Đăng nhập Admin đồng thời:** dùng PostgreSQL advisory lock trên pool riêng và giữ lock đến khi Session mới được lưu xong; không thay đổi schema hoặc thêm dependency.
+- **Kiểm thử Auth:** 8 unit tests Auth/CSRF đạt; kiểm tra cú pháp, import, health endpoint và smoke test các tình huống CSRF thiếu, đăng nhập sai, JSON lỗi, lưu/xóa Session khi logout. Advisory lock đã được kiểm tra bằng hai kết nối PostgreSQL độc lập.
+- **Giới hạn kiểm thử:** chưa kiểm thử toàn bộ luồng bằng tài khoản Customer/Admin chuyên dụng, bao gồm trạng thái LOCKED, đổi mật khẩu và hai request đăng nhập Admin hoàn chỉnh. Không sử dụng hoặc tạo tài khoản production để kiểm thử.
 
-Các trạng thái trên phản ánh phần đã triển khai trong môi trường phát triển, không có nghĩa toàn bộ Backend hoặc hệ thống MVP đã hoàn thành. API Design trong `docs/design/api-design.md` vẫn là đặc tả hợp đồng; mã nguồn triển khai phải tuân thủ tài liệu này.
+**Phạm vi chưa hoàn thành:** các module nghiệp vụ còn lại (Catalog, Product, Inventory, Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog), Frontend chức năng và kiểm thử tích hợp/bảo mật/concurrency toàn hệ thống vẫn thuộc các bước tiếp theo.
+
+Các trạng thái trên phản ánh phần đã triển khai và kiểm tra trong môi trường phát triển, không có nghĩa toàn bộ Backend hoặc hệ thống MVP đã hoàn thành. API Design trong `docs/design/api-design.md` vẫn là đặc tả hợp đồng; mã nguồn triển khai phải tuân thủ tài liệu này.
 
 ## 9. Tài liệu dự án
 
