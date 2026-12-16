@@ -159,9 +159,19 @@ Endpoint `/api/ai/health` của Backend yêu cầu AI Service đang hoạt độ
 
 ## 8. Trạng thái triển khai
 
-Giai đoạn 3 đã thiết lập và kiểm tra thành công môi trường Frontend, Backend, PostgreSQL + pgvector và AI Service; Backend kết nối được với Database và gọi được AI Service.
+**Giai đoạn 3 – Thiết lập môi trường:** Hoàn thành.
 
-**Lưu ý:** Đây mới là bộ khung kỹ thuật. Các bảng nghiệp vụ, API nghiệp vụ, giao diện chức năng hoàn chỉnh và tích hợp mô hình CLIP sẽ được triển khai ở các giai đoạn tiếp theo. Chưa chạy `prisma db push` để tạo schema nghiệp vụ; việc tạo Database sẽ bám theo Data Model đã duyệt và được quản lý bằng Prisma Migrate cùng SQL migration khi cần.
+**Giai đoạn 4 – Phát triển Backend:** Đang thực hiện. Các phần đã triển khai và kiểm tra ở mức nền tảng gồm:
+
+- Prisma Schema và các SQL migration cho mô hình dữ liệu đã thiết kế.
+- AI Visual Search: Backend tiếp nhận ảnh, kiểm tra loại ảnh/yêu cầu, gọi AI Service tạo embedding CLIP và truy vấn độ tương đồng qua pgvector. Luồng API đã được chạy thử thành công trong môi trường phát triển.
+- Session: đã cấu hình `express-session` với PostgreSQL store (`connect-pg-simple`); bảng `user_sessions` được tạo và việc duy trì Session qua lần tải lại trang đã được kiểm tra.
+- Các middleware nền tảng cho xử lý lỗi, upload/kiểm tra ảnh, giới hạn tốc độ và giới hạn tác vụ đồng thời.
+- Các dependency Backend cần cho Auth (bao gồm `bcrypt` và `zod`) đã được khai báo.
+
+**Phạm vi chưa hoàn thành:** Auth Module (Register, Login, Logout, xác thực/phân quyền, CSRF, đổi mật khẩu và Admin Profile) chưa được triển khai. Các module nghiệp vụ còn lại, Frontend chức năng và kiểm thử tích hợp toàn hệ thống vẫn thuộc các bước tiếp theo.
+
+Các trạng thái trên phản ánh phần đã triển khai trong môi trường phát triển, không có nghĩa toàn bộ Backend hoặc hệ thống MVP đã hoàn thành. API Design trong `docs/design/api-design.md` vẫn là đặc tả hợp đồng; mã nguồn triển khai phải tuân thủ tài liệu này.
 
 ## 9. Tài liệu dự án
 
