@@ -161,17 +161,20 @@ Endpoint `/api/ai/health` của Backend yêu cầu AI Service đang hoạt độ
 
 **Giai đoạn 3 – Thiết lập môi trường:** Hoàn thành.
 
-**Giai đoạn 4 – Phát triển Backend:** Đang thực hiện. Các phần đã triển khai và kiểm tra ở mức nền tảng gồm:
+**Giai đoạn 4 – Phát triển Backend:** Đang thực hiện. Các phần đã triển khai và kiểm tra trong môi trường phát triển gồm:
 
 - Prisma Schema và các SQL migration cho mô hình dữ liệu đã thiết kế.
-- AI Visual Search: Backend tiếp nhận ảnh, kiểm tra loại ảnh/yêu cầu, gọi AI Service tạo embedding CLIP và truy vấn độ tương đồng qua pgvector. Luồng API đã được chạy thử thành công trong môi trường phát triển.
-- Session: đã cấu hình `express-session` với PostgreSQL store (`connect-pg-simple`); bảng `user_sessions` được tạo và việc duy trì Session qua lần tải lại trang đã được kiểm tra.
-- Các middleware nền tảng cho xử lý lỗi, upload/kiểm tra ảnh, giới hạn tốc độ và giới hạn tác vụ đồng thời.
-- Các dependency Backend cần cho Auth (bao gồm `bcrypt` và `zod`) đã được khai báo.
+- AI Visual Search: Backend tiếp nhận ảnh, gọi AI Service tạo embedding CLIP và truy vấn độ tương đồng qua pgvector; endpoint đã được chạy thử thành công.
+- Session: `express-session` với PostgreSQL store (`connect-pg-simple`); đã kiểm tra lưu trữ, cookie và khôi phục Session sau khi tải lại trang.
+- Auth Module: đã triển khai đăng ký Customer, đăng nhập/đăng xuất, lấy Account hiện tại (`/auth/me`), cấp CSRF token và đổi mật khẩu; sử dụng Zod validation, bcrypt, rate limit và API error envelope.
+- Bảo mật Session: xác thực Account/role/status từ Database ở mỗi request; CSRF constant-time comparison, kiểm tra Origin/Referer, CORS allowlist và service thu hồi Session theo Account.
+- Admin Profile: đã triển khai xem/cập nhật `fullName`; ghi AuditLog cùng transaction khi giá trị thực sự thay đổi.
+- Đăng nhập Admin đồng thời: dùng PostgreSQL advisory lock để tuần tự hóa quá trình tạo Session Admin mới.
+- Đã chạy 8 unit tests Auth/CSRF, kiểm tra cú pháp/import, health endpoint, smoke test Session và kiểm tra cơ chế advisory lock độc lập.
 
-**Phạm vi chưa hoàn thành:** Auth Module (Register, Login, Logout, xác thực/phân quyền, CSRF, đổi mật khẩu và Admin Profile) chưa được triển khai. Các module nghiệp vụ còn lại, Frontend chức năng và kiểm thử tích hợp toàn hệ thống vẫn thuộc các bước tiếp theo.
+**Phạm vi chưa hoàn thành:** Chưa kiểm thử toàn bộ luồng với tài khoản Customer/Admin chuyên dụng, gồm Customer LOCKED, đổi mật khẩu và hai request đăng nhập Admin hoàn chỉnh đồng thời. Các module nghiệp vụ còn lại, Frontend chức năng và kiểm thử tích hợp/bảo mật toàn hệ thống vẫn thuộc các bước tiếp theo.
 
-Các trạng thái trên phản ánh phần đã triển khai trong môi trường phát triển, không có nghĩa toàn bộ Backend hoặc hệ thống MVP đã hoàn thành. API Design trong `docs/design/api-design.md` vẫn là đặc tả hợp đồng; mã nguồn triển khai phải tuân thủ tài liệu này.
+Các trạng thái trên phản ánh phần đã triển khai trong môi trường phát triển, không có nghĩa toàn bộ Backend hoặc hệ thống MVP đã hoàn thành. `docs/design/api-design.md` vẫn là đặc tả hợp đồng API; mã nguồn triển khai phải tuân thủ tài liệu này.
 
 ## 9. Tài liệu dự án
 
