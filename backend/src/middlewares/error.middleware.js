@@ -1,9 +1,43 @@
 
 import multer from 'multer';
+import { AppError } from '../utils/app-error.js';
 
 export function errorHandler(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
+  }
+
+  const isAuthApiRequest =
+    req.originalUrl?.startsWith('/api/v1/auth') ||
+    req.originalUrl?.startsWith('/api/v1/admin');
+
+  if (error instanceof AppError) {
+    return res.status(error.status).json({
+      success: false,
+      error: {
+        code: error.code,
+        message: error.message,
+        details: error.details,
+      },
+    });
+  }
+
+  if (
+    isAuthApiRequest &&
+    (error.type === 'entity.parse.failed' || error.type === 'entity.too.large')
+  ) {
+    const isPayloadTooLarge = error.type === 'entity.too.large';
+
+    return res.status(isPayloadTooLarge ? 413 : 400).json({
+      success: false,
+      error: {
+        code: isPayloadTooLarge ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST',
+        message: isPayloadTooLarge
+          ? 'Request body is too large.'
+          : 'Request body must contain valid JSON.',
+        details: [],
+      },
+    });
   }
 
   if (error instanceof multer.MulterError) {
@@ -34,6 +68,17 @@ export function errorHandler(error, req, res, next) {
   }
 
   console.error(error);
+
+  if (isAuthApiRequest) {
+    return res.status(500).json({
+      success: false,
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Internal server error.',
+        details: [],
+      },
+    });
+  }
 
   return res.status(500).json({
     success: false,

@@ -16,8 +16,17 @@ const sessionPool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
+const adminLoginLockPool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 1,
+});
+
 sessionPool.on('error', (error) => {
   console.error('Session PostgreSQL pool error:', error);
+});
+
+adminLoginLockPool.on('error', (error) => {
+  console.error('Admin login lock PostgreSQL pool error:', error);
 });
 
 const sessionStore = new PgSession({
@@ -43,6 +52,58 @@ export const sessionMiddleware = session({
   },
 });
 
+export async function querySessionStore(text, values) {
+  return sessionPool.query(text, values);
+}
+
+export async function withAdminLoginLock(callback) {
+  const client = await adminLoginLockPool.connect();
+  let lockAcquired = false;
+  let operationError;
+  let releaseError;
+
+  try {
+    await client.query('SELECT pg_advisory_lock($1, $2)', [724198, 1]);
+    lockAcquired = true;
+    return await callback();
+  } catch (error) {
+    operationError = error;
+    throw error;
+  } finally {
+    let unlockError;
+
+    if (lockAcquired) {
+      try {
+        const result = await client.query(
+          'SELECT pg_advisory_unlock($1, $2) AS unlocked',
+          [724198, 1]
+        );
+
+        if (!result.rows[0]?.unlocked) {
+          throw new Error('Admin login advisory lock was not held.');
+        }
+      } catch (error) {
+        releaseError = error;
+
+        if (operationError) {
+          console.error('Failed to release Admin login advisory lock:', error);
+        } else {
+          unlockError = error;
+        }
+      }
+    }
+
+    client.release(releaseError);
+
+    if (unlockError) {
+      throw unlockError;
+    }
+  }
+}
+
 export async function closeSessionPool() {
-  await sessionPool.end();
+  await Promise.all([
+    sessionPool.end(),
+    adminLoginLockPool.end(),
+  ]);
 }

@@ -1,0 +1,27 @@
+import prisma from './src/config/prisma.js';
+
+try {
+  const rows = await prisma.$queryRaw`
+    SELECT
+      (SELECT COUNT(*) FROM products) AS total_products,
+      (SELECT COUNT(*) FROM products WHERE status = 'ACTIVE') AS active_products,
+      (SELECT COUNT(*) FROM product_images) AS total_images,
+      (
+        SELECT COUNT(*)
+        FROM product_images
+        WHERE embedding_status = 'SUCCESS'
+      ) AS successful_images,
+      (
+        SELECT COUNT(*)
+        FROM product_image_embeddings
+        WHERE embedding IS NOT NULL
+      ) AS available_embeddings;
+  `;
+
+  console.table(rows);
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  await prisma.$disconnect();
+}

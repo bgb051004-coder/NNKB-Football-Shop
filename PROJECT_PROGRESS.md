@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và các nội dung thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai: Prisma Schema/migrations, AI Visual Search và cấu hình Session đã được thực hiện, kiểm tra trong môi trường phát triển; Auth Module chưa bắt đầu.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend; bước tiếp theo là 4.4 – Auth Module.
+- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và các nội dung thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai: Prisma Schema/migrations, AI Visual Search, cấu hình Session, Auth Module và Admin Profile đã được thực hiện; còn cần kiểm thử nghiệp vụ với tài khoản chuyên dụng.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend; Auth Module và Admin Profile đã triển khai, tiếp tục kiểm thử tích hợp trước khi chuyển sang các module nghiệp vụ khác.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -157,7 +157,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.1 | Thiết lập Prisma Schema, SQL migrations và cấu trúc dữ liệu Backend | Hoàn thành phần triển khai nền tảng; tiếp tục kiểm thử khi phát triển module |
 | 4.2 | Tích hợp AI Visual Search giữa Backend, AI Service và pgvector | Đã triển khai và chạy thử API thành công trong môi trường phát triển |
 | 4.3 | Cấu hình express-session với PostgreSQL session store | Hoàn thành và đã kiểm tra lưu Session, cookie và khôi phục Session sau khi tải lại trang |
-| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Chưa bắt đầu; là bước tiếp theo |
+| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; kiểm tra cú pháp, import, unit test, health và PostgreSQL session/advisory lock; kiểm thử nghiệp vụ tài khoản còn lại |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema và hai SQL migration cùng migration lock đã được đưa vào Git.
@@ -165,11 +165,12 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - AI Service đã có CLIP model loader, embedding service và API tạo embedding; Backend có luồng Visual Search gọi AI Service và truy vấn vector.
 - Đã kiểm tra thử endpoint AI Visual Search với ảnh hợp lệ và nhận response thành công.
 - Đã cấu hình `express-session` + `connect-pg-simple`, dùng bảng kỹ thuật `user_sessions`; đã xác nhận bảng được tạo và Session được khôi phục sau khi tải lại trang.
+- Auth và Admin Profile đã có Register/Login/Logout/me/CSRF/password/profile, validation Zod, phân quyền từ Account hiện tại, thu hồi Session và AuditLog khi đổi tên Admin.
+- Unit tests Auth/CSRF, import/syntax checks, health endpoint và smoke test vòng đời session PostgreSQL đã chạy thành công; advisory lock được kiểm tra giữ trong suốt callback bằng một kết nối PostgreSQL độc lập.
 - Đã bổ sung middleware nền tảng cho xử lý lỗi, upload/kiểm tra ảnh, rate limit và concurrency của Visual Search.
-- Các dependency `bcrypt` và `zod` đã được thêm để chuẩn bị cho Auth.
 
 **Phạm vi chưa hoàn thành:**
-- Chưa triển khai Register, Login, Logout, middleware xác thực/phân quyền, CSRF, đổi mật khẩu và Admin Profile.
+- Chưa kiểm thử luồng đăng ký/đăng nhập/đổi mật khẩu và Admin Profile với tài khoản kiểm thử chuyên dụng; chưa chạy đồng thời hai request đăng nhập Admin hoàn chỉnh trên nhiều process.
 - Chưa triển khai các module nghiệp vụ còn lại như Catalog, Product, Inventory, Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog.
 - Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
