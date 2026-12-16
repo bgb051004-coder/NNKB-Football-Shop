@@ -1,9 +1,35 @@
 
 import express from 'express';
-import { getAIHealth } from './ai.controller.js';
+
+import {
+  visualSearch,
+} from './ai.controller.js';
+
+import {
+  uploadSingleImage,
+} from '../../middlewares/upload.middleware.js';
+
+import {
+  validateImage,
+} from '../../middlewares/validate-image.middleware.js';
+
+import {
+  visualSearchRateLimit,
+} from '../../middlewares/visual-search-rate-limit.middleware.js';
+
+import {
+  visualSearchConcurrency,
+} from '../../middlewares/visual-search-concurrency.middleware.js';
 
 const router = express.Router();
 
-router.get('/health', getAIHealth);
+router.post(
+  '/visual-search',
+  visualSearchRateLimit,
+  visualSearchConcurrency,
+  uploadSingleImage,
+  validateImage,
+  visualSearch
+);
 
 export default router;

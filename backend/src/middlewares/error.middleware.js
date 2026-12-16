@@ -1,0 +1,42 @@
+
+import multer from 'multer';
+
+export function errorHandler(error, req, res, next) {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  if (error instanceof multer.MulterError) {
+    let message = 'Image upload failed.';
+
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      message = 'Image must not exceed 10 MB.';
+    } else if (error.code === 'LIMIT_FILE_COUNT') {
+      message = 'Only one image is allowed.';
+    } else if (error.code === 'LIMIT_UNEXPECTED_FILE') {
+      message = 'Unexpected image field.';
+    }
+
+    return res.status(400).json({
+      success: false,
+      message,
+    });
+  }
+
+  if (
+    error.message ===
+    'Only JPG, JPEG and PNG images are supported.'
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+
+  console.error(error);
+
+  return res.status(500).json({
+    success: false,
+    message: 'Internal server error.',
+  });
+}

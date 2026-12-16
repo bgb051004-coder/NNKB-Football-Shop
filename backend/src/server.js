@@ -1,8 +1,46 @@
+
 import 'dotenv/config';
 import app from './app.js';
+import prisma from './config/prisma.js';
+import { closeSessionPool } from './config/session.js';
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`NNKB Backend is running at http://localhost:${PORT}`);
 });
+
+let isShuttingDown = false;
+
+async function shutdown(signal) {
+  if (isShuttingDown) return;
+
+  isShuttingDown = true;
+  console.log(`\nReceived ${signal}. Shutting down gracefully...`);
+
+  server.close(async (error) => {
+    if (error) {
+      console.error('Error while closing HTTP server:', error);
+      process.exitCode = 1;
+    }
+
+    try {
+      await prisma.$disconnect();
+      console.log('Prisma connection closed successfully.');
+    } catch (disconnectError) {
+      console.error('Error while disconnecting Prisma:', disconnectError);
+      process.exitCode = 1;
+    }
+
+    try {
+      await closeSessionPool();
+      console.log('Session PostgreSQL pool closed successfully.');
+    } catch (poolError) {
+      console.error('Error while closing Session pool:', poolError);
+      process.exitCode = 1;
+    }
+  });
+}
+
+process.once('SIGINT', () => shutdown('SIGINT'));
+process.once('SIGTERM', () => shutdown('SIGTERM'));

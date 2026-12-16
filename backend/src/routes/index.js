@@ -1,5 +1,8 @@
+
 import express from 'express';
+
 import aiRoutes from '../modules/ai/ai.routes.js';
+import { getAIHealth } from '../modules/ai/ai.controller.js';
 
 const router = express.Router();
 
@@ -10,6 +13,11 @@ router.get('/health', (req, res) => {
     service: 'backend',
   });
 });
-router.use('/ai', aiRoutes);
+
+// Keep the existing AI health endpoint.
+router.get('/ai/health', getAIHealth);
+
+// Versioned AI API.
+router.use('/v1/ai', aiRoutes);
 
 export default router;
