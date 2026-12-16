@@ -175,8 +175,8 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
 **Định hướng thực hiện tiếp theo:**
-- Bước 4.4: triển khai Auth Module theo đúng endpoint, request/response và quy tắc tại `docs/design/api-design.md`; không tự ý thay đổi hợp đồng API.
-- Sau Auth, tiếp tục các module Backend còn lại theo thứ tự phụ thuộc dữ liệu và nghiệp vụ; kiểm thử từng module trước khi tích hợp.
+- Hoàn tất kiểm thử tích hợp Step 4.4 với tài khoản Customer/Admin chuyên dụng: đăng ký, đăng nhập, đăng xuất, `/auth/me`, CSRF, đổi mật khẩu, trạng thái LOCKED, Admin Profile/AuditLog và hai request đăng nhập Admin đồng thời. Chỉ dùng dữ liệu kiểm thử riêng, không dùng tài khoản production.
+- Sau khi các kiểm thử Step 4.4 đạt, chuyển sang module Backend tiếp theo theo thứ tự phụ thuộc dữ liệu và nghiệp vụ; tiếp tục kiểm thử từng module trước khi tích hợp.
 
 **Đầu ra dự kiến:** Backend REST API đáp ứng Functional Requirements và Use Case đã thống nhất.
 
