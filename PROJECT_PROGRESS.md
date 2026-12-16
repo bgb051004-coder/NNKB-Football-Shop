@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và các nội dung thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai: Prisma Schema/migrations, AI Visual Search, cấu hình Session, Auth Module và Admin Profile đã được thực hiện; còn cần kiểm thử nghiệp vụ với tài khoản chuyên dụng.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend; Auth Module và Admin Profile đã triển khai, tiếp tục kiểm thử tích hợp trước khi chuyển sang các module nghiệp vụ khác.
+- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và các nội dung thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai: Prisma Schema/migrations, AI Visual Search, Session, Auth Module và Admin Profile đã có mã nguồn. Các luồng Auth Customer cơ bản đã được kiểm thử thủ công; một số kiểm thử chuyên sâu được hoãn để tiếp tục phát triển module nghiệp vụ.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend; chuyển sang triển khai module nghiệp vụ Product Management sau khi ghi nhận kết quả kiểm thử Auth Customer cơ bản. Các kiểm thử Auth/Admin còn lại được theo dõi và thực hiện ở đợt tích hợp/kiểm thử tổng thể.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -157,7 +157,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.1 | Thiết lập Prisma Schema, SQL migrations và cấu trúc dữ liệu Backend | Hoàn thành phần triển khai nền tảng; tiếp tục kiểm thử khi phát triển module |
 | 4.2 | Tích hợp AI Visual Search giữa Backend, AI Service và pgvector | Đã triển khai và chạy thử API thành công trong môi trường phát triển |
 | 4.3 | Cấu hình express-session với PostgreSQL session store | Hoàn thành và đã kiểm tra lưu Session, cookie và khôi phục Session sau khi tải lại trang |
-| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; kiểm tra cú pháp, import, unit test, health và PostgreSQL session/advisory lock; kiểm thử nghiệp vụ tài khoản còn lại |
+| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; unit/smoke test và các luồng Auth Customer cơ bản đã kiểm thử thủ công; còn các kiểm thử chuyên sâu được hoãn |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema và hai SQL migration cùng migration lock đã được đưa vào Git.
@@ -166,17 +166,21 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Đã kiểm tra thử endpoint AI Visual Search với ảnh hợp lệ và nhận response thành công.
 - Đã cấu hình `express-session` + `connect-pg-simple`, dùng bảng kỹ thuật `user_sessions`; đã xác nhận bảng được tạo và Session được khôi phục sau khi tải lại trang.
 - Auth và Admin Profile đã có Register/Login/Logout/me/CSRF/password/profile, validation Zod, phân quyền từ Account hiện tại, thu hồi Session và AuditLog khi đổi tên Admin.
-- Unit tests Auth/CSRF, import/syntax checks, health endpoint và smoke test vòng đời session PostgreSQL đã chạy thành công; advisory lock được kiểm tra giữ trong suốt callback bằng một kết nối PostgreSQL độc lập.
+- Unit tests Auth/CSRF, import/syntax checks, health endpoint và smoke test vòng đời Session PostgreSQL đã chạy thành công; advisory lock được kiểm tra giữ trong suốt callback bằng một kết nối PostgreSQL độc lập.
+- Kiểm thử thủ công Auth Customer bằng Thunder Client: GET CSRF thành công; đăng ký trả 201 và tự động đăng nhập; `/auth/me` trả đúng Customer; PostgreSQL xác nhận Session chứa `accountId` tương ứng và không có `password`/`passwordHash`; đăng nhập thành công; logout trả 204 và `/auth/me` sau logout trả 401.
+- Đăng nhập với mật khẩu sai và email không tồn tại đều trả 401 với cùng `INVALID_CREDENTIALS` và thông báo chung.
 - Đã bổ sung middleware nền tảng cho xử lý lỗi, upload/kiểm tra ảnh, rate limit và concurrency của Visual Search.
 
 **Phạm vi chưa hoàn thành:**
-- Chưa kiểm thử luồng đăng ký/đăng nhập/đổi mật khẩu và Admin Profile với tài khoản kiểm thử chuyên dụng; chưa chạy đồng thời hai request đăng nhập Admin hoàn chỉnh trên nhiều process.
+- Chưa kiểm thử Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog và hai request đăng nhập Admin hoàn chỉnh đồng thời. Đây là các kiểm thử được chủ động hoãn, không phải các hạng mục đã PASS.
 - Chưa triển khai các module nghiệp vụ còn lại như Catalog, Product, Inventory, Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog.
 - Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
 **Định hướng thực hiện tiếp theo:**
-- Hoàn tất kiểm thử tích hợp Step 4.4 với tài khoản Customer/Admin chuyên dụng: đăng ký, đăng nhập, đăng xuất, `/auth/me`, CSRF, đổi mật khẩu, trạng thái LOCKED, Admin Profile/AuditLog và hai request đăng nhập Admin đồng thời. Chỉ dùng dữ liệu kiểm thử riêng, không dùng tài khoản production.
-- Sau khi các kiểm thử Step 4.4 đạt, chuyển sang module Backend tiếp theo theo thứ tự phụ thuộc dữ liệu và nghiệp vụ; tiếp tục kiểm thử từng module trước khi tích hợp.
+- Chuyển sang rà soát và triển khai module Backend Product Management. Trước khi viết code, đối chiếu Prisma Schema/migrations hiện tại, Data Model, API Design và cấu trúc module Backend; xác định các phụ thuộc Catalog (Category, Team, Season) và Product/Variant/Image.
+- Không tự ý mở rộng 11 chức năng Product Management hoặc thay đổi quy tắc nghiệp vụ đã chốt. Nếu API Design hoặc Schema có điểm chưa đủ rõ, nêu vấn đề và đề xuất trước khi sửa.
+- Các kiểm thử Step 4.4 còn hoãn (Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog, đăng nhập Admin đồng thời) sẽ được đưa vào kế hoạch kiểm thử tích hợp/kiểm thử tổng thể; không đánh dấu PASS khi chưa thực hiện.
+- Tiếp tục kiểm thử theo từng module sau khi triển khai, không cần chặn tiến độ phát triển chỉ vì các kiểm thử chuyên sâu Auth còn lại.
 
 **Đầu ra dự kiến:** Backend REST API đáp ứng Functional Requirements và Use Case đã thống nhất.
 
