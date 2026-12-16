@@ -382,7 +382,11 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Hoàn thành Giai đoạn 3.6 – Khởi tạo AI Service Python + FastAPI.
 - [x] Hoàn thành Giai đoạn 3.7 – Kết nối Backend với AI Service.
 - [x] Hoàn thành Giai đoạn 3.8 – Đồng bộ cấu hình môi trường, README và Git.
-- [ ] Bắt đầu Giai đoạn 4 – Phát triển Backend theo tài liệu thiết kế đã duyệt.
+- [x] Bắt đầu Giai đoạn 4 – Phát triển Backend theo tài liệu thiết kế đã duyệt.
+- [x] Hoàn thành phần nền tảng Step 4.1–4.3 và triển khai Auth Module/Admin Profile ở Step 4.4.
+- [x] Kiểm thử thủ công các luồng Auth Customer cơ bản: đăng ký/tự động đăng nhập, Session, đăng nhập, đăng xuất, sai mật khẩu và email không tồn tại.
+- [ ] Rà soát và triển khai module Backend Product Management.
+- [ ] Hoàn tất các kiểm thử Step 4.4 còn hoãn và kiểm thử tích hợp/bảo mật/concurrency toàn hệ thống.
 ## 11. Kết quả rà soát cuối Giai đoạn 1
 - Đã đối chiếu chéo `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
 - Đã sửa các diễn đạt chưa đồng bộ về Request đặt hàng, kiểm tra giá/phí vận chuyển tại thời điểm Backend tiếp nhận và điều chỉnh tồn kho.
