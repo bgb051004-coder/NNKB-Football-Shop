@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1 và Giai đoạn 3 đã hoàn thành; các nội dung thiết kế Step 2.1, 2.3, 2.4 và 2.6 đã hoàn thành. Môi trường phát triển nền tảng đã được thiết lập và kiểm tra.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend, triển khai theo Architecture, Data Model và API Design đã duyệt.
+- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và các nội dung thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai: Prisma Schema/migrations, AI Visual Search và cấu hình Session đã được thực hiện, kiểm tra trong môi trường phát triển; Auth Module chưa bắt đầu.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend; bước tiếp theo là 4.4 – Auth Module.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -150,13 +150,32 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 4 – Phát triển Backend
 
-**Định hướng thực hiện:**
-- Xây dựng Backend theo kiến trúc Modular Monolith và API Design đã duyệt.
-- Phát triển Authentication, Session và Authorization.
-- Phát triển các module Account, Catalog, Product, Inventory, Cart, Order, COD và Coupon.
-- Phát triển Customer Management, Dashboard, Notification, AuditLog và SystemConfiguration.
-- Tích hợp PostgreSQL qua Prisma; Backend là thành phần duy nhất được truy cập Database.
-- Kiểm thử nghiệp vụ, transaction, concurrency và idempotency theo yêu cầu.
+**Trạng thái:** Đang triển khai. Các phần nền tảng đã có mã nguồn và được kiểm tra thủ công; chưa phải toàn bộ Backend nghiệp vụ hoàn chỉnh.
+
+| Bước | Nội dung | Trạng thái |
+|---|---|---|
+| 4.1 | Thiết lập Prisma Schema, SQL migrations và cấu trúc dữ liệu Backend | Hoàn thành phần triển khai nền tảng; tiếp tục kiểm thử khi phát triển module |
+| 4.2 | Tích hợp AI Visual Search giữa Backend, AI Service và pgvector | Đã triển khai và chạy thử API thành công trong môi trường phát triển |
+| 4.3 | Cấu hình express-session với PostgreSQL session store | Hoàn thành và đã kiểm tra lưu Session, cookie và khôi phục Session sau khi tải lại trang |
+| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Chưa bắt đầu; là bước tiếp theo |
+
+**Kết quả đã xác nhận đến thời điểm cập nhật:**
+- Prisma Schema và hai SQL migration cùng migration lock đã được đưa vào Git.
+- Backend sử dụng Prisma Client với PostgreSQL adapter; các cấu trúc PostgreSQL đặc thù tiếp tục được quản lý bằng SQL migration.
+- AI Service đã có CLIP model loader, embedding service và API tạo embedding; Backend có luồng Visual Search gọi AI Service và truy vấn vector.
+- Đã kiểm tra thử endpoint AI Visual Search với ảnh hợp lệ và nhận response thành công.
+- Đã cấu hình `express-session` + `connect-pg-simple`, dùng bảng kỹ thuật `user_sessions`; đã xác nhận bảng được tạo và Session được khôi phục sau khi tải lại trang.
+- Đã bổ sung middleware nền tảng cho xử lý lỗi, upload/kiểm tra ảnh, rate limit và concurrency của Visual Search.
+- Các dependency `bcrypt` và `zod` đã được thêm để chuẩn bị cho Auth.
+
+**Phạm vi chưa hoàn thành:**
+- Chưa triển khai Register, Login, Logout, middleware xác thực/phân quyền, CSRF, đổi mật khẩu và Admin Profile.
+- Chưa triển khai các module nghiệp vụ còn lại như Catalog, Product, Inventory, Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog.
+- Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
+
+**Định hướng thực hiện tiếp theo:**
+- Bước 4.4: triển khai Auth Module theo đúng endpoint, request/response và quy tắc tại `docs/design/api-design.md`; không tự ý thay đổi hợp đồng API.
+- Sau Auth, tiếp tục các module Backend còn lại theo thứ tự phụ thuộc dữ liệu và nghiệp vụ; kiểm thử từng module trước khi tích hợp.
 
 **Đầu ra dự kiến:** Backend REST API đáp ứng Functional Requirements và Use Case đã thống nhất.
 
