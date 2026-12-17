@@ -186,12 +186,13 @@ model Address {
 }
 
 model Category {
-  id          String        @id @default(uuid()) @db.Uuid
-  name        String        @db.VarChar(100)
-  description String?       @db.Text
-  status      CatalogStatus
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             String        @id @default(uuid()) @db.Uuid
+  name           String        @db.VarChar(100)
+  normalizedName String        @unique @map("normalized_name") @db.Text
+  description    String?       @db.Text
+  status         CatalogStatus
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   products Product[]
 
@@ -199,12 +200,13 @@ model Category {
 }
 
 model Team {
-  id          String        @id @default(uuid()) @db.Uuid
-  name        String        @db.VarChar(100)
-  description String?       @db.Text
-  status      CatalogStatus
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             String        @id @default(uuid()) @db.Uuid
+  name           String        @db.VarChar(100)
+  normalizedName String        @unique @map("normalized_name") @db.Text
+  description    String?       @db.Text
+  status         CatalogStatus
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   products Product[]
 
@@ -215,6 +217,8 @@ model Season {
   id          String        @id @default(uuid()) @db.Uuid
   name        String        @db.VarChar(100)
   description String?       @db.Text
+  startYear   Int           @map("start_year")
+  endYear     Int           @map("end_year")
   status      CatalogStatus
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)

@@ -1,4 +1,7 @@
-import prisma from './src/config/prisma.js';
+import { loadDevelopmentEnvironment } from './src/config/development-environment.js';
+
+loadDevelopmentEnvironment();
+const prisma = (await import('./src/config/prisma.js')).default;
 
 try {
   const rows = await prisma.$queryRaw`

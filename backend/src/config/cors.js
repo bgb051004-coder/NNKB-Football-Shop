@@ -1,8 +1,26 @@
-import 'dotenv/config';
 
-const configuredFrontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+const isProduction = process.env.NODE_ENV === 'production';
 
-export const frontendOrigin = new URL(configuredFrontendUrl).origin;
+const configuredFrontendUrl = process.env.FRONTEND_URL
+  || (isProduction ? null : 'http://localhost:5173');
+
+if (!configuredFrontendUrl) {
+  throw new Error('FRONTEND_URL is required in production.');
+}
+
+let frontendUrl;
+
+try {
+  frontendUrl = new URL(configuredFrontendUrl);
+} catch {
+  throw new Error('FRONTEND_URL must be a valid URL.');
+}
+
+if (!['http:', 'https:'].includes(frontendUrl.protocol)) {
+  throw new Error('FRONTEND_URL must use HTTP or HTTPS.');
+}
+
+export const frontendOrigin = frontendUrl.origin;
 
 export const corsOptions = {
   origin(origin, callback) {

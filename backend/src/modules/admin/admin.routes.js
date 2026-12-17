@@ -3,6 +3,7 @@ import { authenticate } from '../../middlewares/authenticate.middleware.js';
 import { authorize } from '../../middlewares/authorize.middleware.js';
 import { csrfProtection } from '../../middlewares/csrf.middleware.js';
 import { validateBody } from '../../middlewares/validate.middleware.js';
+import catalogRoutes from '../catalog/catalog.routes.js';
 import {
   getAdminProfile,
   patchAdminProfile,
@@ -19,5 +20,6 @@ router.patch(
   validateBody(updateAdminProfileSchema),
   patchAdminProfile
 );
+router.use('/', catalogRoutes);
 
 export default router;

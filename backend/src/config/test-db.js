@@ -1,7 +1,10 @@
 
-import prisma from './prisma.js';
+import { loadDevelopmentEnvironment } from './development-environment.js';
 
 async function testDatabaseConnection() {
+  loadDevelopmentEnvironment();
+  const prisma = (await import('./prisma.js')).default;
+
   try {
     const result = await prisma.$queryRaw`SELECT 1 AS connected`;
 

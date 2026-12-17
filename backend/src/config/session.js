@@ -1,12 +1,19 @@
 
-import 'dotenv/config';
 import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import pg from 'pg';
+import { assertDevelopmentDatabaseConfiguration } from './development-environment.js';
 
 const { Pool } = pg;
 
 const PgSession = connectPgSimple(session);
+
+if (process.env.NODE_ENV !== 'production') {
+  assertDevelopmentDatabaseConfiguration(
+    process.env.DATABASE_URL,
+    process.env.SHADOW_DATABASE_URL
+  );
+}
 
 if (!process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET is not configured.');

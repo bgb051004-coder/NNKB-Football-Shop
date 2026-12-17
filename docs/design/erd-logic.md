@@ -121,6 +121,8 @@ Admin không bị hard-delete trong MVP; chỉ chuyển status LOCKED. Các FK l
 
 Không xóa cứng nếu còn Product tham chiếu. Có thể chuyển INACTIVE; Product đang tồn tại vẫn giữ liên kết. Chỉ xóa cứng khi không còn Product tham chiếu.
 
+Category và Team giữ `name` gốc để hiển thị và có `normalizedName` UNIQUE riêng theo từng bảng. Backend sinh giá trị chuẩn hóa bằng Unicode NFD, bỏ combining mark, ánh xạ `đ/Đ` thành `d`, chuyển chữ thường, trim và gộp khoảng trắng; Client không gửi trường này. Season có `startYear` và `endYear` bắt buộc kiểu số nguyên, với `startYear <= endYear`. Các thuộc tính này không làm thay đổi cardinality hoặc FK của ERD.
+
 ### 4.5. Coupon
 
 - Coupon chưa được sử dụng và không có Order tham chiếu có thể xóa cứng.

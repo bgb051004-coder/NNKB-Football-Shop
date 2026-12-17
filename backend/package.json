@@ -5,8 +5,17 @@
   "description": "Backend API for NNKB Football Shop",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "start": "node scripts/run-production.js",
+    "dev": "nodemon scripts/run-development.js",
+    "test:catalog": "node scripts/run-development-task.js test:catalog",
+    "backfill:catalog-names": "node scripts/run-development-task.js backfill:catalog-names",
+    "test:catalog:unit": "node --test src/modules/catalog/name-normalization.test.js test/catalog.errors.test.js",
+    "test:environment": "node --test test/development-environment.test.js",
+    "prisma:dev:generate": "node scripts/prisma-development.js generate",
+    "prisma:dev:validate": "node scripts/prisma-development.js validate",
+    "prisma:dev:migrate": "node scripts/prisma-development.js migrate",
+    "prisma:dev:status": "node scripts/prisma-development.js status",
+    "provision:admin": "node scripts/provision-admin.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

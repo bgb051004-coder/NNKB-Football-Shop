@@ -7,9 +7,15 @@ export function errorHandler(error, req, res, next) {
     return next(error);
   }
 
-  const isAuthApiRequest =
+  const requestPath = req.path ?? req.originalUrl?.split('?')[0];
+  const isPublicCatalogRequest = ['categories', 'teams', 'seasons'].some((resource) => {
+    const resourcePath = `/api/v1/${resource}`;
+    return requestPath === resourcePath || requestPath?.startsWith(`${resourcePath}/`);
+  });
+  const isStructuredApiRequest =
     req.originalUrl?.startsWith('/api/v1/auth') ||
-    req.originalUrl?.startsWith('/api/v1/admin');
+    req.originalUrl?.startsWith('/api/v1/admin') ||
+    isPublicCatalogRequest;
 
   if (error instanceof AppError) {
     return res.status(error.status).json({
@@ -23,7 +29,7 @@ export function errorHandler(error, req, res, next) {
   }
 
   if (
-    isAuthApiRequest &&
+    isStructuredApiRequest &&
     (error.type === 'entity.parse.failed' || error.type === 'entity.too.large')
   ) {
     const isPayloadTooLarge = error.type === 'entity.too.large';
@@ -69,7 +75,7 @@ export function errorHandler(error, req, res, next) {
 
   console.error(error);
 
-  if (isAuthApiRequest) {
+  if (isStructuredApiRequest) {
     return res.status(500).json({
       success: false,
       error: {

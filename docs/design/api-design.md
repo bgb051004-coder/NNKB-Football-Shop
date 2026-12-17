@@ -756,28 +756,30 @@ Trả một bản ghi đầy đủ theo snapshot đã lưu. AuditLog bất biế
 
 ### 22.1. Category
 
-- GET `/admin/categories`: query page/limit/keyword/status; trả id, name, description, status, createdAt, updatedAt.
-- POST `/admin/categories`: body `{ name, description? }`; name bắt buộc và UNIQUE không phân biệt hoa/thường/dấu; status mặc định ACTIVE.
+- GET `/admin/categories`: query page/limit/keyword/status/sortBy/sortOrder; limit mặc định 10, tối đa 100; sortBy là name/createdAt/updatedAt (mặc định name), sortOrder asc/desc (mặc định asc); trả id, name, description, status, createdAt, updatedAt.
+- POST `/admin/categories`: body `{ name, description? }`; name bắt buộc; Backend tự sinh `normalizedName` theo Data Model, không nhận trường này từ Client; status mặc định ACTIVE.
 - GET `/admin/categories/:categoryId`: trả chi tiết Category và thông tin số Product liên quan nếu cần cho giao diện.
 - PATCH `/admin/categories/:categoryId`: chỉ sửa name/description; không sửa id/status/timestamps.
 - PATCH `/admin/categories/:categoryId/status`: body `{ status: "ACTIVE" | "INACTIVE" }`.
+- `normalizedName` phải UNIQUE trong bảng Category, không phân biệt chữ hoa/thường, dấu tiếng Việt hoặc khoảng trắng thừa; vi phạm UNIQUE trả HTTP 409 với code `CATEGORY_NAME_CONFLICT`, không trả lỗi Database thô.
 - Không hard-delete Category đang được Product tham chiếu. Category INACTIVE không dùng để tạo/chuyển Product mới; Product hiện tại vẫn giữ liên kết.
 
 ### 22.2. Team
 
-- GET `/admin/teams`: query page/limit/keyword/status; trả id, name, description, logoUrl, status, timestamps.
-- POST `/admin/teams`: multipart/form-data name, description?, logo?; logo optional, JPG/JPEG/PNG tối đa 10 MB.
+- GET `/admin/teams`: query page/limit/keyword/status/sortBy/sortOrder; limit mặc định 10, tối đa 100; sortBy là name/createdAt/updatedAt (mặc định name), sortOrder asc/desc (mặc định asc); trả id, name, description, status, timestamps.
+- POST `/admin/teams`: JSON body `{ name, description? }`; name bắt buộc; Backend tự sinh `normalizedName` theo Data Model, không nhận trường này từ Client; status mặc định ACTIVE.
 - GET `/admin/teams/:teamId`: chi tiết Team và số Product liên quan nếu cần.
-- PATCH `/admin/teams/:teamId`: cập nhật name/description/logo; logo mới thay logo cũ sau khi upload thành công.
+- PATCH `/admin/teams/:teamId`: chỉ cập nhật name/description; không có upload hoặc lưu logo trong MVP.
 - PATCH `/admin/teams/:teamId/status`: body `{ status: "ACTIVE" | "INACTIVE" }`.
-- Name UNIQUE không phân biệt hoa/thường/dấu. Không hard-delete Team đang được Product tham chiếu.
+- `normalizedName` phải UNIQUE trong bảng Team, không phân biệt chữ hoa/thường, dấu tiếng Việt hoặc khoảng trắng thừa; vi phạm UNIQUE trả HTTP 409 với code `TEAM_NAME_CONFLICT`, không trả lỗi Database thô.
+- Không hard-delete Team đang được Product tham chiếu.
 
 ### 22.3. Season
 
-- GET `/admin/seasons`: query page/limit/keyword/status; trả id, name, description, startYear, endYear, status, timestamps.
-- POST `/admin/seasons`: body `{ name, description?, startYear, endYear }`; endYear phải lớn hơn startYear; status mặc định ACTIVE.
+- GET `/admin/seasons`: query page/limit/keyword/status/sortBy/sortOrder; limit mặc định 10, tối đa 100; sortBy là name/createdAt/updatedAt (mặc định name), sortOrder asc/desc (mặc định asc); trả id, name, description, startYear, endYear, status, timestamps.
+- POST `/admin/seasons`: body `{ name, description?, startYear, endYear }`; cả hai trường năm bắt buộc và phải là số nguyên; `startYear` phải nhỏ hơn hoặc bằng `endYear`; status mặc định ACTIVE.
 - GET `/admin/seasons/:seasonId`: chi tiết Season và số Product liên quan nếu cần.
-- PATCH `/admin/seasons/:seasonId`: cập nhật field được gửi; kiểm tra endYear > startYear sau khi merge với dữ liệu hiện tại.
+- PATCH `/admin/seasons/:seasonId`: cập nhật các field được gửi; giá trị năm được gửi phải là số nguyên. Backend merge với giá trị hiện tại và kiểm tra cả hai năm tồn tại cùng điều kiện `startYear <= endYear` trước khi lưu; vi phạm trả HTTP 422 với code `VALIDATION_ERROR` và field `endYear`.
 - PATCH `/admin/seasons/:seasonId/status`: body `{ status: "ACTIVE" | "INACTIVE" }`.
 - Không hard-delete Season đang được Product tham chiếu. Season INACTIVE không dùng cho Product mới/chuyển đổi; Product hiện tại vẫn giữ liên kết.
 

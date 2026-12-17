@@ -90,10 +90,10 @@ Tạo file môi trường từ các file mẫu:
 
 ```powershell
 Copy-Item .env.example .env
-Copy-Item .\backend\.env.example .\backend\.env
+Copy-Item .\backend\.env.development.example .\backend\.env.development
 ```
 
-Mở `.env` và `backend/.env`, kiểm tra thông tin Database phải trùng khớp. Thay mật khẩu mẫu bằng mật khẩu local của bạn; không commit các file `.env`.
+Root `.env` được dùng bởi PostgreSQL/Docker Compose. Với Backend development, thay các giá trị mẫu trong `backend/.env.development` bằng credentials local được cấp cho Database `nnkb_football_shop_dev`; không sao chép URL từ `backend/.env`. File `backend/.env` giữ nguyên cấu hình database chính thức. Các file env local không được commit.
 
 Frontend có file `frontend/.env.example` để tham khảo địa chỉ Backend. Hiện tại Frontend chưa cần biến này để khởi chạy.
 
@@ -111,14 +111,47 @@ Dịch vụ PostgreSQL của dự án sử dụng cổng `5433` trên máy host 
 ```powershell
 cd backend
 npm install
-npx prisma validate
-npx prisma generate
+npm run prisma:dev:validate
+npm run prisma:dev:generate
 npm run dev
 ```
 
+Backend development và Prisma CLI nạp tường minh `backend/.env.development`, ghi đè các biến môi trường process và chỉ chấp nhận database chính `localhost:5433/nnkb_football_shop_dev` cùng username `nnkb_dev_user`. Khi `SHADOW_DATABASE_URL` được đặt, URL này cũng phải trỏ đúng `localhost:5433/nnkb_football_shop_dev_shadow`, cùng username; cả hai URL chỉ được có query option `schema=public`. Backend runtime, Provision Admin và tác vụ chỉ dùng database chính không bắt buộc cấu hình shadow URL, nhưng nếu URL được cung cấp thì guard vẫn xác thực nó. Prisma `migrate` và `migrate status` yêu cầu shadow URL; sai hoặc thiếu cấu hình sẽ dừng trước khi Prisma chạy.
+Không dùng `npm start` cho development; lệnh này khởi chạy chế độ production và nạp cấu hình `backend/.env`.
+
+Migration và kiểm tra trạng thái development:
+
+```powershell
+npm run prisma:dev:migrate
+npm run prisma:dev:status
+```
+
+Trước khi chạy `npm run prisma:dev:migrate` hoặc `npm run prisma:dev:status`, tạo riêng database `nnkb_football_shop_dev_shadow` và điền `SHADOW_DATABASE_URL` trong `backend/.env.development`. Prisma sẽ soft-reset shadow database khi chạy migration; database này không được chứa dữ liệu cần giữ. Không cấp quyền `CREATEDB` hoặc `SUPERUSER` cho `nnkb_dev_user`; chỉ cấp quyền cần thiết trên hai database development.
+
+`npm run test:catalog` có test tích hợp DB tạo/xóa dữ liệu test; `npm run backfill:catalog-names` ghi dữ liệu. Cả hai nạp cùng cấu hình development và chỉ chấp nhận database development đã xác định.
+Các unit test không cần DB có thể chạy bằng `npm run test:environment` và `npm run test:catalog:unit`.
+
 Backend chạy tại `http://localhost:5000`.
 
-### 6.4. Cài đặt và chạy AI Service
+### 6.4. Tạo Admin ban đầu trên local/test
+
+Backend không có API đăng ký Admin. Script nạp riêng `backend/.env.development` và chỉ chấp nhận allowlist chính xác `localhost:5433/nnkb_football_shop_dev`. Script mặc định từ chối nếu đã có Account cùng email hoặc đã có Admin. Script không thay đổi Account hiện có và không đăng nhập sau khi tạo.
+
+Chạy từ thư mục `backend` sau khi tạo và điền `backend/.env.development`:
+
+```powershell
+npm run provision:admin -- --confirm-admin-provision
+```
+
+Script chỉ hiển thị identity development đã duyệt và yêu cầu nhập lại chính xác trước khi tiếp tục. Không thêm database khác vào allowlist.
+
+Sau khi xác nhận Database, script hỏi tên/email và yêu cầu nhập mật khẩu hai lần trong terminal với ký tự bị ẩn. Hai lần nhập phải khớp; mật khẩu rỗng hoặc không đạt chính sách tối thiểu 8 ký tự, có chữ cái và chữ số sẽ bị từ chối trước khi Prisma được nạp. Mật khẩu được băm bằng bcrypt trước khi lưu. Không truyền mật khẩu qua tham số lệnh và không lưu mật khẩu trong source code/Git.
+
+Script chỉ tạo Admin đầu tiên. Nếu đã có Admin, nó sẽ dừng; không dùng script này để nâng role Customer hoặc tạo thêm Admin. Đăng nhập Admin sẽ thu hồi Session của các Admin hiện có theo cơ chế Auth hiện tại, nên hãy chạy kiểm thử khi không có Admin khác đang sử dụng hệ thống.
+
+Sau khi tạo, đăng nhập riêng qua `POST /api/v1/auth/login`; lấy CSRF token mới sau khi đăng nhập trước khi gọi Admin API có thay đổi dữ liệu. Script không reset Database, không sửa Session hiện có và không tự đăng nhập.
+
+### 6.5. Cài đặt và chạy AI Service
 
 Mở terminal mới tại thư mục gốc dự án:
 
@@ -131,7 +164,7 @@ uvicorn app.main:app --reload --app-dir .\ai-service --host 0.0.0.0 --port 8000
 
 AI Service chạy tại `http://localhost:8000`. Tài liệu API FastAPI: `http://localhost:8000/docs`.
 
-### 6.5. Cài đặt và chạy Frontend
+### 6.6. Cài đặt và chạy Frontend
 
 Mở terminal mới tại thư mục gốc dự án:
 

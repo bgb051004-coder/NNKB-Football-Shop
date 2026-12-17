@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và các nội dung thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai: Prisma Schema/migrations, AI Visual Search, Session, Auth Module và Admin Profile đã có mã nguồn. Các luồng Auth Customer cơ bản đã được kiểm thử thủ công; một số kiểm thử chuyên sâu được hoãn để tiếp tục phát triển module nghiệp vụ.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend; chuyển sang triển khai module nghiệp vụ Product Management sau khi ghi nhận kết quả kiểm thử Auth Customer cơ bản. Các kiểm thử Auth/Admin còn lại được theo dõi và thực hiện ở đợt tích hợp/kiểm thử tổng thể.
+- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và các nội dung thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai: nền tảng Prisma, AI Visual Search, Session, Auth/Admin Profile và Catalog (Category, Team, Season) đã có mã nguồn. Catalog đã qua unit test và kiểm thử DB; HTTP E2E cho các Admin flow chưa thực hiện.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – hoàn tất kiểm tra HTTP E2E cho Catalog trước khi chuyển sang Product API. Product API chưa được triển khai.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -158,14 +158,18 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.2 | Tích hợp AI Visual Search giữa Backend, AI Service và pgvector | Đã triển khai và chạy thử API thành công trong môi trường phát triển |
 | 4.3 | Cấu hình express-session với PostgreSQL session store | Hoàn thành và đã kiểm tra lưu Session, cookie và khôi phục Session sau khi tải lại trang |
 | 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; unit/smoke test và các luồng Auth Customer cơ bản đã kiểm thử thủ công; còn các kiểm thử chuyên sâu được hoãn |
+| 4.5 | Xây dựng Catalog dependency APIs (Category, Team, Season) | Đã triển khai public GET và Admin endpoints, schema/migrations và backfill; unit/DB integration tests đã chạy; Admin HTTP E2E còn chờ |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
-- Prisma Schema và hai SQL migration cùng migration lock đã được đưa vào Git.
+- Prisma Schema và bốn SQL migration hiện có trong workspace; hai migration Catalog mới đã áp dụng vào PostgreSQL local.
 - Backend sử dụng Prisma Client với PostgreSQL adapter; các cấu trúc PostgreSQL đặc thù tiếp tục được quản lý bằng SQL migration.
 - AI Service đã có CLIP model loader, embedding service và API tạo embedding; Backend có luồng Visual Search gọi AI Service và truy vấn vector.
 - Đã kiểm tra thử endpoint AI Visual Search với ảnh hợp lệ và nhận response thành công.
 - Đã cấu hình `express-session` + `connect-pg-simple`, dùng bảng kỹ thuật `user_sessions`; đã xác nhận bảng được tạo và Session được khôi phục sau khi tải lại trang.
 - Auth và Admin Profile đã có Register/Login/Logout/me/CSRF/password/profile, validation Zod, phân quyền từ Account hiện tại, thu hồi Session và AuditLog khi đổi tên Admin.
+- Public GET Category/Team/Season chỉ trả bản ghi ACTIVE, không yêu cầu đăng nhập. Admin Category/Team/Season có list/detail/create/update/status routes sau middleware authenticate + ADMIN authorization; mutation routes có CSRF và Zod validation. Category/Team chuẩn hóa tên tại Backend; unique conflicts trả 409. Season kiểm tra năm khi create/patch và có DB CHECK constraint.
+- Backfill Category/Team chạy bằng cùng helper JavaScript; migration được tách thành giai đoạn cột nullable, backfill, rồi NOT NULL/UNIQUE/CHECK. Không dùng `unaccent`; DB hiện không có extension này.
+- Catalog test suite: normalization/validation/backfill collision, Category duplicate và rename, Team concurrent create, Season year validation/CHECK đều đã chạy thành công trên PostgreSQL local. Các bản ghi test được dọn; Catalog tables hiện rỗng.
 - Unit tests Auth/CSRF, import/syntax checks, health endpoint và smoke test vòng đời Session PostgreSQL đã chạy thành công; advisory lock được kiểm tra giữ trong suốt callback bằng một kết nối PostgreSQL độc lập.
 - Kiểm thử thủ công Auth Customer bằng Thunder Client: GET CSRF thành công; đăng ký trả 201 và tự động đăng nhập; `/auth/me` trả đúng Customer; PostgreSQL xác nhận Session chứa `accountId` tương ứng và không có `password`/`passwordHash`; đăng nhập thành công; logout trả 204 và `/auth/me` sau logout trả 401.
 - Đăng nhập với mật khẩu sai và email không tồn tại đều trả 401 với cùng `INVALID_CREDENTIALS` và thông báo chung.
@@ -173,11 +177,13 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 **Phạm vi chưa hoàn thành:**
 - Chưa kiểm thử Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog và hai request đăng nhập Admin hoàn chỉnh đồng thời. Đây là các kiểm thử được chủ động hoãn, không phải các hạng mục đã PASS.
-- Chưa triển khai các module nghiệp vụ còn lại như Catalog, Product, Inventory, Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog.
+- Chưa kiểm thử Admin Catalog HTTP E2E qua Express, gồm Session/ADMIN/CSRF, request/response envelope và error cases. Các route đã được kiểm tra import; public GET chưa có HTTP E2E test.
+- Product API chưa triển khai; các module nghiệp vụ còn lại gồm Inventory, Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog cũng chưa triển khai.
 - Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
 **Định hướng thực hiện tiếp theo:**
-- Chuyển sang rà soát và triển khai module Backend Product Management. Trước khi viết code, đối chiếu Prisma Schema/migrations hiện tại, Data Model, API Design và cấu trúc module Backend; xác định các phụ thuộc Catalog (Category, Team, Season) và Product/Variant/Image.
+- Chạy HTTP E2E Catalog qua Express: guest/public GET và Admin Session/role/CSRF, validation, response envelope và error cases; chỉ xác nhận Catalog sẵn sàng làm dependency sau khi kết quả đạt.
+- Sau đó rà soát và triển khai Product API theo checkpoint. Không mở rộng hoặc thay đổi các quy tắc Product đã thống nhất.
 - Không tự ý mở rộng 11 chức năng Product Management hoặc thay đổi quy tắc nghiệp vụ đã chốt. Nếu API Design hoặc Schema có điểm chưa đủ rõ, nêu vấn đề và đề xuất trước khi sửa.
 - Các kiểm thử Step 4.4 còn hoãn (Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog, đăng nhập Admin đồng thời) sẽ được đưa vào kế hoạch kiểm thử tích hợp/kiểm thử tổng thể; không đánh dấu PASS khi chưa thực hiện.
 - Tiếp tục kiểm thử theo từng module sau khi triển khai, không cần chặn tiến độ phát triển chỉ vì các kiểm thử chuyên sâu Auth còn lại.
@@ -385,7 +391,8 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Bắt đầu Giai đoạn 4 – Phát triển Backend theo tài liệu thiết kế đã duyệt.
 - [x] Hoàn thành phần nền tảng Step 4.1–4.3 và triển khai Auth Module/Admin Profile ở Step 4.4.
 - [x] Kiểm thử thủ công các luồng Auth Customer cơ bản: đăng ký/tự động đăng nhập, Session, đăng nhập, đăng xuất, sai mật khẩu và email không tồn tại.
-- [ ] Rà soát và triển khai module Backend Product Management.
+- [ ] Kiểm thử HTTP E2E Catalog (Category, Team, Season), gồm public guest GET, Session, ADMIN, CSRF, validation và response envelope.
+- [ ] Rà soát và triển khai Product API sau khi Catalog E2E đạt.
 - [ ] Hoàn tất các kiểm thử Step 4.4 còn hoãn và kiểm thử tích hợp/bảo mật/concurrency toàn hệ thống.
 ## 11. Kết quả rà soát cuối Giai đoạn 1
 - Đã đối chiếu chéo `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.

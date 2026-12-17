@@ -29,3 +29,49 @@ export function validateBody(schema) {
     return next();
   };
 }
+
+export function validateQuery(schema) {
+  return function validateRequestQuery(req, res, next) {
+    const result = schema.safeParse(req.query);
+
+    if (!result.success) {
+      const details = result.error.issues.map((issue) => ({
+        field: issue.path.join('.'),
+        message: issue.message,
+      }));
+
+      return next(new AppError(
+        400,
+        'BAD_REQUEST',
+        'Query parameters are invalid.',
+        details
+      ));
+    }
+
+    req.validatedQuery = result.data;
+    return next();
+  };
+}
+
+export function validateParams(schema) {
+  return function validateRequestParams(req, res, next) {
+    const result = schema.safeParse(req.params);
+
+    if (!result.success) {
+      const details = result.error.issues.map((issue) => ({
+        field: issue.path.join('.'),
+        message: issue.message,
+      }));
+
+      return next(new AppError(
+        400,
+        'BAD_REQUEST',
+        'Route parameters are invalid.',
+        details
+      ));
+    }
+
+    req.validatedParams = result.data;
+    return next();
+  };
+}

@@ -1,9 +1,11 @@
 
-import prisma from './src/config/prisma.js';
+import { loadDevelopmentEnvironment } from './src/config/development-environment.js';
 
-import {
-  searchProductsByImage,
-} from './src/modules/ai/visual-search.service.js';
+loadDevelopmentEnvironment();
+const prisma = (await import('./src/config/prisma.js')).default;
+const { searchProductsByImage } = await import(
+  './src/modules/ai/visual-search.service.js'
+);
 
 try {
   // Test vector có đủ 512 chiều.

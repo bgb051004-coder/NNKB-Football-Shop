@@ -1,0 +1,42 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { loadDevelopmentEnvironment } from '../src/config/development-environment.js';
+
+const backendDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const tasks = {
+  'test:catalog': [
+    '--test',
+    'src/modules/catalog/name-normalization.test.js',
+    'test/catalog.errors.test.js',
+    'test/catalog.integration.test.js',
+  ],
+  'backfill:catalog-names': [
+    'src/modules/catalog/backfill-normalized-names.js',
+  ],
+};
+
+const taskName = process.argv[2];
+const nodeArguments = tasks[taskName];
+if (!nodeArguments || process.argv.length !== 3) {
+  console.error('Unknown or invalid development task.');
+  process.exitCode = 1;
+} else {
+  try {
+    loadDevelopmentEnvironment();
+    const result = spawnSync(process.execPath, nodeArguments, {
+      cwd: backendDirectory,
+      env: process.env,
+      stdio: 'inherit',
+    });
+
+    if (result.error) {
+      throw result.error;
+    }
+
+    process.exitCode = result.status ?? 1;
+  } catch (error) {
+    console.error(error.message || 'Development task could not start safely.');
+    process.exitCode = 1;
+  }
+}

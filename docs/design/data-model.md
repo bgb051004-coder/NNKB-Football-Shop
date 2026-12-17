@@ -88,10 +88,22 @@ Product có giá chung cho mọi size; giá không đặt ở ProductVariant. Pr
 
 ### 3.2. Category, Team, Season
 
-Mỗi thực thể có các thuộc tính:
+Category và Team có các thuộc tính:
+- `id`: PK.
+- `name`: tên, bắt buộc.
+- `normalizedName`: tên chuẩn hóa do Backend sinh từ `name`, bắt buộc và UNIQUE riêng trong từng bảng.
+- `description`: mô tả, tùy chọn.
+- `status`: ENUM ACTIVE/INACTIVE.
+- `createdAt`, `updatedAt`.
+
+Backend chuẩn hóa `normalizedName` bằng cách chuẩn hóa Unicode NFD, bỏ các combining mark, ánh xạ `đ/Đ` thành `d`, chuyển thành chữ thường, loại bỏ khoảng trắng đầu/cuối và gộp các khoảng trắng liên tiếp thành một dấu cách. Tên gốc `name` không bị thay đổi; Client không được gửi hoặc quyết định `normalizedName`. Vì Category và Team là hai bảng riêng, giá trị chuẩn hóa chỉ cần duy nhất trong từng bảng.
+
+Season có các thuộc tính:
 - `id`: PK.
 - `name`: tên, bắt buộc.
 - `description`: mô tả, tùy chọn.
+- `startYear`: năm bắt đầu, số nguyên và bắt buộc.
+- `endYear`: năm kết thúc, số nguyên và bắt buộc; `startYear <= endYear`.
 - `status`: ENUM ACTIVE/INACTIVE.
 - `createdAt`, `updatedAt`.
 
@@ -411,9 +423,9 @@ Quy ước: mọi `id` là `UUID PRIMARY KEY NOT NULL`; các trường FK đư�
 | Account | `full_name VARCHAR(100) NOT NULL`; `email VARCHAR(254) NOT NULL UNIQUE`; `password_hash VARCHAR(255) NOT NULL`; `phone VARCHAR(15) NULL`; `role AccountRole NOT NULL`; `status AccountStatus NOT NULL DEFAULT 'ACTIVE'`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
 | Address | `customer_id UUID NOT NULL FK`; `recipient_name VARCHAR(100) NOT NULL`; `recipient_phone VARCHAR(15) NOT NULL`; `province VARCHAR(100) NOT NULL`; `ward VARCHAR(100) NOT NULL`; `detail_address VARCHAR(255) NOT NULL`; `is_default BOOLEAN NOT NULL DEFAULT FALSE`; created/updated timestamps theo quy ước |
 | Product | `product_code VARCHAR(20) NOT NULL UNIQUE`; `name VARCHAR(200) NOT NULL`; `description TEXT NULL`; `category_id UUID NOT NULL FK`; `team_id UUID NOT NULL FK`; `season_id UUID NULL FK`; `shirt_type VARCHAR(30) NOT NULL`; `price INTEGER NOT NULL`; `status ProductStatus NOT NULL`; created/updated timestamps theo quy ước |
-| Category | `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
-| Team | Cùng cấu trúc Category: `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
-| Season | Cùng cấu trúc Category: `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
+| Category | `name VARCHAR(100) NOT NULL`; `normalized_name TEXT NOT NULL UNIQUE`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
+| Team | `name VARCHAR(100) NOT NULL`; `normalized_name TEXT NOT NULL UNIQUE`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
+| Season | `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `start_year INTEGER NOT NULL`; `end_year INTEGER NOT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
 | ProductVariant | `product_id UUID NOT NULL FK`; `size VARCHAR(10) NOT NULL`; `stock_quantity INTEGER NOT NULL DEFAULT 0`; `status VariantStatus NOT NULL DEFAULT 'ACTIVE'`; created/updated timestamps theo quy ước |
 | ProductImage | `product_id UUID NOT NULL FK`; `image_url VARCHAR(2048) NOT NULL`; `pending_image_url VARCHAR(2048) NULL`; `is_primary BOOLEAN NOT NULL DEFAULT FALSE`; `display_order INTEGER NOT NULL DEFAULT 0`; `embedding_status EmbeddingStatus NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; không có updated_at |
 | InventoryAdjustment | `variant_id UUID NOT NULL FK`; `admin_id UUID NULL FK`; `order_id UUID NULL FK`; `source_type InventoryAdjustmentSource NOT NULL`; `quantity_before INTEGER NOT NULL`; `quantity_after INTEGER NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
@@ -466,6 +478,7 @@ Ghi chú:
 ### UNIQUE
 
 - Account(email); Product(product_code); ProductVariant(product_id, size).
+- Category(normalized_name); Team(normalized_name).
 - Cart(customer_id); CartItem(cart_id, variant_id).
 - Order(order_code); Order(customer_id, idempotency_key); CartSyncRequest(customer_id, idempotency_key); CODPayment(order_id); Coupon(code).
 - Notification(recipient_account_id, event_key).
@@ -489,6 +502,7 @@ ON embedding_history (product_image_id) WHERE status = 'PROCESSING';
 ### CHECK
 
 - Product: `price >= 0`; `shirt_type IN ('HOME', 'AWAY', 'THIRD', 'GOALKEEPER', 'TRAINING')`.
+- Season: `start_year <= end_year`.
 - ProductVariant: `stock_quantity >= 0`.
 - ProductImage: `display_order >= 0`.
 - CartItem: `quantity > 0`.
