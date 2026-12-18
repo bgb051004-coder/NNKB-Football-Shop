@@ -1,0 +1,81 @@
+
+import { z } from 'zod';
+
+const uuidSchema = z.uuid();
+
+export const adminProductListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+
+  limit: z.coerce.number()
+    .int()
+    .refine((value) => [10, 15].includes(value), {
+      message: 'Limit must be 10 or 15.',
+    })
+    .default(10),
+
+  keyword: z.string().trim().min(1).max(100).optional(),
+
+  status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
+
+  categoryId: uuidSchema.optional(),
+  teamId: uuidSchema.optional(),
+  seasonId: uuidSchema.optional(),
+
+  shirtType: z.enum([
+    'HOME',
+    'AWAY',
+    'THIRD',
+    'GOALKEEPER',
+    'TRAINING',
+  ]).optional(),
+
+  sortBy: z.enum([
+    'name',
+    'productCode',
+    'price',
+    'createdAt',
+    'updatedAt',
+  ]).default('createdAt'),
+
+  sortOrder: z.enum(['asc', 'desc']).default('desc'),
+}).strict();
+
+export const adminProductIdParamsSchema = z.object({
+  productId: uuidSchema,
+}).strict();
+const productNameSchema = z.string()
+  .trim()
+  .min(1, 'Product name is required.')
+  .max(200, 'Product name must not exceed 200 characters.');
+
+const productDescriptionSchema = z.string()
+  .max(2000, 'Description must not exceed 2000 characters.')
+  .nullable()
+  .optional();
+
+const productPriceSchema = z.number()
+  .int('Price must be an integer.')
+  .min(0, 'Price must not be negative.')
+  .max(2_147_483_647, 'Price exceeds the maximum allowed value.');
+
+export const updateAdminProductSchema = z.object({
+  name: productNameSchema.optional(),
+  description: productDescriptionSchema,
+
+  categoryId: uuidSchema.optional(),
+  teamId: uuidSchema.optional(),
+  seasonId: uuidSchema.nullable().optional(),
+
+  shirtType: z.enum([
+    'HOME',
+    'AWAY',
+    'THIRD',
+    'GOALKEEPER',
+    'TRAINING',
+  ]).optional(),
+
+  price: productPriceSchema.optional(),
+}).strict().refine(
+  (value) => Object.keys(value).length > 0,
+  { message: 'At least one field must be provided.' }
+);

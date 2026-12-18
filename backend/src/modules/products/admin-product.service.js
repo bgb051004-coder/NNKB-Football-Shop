@@ -1,0 +1,531 @@
+
+import { Prisma } from '@prisma/client';
+
+import prisma from '../../config/prisma.js';
+import { AppError } from '../../utils/app-error.js';
+
+function normalizeKeyword(value) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+}
+
+function escapeLikePattern(value) {
+  return value.replace(/[\\%_]/g, '\\$&');
+}
+
+function buildAdminProductConditions(query) {
+  const conditions = [];
+
+  if (query.status) {
+    conditions.push(
+      Prisma.sql`p.status = ${query.status}::product_status`
+    );
+  }
+
+  if (query.categoryId) {
+    conditions.push(
+      Prisma.sql`p.category_id = ${query.categoryId}::uuid`
+    );
+  }
+
+  if (query.teamId) {
+    conditions.push(
+      Prisma.sql`p.team_id = ${query.teamId}::uuid`
+    );
+  }
+
+  if (query.seasonId) {
+    conditions.push(
+      Prisma.sql`p.season_id = ${query.seasonId}::uuid`
+    );
+  }
+
+  if (query.shirtType) {
+    conditions.push(
+      Prisma.sql`p.shirt_type = ${query.shirtType}`
+    );
+  }
+
+  if (query.keyword) {
+    const keyword = normalizeKeyword(query.keyword);
+    const pattern = `%${escapeLikePattern(keyword)}%`;
+
+    const productCodePattern =
+      `%${escapeLikePattern(query.keyword.toLowerCase().trim())}%`;
+
+    conditions.push(Prisma.sql`
+      (
+        translate(
+          regexp_replace(
+            normalize(lower(p.name), NFD),
+            U&'[\\0300-\\036F]',
+            '',
+            'g'
+          ),
+          'đ',
+          'd'
+        ) LIKE ${pattern} ESCAPE '\\'
+
+        OR lower(p.product_code)
+          LIKE ${productCodePattern} ESCAPE '\\'
+
+        OR EXISTS (
+          SELECT 1
+          FROM categories c
+          WHERE c.id = p.category_id
+            AND translate(
+              regexp_replace(
+                normalize(lower(c.name), NFD),
+                U&'[\\0300-\\036F]',
+                '',
+                'g'
+              ),
+              'đ',
+              'd'
+            ) LIKE ${pattern} ESCAPE '\\'
+        )
+
+        OR EXISTS (
+          SELECT 1
+          FROM teams t
+          WHERE t.id = p.team_id
+            AND translate(
+              regexp_replace(
+                normalize(lower(t.name), NFD),
+                U&'[\\0300-\\036F]',
+                '',
+                'g'
+              ),
+              U&'\\0111',
+              'd'
+            ) LIKE ${pattern} ESCAPE '\\'
+        )
+
+        OR EXISTS (
+          SELECT 1
+          FROM seasons s
+          WHERE s.id = p.season_id
+            AND translate(
+              regexp_replace(
+                normalize(lower(s.name), NFD),
+                U&'[\\0300-\\036F]',
+                '',
+                'g'
+              ),
+              U&'\\0111',
+              'd'
+            ) LIKE ${pattern} ESCAPE '\\'
+        )
+      )
+    `);
+  }
+
+  return conditions.length > 0
+    ? Prisma.join(conditions, ' AND ')
+    : Prisma.sql`TRUE`;
+}
+
+const sortColumns = {
+  name: Prisma.raw('p.name'),
+  productCode: Prisma.raw('p.product_code'),
+  price: Prisma.raw('p.price'),
+  createdAt: Prisma.raw('p.created_at'),
+  updatedAt: Prisma.raw('p.updated_at'),
+};
+
+const adminProductSelect = {
+  id: true,
+  productCode: true,
+  name: true,
+  shirtType: true,
+  price: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+
+  category: {
+    select: {
+      id: true,
+      name: true,
+      status: true,
+    },
+  },
+
+  team: {
+    select: {
+      id: true,
+      name: true,
+      status: true,
+    },
+  },
+
+  season: {
+    select: {
+      id: true,
+      name: true,
+      status: true,
+    },
+  },
+
+  images: {
+    where: {
+      isPrimary: true,
+    },
+    select: {
+      imageUrl: true,
+    },
+    orderBy: [
+      { displayOrder: 'asc' },
+      { id: 'asc' },
+    ],
+    take: 1,
+  },
+};
+
+export async function listAdminProducts(query) {
+  const where = buildAdminProductConditions(query);
+
+  const offset = (query.page - 1) * query.limit;
+
+  const sortColumn = sortColumns[query.sortBy];
+  const sortOrder = Prisma.raw(query.sortOrder.toUpperCase());
+
+  const [countResult, productIds] = await Promise.all([
+    prisma.$queryRaw`
+      SELECT COUNT(*)::int AS "totalItems"
+      FROM products p
+      WHERE ${where}
+    `,
+
+    prisma.$queryRaw`
+      SELECT p.id
+      FROM products p
+      WHERE ${where}
+      ORDER BY ${sortColumn} ${sortOrder}, p.id ASC
+      LIMIT ${query.limit}
+      OFFSET ${offset}
+    `,
+  ]);
+
+  const totalItems = countResult[0].totalItems;
+  const ids = productIds.map((item) => item.id);
+
+  const products = ids.length > 0
+    ? await prisma.product.findMany({
+        where: {
+          id: {
+            in: ids,
+          },
+        },
+        select: adminProductSelect,
+      })
+    : [];
+
+  const productsById = new Map(
+    products.map((product) => [
+      product.id,
+      {
+        id: product.id,
+        productCode: product.productCode,
+        name: product.name,
+
+        category: product.category,
+        team: product.team,
+        season: product.season,
+
+        shirtType: product.shirtType,
+        price: product.price,
+        status: product.status,
+
+        primaryImageUrl:
+          product.images[0]?.imageUrl ?? null,
+
+        createdAt: product.createdAt,
+        updatedAt: product.updatedAt,
+      },
+    ])
+  );
+
+  return {
+    items: ids.map((id) => productsById.get(id)),
+
+    pagination: {
+      page: query.page,
+      limit: query.limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / query.limit),
+    },
+  };
+}
+export async function getAdminProductById(productId) {
+  const product = await prisma.product.findUnique({
+    where: {
+      id: productId,
+    },
+
+    select: {
+      id: true,
+      productCode: true,
+      name: true,
+      description: true,
+
+      categoryId: true,
+      teamId: true,
+      seasonId: true,
+
+      shirtType: true,
+      price: true,
+      status: true,
+      createdAt: true,
+      updatedAt: true,
+
+      category: {
+        select: {
+          id: true,
+          name: true,
+          status: true,
+        },
+      },
+
+      team: {
+        select: {
+          id: true,
+          name: true,
+          status: true,
+        },
+      },
+
+      season: {
+        select: {
+          id: true,
+          name: true,
+          startYear: true,
+          endYear: true,
+          status: true,
+        },
+      },
+
+      variants: {
+        select: {
+          id: true,
+          size: true,
+          stockQuantity: true,
+          status: true,
+        },
+        orderBy: [
+          { size: 'asc' },
+          { id: 'asc' },
+        ],
+      },
+
+      images: {
+        select: {
+          id: true,
+          imageUrl: true,
+          pendingImageUrl: true,
+          isPrimary: true,
+          displayOrder: true,
+          embeddingStatus: true,
+
+          embeddingHistories: {
+            select: {
+              startedAt: true,
+              completedAt: true,
+            },
+            orderBy: {
+              startedAt: 'desc',
+            },
+            take: 1,
+          },
+        },
+
+        orderBy: [
+          { displayOrder: 'asc' },
+          { id: 'asc' },
+        ],
+      },
+    },
+  });
+
+  if (!product) {
+    throw new AppError(
+      404,
+      'PRODUCT_NOT_FOUND',
+      'Product not found.'
+    );
+  }
+
+  const images = product.images.map((image) => {
+    const {
+      pendingImageUrl,
+      embeddingHistories,
+      ...imageData
+    } = image;
+
+    const latestHistory = embeddingHistories[0];
+
+    return {
+      ...imageData,
+
+      pendingReplacement: pendingImageUrl !== null,
+
+      ...(latestHistory
+        ? {
+            lastProcessedAt:
+              latestHistory.completedAt ?? latestHistory.startedAt,
+          }
+        : {}),
+    };
+  });
+
+  return {
+    product: {
+      id: product.id,
+      productCode: product.productCode,
+      name: product.name,
+      description: product.description,
+
+      categoryId: product.categoryId,
+      teamId: product.teamId,
+      seasonId: product.seasonId,
+
+      category: product.category,
+      team: product.team,
+      season: product.season,
+
+      shirtType: product.shirtType,
+      price: product.price,
+      status: product.status,
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt,
+    },
+
+    variants: product.variants,
+    images,
+  };
+}
+export async function updateAdminProduct(productId, data) {
+  return prisma.$transaction(async (tx) => {
+    const existingProduct = await tx.product.findUnique({
+      where: { id: productId },
+      select: { id: true },
+    });
+
+    if (!existingProduct) {
+      throw new AppError(
+        404,
+        'PRODUCT_NOT_FOUND',
+        'Product not found.'
+      );
+    }
+
+    if (data.categoryId !== undefined) {
+      const category = await tx.category.findFirst({
+        where: {
+          id: data.categoryId,
+          status: 'ACTIVE',
+        },
+        select: { id: true },
+      });
+
+      if (!category) {
+        throw new AppError(
+          404,
+          'CATEGORY_NOT_FOUND',
+          'Active category not found.'
+        );
+      }
+    }
+
+    if (data.teamId !== undefined) {
+      const team = await tx.team.findFirst({
+        where: {
+          id: data.teamId,
+          status: 'ACTIVE',
+        },
+        select: { id: true },
+      });
+
+      if (!team) {
+        throw new AppError(
+          404,
+          'TEAM_NOT_FOUND',
+          'Active team not found.'
+        );
+      }
+    }
+
+    if (data.seasonId !== undefined && data.seasonId !== null) {
+      const season = await tx.season.findFirst({
+        where: {
+          id: data.seasonId,
+          status: 'ACTIVE',
+        },
+        select: { id: true },
+      });
+
+      if (!season) {
+        throw new AppError(
+          404,
+          'SEASON_NOT_FOUND',
+          'Active season not found.'
+        );
+      }
+    }
+
+    const product = await tx.product.update({
+      where: { id: productId },
+      data,
+
+      select: {
+        id: true,
+        productCode: true,
+        name: true,
+        description: true,
+
+        categoryId: true,
+        teamId: true,
+        seasonId: true,
+
+        category: {
+          select: {
+            id: true,
+            name: true,
+            status: true,
+          },
+        },
+
+        team: {
+          select: {
+            id: true,
+            name: true,
+            status: true,
+          },
+        },
+
+        season: {
+          select: {
+            id: true,
+            name: true,
+            startYear: true,
+            endYear: true,
+            status: true,
+          },
+        },
+
+        shirtType: true,
+        price: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    return { product };
+  });
+}

@@ -9,6 +9,7 @@ import {
   patchAdminProfile,
 } from './admin.controller.js';
 import { updateAdminProfileSchema } from './admin.validation.js';
+import adminProductRoutes from '../products/admin-product.routes.js';
 
 const router = express.Router();
 
@@ -21,5 +22,6 @@ router.patch(
   patchAdminProfile
 );
 router.use('/', catalogRoutes);
+router.use('/products', adminProductRoutes);
 
 export default router;
