@@ -12,10 +12,14 @@ export function errorHandler(error, req, res, next) {
     const resourcePath = `/api/v1/${resource}`;
     return requestPath === resourcePath || requestPath?.startsWith(`${resourcePath}/`);
   });
+  const isPublicProductRequest =
+    requestPath === '/api/v1/products' ||
+    requestPath?.startsWith('/api/v1/products/');
   const isStructuredApiRequest =
     req.originalUrl?.startsWith('/api/v1/auth') ||
     req.originalUrl?.startsWith('/api/v1/admin') ||
-    isPublicCatalogRequest;
+    isPublicCatalogRequest ||
+    isPublicProductRequest;
 
   if (error instanceof AppError) {
     return res.status(error.status).json({

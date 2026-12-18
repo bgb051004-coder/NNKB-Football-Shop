@@ -6,6 +6,7 @@ import { getAIHealth } from '../modules/ai/ai.controller.js';
 import authRoutes from '../modules/auth/auth.routes.js';
 import adminRoutes from '../modules/admin/admin.routes.js';
 import publicCatalogRoutes from '../modules/catalog/public-catalog.routes.js';
+import publicProductRoutes from '../modules/products/public-product.routes.js';
 
 const router = express.Router();
 
@@ -25,5 +26,6 @@ router.use('/v1/ai', aiRoutes);
 router.use('/v1', publicCatalogRoutes);
 router.use('/v1/auth', authRoutes);
 router.use('/v1/admin', adminRoutes);
+router.use('/v1/products', publicProductRoutes);
 
 export default router;
