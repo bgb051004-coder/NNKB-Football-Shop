@@ -143,7 +143,7 @@ test('Admin Inventory read APIs enforce access and return filtered inventory and
   result = await request('/api/v1/admin/inventory', customerSession);
   assert.equal(result.response.status, 403);
 
-  result = await request('/api/v1/admin/inventory', adminSession);
+  result = await request(`/api/v1/admin/inventory?keyword=${encodeURIComponent(suffix)}`, adminSession);
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.data.lowStockThreshold, expectedThreshold);
   assert.ok(result.data.data.items.some((item) => item.id === zeroInactive.variant.id));
