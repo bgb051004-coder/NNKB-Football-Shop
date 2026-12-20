@@ -157,12 +157,12 @@ test('Admin Inventory read APIs enforce access and return filtered inventory and
   assert.equal(result.data.data.pagination.totalItems, 1);
   assert.equal(result.data.data.items[0].stockQuantity, 2);
 
-  result = await request('/api/v1/admin/inventory?lowStock=true', adminSession);
+  result = await request(`/api/v1/admin/inventory?lowStock=true&keyword=${encodeURIComponent(suffix)}`, adminSession);
   assert.equal(result.response.status, 200);
   assert.ok(result.data.data.items.some((item) => item.id === zeroInactive.variant.id));
   assert.ok(!result.data.data.items.some((item) => item.id === healthy.variant.id));
 
-  result = await request('/api/v1/admin/inventory?outOfStock=true', adminSession);
+  result = await request(`/api/v1/admin/inventory?outOfStock=true&keyword=${encodeURIComponent(suffix)}`, adminSession);
   assert.equal(result.response.status, 200);
   assert.ok(result.data.data.items.every((item) => item.stockQuantity === 0));
 
