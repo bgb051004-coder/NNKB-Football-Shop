@@ -160,6 +160,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.5 | Xây dựng Catalog dependency APIs (Category, Team, Season) | Đã triển khai public GET và Admin endpoints, schema/migrations, backfill; unit/DB integration và HTTP E2E đều PASS (Catalog suite 17/17 tests) |
 | 4.6 | Xây dựng Public Product API và Admin Product API | Đã triển khai; các kiểm tra thủ công P1 Public Product API đã PASS; Admin Product API đã được triển khai |
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
+| 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã triển khai trên feature branch và `npm run test:admin-inventory` PASS 4/4 trên Dev DB; đang chờ PR review/merge |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
@@ -182,13 +183,16 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - P3.3.1 đã đánh giá CLIP trên tập ảnh thử nghiệm nhỏ. Điểm tương đồng giữa một số nhóm ảnh còn chồng lấn; chưa chốt threshold chính thức, cần tiếp tục đánh giá khi có dữ liệu phù hợp hơn.
 - P3.3.2 Product Image embedding lifecycle core đã có cơ chế reserve/process/complete/fail/retry và startup recovery; hiện giả định chỉ chạy một Backend instance, chưa có distributed worker lease.
 - P3.4 Admin Product Image API đã hoàn tất các luồng list images, embedding history, upload ảnh mới, tạo embedding, thay ảnh, đổi ảnh primary và xóa ảnh phụ. HTTP E2E thực hiện bằng Thunder Client; fixture test đã được dọn sau kiểm thử.
+- Admin Product Stock/Status đã được merge qua PR #11: điều chỉnh stock và ghi InventoryAdjustment trong transaction; cập nhật trạng thái Product/Variant có khóa và kiểm tra phụ thuộc. Các kiểm thử người dùng đã chạy trước đó: `npm run test:admin-product` 4/4 và CSRF 4/4 PASS.
+- Admin Inventory Read APIs đã triển khai `GET /api/v1/admin/inventory` và `GET /api/v1/admin/inventory/adjustments` theo API Design §19.9. Danh sách hỗ trợ phân trang, keyword, Product/size/status, low-stock/out-of-stock và trả global `lowStockThreshold`; lịch sử chỉ trả field có trong Data Model, kèm thông tin Product/Variant để hiển thị. GET routes nằm sau Admin authentication/authorization; không thay đổi schema/migration.
+- `npm run test:admin-inventory` đã chạy trên Dev DB qua Development Guard và PASS 4/4 tests (21/12/2026): 3 validation tests và 1 HTTP E2E bao gồm Guest 401, Customer 403, Admin 200, lọc tồn kho, biến thể INACTIVE, lịch sử điều chỉnh, validation và cleanup. Hai lỗi ban đầu về boolean query mặc định và dữ liệu test bị phân trang đã được sửa; kết quả cuối cùng 4 PASS, 0 FAIL.
 - Hai migration mới đã được áp dụng trên Dev DB: `20261219092000_connect_pg_simple_sessions` và `20261219093000_product_image_pending_primary`. Prisma Client v7.10.1 đã generate; `npm run prisma:dev:validate` và `npm run prisma:dev:status` đều PASS; 6 migrations ở trạng thái up to date.
 - Bộ kiểm thử P3.4 đã xác nhận 48 checks PASS, 0 FAIL: image validation 8, AI embedding client 3, image storage 14, lifecycle 10, repository 4 và lifecycle integration 9. Đây là kết quả của các test suite P3.4, không đồng nghĩa toàn bộ Backend đã được kiểm thử hoàn chỉnh.
 
 **Phạm vi chưa hoàn thành:**
 - Các luồng Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog và hành vi đăng nhập Admin thứ hai thu hồi Session Admin trước đã được kiểm tra trong Auth HTTP E2E. Chưa có kết quả xác nhận cho hai request đăng nhập Admin thực sự đồng thời.
 - Kiểm thử Auth còn cần bổ sung: hai request đăng nhập Admin thực sự đồng thời; các kiểm thử tích hợp/bảo mật/concurrency ở phạm vi toàn hệ thống vẫn chưa hoàn thành.
-- Các module nghiệp vụ còn lại gồm Inventory, Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và các phần AuditLog chưa hoàn thiện; chưa có kiểm thử tích hợp, bảo mật và concurrency toàn hệ thống.
+- Các API đọc tồn kho và API Admin điều chỉnh stock/trạng thái Product/Variant đã triển khai; phần trừ/hoàn kho tích hợp trong transaction tạo/hủy/từ chối Order vẫn chờ Order module. Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và các phần AuditLog chưa hoàn thiện; chưa có kiểm thử tích hợp, bảo mật và concurrency toàn hệ thống.
 - Giai đoạn 5 – Frontend chưa bắt đầu. Giai đoạn 6 có một phần nền tảng AI (CLIP, embedding và lifecycle) được triển khai song song trong Giai đoạn 4; chất lượng threshold và kiểm thử AI tổng thể vẫn cần tiếp tục.
 - Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
@@ -406,6 +410,8 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Triển khai Public Product API và Admin Product API; các kiểm tra thủ công P1 Public Product API đã PASS.
 - [x] Hoàn thành Catalog HTTP E2E: `npm run test:catalog` – 17/17 tests PASS.
 - [x] Hoàn thành Auth HTTP E2E: `npm run test:auth` – 9/9 tests PASS; merge PR #10 vào `main` (merge commit `0b14c34`).
+- [x] Hoàn thành Admin Product Stock/Status và merge PR #11 vào `main`.
+- [x] Hoàn thành Admin Inventory Read APIs; `npm run test:admin-inventory` – 4/4 tests PASS trên Dev DB; chờ PR review/merge.
 - [ ] Kiểm thử hai request đăng nhập Admin thực sự đồng thời và hoàn tất kiểm thử tích hợp/bảo mật/concurrency toàn hệ thống.
 ## 11. Kết quả rà soát cuối Giai đoạn 1
 - Đã đối chiếu chéo `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
