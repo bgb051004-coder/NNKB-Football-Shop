@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai Backend; Product Image lifecycle core đã có, P3.4 Admin Image API đang được nối với lifecycle. Unit tests liên quan đang PASS; chưa validate/generate Prisma Client hoặc chạy Dev DB integration cho thay đổi schema/API.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – P3.4 Admin Image API. Chưa nghiệm thu HTTP E2E/Dev DB; migration bổ sung `pending_is_primary` chưa được áp dụng.
+- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 2 và Giai đoạn 3 đã hoàn thành. Giai đoạn 4 – Backend đang triển khai; Auth, Catalog APIs, Public/Admin Product APIs và P3.4 Admin Product Image API đã có mã nguồn. P3.4 đã hoàn tất kiểm tra schema/migration, Prisma Client, Dev DB integration, unit/integration tests và HTTP E2E. Các module Backend còn lại và kiểm thử tổng thể vẫn đang thực hiện.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend. Mốc gần nhất đã hoàn thành là P3.4 Admin Product Image API; Catalog HTTP E2E và các kiểm thử Auth chuyên sâu vẫn còn trong danh sách cần làm. Giai đoạn 5 – Frontend chưa bắt đầu.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -117,8 +117,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 **Trạng thái:** Hoàn thành thiết lập môi trường nền tảng và kiểm tra kết nối giữa các thành phần.
 
-| Bước | Nội dung | Trạng thái |
-|---|---|---|
+| Bước | Nội dung | Trạng thái ||---|---|---|
 | 3.1 | Kiểm tra và thống nhất môi trường phát triển | Hoàn thành |
 | 3.2 | Thiết kế cấu trúc thư mục dự án | Hoàn thành |
 | 3.3 | Khởi tạo Frontend React + Vite + Bootstrap 5 | Hoàn thành |
@@ -150,7 +149,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 4 – Phát triển Backend
 
-**Trạng thái:** Đang triển khai. Các phần nền tảng đã có mã nguồn và được kiểm tra thủ công; chưa phải toàn bộ Backend nghiệp vụ hoàn chỉnh.
+**Trạng thái:** Đang triển khai. Các module nền tảng, Auth, Catalog, Product APIs và Product Image lifecycle đã được triển khai ở những phạm vi nêu dưới đây; Backend nghiệp vụ tổng thể chưa hoàn chỉnh.
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
@@ -158,10 +157,12 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.2 | Tích hợp AI Visual Search giữa Backend, AI Service và pgvector | Đã triển khai và chạy thử API thành công trong môi trường phát triển |
 | 4.3 | Cấu hình express-session với PostgreSQL session store | Hoàn thành và đã kiểm tra lưu Session, cookie và khôi phục Session sau khi tải lại trang |
 | 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; unit/smoke test và các luồng Auth Customer cơ bản đã kiểm thử thủ công; còn các kiểm thử chuyên sâu được hoãn |
-| 4.5 | Xây dựng Catalog dependency APIs (Category, Team, Season) | Đã triển khai public GET và Admin endpoints, schema/migrations và backfill; unit/DB integration tests đã chạy; Admin HTTP E2E còn chờ |
+| 4.5 | Xây dựng Catalog dependency APIs (Category, Team, Season) | Đã triển khai public GET và Admin endpoints, schema/migrations và backfill; unit/DB integration tests đã chạy; Catalog HTTP E2E qua Express còn chờ |
+| 4.6 | Xây dựng Public Product API và Admin Product API | Đã triển khai; các kiểm tra thủ công P1 Public Product API đã PASS; Admin Product API đã được triển khai |
+| 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
-- Prisma Schema và bốn SQL migration hiện có trong workspace; hai migration Catalog mới đã áp dụng vào PostgreSQL local.
+- Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
 - Backend sử dụng Prisma Client với PostgreSQL adapter; các cấu trúc PostgreSQL đặc thù tiếp tục được quản lý bằng SQL migration.
 - AI Service đã có CLIP model loader, embedding service và API tạo embedding; Backend có luồng Visual Search gọi AI Service và truy vấn vector.
 - Đã kiểm tra thử endpoint AI Visual Search với ảnh hợp lệ và nhận response thành công.
@@ -174,16 +175,26 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Kiểm thử thủ công Auth Customer bằng Thunder Client: GET CSRF thành công; đăng ký trả 201 và tự động đăng nhập; `/auth/me` trả đúng Customer; PostgreSQL xác nhận Session chứa `accountId` tương ứng và không có `password`/`passwordHash`; đăng nhập thành công; logout trả 204 và `/auth/me` sau logout trả 401.
 - Đăng nhập với mật khẩu sai và email không tồn tại đều trả 401 với cùng `INVALID_CREDENTIALS` và thông báo chung.
 - Đã bổ sung middleware nền tảng cho xử lý lỗi, upload/kiểm tra ảnh, rate limit và concurrency của Visual Search.
+- Public Product API đã được kiểm tra thủ công: danh sách, tìm kiếm keyword không phân biệt dấu, chi tiết, ẩn sản phẩm INACTIVE bằng 404, lọc giá, shirtType, sắp xếp và validation errors đều PASS. Admin Product API đã được triển khai.
+- P3.1 persistent image storage và P3.2 Backend–AI Service embedding integration đã được triển khai. Backend gọi AI Service thành công; `/api/ai/health` xác nhận kết nối Backend → AI Service. AI Service không truy cập Database.
+- P3.3.1 đã đánh giá CLIP trên tập ảnh thử nghiệm nhỏ. Điểm tương đồng giữa một số nhóm ảnh còn chồng lấn; chưa chốt threshold chính thức, cần tiếp tục đánh giá khi có dữ liệu phù hợp hơn.
+- P3.3.2 Product Image embedding lifecycle core đã có cơ chế reserve/process/complete/fail/retry và startup recovery; hiện giả định chỉ chạy một Backend instance, chưa có distributed worker lease.
+- P3.4 Admin Product Image API đã hoàn tất các luồng list images, embedding history, upload ảnh mới, tạo embedding, thay ảnh, đổi ảnh primary và xóa ảnh phụ. HTTP E2E thực hiện bằng Thunder Client; fixture test đã được dọn sau kiểm thử.
+- Hai migration mới đã được áp dụng trên Dev DB: `20261219092000_connect_pg_simple_sessions` và `20261219093000_product_image_pending_primary`. Prisma Client v7.10.1 đã generate; `npm run prisma:dev:validate` và `npm run prisma:dev:status` đều PASS; 6 migrations ở trạng thái up to date.
+- Bộ kiểm thử P3.4 đã xác nhận 48 checks PASS, 0 FAIL: image validation 8, AI embedding client 3, image storage 14, lifecycle 10, repository 4 và lifecycle integration 9. Đây là kết quả của các test suite P3.4, không đồng nghĩa toàn bộ Backend đã được kiểm thử hoàn chỉnh.
 
 **Phạm vi chưa hoàn thành:**
 - Chưa kiểm thử Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog và hai request đăng nhập Admin hoàn chỉnh đồng thời. Đây là các kiểm thử được chủ động hoãn, không phải các hạng mục đã PASS.
 - Chưa kiểm thử Admin Catalog HTTP E2E qua Express, gồm Session/ADMIN/CSRF, request/response envelope và error cases. Các route đã được kiểm tra import; public GET chưa có HTTP E2E test.
-- Product API chưa triển khai; các module nghiệp vụ còn lại gồm Inventory, Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog cũng chưa triển khai.
+- Catalog HTTP E2E qua Express (public Guest GET và Admin Session/role/CSRF, validation, response envelope/error cases) vẫn chưa được nghiệm thu.
+- Các kiểm thử Auth chuyên sâu còn hoãn: Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog và hai request đăng nhập Admin đồng thời.
+- Các module nghiệp vụ còn lại gồm Inventory, Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và các phần AuditLog chưa hoàn thiện; chưa có kiểm thử tích hợp, bảo mật và concurrency toàn hệ thống.
+- Giai đoạn 5 – Frontend chưa bắt đầu. Giai đoạn 6 có một phần nền tảng AI (CLIP, embedding và lifecycle) được triển khai song song trong Giai đoạn 4; chất lượng threshold và kiểm thử AI tổng thể vẫn cần tiếp tục.
 - Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
 **Định hướng thực hiện tiếp theo:**
-- Chạy HTTP E2E Catalog qua Express: guest/public GET và Admin Session/role/CSRF, validation, response envelope và error cases; chỉ xác nhận Catalog sẵn sàng làm dependency sau khi kết quả đạt.
-- Sau đó rà soát và triển khai Product API theo checkpoint. Không mở rộng hoặc thay đổi các quy tắc Product đã thống nhất.
+- Chạy HTTP E2E Catalog qua Express: Guest/public GET và Admin Session/role/CSRF, validation, response envelope và error cases; chỉ xác nhận Catalog sẵn sàng làm dependency sau khi kết quả đạt.
+- Tiếp tục triển khai các module Backend còn lại theo thứ tự và checkpoint của dự án; không mở rộng hoặc thay đổi các quy tắc nghiệp vụ đã thống nhất.
 - Không tự ý mở rộng 11 chức năng Product Management hoặc thay đổi quy tắc nghiệp vụ đã chốt. Nếu API Design hoặc Schema có điểm chưa đủ rõ, nêu vấn đề và đề xuất trước khi sửa.
 - Các kiểm thử Step 4.4 còn hoãn (Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog, đăng nhập Admin đồng thời) sẽ được đưa vào kế hoạch kiểm thử tích hợp/kiểm thử tổng thể; không đánh dấu PASS khi chưa thực hiện.
 - Tiếp tục kiểm thử theo từng module sau khi triển khai, không cần chặn tiến độ phát triển chỉ vì các kiểm thử chuyên sâu Auth còn lại.
@@ -202,6 +213,8 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 **Đầu ra dự kiến:** Giao diện website có thể sử dụng và tích hợp với Backend.
 
 ### Giai đoạn 6 – Phát triển dịch vụ AI
+
+**Trạng thái:** Một phần nền tảng AI đã được triển khai song song trong Giai đoạn 4, gồm CLIP embedding API, Backend integration và Product Image embedding lifecycle. Việc đánh giá chất lượng tìm kiếm, chốt threshold và kiểm thử AI tổng thể vẫn tiếp tục ở các giai đoạn sau.
 
 **Định hướng thực hiện:**
 - Xây dựng AI Service bằng Python + FastAPI.
@@ -238,7 +251,6 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 **Đầu ra dự kiến:** Phiên bản MVP có thể triển khai, trình diễn và bàn giao cùng bộ tài liệu dự án.
 
 ## 6. Các quy tắc nghiệp vụ đã thống nhất
-
 | Mã | Quy tắc |
 |---|---|
 | ASM-01 | Hệ thống chỉ phục vụ một cửa hàng duy nhất. |
@@ -357,8 +369,7 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - `docs/functional-requirements.md`
 - `docs/use-case.md`
 - `docs/non-functional-requirements.md`
-- `docs/acceptance-criteria.md`
-- `docs/design/architecture.md`
+- `docs/acceptance-criteria.md`- `docs/design/architecture.md`
 - `docs/design/erd-logic.md`
 - `docs/design/data-model.md`
 - `docs/design/api-design.md`
@@ -392,7 +403,9 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Hoàn thành phần nền tảng Step 4.1–4.3 và triển khai Auth Module/Admin Profile ở Step 4.4.
 - [x] Kiểm thử thủ công các luồng Auth Customer cơ bản: đăng ký/tự động đăng nhập, Session, đăng nhập, đăng xuất, sai mật khẩu và email không tồn tại.
 - [ ] Kiểm thử HTTP E2E Catalog (Category, Team, Season), gồm public guest GET, Session, ADMIN, CSRF, validation và response envelope.
-- [ ] Hoàn thiện và nghiệm thu P3.4 Admin Image API (HTTP E2E, Prisma Client/schema và Dev DB integration qua Development Guard).
+- [x] Hoàn thiện P3.4 Admin Product Image API: Prisma validate/generate, 6 migrations trên Dev DB, unit/integration tests và HTTP E2E đều PASS.
+- [x] Triển khai Public Product API và Admin Product API; các kiểm tra thủ công P1 Public Product API đã PASS.
+- [ ] Kiểm thử HTTP E2E Catalog (Category, Team, Season), gồm public Guest GET, Session, ADMIN, CSRF, validation và response envelope.
 - [ ] Hoàn tất các kiểm thử Step 4.4 còn hoãn và kiểm thử tích hợp/bảo mật/concurrency toàn hệ thống.
 ## 11. Kết quả rà soát cuối Giai đoạn 1
 - Đã đối chiếu chéo `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
