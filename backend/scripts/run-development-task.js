@@ -10,6 +10,7 @@ const tasks = {
     'src/modules/catalog/name-normalization.test.js',
     'test/catalog.errors.test.js',
     'test/catalog.integration.test.js',
+    'test/catalog.http.e2e.test.js',
   ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
