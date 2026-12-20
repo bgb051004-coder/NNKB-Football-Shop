@@ -9,6 +9,10 @@ const pagination = {
 };
 
 const statusSchema = z.enum(['ACTIVE', 'INACTIVE']);
+const booleanQuerySchema = z.preprocess(
+  (value) => value === undefined ? 'false' : value,
+  z.enum(['true', 'false']).transform((value) => value === 'true')
+);
 
 export const adminInventoryListQuerySchema = z.object({
   ...pagination,
@@ -17,8 +21,8 @@ export const adminInventoryListQuerySchema = z.object({
   size: z.string().trim().min(1).max(10).optional(),
   productStatus: statusSchema.optional(),
   variantStatus: statusSchema.optional(),
-  lowStock: z.enum(['true', 'false']).transform((value) => value === 'true').default('false'),
-  outOfStock: z.enum(['true', 'false']).transform((value) => value === 'true').default('false'),
+  lowStock: booleanQuerySchema,
+  outOfStock: booleanQuerySchema,
 }).strict();
 
 export const adminInventoryAdjustmentsQuerySchema = z.object({
