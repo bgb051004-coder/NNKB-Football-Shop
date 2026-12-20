@@ -284,7 +284,7 @@ after(async () => {
 
     if (adminAccount) {
       await querySessionStore(
-        'DELETE FROM "user_sessions" WHERE "sess"->>\\'accountId\\' = $1',
+        `DELETE FROM "user_sessions" WHERE "sess"->>'accountId' = $1`,
         [adminAccount.id]
       );
     }
