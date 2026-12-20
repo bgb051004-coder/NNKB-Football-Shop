@@ -9,6 +9,7 @@
     "dev": "nodemon scripts/run-development.js",
     "test:catalog": "node scripts/run-development-task.js test:catalog",
     "test:auth": "node scripts/run-development-task.js test:auth",
+    "test:admin-product": "node scripts/run-development-task.js test:admin-product",
     "backfill:catalog-names": "node scripts/run-development-task.js backfill:catalog-names",
     "test:catalog:unit": "node --test src/modules/catalog/name-normalization.test.js test/catalog.errors.test.js",
     "test:environment": "node --test test/development-environment.test.js",

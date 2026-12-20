@@ -18,6 +18,11 @@ const tasks = {
     'test/csrf.test.js',
     'test/auth.http.e2e.test.js',
   ],
+  'test:admin-product': [
+    '--test',
+    'src/modules/products/admin-product.validation.test.js',
+    'test/admin-product.http.e2e.test.js',
+  ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],

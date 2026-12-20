@@ -1,6 +1,7 @@
 import express from 'express';
 
 import {
+  validateBody,
   validateQuery,
   validateParams,
 } from '../../middlewares/validate.middleware.js';
@@ -9,8 +10,11 @@ import { csrfProtection } from '../../middlewares/csrf.middleware.js';
 import { uploadProductImages } from '../../middlewares/product-image-upload.middleware.js';
 
 import {
+  adminProductStatusSchema,
   adminProductListQuerySchema,
   adminProductIdParamsSchema,
+  adminProductStockSchema,
+  adminProductVariantParamsSchema,
 } from './admin-product.validation.js';
 import {
   adminEmbeddingHistoryQuerySchema,
@@ -23,6 +27,9 @@ import {
   listAdminProductsController,
   getAdminProductController,
   updateAdminProductController,
+  adjustAdminProductVariantStockController,
+  updateAdminProductStatusController,
+  updateAdminProductVariantStatusController,
   listAdminProductImagesController,
   getAdminProductImageHistoryController,
   retryAdminProductImageEmbeddingController,
@@ -41,6 +48,30 @@ router.get(
   validateParams(adminProductIdParamsSchema),
   validateQuery(adminProductImagesQuerySchema),
   listAdminProductImagesController
+);
+
+router.patch(
+  '/:productId/variants/:variantId/stock',
+  csrfProtection,
+  validateParams(adminProductVariantParamsSchema),
+  validateBody(adminProductStockSchema),
+  adjustAdminProductVariantStockController
+);
+
+router.patch(
+  '/:productId/variants/:variantId/status',
+  csrfProtection,
+  validateParams(adminProductVariantParamsSchema),
+  validateBody(adminProductStatusSchema),
+  updateAdminProductVariantStatusController
+);
+
+router.patch(
+  '/:productId/status',
+  csrfProtection,
+  validateParams(adminProductIdParamsSchema),
+  validateBody(adminProductStatusSchema),
+  updateAdminProductStatusController
 );
 
 router.get(
