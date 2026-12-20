@@ -536,3 +536,143 @@ export async function updateAdminProduct(productId, data) {
     updateProductMetadataInTransaction(tx, productId, data)
   );
 }
+
+export async function adjustAdminProductVariantStock(
+  productId,
+  variantId,
+  stockQuantity,
+  adminId
+) {
+  return prisma.$transaction(async (tx) => {
+    const lockedVariants = await tx.$queryRaw`
+      SELECT stock_quantity AS "stockQuantity"
+      FROM product_variants
+      WHERE id = ${variantId}::uuid
+        AND product_id = ${productId}::uuid
+      FOR UPDATE
+    `;
+
+    if (lockedVariants.length === 0) {
+      throw new AppError(
+        404,
+        'PRODUCT_VARIANT_NOT_FOUND',
+        'Product variant not found for this product.'
+      );
+    }
+
+    const quantityBefore = lockedVariants[0].stockQuantity;
+    const quantityChange = stockQuantity - quantityBefore;
+
+    if (quantityChange === 0) {
+      return { variantId, stockQuantity, quantityChange };
+    }
+
+    await tx.productVariant.update({
+      where: { id: variantId },
+      data: { stockQuantity },
+    });
+
+    await tx.inventoryAdjustment.create({
+      data: {
+        variantId,
+        adminId,
+        orderId: null,
+        sourceType: 'MANUAL',
+        quantityBefore,
+        quantityAfter: stockQuantity,
+      },
+    });
+
+    return { variantId, stockQuantity, quantityChange };
+  });
+}
+
+export async function updateAdminProductStatus(productId, status) {
+  return prisma.$transaction(async (tx) => {
+    const lockedProducts = await tx.$queryRaw`
+      SELECT status::text AS status
+      FROM products
+      WHERE id = ${productId}::uuid
+      FOR UPDATE
+    `;
+
+    if (lockedProducts.length === 0) {
+      throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+    }
+
+    const currentStatus = lockedProducts[0].status;
+    if (currentStatus === status) {
+      return {
+        product: { id: productId, status: currentStatus },
+      };
+    }
+
+    const product = await tx.product.update({
+      where: { id: productId },
+      data: { status },
+      select: { id: true, status: true },
+    });
+
+    return { product };
+  });
+}
+
+export async function updateAdminProductVariantStatus(
+  productId,
+  variantId,
+  status
+) {
+  return prisma.$transaction(async (tx) => {
+    const lockedProducts = await tx.$queryRaw`
+      SELECT status::text AS status
+      FROM products
+      WHERE id = ${productId}::uuid
+      FOR UPDATE
+    `;
+
+    if (lockedProducts.length === 0) {
+      throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+    }
+
+    const lockedVariants = await tx.$queryRaw`
+      SELECT status::text AS status
+      FROM product_variants
+      WHERE id = ${variantId}::uuid
+        AND product_id = ${productId}::uuid
+      FOR UPDATE
+    `;
+
+    if (lockedVariants.length === 0) {
+      throw new AppError(
+        404,
+        'PRODUCT_VARIANT_NOT_FOUND',
+        'Product variant not found for this product.'
+      );
+    }
+
+    const currentStatus = lockedVariants[0].status;
+    if (currentStatus === status) {
+      const variant = await tx.productVariant.findUnique({
+        where: { id: variantId },
+        select: { id: true, status: true, stockQuantity: true },
+      });
+      return { variant };
+    }
+
+    if (status === 'ACTIVE' && lockedProducts[0].status === 'INACTIVE') {
+      throw new AppError(
+        409,
+        'PRODUCT_INACTIVE',
+        'A variant cannot be activated while its product is inactive.'
+      );
+    }
+
+    const variant = await tx.productVariant.update({
+      where: { id: variantId },
+      data: { status },
+      select: { id: true, status: true, stockQuantity: true },
+    });
+
+    return { variant };
+  });
+}

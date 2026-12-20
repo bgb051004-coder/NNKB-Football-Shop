@@ -1,7 +1,10 @@
 import {
+  adjustAdminProductVariantStock,
   listAdminProducts,
   getAdminProductById,
   updateAdminProduct,
+  updateAdminProductStatus,
+  updateAdminProductVariantStatus,
 } from './admin-product.service.js';
 import {
   listAdminProductImageHistory,
@@ -49,6 +52,48 @@ export async function updateAdminProductController(req, res) {
     success: true,
     data: result,
     message: 'Admin product updated successfully.',
+  });
+}
+
+export async function adjustAdminProductVariantStockController(req, res) {
+  const result = await adjustAdminProductVariantStock(
+    req.validatedParams.productId,
+    req.validatedParams.variantId,
+    req.validatedBody.stockQuantity,
+    req.account.id
+  );
+
+  return res.status(200).json({
+    success: true,
+    data: result,
+    message: 'Product variant stock updated successfully.',
+  });
+}
+
+export async function updateAdminProductStatusController(req, res) {
+  const result = await updateAdminProductStatus(
+    req.validatedParams.productId,
+    req.validatedBody.status
+  );
+
+  return res.status(200).json({
+    success: true,
+    data: result,
+    message: 'Product status updated successfully.',
+  });
+}
+
+export async function updateAdminProductVariantStatusController(req, res) {
+  const result = await updateAdminProductVariantStatus(
+    req.validatedParams.productId,
+    req.validatedParams.variantId,
+    req.validatedBody.status
+  );
+
+  return res.status(200).json({
+    success: true,
+    data: result,
+    message: 'Product variant status updated successfully.',
   });
 }
 

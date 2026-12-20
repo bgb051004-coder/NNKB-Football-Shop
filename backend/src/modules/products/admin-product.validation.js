@@ -43,6 +43,22 @@ export const adminProductListQuerySchema = z.object({
 export const adminProductIdParamsSchema = z.object({
   productId: uuidSchema,
 }).strict();
+
+export const adminProductVariantParamsSchema = z.object({
+  productId: uuidSchema,
+  variantId: uuidSchema,
+}).strict();
+
+export const adminProductStockSchema = z.object({
+  stockQuantity: z.number()
+    .int('Stock quantity must be an integer.')
+    .min(0, 'Stock quantity must not be negative.')
+    .max(2_147_483_647, 'Stock quantity exceeds the maximum allowed value.'),
+}).strict();
+
+export const adminProductStatusSchema = z.object({
+  status: z.enum(['ACTIVE', 'INACTIVE']),
+}).strict();
 const productNameSchema = z.string()
   .trim()
   .min(1, 'Product name is required.')
