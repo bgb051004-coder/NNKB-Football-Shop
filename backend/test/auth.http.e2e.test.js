@@ -90,6 +90,10 @@ class ApiClient {
       csrf: true,
       body: { email, password },
     });
+    if (result.response.ok) {
+      // Login regenerates the session ID, so the pre-login CSRF token is no longer valid.
+      await this.getCsrfToken();
+    }
     return result;
   }
 
@@ -100,6 +104,10 @@ class ApiClient {
       csrf: true,
       body: input,
     });
+    if (result.response.ok) {
+      // Registration also regenerates the session ID.
+      await this.getCsrfToken();
+    }
     return result;
   }
 }
@@ -272,6 +280,13 @@ after(async () => {
 
     if (auditLogIds.length) {
       await prisma.auditLog.deleteMany({ where: { id: { in: auditLogIds } } });
+    }
+
+    if (adminAccount) {
+      await querySessionStore(
+        'DELETE FROM "user_sessions" WHERE "sess"->>\\'accountId\\' = $1',
+        [adminAccount.id]
+      );
     }
 
     if (createdAccountIds.length) {
