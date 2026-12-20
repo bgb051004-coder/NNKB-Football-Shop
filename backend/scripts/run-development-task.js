@@ -12,6 +12,12 @@ const tasks = {
     'test/catalog.integration.test.js',
     'test/catalog.http.e2e.test.js',
   ],
+  'test:auth': [
+    '--test',
+    'test/auth-validation.test.js',
+    'test/csrf.test.js',
+    'test/auth.http.e2e.test.js',
+  ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],
