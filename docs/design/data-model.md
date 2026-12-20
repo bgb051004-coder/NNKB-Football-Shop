@@ -133,9 +133,10 @@ UNIQUE `(productId, size)`. Ngưỡng tồn kho thấp dùng chung từ `SystemC
 | displayOrder | Thứ tự hiển thị, số nguyên không âm, bắt đầu từ 0 |
 | embeddingStatus | ENUM PENDING, PROCESSING, SUCCESS, FAILED |
 | pendingImageUrl | URL ảnh thay thế đang chờ embedding thành công, NULL nếu không có tác vụ thay ảnh |
+| pendingIsPrimary | Ý định đặt ảnh làm ảnh chính sau khi embedding thành công; NULL nếu không có |
 | createdAt | Thời điểm tạo |
 
-Mỗi Product phải có ít nhất một ảnh và tối đa một ảnh chính. Khi xóa ảnh chính, phải chọn ảnh khác làm ảnh chính trước khi xóa. Khi thêm ảnh mới, embeddingStatus bắt đầu PENDING và xử lý bất đồng bộ. Khi thay ảnh hiện tại, lưu URL ảnh mới vào pendingImageUrl; giữ imageUrl, embedding và embeddingStatus hiện tại cho đến khi embedding mới SUCCESS. Khi thành công, Backend hoán đổi pendingImageUrl vào imageUrl và cập nhật embedding trong transaction; khi FAILED, xóa pendingImageUrl và giữ nguyên ảnh/embedding cũ. Ảnh được sắp xếp theo displayOrder tăng dần; Backend gán thứ tự và xử lý reorder trong transaction.
+Mỗi Product phải có ít nhất một ảnh và tối đa một ảnh chính. Khi xóa ảnh chính, phải chọn ảnh SUCCESS khác làm ảnh chính trước khi xóa. Khi thêm ảnh mới, embeddingStatus bắt đầu PENDING và xử lý bất đồng bộ; ảnh mới chỉ trở thành ảnh chính sau embedding SUCCESS. Nếu Admin chọn ảnh mới hoặc ảnh replacement làm ảnh chính, pendingIsPrimary lưu ý định bền vững qua restart; SUCCESS chuyển primary trong transaction rồi xóa cờ, còn FAILED/recovery xóa cờ và giữ primary hiện hành. Khi thay ảnh hiện tại, lưu URL ảnh mới vào pendingImageUrl; giữ imageUrl, embedding và embeddingStatus hiện tại cho đến khi embedding mới SUCCESS. Khi thành công, Backend hoán đổi pendingImageUrl vào imageUrl và cập nhật embedding trong transaction; khi FAILED, xóa pendingImageUrl và giữ nguyên ảnh/embedding cũ. Ảnh được sắp xếp theo displayOrder tăng dần; Backend gán thứ tự và xử lý reorder trong transaction.
 
 ## 4. Tồn kho và giỏ hàng
 
@@ -427,7 +428,7 @@ Quy ước: mọi `id` là `UUID PRIMARY KEY NOT NULL`; các trường FK đư�
 | Team | `name VARCHAR(100) NOT NULL`; `normalized_name TEXT NOT NULL UNIQUE`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
 | Season | `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `start_year INTEGER NOT NULL`; `end_year INTEGER NOT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
 | ProductVariant | `product_id UUID NOT NULL FK`; `size VARCHAR(10) NOT NULL`; `stock_quantity INTEGER NOT NULL DEFAULT 0`; `status VariantStatus NOT NULL DEFAULT 'ACTIVE'`; created/updated timestamps theo quy ước |
-| ProductImage | `product_id UUID NOT NULL FK`; `image_url VARCHAR(2048) NOT NULL`; `pending_image_url VARCHAR(2048) NULL`; `is_primary BOOLEAN NOT NULL DEFAULT FALSE`; `display_order INTEGER NOT NULL DEFAULT 0`; `embedding_status EmbeddingStatus NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; không có updated_at |
+| ProductImage | `product_id UUID NOT NULL FK`; `image_url VARCHAR(2048) NOT NULL`; `pending_image_url VARCHAR(2048) NULL`; `pending_is_primary BOOLEAN NULL`; `is_primary BOOLEAN NOT NULL DEFAULT FALSE`; `display_order INTEGER NOT NULL DEFAULT 0`; `embedding_status EmbeddingStatus NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; không có updated_at |
 | InventoryAdjustment | `variant_id UUID NOT NULL FK`; `admin_id UUID NULL FK`; `order_id UUID NULL FK`; `source_type InventoryAdjustmentSource NOT NULL`; `quantity_before INTEGER NOT NULL`; `quantity_after INTEGER NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
 | Cart | `customer_id UUID NOT NULL UNIQUE FK`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
 | CartItem | `cart_id UUID NOT NULL FK`; `variant_id UUID NOT NULL FK`; `quantity INTEGER NOT NULL`; created/updated timestamps theo quy ước |
@@ -495,6 +496,9 @@ ON addresses (customer_id) WHERE is_default = TRUE;
 CREATE UNIQUE INDEX uq_product_images_one_primary
 ON product_images (product_id) WHERE is_primary = TRUE;
 
+CREATE UNIQUE INDEX uq_product_images_one_pending_primary
+ON product_images (product_id) WHERE pending_is_primary = TRUE;
+
 CREATE UNIQUE INDEX uq_embedding_history_one_processing
 ON embedding_history (product_image_id) WHERE status = 'PROCESSING';
 ```
@@ -504,7 +508,7 @@ ON embedding_history (product_image_id) WHERE status = 'PROCESSING';
 - Product: `price >= 0`; `shirt_type IN ('HOME', 'AWAY', 'THIRD', 'GOALKEEPER', 'TRAINING')`.
 - Season: `start_year <= end_year`.
 - ProductVariant: `stock_quantity >= 0`.
-- ProductImage: `display_order >= 0`.
+- ProductImage: `display_order >= 0`; `pending_is_primary` chỉ được dùng cho ảnh mới PENDING/PROCESSING hoặc replacement có `pending_image_url`.
 - CartItem: `quantity > 0`.
 - InventoryAdjustment: `quantity_before >= 0`, `quantity_after >= 0`, hai giá trị phải khác nhau; MANUAL yêu cầu admin_id NOT NULL và order_id NULL; nguồn khác yêu cầu admin_id NULL.
 - Order: subtotal, discount_amount, shipping_fee không âm; discount_amount không vượt subtotal; total_amount = subtotal - discount_amount + shipping_fee.

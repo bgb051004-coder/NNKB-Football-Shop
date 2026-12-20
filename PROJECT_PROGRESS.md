@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và các nội dung thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai: nền tảng Prisma, AI Visual Search, Session, Auth/Admin Profile và Catalog (Category, Team, Season) đã có mã nguồn. Catalog đã qua unit test và kiểm thử DB; HTTP E2E cho các Admin flow chưa thực hiện.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – hoàn tất kiểm tra HTTP E2E cho Catalog trước khi chuyển sang Product API. Product API chưa được triển khai.
+- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 3 và thiết kế hệ thống đã hoàn thành. Giai đoạn 4 đang triển khai Backend; Product Image lifecycle core đã có, P3.4 Admin Image API đang được nối với lifecycle. Unit tests liên quan đang PASS; chưa validate/generate Prisma Client hoặc chạy Dev DB integration cho thay đổi schema/API.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – P3.4 Admin Image API. Chưa nghiệm thu HTTP E2E/Dev DB; migration bổ sung `pending_is_primary` chưa được áp dụng.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -392,7 +392,7 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Hoàn thành phần nền tảng Step 4.1–4.3 và triển khai Auth Module/Admin Profile ở Step 4.4.
 - [x] Kiểm thử thủ công các luồng Auth Customer cơ bản: đăng ký/tự động đăng nhập, Session, đăng nhập, đăng xuất, sai mật khẩu và email không tồn tại.
 - [ ] Kiểm thử HTTP E2E Catalog (Category, Team, Season), gồm public guest GET, Session, ADMIN, CSRF, validation và response envelope.
-- [ ] Rà soát và triển khai Product API sau khi Catalog E2E đạt.
+- [ ] Hoàn thiện và nghiệm thu P3.4 Admin Image API (HTTP E2E, Prisma Client/schema và Dev DB integration qua Development Guard).
 - [ ] Hoàn tất các kiểm thử Step 4.4 còn hoãn và kiểm thử tích hợp/bảo mật/concurrency toàn hệ thống.
 ## 11. Kết quả rà soát cuối Giai đoạn 1
 - Đã đối chiếu chéo `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.

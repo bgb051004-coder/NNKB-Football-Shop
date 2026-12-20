@@ -5,17 +5,22 @@ import routes from './routes/index.js';
 import { corsOptions } from './config/cors.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { sessionMiddleware } from './config/session.js';
+import { PRODUCT_IMAGE_DIRECTORY } from './services/image-storage.service.js';
 
 const app = express();
 
 app.use(cors(corsOptions));
-
 app.use(express.json());
 app.use(sessionMiddleware);
-
+app.use(
+  '/uploads/products',
+  express.static(PRODUCT_IMAGE_DIRECTORY, {
+    dotfiles: 'deny',
+    index: false,
+    fallthrough: false,
+  })
+);
 app.use('/api', routes);
-
-// Error Handler must be registered after all routes.
 app.use(errorHandler);
 
 export default app;

@@ -51,32 +51,48 @@ export function errorHandler(error, req, res, next) {
   }
 
   if (error instanceof multer.MulterError) {
-    let message = 'Image upload failed.';
+    const status = error.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
 
-    if (error.code === 'LIMIT_FILE_SIZE') {
-      message = 'Image must not exceed 10 MB.';
-    } else if (error.code === 'LIMIT_FILE_COUNT') {
-      message = 'Only one image is allowed.';
-    } else if (error.code === 'LIMIT_UNEXPECTED_FILE') {
-      message = 'Unexpected image field.';
-    }
+    const messages = {
+      LIMIT_FILE_SIZE: 'Image must not exceed 10 MB.',
+      LIMIT_FILE_COUNT: 'No more than 10 images are allowed per request.',
+      LIMIT_UNEXPECTED_FILE: 'Unexpected image field.',
+    };
 
+    return res.status(status).json({
+      success: false,
+      error: {
+        code: error.code,
+        message: messages[error.code] || 'Invalid image upload.',
+        details: [],
+      },
+    });
+  }
+
+  if (error.message === 'Only JPG, JPEG and PNG images are supported.') {
     return res.status(400).json({
       success: false,
-      message,
+      error: {
+        code: 'INVALID_IMAGE_TYPE',
+        message: error.message,
+        details: [],
+      },
     });
   }
 
   if (
-    error.message ===
-    'Only JPG, JPEG and PNG images are supported.'
+    (error.status === 404 || error.statusCode === 404) &&
+    error.expose === true
   ) {
-    return res.status(400).json({
+    return res.status(404).json({
       success: false,
-      message: error.message,
+      error: {
+        code: 'RESOURCE_NOT_FOUND',
+        message: 'Requested resource was not found.',
+        details: [],
+      },
     });
   }
-
   console.error(error);
 
   if (isStructuredApiRequest) {

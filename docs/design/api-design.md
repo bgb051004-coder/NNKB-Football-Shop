@@ -511,16 +511,27 @@ Admin nhìn thấy Product ACTIVE/INACTIVE và trạng thái Category/Team/Seaso
 Chỉ cập nhật field metadata được gửi: name, description, categoryId, teamId, seasonId, shirtType, price. Không cho sửa productCode/id/timestamps/stock/status/embedding tại endpoint này.
 
 **Request multipart/form-data** khi có thay đổi ảnh; nếu chỉ sửa metadata có thể dùng JSON.
-- `images`: danh sách file ảnh mới; metadata đi kèm mỗi file có thể có `replaceImageId` để chỉ rõ ProductImage hiện tại cần thay, hoặc không có `replaceImageId` nếu chỉ thêm ảnh.
-- `removeImageIds`: danh sách ảnh cần xóa độc lập, không trùng với replaceImageId.
+- `images`: field lặp, tối đa 10 file, mỗi file tối đa 10 MiB. Chỉ nhận JPG/JPEG/PNG có MIME và nội dung hợp lệ.
+- `imageMetadata`: JSON array cùng thứ tự với `images`; mỗi phần tử có `clientId` duy nhất và `replaceImageId` tùy chọn. Tối đa một phần tử được có `replaceImageId`; nếu không có thì file được thêm như ảnh mới.
+- `removeImageIds`: JSON array các ProductImage ID cần xóa; không được trùng ID hoặc trùng với `replaceImageId`.
+- `primaryImageId`: UUID của ảnh hiện có hoặc `clientId` của file upload. Chỉ ảnh có embedding SUCCESS mới có thể lập tức thành ảnh chính; ảnh mới/replacement được chọn làm ảnh chính chỉ được promote khi embedding SUCCESS.
 - Khi có replaceImageId, Backend lưu file ứng viên và URL vào pendingImageUrl của ảnh cũ; ảnh cũ/embedding cũ vẫn hoạt động. Chỉ sau SUCCESS mới hoán đổi imageUrl/embedding và hoàn tất xóa ảnh cũ; FAILED thì giữ ảnh cũ. Backend từ chối nếu Product đã có tác vụ thay ảnh đang chạy.
-- `primaryImageId`: ảnh hiện có hoặc ảnh mới được chọn làm ảnh chính.
 - Không cần upload lại ảnh không thay đổi.
 - Sau thao tác phải còn ít nhất một ảnh và đúng một ảnh chính.
 - Thay ảnh đang có phải tạo embedding cho ảnh ứng viên trước; lưu URL ứng viên vào pendingImageUrl. Trong thời gian chờ, imageUrl/embedding cũ tiếp tục hoạt động. Khi SUCCESS mới hoán đổi; FAILED giữ ảnh cũ và xóa pendingImageUrl. Vì embeddingStatus của ảnh cũ vẫn SUCCESS, thao tác embedding-retry không áp dụng cho lần thay ảnh thất bại; Admin cần upload lại ảnh ứng viên qua PATCH. Một Product chỉ có một thao tác thay ảnh đang chạy; yêu cầu thay trùng trả 409.
 - Thay đổi metadata/price/category không kích hoạt embedding; chỉ ảnh mới/thay ảnh mới kích hoạt.
 
 **Response 200 – data:** Product sau cập nhật; với ảnh mới trả embeddingStatus PENDING; với thay ảnh đang xử lý trả trạng thái ảnh hiện hành cùng pendingReplacement=true.
+
+Ảnh mới/replacement được reserve trong transaction trước khi worker được schedule. Response phản ánh snapshot sau transaction nhưng trước khi worker chạy, do đó ảnh mới là PENDING và replacement vẫn giữ trạng thái ảnh hiện hành với `pendingReplacement=true`. Không trả storage key ứng viên hoặc vector embedding.
+
+### 19.4.1. Admin Product Images
+
+`GET /admin/products/:productId/images` hỗ trợ `page`, `limit` (10 hoặc 15) và `embeddingStatus` (PENDING, PROCESSING, SUCCESS, FAILED). Response `data` gồm `items` và `pagination`; mỗi item có `id, imageUrl, isPrimary, pendingPrimary, displayOrder, embeddingStatus, pendingReplacement` và `lastProcessedAt` nếu đã có history. Không trả vector hoặc storage key nội bộ.
+
+`GET /admin/products/:productId/images/:imageId/embedding-history` hỗ trợ `page` và `limit` (10 hoặc 15), trả history mới nhất trước với `id, source, status, startedAt, completedAt, errorMessage`.
+
+`POST /admin/products/:productId/images/:imageId/embedding-retry` chỉ retry ảnh mới đang FAILED và chưa có embedding hợp lệ; mỗi lần tạo một EmbeddingHistory mới. Trả HTTP 200 với `historyId` và `embeddingStatus: PROCESSING`. Ảnh replacement thất bại không thuộc diện retry endpoint này.
 
 ### 19.5. PATCH /admin/products/:productId/variants/:variantId/stock
 

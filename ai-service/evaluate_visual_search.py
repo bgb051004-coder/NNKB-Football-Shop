@@ -1,0 +1,184 @@
+import gc
+import math
+import os
+import sys
+from pathlib import Path
+
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+
+SERVICE_DIRECTORY = Path(__file__).resolve().parent
+FIXTURE_DIRECTORY = (
+    SERVICE_DIRECTORY / "test" / "fixtures" / "visual-search"
+)
+sys.path.insert(0, str(SERVICE_DIRECTORY))
+
+import torch
+from PIL import Image
+
+from app.core.clip_model import MODEL_NAME, clip_manager
+from app.services.embedding_service import generate_image_embedding
+
+EXPECTED_MODEL_NAME = "openai/clip-vit-base-patch32"
+EXPECTED_DIMENSIONS = 512
+PRODUCTS = ("productA", "productB", "productC")
+POSITIVE_PRODUCTS = ("productA", "productB")
+EXPECTED_IMAGE_PATHS = {
+    *(f"positive/{product}/{kind}.jpg" for product in PRODUCTS for kind in ("query", "reference")),
+    *(f"positive/hard-negative/negative_{index:02}.jpg" for index in range(1, 5)),
+    "positive/unrelated/unrelated_01.jpg",
+}
+
+
+def load_embedding(relative_path):
+    image_path = FIXTURE_DIRECTORY / relative_path
+    with Image.open(image_path) as image:
+        if image.format != "JPEG":
+            raise ValueError(f"{relative_path} is not a JPEG image.")
+        image.load()
+        embedding = generate_image_embedding(image)
+
+    if (
+        len(embedding) != EXPECTED_DIMENSIONS
+        or not all(math.isfinite(value) for value in embedding)
+    ):
+        raise ValueError(f"{relative_path} returned an invalid embedding.")
+
+    return embedding
+
+
+def cosine_similarity(left, right):
+    dot_product = sum(a * b for a, b in zip(left, right, strict=True))
+    left_norm = math.sqrt(sum(value * value for value in left))
+    right_norm = math.sqrt(sum(value * value for value in right))
+    if left_norm == 0 or right_norm == 0:
+        raise ValueError("Cannot calculate cosine similarity for a zero vector.")
+    return dot_product / (left_norm * right_norm)
+
+
+def build_comparisons(embeddings):
+    rows = []
+
+    for product in POSITIVE_PRODUCTS:
+        rows.append(
+            (
+                f"positive/{product}/query.jpg",
+                f"positive/{product}/reference.jpg",
+                "same product",
+            )
+        )
+
+    rows.append(
+        (
+            "positive/productC/query.jpg",
+            "positive/productC/reference.jpg",
+            "different product",
+        )
+    )
+
+    for query_product in PRODUCTS:
+        for reference_product in PRODUCTS:
+            if query_product != reference_product:
+                rows.append(
+                    (
+                        f"positive/{query_product}/query.jpg",
+                        f"positive/{reference_product}/reference.jpg",
+                        "different product",
+                    )
+                )
+
+        for index in range(1, 5):
+            rows.append(
+                (
+                    f"positive/{query_product}/query.jpg",
+                    f"positive/hard-negative/negative_{index:02}.jpg",
+                    "hard-negative",
+                )
+            )
+
+        rows.append(
+            (
+                f"positive/{query_product}/query.jpg",
+                "positive/unrelated/unrelated_01.jpg",
+                "unrelated",
+            )
+        )
+
+    return [
+        (query, candidate, label, cosine_similarity(embeddings[query], embeddings[candidate]))
+        for query, candidate, label in rows
+    ]
+
+
+def describe_scores(label, rows):
+    scores = [row[3] for row in rows if row[2] == label]
+    if not scores:
+        print(f"{label}: no comparisons")
+        return
+    print(
+        f"{label}: count={len(scores)}, "
+        f"min={min(scores):.6f}, max={max(scores):.6f}, "
+        f"mean={sum(scores) / len(scores):.6f}"
+    )
+
+
+def main():
+    if MODEL_NAME != EXPECTED_MODEL_NAME:
+        raise RuntimeError(
+            f"Unexpected model loaded: {MODEL_NAME}. "
+            f"Expected {EXPECTED_MODEL_NAME}."
+        )
+    if not FIXTURE_DIRECTORY.is_dir():
+        raise FileNotFoundError(f"Fixture directory not found: {FIXTURE_DIRECTORY}")
+
+    actual_image_paths = {
+        path.relative_to(FIXTURE_DIRECTORY).as_posix()
+        for path in FIXTURE_DIRECTORY.rglob("*.jpg")
+    }
+    if actual_image_paths != EXPECTED_IMAGE_PATHS:
+        missing = sorted(EXPECTED_IMAGE_PATHS - actual_image_paths)
+        unexpected = sorted(actual_image_paths - EXPECTED_IMAGE_PATHS)
+        raise RuntimeError(
+            f"Fixture set mismatch. Missing={missing}; unexpected={unexpected}."
+        )
+
+    print(f"Model: {MODEL_NAME}")
+    print(f"Device: {clip_manager.get_device()}")
+    embeddings = {}
+    for relative_path in sorted(EXPECTED_IMAGE_PATHS):
+        print(f"Embedding {relative_path}")
+        embeddings[relative_path] = load_embedding(relative_path)
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    rows = build_comparisons(embeddings)
+    print(f"Total comparisons: {len(rows)}")
+    print("\nQuery image | Candidate image | Relation | Cosine similarity")
+    for query, candidate, relation, score in rows:
+        print(f"{query} | {candidate} | {relation} | {score:.6f}")
+
+    print("\nSimilarity summary")
+    describe_scores("same product", rows)
+    describe_scores("different product", rows)
+    describe_scores("hard-negative", rows)
+    describe_scores("unrelated", rows)
+
+    positive_scores = [row[3] for row in rows if row[2] == "same product"]
+    negative_rows = [row for row in rows if row[2] != "same product"]
+    positive_minimum = min(positive_scores)
+    negative_maximum = max(negative_rows, key=lambda row: row[3])
+    print(f"Positive minimum: {positive_minimum:.6f}")
+    print(
+        f"Negative maximum: {negative_maximum[3]:.6f} "
+        f"({negative_maximum[2]}: {negative_maximum[0]} vs {negative_maximum[1]})"
+    )
+    print(
+        "Observed overlap: "
+        + ("yes" if negative_maximum[3] >= positive_minimum else "no")
+    )
+    print("No threshold was selected.")
+
+
+if __name__ == "__main__":
+    main()

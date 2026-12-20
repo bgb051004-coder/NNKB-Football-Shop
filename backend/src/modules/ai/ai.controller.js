@@ -1,8 +1,11 @@
 
 import {
   checkAIService,
-  generateImageEmbedding,
 } from './ai.service.js';
+
+import {
+  generateImageEmbedding,
+} from '../../services/ai-embedding.service.js';
 
 import {
   searchProductsByImage,
@@ -57,9 +60,11 @@ export async function visualSearch(req, res) {
   try {
     const embedding = await generateImageEmbedding(
       req.file.buffer,
-      req.file.detectedMimeType,
-      `query.${req.file.detectedExtension}`,
-      abortController.signal
+      {
+        mimeType: req.file.detectedMimeType,
+        filename: `query.${req.file.detectedExtension}`,
+        signal: abortController.signal,
+      }
     );
 
     if (abortController.signal.aborted) {

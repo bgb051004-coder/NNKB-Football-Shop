@@ -2,8 +2,14 @@
 import app from './app.js';
 import prisma from './config/prisma.js';
 import { closeSessionPool } from './config/session.js';
+import {
+  initializeProductImageEmbeddingLifecycle,
+  stopProductImageEmbeddingLifecycle,
+} from './services/product-image-embedding.runtime.js';
 
 const PORT = process.env.PORT || 5000;
+
+await initializeProductImageEmbeddingLifecycle();
 
 const server = app.listen(PORT, () => {
   console.log(`NNKB Backend is running at http://localhost:${PORT}`);
@@ -20,6 +26,17 @@ async function shutdown(signal) {
   server.close(async (error) => {
     if (error) {
       console.error('Error while closing HTTP server:', error);
+      process.exitCode = 1;
+    }
+
+    try {
+      await stopProductImageEmbeddingLifecycle();
+      console.log('Product image embedding workers stopped successfully.');
+    } catch (workerError) {
+      console.error(
+        'Error while stopping product image embedding workers:',
+        workerError?.name ?? 'Error'
+      );
       process.exitCode = 1;
     }
 

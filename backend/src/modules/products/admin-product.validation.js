@@ -58,7 +58,7 @@ const productPriceSchema = z.number()
   .min(0, 'Price must not be negative.')
   .max(2_147_483_647, 'Price exceeds the maximum allowed value.');
 
-export const updateAdminProductSchema = z.object({
+export const adminProductMetadataSchema = z.object({
   name: productNameSchema.optional(),
   description: productDescriptionSchema,
 
@@ -75,7 +75,9 @@ export const updateAdminProductSchema = z.object({
   ]).optional(),
 
   price: productPriceSchema.optional(),
-}).strict().refine(
+}).strict();
+
+export const updateAdminProductSchema = adminProductMetadataSchema.refine(
   (value) => Object.keys(value).length > 0,
   { message: 'At least one field must be provided.' }
 );

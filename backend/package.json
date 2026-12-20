@@ -14,6 +14,7 @@
     "prisma:dev:generate": "node scripts/prisma-development.js generate",
     "prisma:dev:validate": "node scripts/prisma-development.js validate",
     "prisma:dev:migrate": "node scripts/prisma-development.js migrate",
+    "prisma:dev:reset": "node scripts/prisma-development.js reset",
     "prisma:dev:status": "node scripts/prisma-development.js status",
     "provision:admin": "node scripts/provision-admin.js"
   },
@@ -31,6 +32,7 @@
     "file-type": "^22.3.0",
     "multer": "^2.5.0",
     "pg": "^8.23.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

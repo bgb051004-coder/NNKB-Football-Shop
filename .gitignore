@@ -41,3 +41,5 @@ Thumbs.db
 *.egg-info/
 # Generated Prisma Client
 backend/src/generated/prisma/
+# Uploaded product images (persistent local storage)
+backend/storage/

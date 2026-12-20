@@ -282,6 +282,7 @@ model ProductImage {
   productId       String          @map("product_id") @db.Uuid
   imageUrl        String          @map("image_url") @db.VarChar(2048)
   pendingImageUrl String?         @map("pending_image_url") @db.VarChar(2048)
+  pendingIsPrimary Boolean?       @map("pending_is_primary")
   isPrimary       Boolean         @default(false) @map("is_primary")
   displayOrder    Int             @default(0) @map("display_order")
   embeddingStatus EmbeddingStatus @map("embedding_status")
@@ -587,4 +588,14 @@ model CartSyncRequest {
   @@unique([customerId, idempotencyKey])
   @@index([customerId, createdAt(sort: Desc)])
   @@map("cart_sync_requests")
+}
+
+model UserSession {
+  sid    String   @id(map: "session_pkey")
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("user_sessions")
+  @@ignore
 }

@@ -11,8 +11,9 @@ try {
   // Test vector có đủ 512 chiều.
   // Đây chỉ là vector giả để kiểm tra SQL, không dùng đánh giá AI.
   const testEmbedding = Array(512).fill(0.001);
+  const deadlineAt = Date.now() + 30_000;
 
-  const products = await searchProductsByImage(testEmbedding);
+  const products = await searchProductsByImage(testEmbedding, deadlineAt);
 
   console.log('Visual Search query executed successfully.');
   console.log('Products found:', products.length);
