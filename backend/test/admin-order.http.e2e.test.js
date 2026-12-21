@@ -26,6 +26,7 @@ const ids = {
   variants: [],
   sessions: [],
   orders: [],
+  coupons: [],
   adjustments: [],
 };
 let server;
@@ -144,6 +145,22 @@ test('Admin rejection restores stock once and records inventory/order history at
   ids.products.push(product.id);
   ids.variants.push(product.variants[0].id);
 
+  const coupon = await prisma.coupon.create({
+    data: {
+      code: `ORDER-${suffix.slice(0, 8).toUpperCase()}`,
+      discountType: 'FIXED_AMOUNT',
+      discountValue: 100n,
+      minOrderAmount: 0n,
+      startAt: new Date(Date.now() - 60 * 60 * 1000),
+      endAt: new Date(Date.now() + 60 * 60 * 1000),
+      usageLimit: 10,
+      usedCount: 1,
+      status: 'ACTIVE',
+    },
+    select: { id: true },
+  });
+  ids.coupons.push(coupon.id);
+
   const order = await prisma.order.create({
     data: {
       customerId: customer.id,
@@ -153,7 +170,9 @@ test('Admin rejection restores stock once and records inventory/order history at
       subtotal: 2000n,
       discountAmount: 0n,
       shippingFee: 0n,
-      totalAmount: 2000n,
+      totalAmount: 1900n,
+      couponId: coupon.id,
+      couponCodeSnapshot: `ORDER-${suffix.slice(0, 8).toUpperCase()}`,
       recipientNameSnapshot: 'Order API Customer',
       recipientPhoneSnapshot: '0912345678',
       provinceSnapshot: 'Ha Noi',
@@ -161,7 +180,7 @@ test('Admin rejection restores stock once and records inventory/order history at
       detailAddressSnapshot: 'Test address',
       idempotencyKey: `order-test-${suffix}`,
       requestHash: 'a'.repeat(64),
-      items: {
+      orderItems: {
         create: {
           productId: product.id,
           variantId: product.variants[0].id,
@@ -199,6 +218,7 @@ test('Admin rejection restores stock once and records inventory/order history at
   });
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.data.status, 'REJECTED');
+  assert.equal(await prisma.coupon.findUnique({ where: { id: coupon.id }, select: { usedCount: true } }).then((row) => row.usedCount), 0);
 
   const variantAfterReject = await prisma.productVariant.findUnique({
     where: { id: product.variants[0].id },
@@ -260,6 +280,9 @@ after(async () => {
           where: { entityType: 'ORDER', entityId: { in: ids.orders } },
         });
         await tx.order.deleteMany({ where: { id: { in: ids.orders } } });
+      }
+      if (ids.coupons.length) {
+        await tx.coupon.deleteMany({ where: { id: { in: ids.coupons } } });
       }
       if (ids.variants.length) {
         await tx.inventoryAdjustment.deleteMany({ where: { variantId: { in: ids.variants } } });
