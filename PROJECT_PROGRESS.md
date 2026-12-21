@@ -507,3 +507,16 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - **Trạng thái kiểm thử:** người dùng đã chạy `npm run test:admin-order` trên Dev DB và xác nhận **4/4 tests PASS** (3 validation unit tests + 1 HTTP E2E). E2E xác nhận response `totalAmount` được serialize thành chuỗi thập phân để tương thích Prisma BigInt. Chưa có schema/migration mới.
 - **Quy tắc tồn kho đã đối chiếu với API Design:** stock được trừ ngay trong transaction tạo Order; vì vậy Order ở trạng thái `PENDING_CONFIRMATION` đã giữ phần tồn kho tương ứng. Reject chỉ hoàn đúng số lượng đã trừ và hoàn Coupon.usedCount đúng một lần. Fixture E2E của reject biểu diễn tồn kho sau khi Order được tạo.
 - **Phạm vi còn lại:** tạo Order từ Cart (trừ kho và tăng Coupon.usedCount trong transaction), Customer Order APIs, Admin confirm/ship/deliver, DeliveryFailure và hủy sau 3 lần giao thất bại. Các phần này chưa được đánh dấu hoàn thành.
+
+### Cập nhật Checkout – Customer tạo Order từ Cart (21/12/2026)
+
+- Đã mở branch stacked `feature/customer-checkout` dựa trên `feature/admin-order-stock-lifecycle`; giữ PR #13 độc lập, chưa merge.
+- Đã triển khai `POST /api/v1/orders` cho Customer đã đăng nhập, có authenticate + CUSTOMER authorization + CSRF và header `Idempotency-Key`.
+- Request được validate theo API Design: Address, danh sách Variant/quantity/expectedUnitPrice, CartItem snapshot tùy chọn, Coupon tối đa một mã và expectedShippingFee. Variant trùng, quantity/giá/phí không hợp lệ và CartItem snapshot thiếu cặp field bị từ chối.
+- Service chuẩn hóa payload và SHA-256 requestHash; cùng Customer/key/hash trả Order đã tạo, key/hash khác trả 409. UNIQUE trong Prisma schema là lớp bảo vệ request đồng thời; P2002 được xử lý bằng cách đọc lại Order đã tạo.
+- Trong transaction, Backend kiểm tra Address ownership, phí vận chuyển từ SystemConfiguration `shipping_fee`, khóa Variant theo ID ổn định, kiểm tra Product/Variant ACTIVE, giá hiện hành và tồn kho; kiểm tra Coupon ACTIVE/thời hạn/minimum/usage limit, tính discount và tổng tiền ở Backend.
+- Transaction tạo Order/OrderItem cùng snapshot giao hàng/sản phẩm/giá, trừ stock, ghi InventoryAdjustment `ORDER_CREATED`, tăng Coupon.usedCount, tạo OrderStatusHistory đầu tiên, tăng DAILY_ORDER_COUNT và chỉ xóa CartItem nếu id + updatedAt vẫn khớp. Mọi lỗi nghiệp vụ rollback toàn bộ.
+- Response tiền BigInt được serialize thành chuỗi thập phân. Customer Notification được ghi sau commit và không làm rollback Order nếu event phụ thất bại.
+- Đã thêm validation unit tests, HTTP E2E test và Development Guard task `npm run test:customer-checkout`. E2E dự kiến kiểm tra price mismatch không tạo Order, tạo Order thành công, idempotent replay không tạo/trừ kho lần hai và cleanup fixture.
+- **Trạng thái kiểm thử:** code và test đã được đẩy lên GitHub; chưa chạy trên máy local/Dev DB của người dùng. Chưa tuyên bố PASS. Chưa có schema/migration mới.
+- **Cần xác minh khi chạy:** Prisma raw query khóa Variant với UUID array, key `shipping_fee` và kiểu JSON number, Coupon percentage/fixed amount, transaction concurrency, CartItem updatedAt conditional delete và cleanup BusinessStatistic.
