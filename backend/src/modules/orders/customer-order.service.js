@@ -118,7 +118,7 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
       }
       const shippingFee = BigInt(shippingFeeValue);
       if (shippingFee !== BigInt(normalized.expectedShippingFee)) {
-        throw new AppError(409, 'SHIPPING_FEE_CHANGED', 'Shipping fee has changed. Please review your order.');
+        throw new AppError(422, 'SHIPPING_FEE_CHANGED', 'Shipping fee has changed. Please review your order.');
       }
 
       const variantIds = normalized.items.map((item) => item.variantId);
@@ -150,10 +150,10 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
       for (const item of normalized.items) {
         const variant = variantMap.get(item.variantId);
         if (variant.productStatus !== 'ACTIVE' || variant.variantStatus !== 'ACTIVE') {
-          throw new AppError(409, 'PRODUCT_UNAVAILABLE', 'A product or variant is no longer available.');
+          throw new AppError(422, variant.variantStatus !== 'ACTIVE' ? 'VARIANT_INACTIVE' : 'PRODUCT_INACTIVE', 'A product or variant is no longer available.');
         }
         if (variant.price !== item.expectedUnitPrice) {
-          throw new AppError(409, 'PRODUCT_PRICE_CHANGED', 'A product price has changed. Please review your order.');
+          throw new AppError(422, 'PRICE_CHANGED', 'A product price has changed. Please review your order.');
         }
         if (variant.stockQuantity < item.quantity) {
           throw new AppError(409, 'INSUFFICIENT_STOCK', 'A product variant does not have enough stock.');
