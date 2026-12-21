@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
 
-const SHIPPING_FEE_KEY = 'SHIPPING_FEE';
+const SHIPPING_FEE_KEY = 'shipping_fee';
 
 function normalizeRequest(body) {
   return {
