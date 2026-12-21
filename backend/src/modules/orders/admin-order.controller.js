@@ -7,9 +7,13 @@ export async function rejectAdminOrderController(req, res) {
     req.validatedBody.reason
   );
 
+  // Prisma returns monetary columns as BigInt; JSON responses expose them as decimal strings.
   return res.status(200).json({
     success: true,
-    data: order,
+    data: {
+      ...order,
+      totalAmount: order.totalAmount.toString(),
+    },
     message: 'Order rejected and inventory restored successfully.',
   });
 }
