@@ -1,7 +1,7 @@
 import { createCustomerOrder } from './customer-order.service.js';
 
 export async function createCustomerOrderController(req, res) {
-  const key = req.get('Idempotency-Key');
+  const key = req.idempotencyKey;
   const order = await createCustomerOrder(req.account.id, key, req.validatedBody);
   return res.status(order.replayed ? 200 : 201).json({
     success: true,
