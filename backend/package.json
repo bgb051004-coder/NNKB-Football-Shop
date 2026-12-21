@@ -20,7 +20,8 @@
     "prisma:dev:reset": "node scripts/prisma-development.js reset",
     "prisma:dev:status": "node scripts/prisma-development.js status",
     "provision:admin": "node scripts/provision-admin.js",
-    "test:admin-order": "node scripts/run-development-task.js test:admin-order"
+    "test:admin-order": "node scripts/run-development-task.js test:admin-order",
+    "test:customer-checkout": "node scripts/run-development-task.js test:customer-checkout"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
