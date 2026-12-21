@@ -168,7 +168,7 @@ test('Admin rejection restores stock once and records inventory/order history at
       paymentMethod: 'COD',
       paymentStatus: 'UNPAID',
       subtotal: 2000n,
-      discountAmount: 0n,
+      discountAmount: 100n,
       shippingFee: 0n,
       totalAmount: 1900n,
       couponId: coupon.id,
