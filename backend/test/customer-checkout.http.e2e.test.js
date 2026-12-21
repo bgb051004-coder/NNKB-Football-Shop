@@ -64,7 +64,7 @@ test('checkout creates an order once, checks price and deducts inventory', async
   const key = 'checkout-' + suffix;
 
   let result = await send(session, { ...body, items: [{ ...body.items[0], expectedUnitPrice: 100000 }] }, key);
-  assert.equal(result.response.status, 409);
+  assert.equal(result.response.status, 422);
   assert.equal(await prisma.order.count({ where: { customerId: customer.id } }), 0);
 
   result = await send(session, body, key);
