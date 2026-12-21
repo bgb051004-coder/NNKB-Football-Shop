@@ -28,6 +28,11 @@ const tasks = {
     'src/modules/inventory/admin-inventory.validation.test.js',
     'test/admin-inventory.http.e2e.test.js',
   ],
+  'test:admin-order': [
+    '--test',
+    'src/modules/orders/admin-order.validation.test.js',
+    'test/admin-order.http.e2e.test.js',
+  ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],
