@@ -13,6 +13,8 @@ const ids = {};
 let server;
 let baseUrl;
 let previousShipping;
+let previousDailyCount;
+let statisticDate;
 
 async function makeSession(accountId) {
   const sid = randomUUID();
@@ -55,6 +57,9 @@ test('checkout creates an order once, checks price and deducts inventory', async
 
   previousShipping = await prisma.systemConfiguration.findUnique({ where: { configKey: 'shipping_fee' } });
   await prisma.systemConfiguration.upsert({ where: { configKey: 'shipping_fee' }, create: { configKey: 'shipping_fee', configValue: 30000 }, update: { configValue: 30000 } });
+  statisticDate = new Date();
+  statisticDate.setUTCHours(0, 0, 0, 0);
+  previousDailyCount = await prisma.businessStatistic.findUnique({ where: { statisticDate_metricType_dimensionType_dimensionKey: { statisticDate, metricType: 'DAILY_ORDER_COUNT', dimensionType: 'ALL', dimensionKey: 'ALL' } } });
   const body = { addressId: address.id, items: [{ variantId: ids.variant, quantity: 2, expectedUnitPrice: 120000 }], coupon: null, expectedShippingFee: 30000 };
   const key = 'checkout-' + suffix;
 
@@ -90,6 +95,8 @@ after(async () => {
       if (ids.category) await tx.category.deleteMany({ where: { id: ids.category } });
       if (ids.team) await tx.team.deleteMany({ where: { id: ids.team } });
       if (ids.account) await tx.account.deleteMany({ where: { id: ids.account } });
+      if (previousDailyCount) await tx.businessStatistic.update({ where: { id: previousDailyCount.id }, data: { metricValue: previousDailyCount.metricValue } });
+      else if (statisticDate) await tx.businessStatistic.deleteMany({ where: { statisticDate, metricType: 'DAILY_ORDER_COUNT', dimensionType: 'ALL', dimensionKey: 'ALL' } });
       if (previousShipping) await tx.systemConfiguration.update({ where: { configKey: 'shipping_fee' }, data: { configValue: previousShipping.configValue, description: previousShipping.description } });
       else await tx.systemConfiguration.deleteMany({ where: { configKey: 'shipping_fee' } });
     });
