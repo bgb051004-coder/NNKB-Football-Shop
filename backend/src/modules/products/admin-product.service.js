@@ -840,3 +840,115 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
     },
   };
 }
+
+
+async function createCopiedProduct(tx, sourceProductId) {
+  const source = await tx.product.findUnique({
+    where: { id: sourceProductId },
+    select: {
+      id: true, name: true, description: true, categoryId: true, teamId: true,
+      seasonId: true, shirtType: true, price: true,
+      variants: { select: { size: true }, orderBy: [{ size: 'asc' }, { id: 'asc' }] },
+    },
+  });
+  if (!source) {
+    throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+  }
+  const product = await tx.product.create({
+    data: {
+      name: source.name,
+      description: source.description,
+      categoryId: source.categoryId,
+      teamId: source.teamId,
+      seasonId: source.seasonId,
+      shirtType: source.shirtType,
+      price: source.price,
+      status: 'INACTIVE',
+      variants: {
+        create: source.variants.map((variant) => ({
+          size: variant.size,
+          stockQuantity: 0,
+          status: 'INACTIVE',
+        })),
+      },
+    },
+    select: {
+      id: true, productCode: true, name: true, status: true,
+      variants: { select: { id: true, size: true, stockQuantity: true, status: true } },
+    },
+  });
+  return { sourceProductId, product };
+}
+
+export async function copyAdminProduct(productId, adminId) {
+  const admin = await prisma.account.findFirst({
+    where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' },
+    select: { id: true, fullName: true },
+  });
+  if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+
+  const result = await prisma.$transaction(async (tx) => {
+    const copied = await createCopiedProduct(tx, productId);
+    await tx.auditLog.create({
+      data: {
+        actorAccountId: admin.id,
+        actorNameSnapshot: admin.fullName,
+        action: 'ADMIN_PRODUCT_COPIED',
+        entityType: 'PRODUCT',
+        entityId: copied.product.id,
+        entityLabelSnapshot: copied.product.name,
+        result: 'SUCCESS',
+        oldData: { sourceProductId: productId },
+        newData: { productCode: copied.product.productCode, status: copied.product.status, variantCount: copied.product.variants.length },
+      },
+    });
+    return copied;
+  });
+  return result;
+}
+
+export async function bulkCopyAdminProducts(productIds, adminId) {
+  const admin = await prisma.account.findFirst({
+    where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' },
+    select: { id: true, fullName: true },
+  });
+  if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+
+  const copied = [];
+  const failed = [];
+  for (const sourceProductId of productIds) {
+    try {
+      const item = await prisma.$transaction((tx) => createCopiedProduct(tx, sourceProductId));
+      copied.push({
+        sourceProductId,
+        productId: item.product.id,
+        productCode: item.product.productCode,
+      });
+    } catch (error) {
+      failed.push({
+        sourceProductId,
+        errorCode: error?.name === 'AppError' ? error.code : 'UNEXPECTED_ERROR',
+        message: error?.name === 'AppError' ? error.message : 'Product could not be copied.',
+      });
+    }
+  }
+
+  await prisma.auditLog.create({
+    data: {
+      actorAccountId: admin.id,
+      actorNameSnapshot: admin.fullName,
+      action: 'ADMIN_PRODUCTS_BULK_COPIED',
+      entityType: 'PRODUCT',
+      entityLabelSnapshot: `Bulk copy (${productIds.length})`,
+      result: failed.length ? 'FAILURE' : 'SUCCESS',
+      oldData: { requestedProductIds: productIds, failed },
+      newData: { copied, requestedCount: productIds.length, copiedCount: copied.length, failedCount: failed.length },
+    },
+  });
+
+  return {
+    copied,
+    failed,
+    summary: { requestedCount: productIds.length, copiedCount: copied.length, failedCount: failed.length },
+  };
+}
