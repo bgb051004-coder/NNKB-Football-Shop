@@ -603,3 +603,11 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã sửa `createCustomerAddress()` bằng nested relation `customer: { connect: { id: customerId } }`, vẫn giữ transaction khóa Account, giới hạn 5 địa chỉ và quy tắc default; không sửa schema/migration.
 - Commit sửa lỗi: `0b307db` (`fix(customers): connect owner when creating address`).
 - **Trạng thái:** chờ người dùng pull commit và chạy lại `npm run test:customer-profile`; chưa đánh dấu E2E PASS.
+
+
+#### Sửa lỗi kiểm thử xóa Customer Address – 22/12/2026
+
+- Sau khi sửa quan hệ Customer khi tạo Address, lần chạy tiếp theo tiếp tục đạt 5/5 validation tests; HTTP E2E đi sâu hơn tới thao tác xóa địa chỉ và phát hiện truy vấn Order dùng nhầm field `addressId`.
+- Prisma model `Order` lưu địa chỉ nguồn tại `sourceAddressId`; đã sửa điều kiện kiểm tra Order đang tham chiếu Address thành `where: { sourceAddressId: addressId, status: { in: activeOrderStatuses } }`.
+- Commit sửa lỗi: `18c33b5` (`fix(customers): query order source address field`). Không thay đổi schema/migration.
+- **Trạng thái:** chờ người dùng pull và chạy lại `npm run test:customer-profile`; HTTP E2E chưa được xác nhận PASS.
