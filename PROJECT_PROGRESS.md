@@ -964,3 +964,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Các commit liên quan: `3c62766`, `e34c0a7`, `fab74c3` (commit mới nhất chứa thứ tự schema chain đã chỉnh đúng).
 - **Trạng thái:** cần pull và chạy lại `npm run test:admin-settings`; chưa xác nhận PASS. Nếu PASS, chạy full regression 15 nhóm.
 - Không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Xác nhận Backend Full Regression – 23/12/2026
+
+- Người dùng đã chạy lại `npm run test:backend` sau khi cập nhật nhánh `feature/admin-customer-management` và xác nhận **toàn bộ 15/15 nhóm kiểm thử đều PASS**, bao gồm Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs và Admin Settings.
+- Như vậy các lỗi Admin Settings liên quan advisory lock và phân loại validation đã được xác nhận khắc phục qua full regression; không còn nhóm test backend nào thất bại trong runner hiện tại.
+- Kết quả này xác nhận regression chức năng/unit/integration/HTTP E2E được đăng ký trong runner trên Development DB; không thay thế kiểm thử tải/hiệu năng và không tự chứng minh toàn bộ Acceptance Criteria đã được đáp ứng.
+- Tiếp tục Backend Audit: lập ma trận Acceptance Criteria ↔ API ↔ implementation ↔ test; xác minh các hạng mục Product Management mở rộng và NFR latency/concurrency; kiểm tra migration/schema thực tế trên Development DB và chuẩn bị điều kiện nghiệm thu.
+- Không thao tác Official DB, không thay đổi Prisma Schema/migration trong đợt xác nhận này và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
