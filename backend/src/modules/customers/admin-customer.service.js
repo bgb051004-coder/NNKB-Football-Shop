@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
@@ -237,7 +238,7 @@ export async function updateAdminCustomerStatus(customerId, adminId, input) {
           : 'Tài khoản của bạn đã được mở khóa.',
         relatedEntityType: 'ACCOUNT',
         relatedEntityId: customerId,
-        eventKey: `${action}:${customerId}:${updated.status}`,
+        eventKey: `${action}:${customerId}:${randomUUID()}`,
       },
     });
 
