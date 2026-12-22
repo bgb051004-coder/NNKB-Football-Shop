@@ -117,6 +117,8 @@ const customerB = new ApiClient();
 const customerC = new ApiClient();
 const adminA = new ApiClient();
 const adminB = new ApiClient();
+const adminC = new ApiClient();
+const adminD = new ApiClient();
 
 function assertApiError(result, status, code) {
   assert.equal(result.response.status, status, JSON.stringify(result.data));
@@ -258,14 +260,43 @@ test('Auth HTTP E2E: Customer lifecycle, password/session revocation, locked acc
   await assertUnauthenticated(adminA);
   await assertAuthenticated(adminB, 'ADMIN');
 
-  // Logout destroys the active session and clears authentication.
-  await adminB.getCsrfToken();
-  const logout = await adminB.request('/api/v1/auth/logout', {
+  // Two real login requests are issued concurrently; only the last session survives.
+  const concurrentLogins = await Promise.all([
+    adminC.login(ADMIN_EMAIL, ADMIN_PASSWORD),
+    adminD.login(ADMIN_EMAIL, ADMIN_PASSWORD),
+  ]);
+  assert.ok(concurrentLogins.every((result) => result.response.status === 200));
+
+  const concurrentSessionResults = await Promise.all([
+    adminC.request('/api/v1/auth/me'),
+    adminD.request('/api/v1/auth/me'),
+  ]);
+  const authenticatedConcurrentClients = concurrentSessionResults
+    .filter((result) => result.response.status === 200);
+  const revokedConcurrentClients = concurrentSessionResults
+    .filter((result) => result.response.status === 401);
+  assert.equal(authenticatedConcurrentClients.length, 1);
+  assert.equal(revokedConcurrentClients.length, 1);
+
+  const activeAdminClient = concurrentSessionResults[0].response.status === 200
+    ? adminC
+    : adminD;
+  const storedAdminSessions = await querySessionStore(
+    'SELECT COUNT(*)::int AS count FROM "user_sessions" WHERE "sess"->>\'accountId\' = $1',
+    [adminAccount.id]
+  );
+  assert.equal(storedAdminSessions.rows[0].count, 1);
+
+  await assertUnauthenticated(adminB);
+
+  // Logout destroys the one remaining Admin session and clears authentication.
+  await activeAdminClient.getCsrfToken();
+  const logout = await activeAdminClient.request('/api/v1/auth/logout', {
     method: 'POST',
     csrf: true,
   });
   assert.equal(logout.response.status, 204);
-  await assertUnauthenticated(adminB);
+  await assertUnauthenticated(activeAdminClient);
 });
 
 after(async () => {
