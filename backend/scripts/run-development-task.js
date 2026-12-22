@@ -92,6 +92,10 @@ const tasks = {
     'src/modules/system-config/admin-settings.validation.test.js',
     'test/admin-settings.http.e2e.test.js',
   ],
+  'test:nfr-load': [
+    '--test',
+    'test/nfr-load.smoke.test.js',
+  ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],
