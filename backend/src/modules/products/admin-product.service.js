@@ -605,6 +605,18 @@ export async function adjustAdminProductVariantStock(
       quantityChange,
       stockEvent: {
         adjustmentId: adjustment.id,
+        auditData: {
+          actorAccountId: admin.id,
+          actorNameSnapshot: admin.fullName,
+          action: 'ADMIN_INVENTORY_STOCK_ADJUSTED',
+          entityType: 'PRODUCT_VARIANT',
+          entityId: variantId,
+          entityLabelSnapshot: `${variant.productCode} – ${variant.size}`,
+          result: 'SUCCESS',
+          oldData: { stockQuantity: quantityBefore },
+          newData: { stockQuantity },
+          metadata: { quantityChange, adjustmentId: adjustment.id, productId },
+        },
         variantId,
         productId,
         productCode: variant.productCode,
