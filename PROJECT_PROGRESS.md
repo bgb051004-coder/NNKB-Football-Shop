@@ -1185,3 +1185,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - README đã được đồng bộ từ 15/15 lên 16/16 nhóm regression.
 - Không có thay đổi Prisma Schema/migration; không cần reset database. Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
 - Tiếp tục rà soát Acceptance Criteria Backend theo module và bằng chứng API/E2E; PASS của regression không tự động đồng nghĩa mọi tiêu chí nghiệm thu đã được chứng minh.
+
+
+### Rà soát ORDER-AC-36 – bổ sung người thực hiện giao thất bại – 23/12/2026
+
+- Đối chiếu `ORDER-AC-36` với API Customer Order phát hiện GET `/api/v1/orders/:orderId` đã trả `reason` và `attemptedAt` trong DeliveryFailure nhưng thiếu tên Admin thực hiện, dù bảng `delivery_failures` đã có `admin_id` và quan hệ Prisma `admin`.
+- Sửa `customer-order.service.js` để select quan hệ Admin và trả `admin.fullName` trong từng DeliveryFailure; không cần thêm cột, migration hoặc thay đổi schema.
+- Bổ sung HTTP E2E trong `test/customer-order.http.e2e.test.js`: tạo DeliveryFailure gắn Admin fixture, gọi Customer Order detail và assert reason, thời điểm, tên Admin. Cleanup fixture theo thứ tự an toàn.
+- Cập nhật API Design mô tả đầy đủ trường Admin trong DeliveryFailure.
+- **Trạng thái kiểm thử:** thay đổi đã push lên branch nhưng chưa được chạy trên máy local; cần xác nhận `npm run test:customer-order` PASS trước khi tính ORDER-AC-36 đã có bằng chứng E2E. Regression 16/16 trước thay đổi này không bao gồm test mới.
+- Không thay đổi Prisma Schema/migration; không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
