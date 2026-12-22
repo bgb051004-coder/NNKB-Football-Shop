@@ -129,3 +129,36 @@ test('Admin notifications are broadcast only to active Admin recipients with a s
     'ORDER_CREATED:order-a',
   ]);
 });
+
+
+test('AuditLog writer retries independently and does not throw after the final failure', async () => {
+  let attempts = 0;
+  const errors = [];
+  const database = {
+    ...createDatabase(),
+    auditLog: {
+      async create({ data }) {
+        attempts += 1;
+        if (attempts < 3) {
+          throw Object.assign(new Error('temporary'), { code: 'P1001' });
+        }
+        return { id: 'audit-1', ...data };
+      },
+    },
+  };
+  const writer = createNotificationEventWriter({
+    database,
+    sleep: async () => {},
+    logger: { error: (...args) => errors.push(args) },
+  });
+
+  const result = await writer.writeAuditLog({
+    action: 'ADMIN_ORDER_CONFIRMED',
+    entityType: 'ORDER',
+    result: 'SUCCESS',
+  });
+
+  assert.equal(attempts, 3);
+  assert.equal(result.created, true);
+  assert.equal(errors.length, 0);
+});
