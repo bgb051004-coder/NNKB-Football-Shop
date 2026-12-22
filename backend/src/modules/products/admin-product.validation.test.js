@@ -7,6 +7,7 @@ import {
   adminProductStockSchema,
   adminProductVariantParamsSchema,
   adminProductBulkDeleteSchema,
+  adminProductCreateSchema,
 } from './admin-product.validation.js';
 
 const productId = 'c71b1d83-60f2-4c0f-a0de-46e7a1a1d1b3';
@@ -75,5 +76,31 @@ test('bulk delete validation requires unique UUID Product IDs', () => {
     { productIds: [productId], adminId: variantId },
   ]) {
     assert.equal(adminProductBulkDeleteSchema.safeParse(input).success, false);
+  }
+});
+
+
+test('Product creation requires valid metadata and unique non-negative size stock', () => {
+  const valid = {
+    name: 'Home Shirt',
+    categoryId: productId,
+    teamId: variantId,
+    shirtType: 'HOME',
+    price: 250000,
+    variants: [
+      { size: 'M', stockQuantity: 5 },
+      { size: 'L', stockQuantity: 0 },
+    ],
+  };
+  assert.equal(adminProductCreateSchema.safeParse(valid).success, true);
+  for (const invalid of [
+    { ...valid, variants: [] },
+    { ...valid, variants: [{ size: 'M', stockQuantity: -1 }] },
+    { ...valid, variants: [{ size: 'M', stockQuantity: 1.5 }] },
+    { ...valid, variants: [{ size: 'M', stockQuantity: 0 }, { size: 'm', stockQuantity: 1 }] },
+    { ...valid, price: 1.5 },
+    { ...valid, productCode: 'CLIENT-CODE' },
+  ]) {
+    assert.equal(adminProductCreateSchema.safeParse(invalid).success, false);
   }
 });
