@@ -9,7 +9,7 @@ import {
 test('notification query defaults pagination and coerces supported filters', () => {
   assert.deepEqual(notificationQuerySchema.parse({}), {
     page: 1,
-    limit: 20,
+    limit: 10,
   });
   assert.deepEqual(notificationQuerySchema.parse({
     page: '2',
