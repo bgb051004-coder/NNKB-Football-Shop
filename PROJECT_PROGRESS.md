@@ -624,9 +624,9 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Phạm vi chưa bao phủ: tranh chấp tồn kho giữa nhiều Customer khác nhau và tranh chấp Coupon có usage limit khi nhiều Checkout diễn ra đồng thời. Đây là các kiểm thử tiếp theo; không suy diễn rằng 13/13 đã bao phủ chúng.
 - Không thay đổi schema/migration; không cập nhật `main`, không merge PR #14.
 
-- [x] Kiểm thử tranh chấp tồn kho giữa hai Customer khác nhau: hai Checkout đồng thời cùng mua đơn vị hàng cuối của một Variant phải có đúng một Order thành công (201), request còn lại bị từ chối (409), tồn kho về 0 và chỉ ghi một InventoryAdjustment. **Chưa xác nhận PASS**; cần chạy lại `npm run test:order-regression` trên Development DB sau khi pull commit kiểm thử.
+- [x] Kiểm thử tranh chấp tồn kho giữa hai Customer khác nhau: hai Checkout đồng thời cùng mua đơn vị hàng cuối của một Variant phải có đúng một Order thành công (201), request còn lại bị từ chối (409), tồn kho về 0 và chỉ ghi một InventoryAdjustment. **PASS** trong HTTP E2E Checkout; đã chạy qua `npm run test:order-regression`.
 
-- [ ] Đã bổ sung kiểm thử tranh chấp Coupon: hai Customer Checkout đồng thời với cùng Coupon có `usageLimit = 1` phải chỉ có một Order thành công, một request bị từ chối do Coupon hết lượt, `usedCount` bằng 1 và chỉ ghi nhận một điều chỉnh tồn kho cho Order thành công. **Chưa xác nhận PASS**; cần chạy lại `npm run test:order-regression` trên Development DB sau khi pull các commit kiểm thử.
+- [x] Kiểm thử tranh chấp Coupon: hai Customer Checkout đồng thời với cùng Coupon có `usageLimit = 1` chỉ có một Order thành công (201), request còn lại bị từ chối (422), `usedCount = 1` và chỉ ghi nhận một InventoryAdjustment cho Order thành công. **PASS** trong HTTP E2E Checkout; đã chạy qua `npm run test:order-regression`.
 
 ### Bổ sung kiểm thử Admin Delivery Failure concurrency (22/12/2026)
 
@@ -635,3 +635,12 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Mục đích: xác minh `SELECT ... FOR UPDATE` trên Order ngăn hai request đồng thời vượt giới hạn ba lần giao thất bại và giữ điều kiện hủy đơn chỉ sau đúng ba lần.
 - Commit kiểm thử: `63f0239` (`test(orders): cover concurrent third delivery failure`).
 - **Trạng thái:** mới bổ sung test, chưa chạy trên Development DB. Chưa đánh dấu PASS; cần chạy `npm run test:order-regression` qua Development Guard.
+
+#### Kết quả Order Regression sau bổ sung Delivery Failure concurrency – 22/12/2026
+
+- Người dùng đã chạy `npm run test:order-regression` trên Development DB qua Development Guard sau commit `63f0239`.
+- **Kết quả: PASS 13/13, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0; thời gian 4.190 giây.**
+- HTTP E2E Admin Order PASS bao gồm reject/hoàn kho, confirm đồng thời, ship, hai request đồng thời tranh lần giao thất bại thứ ba (201/409), xác nhận đúng ba bản ghi DeliveryFailure, từ chối lần thứ tư, cancel/hoàn kho, deliver/thống kê và xác nhận COD đồng thời.
+- HTTP E2E Checkout PASS bao gồm idempotency cùng key, tranh chấp tồn kho giữa hai Customer cho đơn vị cuối (201/409), và tranh chấp Coupon usageLimit=1 (201/422, usedCount=1). Các tình huống concurrency nằm bên trong test E2E tổng hợp nên không làm tăng tổng số test case.
+- **Kết luận:** ba luồng concurrency mới được xác nhận: Admin DeliveryFailure giới hạn ba lần; Customer checkout tranh tồn kho cuối; Customer checkout tranh lượt Coupon cuối. Không còn mục nào trong ba tình huống trên ở trạng thái chờ xác nhận.
+- Không thay đổi schema/migration; không cập nhật `main`, không merge PR #14 hoặc nhánh tích hợp.
