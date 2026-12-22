@@ -541,3 +541,12 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã cập nhật `writePostCommitEvents` để tự tạo nội dung mặc định từ OrderCode và trạng thái mới nếu caller không truyền `content`. Các luồng đã có nội dung riêng tiếp tục giữ nguyên nội dung đó.
 - Commit sửa lỗi: `611d7b5` (`fix(orders): provide content for delivery notification`).
 - **Trạng thái:** cần pull commit mới và chạy lại `npm run test:admin-order`; chỉ xác nhận hoàn tất khi test PASS và không còn log lỗi Notification. Không thay đổi schema/migration; chưa merge vào `main`.
+
+
+#### Xác nhận Admin Order Lifecycle sau sửa lỗi Notification (22/12/2026)
+
+- Người dùng đã pull các commit sửa lỗi và chạy lại `npm run test:admin-order` trên Development DB.
+- **Kết quả cuối cùng: 5/5 tests PASS, 0 FAIL, 0 skipped; không còn log lỗi Notification.** Bốn validation tests và một HTTP E2E tổng hợp đều thành công.
+- HTTP E2E xác nhận Admin Reject/hoàn kho và Coupon; Confirm → Ship → ghi nhận tối đa ba lần giao thất bại → Cancel/hoàn kho; Deliver/cập nhật DAILY_REVENUE và DAILY_PRODUCT_SALES; xác nhận COD sau DELIVERED và từ chối xác nhận thanh toán lần hai.
+- Commit sửa fallback Notification là `611d7b5`; cập nhật tiến độ này ghi nhận kết quả xác nhận sau sửa lỗi.
+- **Trạng thái:** Admin Order Lifecycle đã PASS bộ kiểm thử hiện có trên Development DB. Nhánh vẫn là `feature/admin-order-lifecycle`; chưa merge vào `main`. Chưa có thay đổi schema/migration.
