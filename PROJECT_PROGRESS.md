@@ -946,3 +946,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **Trạng thái kiểm thử:** chưa thực thi các nhóm mới trên Development DB trong môi trường này; các test chỉ được xem là đã viết, chưa được xác nhận PASS. Người dùng cần pull nhánh và chạy các lệnh test riêng cùng full regression để xác nhận.
 - **Không thay đổi Prisma Schema/migration, không thêm dependency, không thao tác Official DB và không merge vào `main`.**
 - Việc còn lại sau kiểm thử: rà soát NFR load/performance và hoàn thiện ma trận Acceptance Criteria; xử lý các lỗi test/runtime phát sinh trước khi chốt Giai đoạn 4.
+
+### Sửa lỗi kiểm thử Admin Settings – 23/12/2026
+
+- Người dùng chạy `npm run test:admin-settings`: validation PASS 2/2; HTTP E2E thất bại ở thao tác cập nhật với HTTP 500.
+- Nguyên nhân: service gọi `pg_advisory_xact_lock()` (kiểu PostgreSQL `void`) bằng Prisma `$queryRaw()`; PostgreSQL adapter không deserialize được kiểu trả về này.
+- Đã sửa sang `$executeRaw()`, giữ nguyên advisory transaction lock và transaction boundary. Cách gọi phù hợp với precedent đang có trong `backend/scripts/provision-admin.js`.
+- Commit sửa lỗi: `b2f1589599581228da599813ed41912fb2540a68` (`fix(settings): execute advisory lock without deserializing void`).
+- **Trạng thái:** đã sửa trên `feature/admin-customer-management`; cần người dùng pull và chạy lại `npm run test:admin-settings`. Chưa xác nhận HTTP E2E PASS và chưa chạy full regression 15 nhóm.
+- Không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
