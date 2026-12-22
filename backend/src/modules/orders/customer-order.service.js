@@ -417,8 +417,12 @@ export async function getCustomerOrder(customerId, orderId) {
         select: { amount: true, paidAt: true },
       },
       deliveryFailures: {
-        select: { reason: true, attemptedAt: true },
-        orderBy: { attemptedAt: 'asc' },
+        select: {
+          reason: true,
+          attemptedAt: true,
+          admin: { select: { fullName: true } },
+        },
+        orderBy: [{ attemptedAt: 'asc' }, { id: 'asc' }],
       },
     },
   });
