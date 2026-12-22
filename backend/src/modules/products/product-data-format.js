@@ -56,6 +56,7 @@ function readZipEntries(buffer) {
   }
   if (eocd < 0) throw new Error('Invalid XLSX ZIP container.');
   const count = buffer.readUInt16LE(eocd + 10);
+  if (count > 1000) throw new Error('XLSX contains too many ZIP entries.');
   let cursor = buffer.readUInt32LE(eocd + 16);
   const entries = new Map();
   let totalUncompressedBytes = 0;
