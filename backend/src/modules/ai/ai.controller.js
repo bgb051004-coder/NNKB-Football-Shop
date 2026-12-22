@@ -106,7 +106,11 @@ export async function visualSearch(req, res) {
       return;
     }
 
-    console.error('Visual Search error:', error);
+    console.error('Visual Search request failed.', {
+      errorName: error?.name ?? 'Error',
+      errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+      status: Number.isInteger(error?.status) ? error.status : 500,
+    });
 
     return res.status(500).json({
       success: false,
