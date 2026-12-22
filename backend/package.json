@@ -28,6 +28,7 @@
     "test:admin-customer": "node scripts/run-development-task.js test:admin-customer",
     "test:admin-dashboard": "node scripts/run-development-task.js test:admin-dashboard",
     "test:coupons": "node scripts/run-development-task.js test:coupons",
+    "test:notifications": "node scripts/run-development-task.js test:notifications",
     "test:backend": "node scripts/run-development-task.js test:backend"
   },
   "dependencies": {
