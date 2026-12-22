@@ -11,6 +11,7 @@ import { uploadProductImages } from '../../middlewares/product-image-upload.midd
 
 import {
   adminProductStatusSchema,
+  adminProductBulkDeleteSchema,
   adminProductListQuerySchema,
   adminProductIdParamsSchema,
   adminProductStockSchema,
@@ -33,9 +34,17 @@ import {
   listAdminProductImagesController,
   getAdminProductImageHistoryController,
   retryAdminProductImageEmbeddingController,
+  bulkDeleteAdminProductsController,
 } from './admin-product.controller.js';
 
 const router = express.Router();
+
+router.post(
+  '/bulk-delete',
+  csrfProtection,
+  validateBody(adminProductBulkDeleteSchema),
+  bulkDeleteAdminProductsController
+);
 
 router.get(
   '/',
