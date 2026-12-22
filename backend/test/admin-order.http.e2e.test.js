@@ -199,6 +199,33 @@ test('Admin rejection restores stock once and records inventory/order history at
   });
   ids.orders.push(order.id);
 
+  let readResult = await request('/api/v1/admin/orders', null);
+  assert.equal(readResult.response.status, 401);
+  readResult = await request('/api/v1/admin/orders', customerSession);
+  assert.equal(readResult.response.status, 403);
+
+  readResult = await request(`/api/v1/admin/orders?keyword=${encodeURIComponent(order.orderCode)}&page=1&limit=5&sortBy=createdAt&sortOrder=desc`, adminSession);
+  assert.equal(readResult.response.status, 200, JSON.stringify(readResult.data));
+  assert.equal(readResult.data.data.items.length, 1);
+  assert.equal(readResult.data.data.items[0].orderCode, order.orderCode);
+  assert.equal(readResult.data.data.items[0].totalAmount, '1900');
+  assert.equal(readResult.data.data.pagination.totalItems, 1);
+
+  readResult = await request(`/api/v1/admin/orders/${order.id}`, adminSession);
+  assert.equal(readResult.response.status, 200, JSON.stringify(readResult.data));
+  assert.equal(readResult.data.data.order.orderCode, order.orderCode);
+  assert.equal(readResult.data.data.order.subtotal, '2000');
+  assert.equal(readResult.data.data.order.discountAmount, '100');
+  assert.equal(readResult.data.data.order.totalAmount, '1900');
+  assert.equal(readResult.data.data.order.couponCodeSnapshot, `ORDER-${suffix.slice(0, 8).toUpperCase()}`);
+  assert.equal(readResult.data.data.order.orderItems[0].lineTotal, '2000');
+  assert.equal(readResult.data.data.order.recipientNameSnapshot, 'Order API Customer');
+  assert.equal(Object.hasOwn(readResult.data.data.order, 'idempotencyKey'), false);
+  assert.equal(Object.hasOwn(readResult.data.data.order, 'requestHash'), false);
+
+  readResult = await request(`/api/v1/admin/orders/${randomUUID()}`, adminSession);
+  assert.equal(readResult.response.status, 404);
+
   let result = await request(`/api/v1/admin/orders/${order.id}/reject`, null, {
     reason: 'Không đủ hàng để xử lý đơn.',
   });
