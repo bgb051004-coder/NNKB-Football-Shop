@@ -73,25 +73,58 @@ const tasks = {
   ],
 };
 
+const regressionTaskNames = [
+  'test:catalog',
+  'test:auth',
+  'test:admin-product',
+  'test:admin-inventory',
+  'test:admin-order',
+  'test:customer-checkout',
+  'test:customer-order',
+  'test:customer-cart',
+  'test:customer-profile',
+  'test:admin-customer',
+  'test:admin-dashboard',
+  'test:coupons',
+];
+
 const taskName = process.argv[2];
 const nodeArguments = tasks[taskName];
-if (!nodeArguments || process.argv.length !== 3) {
+if (
+  (!nodeArguments && taskName !== 'test:backend') ||
+  process.argv.length !== 3
+) {
   console.error('Unknown or invalid development task.');
   process.exitCode = 1;
 } else {
   try {
     loadDevelopmentEnvironment();
-    const result = spawnSync(process.execPath, nodeArguments, {
-      cwd: backendDirectory,
-      env: process.env,
-      stdio: 'inherit',
-    });
 
-    if (result.error) {
-      throw result.error;
+    const taskNames = taskName === 'test:backend'
+      ? regressionTaskNames
+      : [taskName];
+
+    for (const currentTaskName of taskNames) {
+      console.log(`\\n=== Running ${currentTaskName} ===\\n`);
+      const result = spawnSync(
+        process.execPath,
+        tasks[currentTaskName],
+        {
+          cwd: backendDirectory,
+          env: process.env,
+          stdio: 'inherit',
+        }
+      );
+
+      if (result.error) {
+        throw result.error;
+      }
+
+      if (result.status !== 0) {
+        process.exitCode = result.status ?? 1;
+        break;
+      }
     }
-
-    process.exitCode = result.status ?? 1;
   } catch (error) {
     console.error(error.message || 'Development task could not start safely.');
     process.exitCode = 1;
