@@ -40,7 +40,7 @@ function parseXmlProducts(buffer) {
       teamId: extractTag(body, 'teamId'),
       seasonId: extractTag(body, 'seasonId') || null,
       shirtType: extractTag(body, 'shirtType').toUpperCase(),
-      price: Number(extractTag(body, 'price')),
+      price: extractTag(body, 'price').trim() === '' ? Number.NaN : Number(extractTag(body, 'price')),
       variants,
     };
   });
@@ -127,7 +127,7 @@ function parseXlsxProducts(buffer) {
       catch { throw new Error('XLSX variants cells must contain valid JSON arrays.'); }
       return {
         ...record,
-        price: Number(record.price),
+        price: String(record.price ?? '').trim() === '' ? Number.NaN : Number(record.price),
         description: record.description || null,
         seasonId: record.seasonId || null,
         variants: Array.isArray(variants)
