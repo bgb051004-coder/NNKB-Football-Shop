@@ -807,3 +807,18 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Lỗi trước đó chỉ nằm ở kỳ vọng test chưa chuyển code sang uppercase; đã sửa assertion theo hợp đồng API. Không thay đổi runtime API hoặc Prisma Schema/migration.
 - **Kết luận:** Coupon validation và các API public/Customer/Admin đã vượt qua bộ kiểm thử hiện có trên Development DB. Cần tiếp tục kiểm thử tích hợp Coupon với Checkout và Order lifecycle trong đợt regression tổng thể.
 - Không thao tác Official DB và không merge vào `main`.
+
+
+### Bổ sung kiểm thử tích hợp Coupon – Checkout và Order Cancellation (23/12/2026)
+
+- Rà soát mã nguồn xác nhận Checkout khóa Coupon row bằng `SELECT ... FOR UPDATE`, kiểm tra trạng thái/thời hạn/usageLimit, tính lại mức giảm theo subtotal server-side và tăng `usedCount` trong cùng transaction tạo Order/trừ tồn kho. Request replay được tra cứu theo cặp Customer + Idempotency-Key và requestHash trước khi chạy nghiệp vụ, nên không được tiêu thụ Coupon lần nữa.
+- Bổ sung Checkout HTTP E2E: hai request đồng thời cùng Idempotency-Key có Coupon phải chỉ tạo một Order, trả một response tạo mới và một response replay, chỉ tăng `usedCount` một lần và chỉ ghi một InventoryAdjustment.
+- Bổ sung Customer Order HTTP E2E: đơn có Coupon khi Customer hủy PENDING_CONFIRMATION phải hoàn `usedCount` về đúng giá trị trước đó; request hủy lặp lại phải bị từ chối và không hoàn tồn kho/Coupon lần hai.
+- Bổ sung Admin Order HTTP E2E: đơn có Coupon đi qua CONFIRMED → SHIPPING → ba lần giao thất bại → CANCELLED phải hoàn `usedCount` đúng một lần; lần gọi cancel lặp lại phải bị từ chối, không thay đổi tồn kho/Coupon/InventoryAdjustment.
+- Các fixture mới dùng code UUID riêng và được cleanup theo ID; không thay đổi runtime API, Prisma Schema hoặc migration.
+- Các commit test đã push tuần tự lên `feature/admin-customer-management`:
+  - `e1d67605bb2374fbd8c265a6b67642e71401e5ac` – Customer cancellation restores Coupon usage.
+  - `be4a649614cefff75e837e298d89384e1da5e8ad` – Admin cancellation restores Coupon usage once.
+  - `3b2cb6e8bca1d4eafdeb21882d0c861c63f8faa1` – Checkout Coupon idempotency replay.
+- **Trạng thái:** mới bổ sung test, chưa xác nhận chạy trên máy local/Development DB. Sau khi pull cần chạy `npm run test:customer-checkout`, `npm run test:customer-order`, `npm run test:admin-order`; chỉ đánh dấu PASS khi nhận được output thực tế.
+- Không thao tác Official DB, không tạo migration và không merge vào `main`.
