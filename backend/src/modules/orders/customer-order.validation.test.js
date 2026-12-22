@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  cancelCustomerOrderSchema,
   createCustomerOrderSchema,
+  customerOrderIdParamsSchema,
   idempotencyKeySchema,
+  listCustomerOrdersQuerySchema,
 } from './customer-order.validation.js';
 
 const valid = {
@@ -41,4 +44,29 @@ test('idempotency key must be a bounded opaque key', () => {
   assert.equal(idempotencyKeySchema.safeParse('checkout-2026-001').success, true);
   assert.equal(idempotencyKeySchema.safeParse('short').success, false);
   assert.equal(idempotencyKeySchema.safeParse('bad key value').success, false);
+});
+
+
+test('customer order list query applies defaults and validates filters', () => {
+  assert.deepEqual(listCustomerOrdersQuerySchema.parse({}), {
+    page: 1, limit: 10,
+  });
+  assert.deepEqual(listCustomerOrdersQuerySchema.parse({
+    page: '2', limit: '25', status: 'PENDING_CONFIRMATION', paymentStatus: 'UNPAID',
+  }), {
+    page: 2, limit: 25, status: 'PENDING_CONFIRMATION', paymentStatus: 'UNPAID',
+  });
+  assert.equal(listCustomerOrdersQuerySchema.safeParse({ limit: '51' }).success, false);
+  assert.equal(listCustomerOrdersQuerySchema.safeParse({ status: 'UNKNOWN' }).success, false);
+  assert.equal(listCustomerOrdersQuerySchema.safeParse({ extra: 'value' }).success, false);
+});
+
+test('customer order ID and cancellation reason validation are strict', () => {
+  assert.equal(customerOrderIdParamsSchema.safeParse({
+    orderId: 'd2719a5b-5a2e-4b71-9b0c-3a7dbe4b89f1',
+  }).success, true);
+  assert.equal(customerOrderIdParamsSchema.safeParse({ orderId: 'not-a-uuid' }).success, false);
+  assert.equal(cancelCustomerOrderSchema.safeParse({ reason: '  Changed my mind  ' }).data.reason, 'Changed my mind');
+  assert.equal(cancelCustomerOrderSchema.safeParse({ reason: '   ' }).success, false);
+  assert.equal(cancelCustomerOrderSchema.safeParse({ reason: 'x'.repeat(1001) }).success, false);
 });
