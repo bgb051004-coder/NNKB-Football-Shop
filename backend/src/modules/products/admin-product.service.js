@@ -877,12 +877,13 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
           throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
         }
 
-        const variants = await tx.productVariant.findMany({
-          where: { productId },
-          select: {
-            id: true,
-            inventoryAdjustments: { select: { id: true }, take: 1 },
+        const inventoryAdjustment = await tx.inventoryAdjustment.findFirst({
+          where: {
+            variant: {
+              is: { productId },
+            },
           },
+          select: { id: true },
         });
 
         const orderItem = await tx.orderItem.findFirst({
@@ -906,7 +907,7 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
             'Product cannot be hard-deleted because it has OrderItem history.'
           );
         }
-        if (variants.some((variant) => variant.inventoryAdjustments.length > 0)) {
+        if (inventoryAdjustment) {
           throw new AppError(
             409,
             'PRODUCT_HAS_INVENTORY_HISTORY',

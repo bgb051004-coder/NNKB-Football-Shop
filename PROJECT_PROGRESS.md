@@ -1370,7 +1370,7 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 
 - Đã truy vết `NODE_OPTIONS=--trace-deprecation`: stack đi qua `PgTransaction.performIO/queryRaw` của `@prisma/adapter-pg`, không trỏ tới lệnh `client.query()` do ứng dụng tự gọi.
 - Nguyên nhân cụ thể ở `bulkDeleteAdminProducts`: trong interactive transaction, một `tx.product.findUnique()` chọn đồng thời ba quan hệ `variants`, `orderItems`, `images`. Prisma Client engine fan-out các relation query đồng thời trên cùng một PostgreSQL transaction client; `pg` cảnh báo khi client đang thực thi query trước đó.
-- Workaround ứng dụng: tách truy vấn Product và ba relation thành các lệnh Prisma riêng, `await` tuần tự trong cùng transaction. Giữ nguyên row lock, kiểm tra lịch sử Order/Inventory, lấy ảnh và quy trình delete/cleanup/audit; không đổi schema hoặc migration.
+- Workaround ứng dụng: tách truy vấn Product, InventoryAdjustment, OrderItem và ProductImage thành các lệnh Prisma riêng, `await` tuần tự trong cùng transaction; không còn nested relation selection trong transaction này. Giữ nguyên row lock, kiểm tra lịch sử Order/Inventory, lấy ảnh và quy trình delete/cleanup/audit; không đổi schema hoặc migration.
 - Đây là workaround cho lỗi concurrency trong Prisma PostgreSQL driver adapter, không phải lỗi dữ liệu hoặc lỗi kiểm thử. Upstream Prisma đã có báo cáo cùng stack và hướng sửa bằng serialization ở adapter; phiên bản project đang dùng 7.10.1 chưa có fix đó.
 - Cần xác nhận tại máy phát triển bằng `$env:NODE_OPTIONS="--trace-deprecation"; npm run test:admin-product`, sau đó chạy `npm run test:backend`. Kỳ vọng 36/36 Admin Product và toàn bộ backend regression PASS, không còn cảnh báo này.
 - Chưa chạy migration/reset; không truy cập Official DB; không merge vào `main`.
