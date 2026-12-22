@@ -1217,3 +1217,5 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - File kiểm thử đã được cập nhật trên branch `feature/admin-customer-management`; task `test:customer-profile` hiện đã được đăng ký trong `test:backend`, nên full regression sẽ thực thi các kiểm tra mới.
 - **Trạng thái xác minh:** CHƯA CHẠY trên Development local. Cần chạy `npm run test:customer-profile` trước; chỉ sau khi PASS mới chạy lại `npm run test:backend`. Không chạy migration/reset và không thay đổi Prisma Schema.
 - Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+
+- **Sửa lỗi sau lượt kiểm thử đầu tiên:** test gọi nhầm Prisma delegate `prisma.codPayment`; model `CODPayment` được Prisma Client expose dưới tên `prisma.cODPayment`. Đã sửa tại commit `5a9a967`. `P2003` trong log là lỗi FK có chủ đích từ fixture RESTRICT để kiểm tra rollback; cần xác nhận lại toàn bộ task sau khi pull bản sửa. Trạng thái vẫn là CHỜ kiểm thử local, chưa ghi nhận PASS.
