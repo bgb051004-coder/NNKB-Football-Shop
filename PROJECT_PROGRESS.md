@@ -918,3 +918,18 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Mark-read chỉ cập nhật bản ghi chưa đọc, giữ nguyên readAt gốc khi request lặp lại. Không phát sinh AuditLog cho thao tác đọc/lọc/xóa Notification vì API Design không yêu cầu audit các thao tác này.
 - **Trạng thái:** mã nguồn đã được ghi lên GitHub; chưa chạy được test/runtime trên Development DB trong môi trường này. Cần bổ sung HTTP E2E cho Admin/Customer, kiểm tra ownership, CSRF, filter/pagination, detail-read và bulk partial success trước khi xem hạng mục hoàn tất.
 - AuditLog API/export Excel, System Configuration và load/performance tests vẫn còn trong danh sách công việc. Không tuyên bố Backend đã đủ điều kiện nghiệm thu Giai đoạn 4.
+
+
+### Backend Audit tổng thể – Đợt 4: Notification API và AuditLog API (23/12/2026)
+
+- Triển khai Notification module dùng chung cho Admin và Customer tại `backend/src/modules/notifications/`; mount đủ 6 endpoint cho mỗi role: list/detail/mark-read/read-all/delete/bulk-delete.
+- Notification được scope bắt buộc theo cả `recipientAccountId` và `recipientRole` lấy từ Session. List có phân trang/filter type/isRead/unreadCount, không tự mark-read; detail và endpoint mark-read chỉ cập nhật bản ghi chưa đọc, giữ nguyên readAt khi gọi lặp. Bulk delete trả deletedCount/notDeletedCount; request từ chối ID trùng để tránh thống kê partial sai. Mutation yêu cầu CSRF.
+- Bổ sung Notification validation tests và HTTP E2E cho role/ownership, filter/pagination, list không mark-read, detail mark-read, idempotent mark-read, read-all, CSRF, delete và bulk partial success. Đăng ký `test:notifications` trong `test:backend`.
+- Triển khai Admin AuditLog module tại `backend/src/modules/audit-logs/`: GET list, GET detail và GET export. List/detail trả đúng các field snapshot theo Data Model; sort createdAt DESC + ID DESC; filter page/limit 10 hoặc 15, action/result/entityType/keyword/from/to. Keyword Product name/code và entity label được tìm partial match không phân biệt hoa/thường và dấu tiếng Việt bằng PostgreSQL translate/strpos; query không diễn giải ký tự wildcard từ người dùng.
+- AuditLog chỉ có read/export endpoints; không có PATCH/DELETE. Admin authorization được áp dụng bởi route group; thao tác đọc AuditLog không tạo AuditLog mới.
+- Export tạo workbook XLSX trực tiếp bằng streaming ZIP/XML thuần Node.js, không thêm dependency và không ghi file tạm. Stream worksheet theo batch 500 bản ghi; filter áp dụng cho toàn bộ tập, không giới hạn page; snapshot cutoff theo thời điểm nhận request; tên file UTC+7; cột đúng hợp đồng; escape XML, giới hạn độ dài cell và chống formula injection. Chặn export trùng trong cùng Session Admin.
+- Sau khi response stream kết thúc, hệ thống ghi AuditLog cho export với số lượng record, filter và kết quả; retry tối đa 3 lần, hết retry ghi Technical Log và không làm rollback file đã gửi. Record export được tạo sau stream nên không xuất hiện trong file.
+- Bổ sung validation tests và HTTP E2E cho AuditLog list/detail, role authorization, không audit thao tác đọc, XLSX ZIP/worksheet content, filename và AuditLog event sau export. Đăng ký `test:audit-logs` trong `test:backend`.
+- **Trạng thái kiểm thử:** đã thêm hai nhóm vào runner nhưng chưa thực thi trên Development DB trong môi trường làm việc hiện tại. Không tuyên bố các test mới PASS cho đến khi chạy thành công tại máy người dùng. Bộ `test:backend` sẽ tăng từ 12 lên 14 nhóm sau cập nhật này.
+- **Không thay đổi Prisma Schema/migration, không thêm thư viện Excel, không thao tác Official DB và không merge vào `main`.**
+- Việc còn lại: chạy 2 nhóm test mới và full regression; xử lý lỗi phát sinh; tiếp tục đối chiếu System Configuration (shipping fee/low-stock threshold) và NFR load/performance trước khi chốt Giai đoạn 4.
