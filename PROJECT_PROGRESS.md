@@ -162,6 +162,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
 | 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
 | 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock trên `feature/admin-customer-management`; chờ HTTP E2E trên Dev DB |
+| 4.10 | Admin Dashboard API | Đã triển khai dashboard read API, validation và HTTP E2E; chờ kiểm thử trên Dev DB; cần tích hợp BusinessStatistic writers từ luồng tạo Order/DELIVERED |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
