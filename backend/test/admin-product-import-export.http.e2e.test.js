@@ -100,7 +100,7 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
   assert.equal(missingCsrf.status, 403);
 
   const valid = {
-    productCode: 'CLIENT-CODE-MUST-BE-IGNORED',
+    productCode: 'CLIENT-IGNORED-01',
     name: `Imported shirt ${suffix}`,
     description: 'Imported by E2E',
     categoryId: category.id,
