@@ -56,6 +56,7 @@ test('customer profile and address APIs enforce ownership, default rules and add
   });
   ids.lockedAccount = lockedAccount.id;
   const session = await makeSession(account.id);
+  const secondarySession = await makeSession(account.id);
   const otherSession = await makeSession(other.id);
   const lockedSession = await makeSession(lockedAccount.id);
 
@@ -228,6 +229,13 @@ test('customer profile and address APIs enforce ownership, default rules and add
           changedByNameSnapshot: 'System',
         }],
       },
+      deliveryFailures: {
+        create: [{
+          adminId: admin.id,
+          reason: 'Historical delivery attempt failed before completion.',
+          attemptedAt: new Date(),
+        }],
+      },
       codPayment: {
         create: {
           amount: 100000n,
@@ -301,7 +309,7 @@ test('customer profile and address APIs enforce ownership, default rules and add
     "SELECT sid FROM public.user_sessions WHERE sess->>'accountId' = $1",
     [account.id]
   );
-  assert.equal(sessionsAfterRollback.rowCount, 1);
+  assert.equal(sessionsAfterRollback.rowCount, 2);
 
   await prisma.systemConfiguration.delete({ where: { id: blocker.id } });
   ids.blocker = null;
@@ -324,6 +332,7 @@ test('customer profile and address APIs enforce ownership, default rules and add
   assert.equal(await prisma.orderItem.count({ where: { orderId: historicalOrder.id } }), 0);
   assert.equal(await prisma.orderStatusHistory.count({ where: { orderId: historicalOrder.id } }), 0);
   assert.equal(await prisma.codPayment.count({ where: { orderId: historicalOrder.id } }), 0);
+  assert.equal(await prisma.deliveryFailure.count({ where: { orderId: historicalOrder.id } }), 0);
   assert.equal(await prisma.notification.count({ where: { recipientAccountId: account.id } }), 0);
   assert.equal(await prisma.auditLog.count(), auditCountBeforeDelete);
   assert.equal(await prisma.notification.count({ where: { recipientRole: 'ADMIN' } }), adminNotificationCountBeforeDelete);
@@ -334,6 +343,8 @@ test('customer profile and address APIs enforce ownership, default rules and add
     [account.id]
   );
   assert.equal(remainingSessions.rowCount, 0);
+  const secondarySessionResult = await request(secondarySession, '/api/v1/customers/me');
+  assert.equal(secondarySessionResult.response.status, 401);
 
   result = await request(session, '/api/v1/customers/me');
   assert.equal(result.response.status, 401);
