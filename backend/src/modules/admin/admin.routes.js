@@ -14,6 +14,7 @@ import adminInventoryRoutes from '../inventory/admin-inventory.routes.js';
 import adminOrderRoutes from '../orders/admin-order.routes.js';
 import adminCustomerRoutes from '../customers/admin-customer.routes.js';
 import { getAdminDashboardController } from './admin-dashboard.controller.js';
+import { adminRouter as adminCouponRoutes } from '../coupons/coupon.routes.js';
 import { adminDashboardQuerySchema } from './admin-dashboard.validation.js';
 import { validateQuery } from '../../middlewares/validate.middleware.js';
 
@@ -33,5 +34,6 @@ router.use('/products', adminProductRoutes);
 router.use('/inventory', adminInventoryRoutes);
 router.use('/orders', adminOrderRoutes);
 router.use('/customers', adminCustomerRoutes);
+router.use('/coupons', adminCouponRoutes);
 
 export default router;
