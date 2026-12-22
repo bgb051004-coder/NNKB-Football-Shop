@@ -822,3 +822,15 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
   - `3b2cb6e8bca1d4eafdeb21882d0c861c63f8faa1` – Checkout Coupon idempotency replay.
 - **Trạng thái:** mới bổ sung test, chưa xác nhận chạy trên máy local/Development DB. Sau khi pull cần chạy `npm run test:customer-checkout`, `npm run test:customer-order`, `npm run test:admin-order`; chỉ đánh dấu PASS khi nhận được output thực tế.
 - Không thao tác Official DB, không tạo migration và không merge vào `main`.
+
+
+### Xác nhận chạy kiểm thử Coupon Lifecycle trên Development DB (23/12/2026)
+
+Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ sung và xác nhận tất cả đều PASS:
+
+- `npm run test:customer-checkout`: **7/7 PASS** – bao gồm Checkout dùng Coupon và idempotency replay không tiêu thụ Coupon lần hai.
+- `npm run test:customer-order`: **7/7 PASS** – bao gồm Customer hủy đơn có Coupon, hoàn lượt sử dụng đúng một lần và chống hủy lặp.
+- `npm run test:admin-order`: **6/6 PASS** – bao gồm Admin hủy đơn sau ba lần giao thất bại, hoàn lượt sử dụng Coupon đúng một lần và chống xử lý lặp.
+- Tổng cộng đợt xác nhận này: **20/20 test PASS**.
+- Các kiểm thử được xác nhận trên môi trường Development theo Development Guard; không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`.
+- Coupon Lifecycle qua Checkout → Customer Cancel → Admin Cancel hiện đã có kiểm thử E2E được người dùng xác nhận PASS.
