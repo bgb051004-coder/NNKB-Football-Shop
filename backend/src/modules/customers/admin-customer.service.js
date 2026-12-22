@@ -215,6 +215,7 @@ export async function updateAdminCustomerStatus(customerId, adminId, input) {
       ...updated,
       changed: true,
       adminNameSnapshot: admin.fullName,
+      customerNameSnapshot: customer.fullName,
       oldStatus: customer.status,
     };
   }, {
@@ -235,7 +236,7 @@ export async function updateAdminCustomerStatus(customerId, adminId, input) {
     action,
     entityType: 'CUSTOMER',
     entityId: customerId,
-    entityLabelSnapshot: 'Customer',
+    entityLabelSnapshot: result.customerNameSnapshot,
     result: 'SUCCESS',
     reason: input.reason ?? null,
     oldData: { status: result.oldStatus },
