@@ -532,10 +532,59 @@ export async function updateProductMetadataInTransaction(tx, productId, data) {
   return { product };
 }
 
-export async function updateAdminProduct(productId, data) {
-  return prisma.$transaction((tx) =>
-    updateProductMetadataInTransaction(tx, productId, data)
-  );
+export async function updateAdminProduct(productId, data, adminId) {
+  const result = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
+    const existingProduct = await tx.product.findUnique({
+      where: { id: productId },
+      select: {
+        id: true,
+        productCode: true,
+        name: true,
+        description: true,
+        categoryId: true,
+        teamId: true,
+        seasonId: true,
+        shirtType: true,
+        price: true,
+      },
+    });
+    if (!existingProduct) {
+      throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+    }
+
+    const admin = await tx.account.findFirst({
+      where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' },
+      select: { id: true, fullName: true },
+    });
+    if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+
+    const changedFields = Object.keys(data).filter(
+      (field) => existingProduct[field] !== data[field]
+    );
+    const updated = await updateProductMetadataInTransaction(tx, productId, data);
+
+    return {
+      ...updated,
+      auditData: changedFields.length
+        ? {
+          actorAccountId: admin.id,
+          actorNameSnapshot: admin.fullName,
+          action: 'ADMIN_PRODUCT_UPDATED',
+          entityType: 'PRODUCT',
+          entityId: productId,
+          entityLabelSnapshot: existingProduct.productCode,
+          result: 'SUCCESS',
+          oldData: Object.fromEntries(changedFields.map((field) => [field, existingProduct[field]])),
+          newData: Object.fromEntries(changedFields.map((field) => [field, data[field]])),
+        }
+        : null,
+    };
+  });
+
+  if (result.auditData) await notificationEvents.writeAuditLog(result.auditData);
+  const { auditData, ...response } = result;
+  return response;
 }
 
 export async function adjustAdminProductVariantStock(
