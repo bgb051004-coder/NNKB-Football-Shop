@@ -1244,3 +1244,15 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Commit sửa: `0f4a496ab70df98a61a5920e381059ed73f63985` (`test(ai): provide required embedding UUID in visual search E2E`).
 - **Trạng thái:** đã push lên `feature/admin-customer-management`; chưa xác nhận chạy lại. Sau khi pull, chạy `npm run test:ai-visual-search`; nếu PASS tiếp tục `npm run test:backend` và `npm run test:nfr-load`.
 - Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+### Xác nhận AI Visual Search HTTP E2E và Backend Regression – 23/12/2026
+
+- Người dùng xác nhận chạy `npm run test:ai-visual-search`: **3/3 tests PASS**, gồm:
+  - Customer account rate limit 5 request/phút độc lập.
+  - Concurrency giới hạn tối đa 2 request và giải phóng slot đúng một lần.
+  - HTTP E2E Guest/Customer upload ảnh, gọi AI Service giả lập, nhận embedding 512 chiều, truy vấn pgvector và xác minh kết quả; kiểm tra cả lỗi AI Service, ảnh không hợp lệ và thiếu file.
+- Lượt chạy đầu gặp lỗi fixture SQL thiếu UUID `id` trong `product_image_embeddings`; đã bổ sung `randomUUID()` và `updated_at = NOW()`. Lượt chạy tiếp theo PASS hoàn toàn.
+- Log `AI_SERVICE_AUTH_ERROR` trong E2E là lỗi xác thực AI Service được test cố ý mô phỏng; test xác nhận Backend xử lý lỗi đúng và vẫn PASS.
+- Sau đó người dùng xác nhận **`npm run test:backend` PASS toàn bộ**, bao gồm nhóm AI Visual Search mới và các nhóm regression còn lại (16/16 nhóm).
+- Không thay đổi Prisma Schema/migration; không yêu cầu reset DB. Không thao tác Official DB, không xóa file local và không merge vào `main`.
+- Việc còn lại trước nghiệm thu Backend: chạy lại NFR load smoke sau thay đổi mới; thiết lập/kiểm tra cấu hình threshold vận hành thực tế cho AI Visual Search (fixture E2E chỉ tạo giá trị tạm khi thiếu, không thay thế cấu hình demo); tiếp tục ma trận truy vết Acceptance Criteria Backend.
