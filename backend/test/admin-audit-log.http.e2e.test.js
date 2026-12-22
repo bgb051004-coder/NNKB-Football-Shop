@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import bcrypt from 'bcrypt';
 import { createHmac, randomUUID } from 'node:crypto';
 import test, { after } from 'node:test';
+import { inflateRawSync } from 'node:zlib';
 import { loadDevelopmentEnvironment } from '../src/config/development-environment.js';
 
 loadDevelopmentEnvironment();
@@ -11,6 +12,32 @@ const [{ default: app }, { default: prisma }, { closeSessionPool, querySessionSt
   import('../src/config/session.js'),
 ]);
 const suffix = randomUUID();
+
+function readZipEntry(zip, entryName) {
+  const endSignature = Buffer.from([0x50, 0x4b, 0x05, 0x06]);
+  const endOffset = zip.lastIndexOf(endSignature);
+  assert.notEqual(endOffset, -1, 'ZIP end-of-central-directory record exists');
+  const centralOffset = zip.readUInt32LE(endOffset + 16);
+  const entryCount = zip.readUInt16LE(endOffset + 10);
+  let cursor = centralOffset;
+  for (let index = 0; index < entryCount; index += 1) {
+    assert.equal(zip.readUInt32LE(cursor), 0x02014b50);
+    const compressedSize = zip.readUInt32LE(cursor + 20);
+    const nameLength = zip.readUInt16LE(cursor + 28);
+    const extraLength = zip.readUInt16LE(cursor + 30);
+    const commentLength = zip.readUInt16LE(cursor + 32);
+    const localOffset = zip.readUInt32LE(cursor + 42);
+    const name = zip.subarray(cursor + 46, cursor + 46 + nameLength).toString();
+    if (name === entryName) {
+      const localNameLength = zip.readUInt16LE(localOffset + 26);
+      const localExtraLength = zip.readUInt16LE(localOffset + 28);
+      const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
+      return inflateRawSync(zip.subarray(dataOffset, dataOffset + compressedSize)).toString();
+    }
+    cursor += 46 + nameLength + extraLength + commentLength;
+  }
+  throw new Error('ZIP entry not found: ' + entryName);
+}
 const origin = process.env.FRONTEND_URL || 'http://localhost:5173';
 const ids = { sessions: [] };
 let server;
@@ -141,14 +168,23 @@ test('Admin AuditLog APIs enforce authorization, immutable detail reads, filteri
   assert.equal(workbook.readUInt32LE(0), 0x04034b50);
   assert.equal(workbook.length > 500, true);
 
-  const exportAudit = await prisma.auditLog.findFirst({
-    where: {
-      actorAccountId: admin.id,
-      action: 'ADMIN_AUDIT_LOG_EXPORTED',
-      entityType: 'AUDIT_LOG',
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+  const worksheet = readZipEntry(workbook, 'xl/worksheets/sheet1.xml');
+  assert.match(worksheet, /Audit Log Admin/);
+  assert.match(worksheet, /E2E_AUDIT_/);
+  assert.match(worksheet, /Nguyên nhân thất bại/);
+
+  let exportAudit = null;
+  for (let attempt = 0; attempt < 20 && !exportAudit; attempt += 1) {
+    exportAudit = await prisma.auditLog.findFirst({
+      where: {
+        actorAccountId: admin.id,
+        action: 'ADMIN_AUDIT_LOG_EXPORTED',
+        entityType: 'AUDIT_LOG',
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!exportAudit) await new Promise((resolve) => setTimeout(resolve, 25));
+  }
   assert.ok(exportAudit);
   assert.equal(exportAudit.result, 'SUCCESS');
   assert.equal(exportAudit.metadata.recordCount, 1);
