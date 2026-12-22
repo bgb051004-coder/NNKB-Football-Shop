@@ -134,6 +134,22 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
   ids.product = product.id;
   ids.variant = product.variants[0].id;
 
+  const coupon = await prisma.coupon.create({
+    data: {
+      code: 'CUSTOMER-CANCEL-' + suffix.slice(0, 8).toUpperCase(),
+      discountType: 'FIXED_AMOUNT',
+      discountValue: 1000n,
+      minOrderAmount: 0n,
+      startAt: new Date(Date.now() - 3600000),
+      endAt: new Date(Date.now() + 3600000),
+      usageLimit: 5,
+      usedCount: 1,
+      status: 'ACTIVE',
+    },
+    select: { id: true },
+  });
+  ids.coupon = coupon.id;
+
   const order = await prisma.order.create({
     data: {
       customerId: customer.id,
@@ -141,9 +157,11 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
       paymentMethod: 'COD',
       paymentStatus: 'UNPAID',
       subtotal: 240000n,
-      discountAmount: 0n,
+      discountAmount: 1000n,
       shippingFee: 30000n,
-      totalAmount: 270000n,
+      totalAmount: 269000n,
+      couponId: coupon.id,
+      couponCodeSnapshot: 'CUSTOMER-CANCEL-' + suffix.slice(0, 8).toUpperCase(),
       recipientNameSnapshot: 'Test recipient',
       recipientPhoneSnapshot: '0912345678',
       provinceSnapshot: 'Ha Noi',
@@ -190,7 +208,7 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
   result = await request(session, '/api/v1/orders/' + order.id);
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.data.order.orderItems[0].productNameSnapshot, 'Snapshot football shirt');
-  assert.equal(result.data.data.order.totalAmount, '270000');
+  assert.equal(result.data.data.order.totalAmount, '269000');
   assert.equal(result.data.data.order.canCancel, true);
 
   result = await request(otherSession, '/api/v1/orders/' + order.id);
@@ -213,6 +231,7 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
   assert.equal(await prisma.inventoryAdjustment.count({
     where: { orderId: order.id, sourceType: 'ORDER_CANCELLED' },
   }), 1);
+  assert.equal((await prisma.coupon.findUnique({ where: { id: coupon.id } })).usedCount, 0);
 
   result = await request(session, '/api/v1/orders/' + order.id + '/cancel', {
     method: 'POST',
@@ -223,6 +242,7 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
   assert.equal(await prisma.inventoryAdjustment.count({
     where: { orderId: order.id, sourceType: 'ORDER_CANCELLED' },
   }), 1);
+  assert.equal((await prisma.coupon.findUnique({ where: { id: coupon.id } })).usedCount, 0);
 });
 
 after(async () => {
@@ -246,6 +266,7 @@ after(async () => {
         await tx.auditLog.deleteMany({ where: { entityId: ids.order } });
         await tx.order.deleteMany({ where: { id: ids.order } });
       }
+      if (ids.coupon) await tx.coupon.deleteMany({ where: { id: ids.coupon } });
       if (ids.product) await tx.product.deleteMany({ where: { id: ids.product } });
       if (ids.category) await tx.category.deleteMany({ where: { id: ids.category } });
       if (ids.team) await tx.team.deleteMany({ where: { id: ids.team } });
