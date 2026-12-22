@@ -356,10 +356,9 @@ export async function listCustomerOrders(customerId, filters) {
     prisma.order.count({ where }),
   ]);
   return {
-    items: items.map((order) => ({
+    items: items.map(({ _count, ...order }) => ({
       ...serializeMoneyFields(order),
-      itemCount: order._count.orderItems,
-      _count: undefined,
+      itemCount: _count.orderItems,
     })),
     pagination: {
       page: filters.page,
@@ -416,9 +415,8 @@ export async function getCustomerOrderStatusHistory(customerId, orderId) {
   return histories.map((history) => ({
     oldStatus: history.oldStatus,
     newStatus: history.newStatus,
-    changedBy: history.changedByAccount?.role ?? (
-      history.changedByNameSnapshot === 'System' ? 'SYSTEM' : 'CUSTOMER'
-    ),
+    changedByRole: history.changedByAccount?.role ?? 'SYSTEM',
+    changedByName: history.changedByNameSnapshot,
     reason: history.reason,
     createdAt: history.createdAt,
   }));
@@ -492,6 +490,9 @@ export async function cancelCustomerOrder(customerId, orderId, reason) {
       const variant = rows[0];
       if (!variant) throw new AppError(409, 'ORDER_VARIANT_MISSING', 'An order variant no longer exists.');
       const quantityAfter = variant.stockQuantity + quantity;
+      if (!Number.isSafeInteger(quantityAfter) || quantityAfter > 2147483647) {
+        throw new AppError(409, 'INVENTORY_RESTORE_OVERFLOW', 'Restoring this order would exceed the supported stock quantity.');
+      }
       await tx.productVariant.update({ where: { id: variantId }, data: { stockQuantity: quantityAfter } });
       await tx.inventoryAdjustment.create({
         data: {
