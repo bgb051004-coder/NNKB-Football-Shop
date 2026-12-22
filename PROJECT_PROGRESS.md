@@ -765,3 +765,15 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - **Kết quả xác nhận: 6/6 tests PASS, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bao gồm năm validation tests và một HTTP E2E tổng hợp.
 - HTTP E2E đã vượt qua các assertion Guest 401, Customer 403, Admin list/detail 200, tìm kiếm/phân trang, Order snapshot, BigInt serialization, ẩn idempotencyKey/requestHash, Reject/hoàn kho/Coupon, chống hoàn kho hai lần, Confirm → Ship → delivery failures → Cancel, Deliver → cập nhật BusinessStatistic và xác nhận COD payment.
 - **Kết luận:** Admin Order List & Detail API cùng Admin Order Lifecycle đã vượt qua suite hiện có trên Development DB. Không thay đổi Prisma schema/migration; không merge vào `main`.
+
+
+## Cập nhật Giai đoạn 4 – Coupon Management (22/12/2026)
+
+- Bắt đầu triển khai trên nhánh feature/admin-customer-management; không merge vào main.
+- Đã xác nhận Prisma Schema hiện có Coupon, CouponStatus, DiscountType, các trường BigInt và quan hệ Order; phạm vi API hiện tại không yêu cầu thay đổi schema hoặc migration.
+- Đã bổ sung module backend/src/modules/coupons: validation Zod, service, controller và route groups cho public, Customer và Admin.
+- Endpoint đã mount: GET /api/v1/coupons, POST /api/v1/coupons/validate, Admin CRUD/status tại /api/v1/admin/coupons.
+- Coupon validate lấy Customer từ Session và Cart từ Database; tự tính subtotal theo giá hiện tại, không nhận customerId/subtotal từ Client, không reserve và không tăng usedCount.
+- Admin create/list/detail/update/status; chuẩn hóa code uppercase, BigInt serialize thành chuỗi, khóa Coupon row khi update/status và không cho hạ usageLimit dưới usedCount.
+- Đã thêm npm run test:coupons và unit tests cho validation request schemas. Đã đồng bộ chi tiết hợp đồng Coupon vào docs/design/api-design.md.
+- **Chưa xác nhận kiểm thử runtime/HTTP E2E** vì cần chạy trong môi trường local Development Guard; chưa ghi nhận PASS. Bước tiếp theo là chạy npm run test:coupons, bổ sung HTTP E2E cho public/customer/admin, xử lý lỗi phát hiện và cập nhật kết quả. Không thao tác official DB; không tạo migration.
