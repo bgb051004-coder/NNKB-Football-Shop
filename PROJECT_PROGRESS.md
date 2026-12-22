@@ -652,3 +652,10 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Người dùng đã chạy `npm run test:customer-profile` trên nhánh làm việc Admin Customer Management qua Development Guard.
 - Kết quả xác nhận: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests và 1 HTTP E2E cho profile, address, giới hạn/default/ownership và xóa tài khoản có xác minh mật khẩu, chặn active Order, thu hồi Session.
 - Kết luận: Customer Profile/Address/Account Deletion tiếp tục hoạt động sau khi kế thừa vào nhánh Admin Customer Management.
+
+
+#### Xác nhận kiểm thử Admin Customer Management – 22/12/2026
+
+- Người dùng đã chạy `npm run test:admin-customer` qua Development Guard trên Development DB.
+- Kết quả xác nhận: **PASS 5/5**, không có lỗi. Bộ test bao gồm validation và HTTP E2E cho phân quyền, tìm kiếm/danh sách, chi tiết Customer, lịch sử Order, CSRF, khóa/mở khóa, thu hồi Session, AuditLog/Notification và tính idempotent khi gửi lại trạng thái.
+- Kết luận: Admin Customer Management đã vượt qua bộ kiểm thử local hiện có. Không thay đổi Prisma schema hoặc migration.
