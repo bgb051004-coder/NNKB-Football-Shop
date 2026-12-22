@@ -79,6 +79,7 @@ const tasks = {
     '--test',
     'src/modules/notifications/notification.validation.test.js',
     'src/modules/notifications/notification-events.service.test.js',
+    'src/modules/notifications/security-events.service.test.js',
     'src/modules/notifications/admin-notification-jobs.runtime.test.js',
     'test/notification.http.e2e.test.js',
   ],
