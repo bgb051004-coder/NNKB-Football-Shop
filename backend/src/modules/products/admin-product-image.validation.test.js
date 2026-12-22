@@ -134,3 +134,48 @@ test('multipart patch rejects malformed operation JSON and no-op requests', asyn
   const noOp = await runValidation(multipartRequest({}));
   assert.equal(noOp?.code, 'BAD_REQUEST');
 });
+
+
+test('multipart Product create requires image and validates JSON variant/image metadata', async () => {
+  const noImage = await new Promise((resolve) => {
+    validateAdminProductCreateRequest({
+      body: {
+        name: 'Test shirt',
+        categoryId: 'c71b1d83-60f2-4c0f-a0de-46e7a1a1d1b3',
+        teamId: '1968cb03-885f-4811-b508-fc93d2dc9e72',
+        shirtType: 'HOME',
+        price: '100000',
+        variants: JSON.stringify([{ size: 'M', stockQuantity: 0 }]),
+      },
+      files: [],
+      is: () => true,
+    }, {}, resolve);
+  });
+  assert.equal(noImage?.code, 'VALIDATION_ERROR');
+
+  const buffer = await readFile(
+    new URL('../../../scripts/fixtures/test-shirt.jpg', import.meta.url)
+  );
+  const req = multipartRequest({
+    name: 'Test shirt',
+    categoryId: 'c71b1d83-60f2-4c0f-a0de-46e7a1a1d1b3',
+    teamId: '1968cb03-885f-4811-b508-fc93d2dc9e72',
+    shirtType: 'HOME',
+    price: '100000',
+    variants: JSON.stringify([{ size: 'M', stockQuantity: 2 }]),
+  }, [{
+    buffer,
+    originalname: 'shirt.jpg',
+    mimetype: 'image/jpeg',
+    size: buffer.length,
+  }]);
+  req.is = () => true;
+  assert.equal(
+    await new Promise((resolve) => validateAdminProductCreateRequest(req, {}, resolve)),
+    undefined
+  );
+  assert.equal(req.validatedBody.price, 100000);
+  assert.equal(req.validatedBody.variants[0].size, 'M');
+  assert.equal(req.validatedProductImages.length, 1);
+  assert.equal(req.validatedProductImages[0].metadata.isPrimary, true);
+});
