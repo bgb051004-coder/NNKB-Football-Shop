@@ -1026,3 +1026,17 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Kết quả xác nhận các test unit/validation, integration và HTTP E2E hiện có trong runner đều PASS; không thay thế kiểm thử tải/hiệu năng (mục tiêu NFR 20 người dùng đồng thời), kiểm thử Admin login song song, kiểm thử backup/recovery hoặc xác nhận toàn bộ Acceptance Criteria.
 - Tiếp tục hoàn thiện các tiêu chí Admin Product Management còn thiếu theo API Design: Copy Product, Bulk Copy, Import/Export; sau đó chuyển sang đối chiếu Frontend criteria ADM-AC-33–35 và ma trận Acceptance Criteria toàn hệ thống.
 - Không thay đổi Prisma Schema/migration trong đợt sửa fixture; không thao tác Official DB và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
+
+
+### Triển khai Admin Product Copy và Bulk Copy – 23/12/2026
+
+- Bắt đầu triển khai hai endpoint theo API Design trên `feature/admin-customer-management`:
+  - `POST /api/v1/admin/products/:productId/copy`
+  - `POST /api/v1/admin/products/bulk-copy`
+- Copy tạo Product mới để Database tự sinh ProductCode; sao chép metadata (name, description, Category, Team, Season, shirtType, price) và danh sách size Variant; stock của Variant đặt 0; Product và Variant đặt INACTIVE để không được bán trước khi Admin kiểm tra/kích hoạt.
+- Bulk Copy nhận 1–100 Product UUID duy nhất, xử lý mỗi nguồn trong transaction riêng để có partial success; trả danh sách copied/failed và summary. Single Copy và Bulk Copy yêu cầu CSRF, quyền ADMIN kế thừa từ Admin route group.
+- Single Copy ghi AuditLog trong cùng transaction tạo Product. Bulk Copy ghi một AuditLog tổng hợp sau khi xử lý.
+- Các commit triển khai: `b13c442` (service), `4834d57` (controller), `0355b99` (validation), `c27d4a9` và `08a822c` (routes).
+- **Chưa có validation/HTTP E2E tests mới và chưa chạy runtime test.** Cần bổ sung kiểm thử source không tồn tại, metadata/variant copy, stock 0, trạng thái INACTIVE, CSRF/authorization, duplicate IDs, partial success và AuditLog.
+- **Giới hạn cần hoàn thiện:** bản copy hiện tại chưa sao chép ProductImage. Không tái sử dụng trực tiếp URL file nguồn vì có thể khiến thao tác xóa sản phẩm nguồn xóa nhầm ảnh đang được sản phẩm copy tham chiếu. Cần bổ sung cơ chế nhân bản file vật lý an toàn và tạo ProductImage/embedding lifecycle trước khi coi Copy hoàn tất.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
