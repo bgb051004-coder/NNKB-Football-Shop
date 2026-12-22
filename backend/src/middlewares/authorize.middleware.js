@@ -1,5 +1,8 @@
 import { AppError } from '../utils/app-error.js';
-import { recordForbiddenAccessAttempt } from '../modules/notifications/security-events.service.js';
+import {
+  recordAuthorizedAccessSuccess,
+  recordForbiddenAccessAttempt,
+} from '../modules/notifications/security-events.service.js';
 
 export function authorize(...allowedRoles) {
   return async function authorizeAccount(req, res, next) {
@@ -19,6 +22,7 @@ export function authorize(...allowedRoles) {
       ));
     }
 
+    recordAuthorizedAccessSuccess();
     return next();
   };
 }
