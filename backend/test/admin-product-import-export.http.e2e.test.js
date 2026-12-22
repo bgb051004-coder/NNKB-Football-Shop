@@ -136,7 +136,7 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
     failedCount: 1,
   });
   assert.equal(imported.data.failed[0].rowNumber, 2);
-  assert.ok(imported.data.failedRecordsDownload.content.includes('Imported shirt'));
+  assert.ok(imported.data.failedRecordsDownload.content.includes('"errors"'));
   const productId = imported.data.imported[0].productId;
   ids.products.push(productId);
 
