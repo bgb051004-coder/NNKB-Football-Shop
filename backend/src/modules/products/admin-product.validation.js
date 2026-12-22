@@ -97,3 +97,12 @@ export const updateAdminProductSchema = adminProductMetadataSchema.refine(
   (value) => Object.keys(value).length > 0,
   { message: 'At least one field must be provided.' }
 );
+
+export const adminProductBulkDeleteSchema = z.object({
+  productIds: z.array(uuidSchema)
+    .min(1, 'At least one Product ID must be provided.')
+    .max(100, 'At most 100 Products can be deleted per request.')
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: 'Product IDs must not contain duplicates.',
+    }),
+}).strict();
