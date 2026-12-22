@@ -153,14 +153,24 @@ Sau khi tạo, đăng nhập riêng qua `POST /api/v1/auth/login`; lấy CSRF to
 
 ### 6.5. Cài đặt và chạy AI Service
 
-Mở terminal mới tại thư mục gốc dự án:
+Mở terminal mới tại thư mục gốc dự án và tạo môi trường cấu hình riêng cho AI Service:
+
+```powershell
+Copy-Item .\\ai-service\\.env.example .\\ai-service\\.env
+```
+
+Mở `ai-service/.env` và đặt `INTERNAL_SERVICE_KEY` bằng **cùng một giá trị bí mật local** với `AI_SERVICE_INTERNAL_KEY` trong `backend/.env.development`. Hai biến có tên khác nhau nhưng phải có cùng giá trị để Backend xác thực với AI Service. Không commit hai file env thực tế.
+
+Cài đặt và khởi chạy:
 
 ```powershell
 py -3.11 -m venv ai-service/.venv
-.\ai-service\.venv\Scripts\Activate.ps1
+.\\ai-service\\.venv\\Scripts\\Activate.ps1
 pip install -r ai-service/requirements.txt
-uvicorn app.main:app --reload --app-dir .\ai-service --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --app-dir .\\ai-service --host 0.0.0.0 --port 8000
 ```
+
+AI Service tự nạp `ai-service/.env` theo vị trí file mã nguồn, không phụ thuộc terminal đang mở ở thư mục gốc hay thư mục con. Nếu thiếu `INTERNAL_SERVICE_KEY`, endpoint embedding trả HTTP 503 với thông báo cấu hình xác thực AI Service chưa được thiết lập; nếu khóa không khớp, trả HTTP 401.
 
 AI Service chạy tại `http://localhost:8000`. Tài liệu API FastAPI: `http://localhost:8000/docs`.
 
