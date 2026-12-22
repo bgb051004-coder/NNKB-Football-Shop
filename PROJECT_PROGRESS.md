@@ -520,3 +520,17 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã thêm validation unit tests, HTTP E2E test và Development Guard task `npm run test:customer-checkout`. E2E dự kiến kiểm tra price mismatch không tạo Order, tạo Order thành công, idempotent replay không tạo/trừ kho lần hai và cleanup fixture.
 - **Trạng thái kiểm thử:** người dùng đã chạy `npm run test:customer-checkout` trên Dev DB qua Development Guard và xác nhận **5/5 tests PASS** (4 validation unit tests + 1 HTTP E2E). E2E xác nhận price mismatch, tạo Order thành công, idempotent replay và trừ tồn kho/ghi InventoryAdjustment đúng một lần. Không có test fail/skip; chưa có schema/migration mới.
 - **Kết quả chạy Dev DB:** các luồng checkout trong HTTP E2E đã chạy thành công, bao gồm raw query khóa Variant, cấu hình phí vận chuyển, kiểm tra giá, tạo Order, trừ kho và idempotent replay. Các tình huống Coupon đa dạng, tranh chấp concurrency mở rộng và CartItem conditional delete vẫn cần được bổ sung kiểm thử chuyên sâu; không xem 5/5 hiện tại là kiểm thử toàn diện.
+
+### Cập nhật Customer Order APIs – đọc đơn hàng và hủy đơn (22/12/2026)
+
+- Đã đồng bộ local `main` tới merge commit PR #13 (`5d98602`), cập nhật `feature/customer-checkout` tới `0da6711` và merge `main` vào nhánh checkout bằng merge commit local `92ad657`.
+- Đã bổ sung các endpoint Customer:
+  - `GET /api/v1/orders`: danh sách đơn hàng của Customer hiện tại, phân trang và lọc theo trạng thái đơn/trạng thái thanh toán.
+  - `GET /api/v1/orders/:orderId`: chi tiết đơn hàng theo quyền sở hữu, gồm snapshot OrderItem, COD payment, DeliveryFailure và cờ `canCancel`.
+  - `GET /api/v1/orders/:orderId/status-history`: lịch sử trạng thái, không trả `changedByAccountId`.
+  - `POST /api/v1/orders/:orderId/cancel`: chỉ hủy đơn `PENDING_CONFIRMATION`; khóa Order và Variant, hoàn tồn kho, ghi InventoryAdjustment `ORDER_CANCELLED`, hoàn Coupon.usedCount nếu có, cập nhật trạng thái và lịch sử trong cùng transaction. AuditLog/Notification chạy sau commit.
+- Các route dùng Session authentication, role CUSTOMER; các thao tác POST có CSRF. Query, orderId và lý do hủy được validate bằng Zod.
+- Đã thêm validation tests và HTTP E2E cho phân quyền, quyền sở hữu, snapshot, lịch sử, hủy đơn và chống hoàn kho lặp; đăng ký Development Guard task `npm run test:customer-order`.
+- Đã chỉnh serialization tiền BigInt sang chuỗi, tránh trả `changedByAccountId` và chặn overflow số lượng tồn kho khi hoàn.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Cần người dùng cập nhật nhánh checkout và chạy `npm run test:customer-order`; chỉ đánh dấu PASS sau khi nhận kết quả thực tế.
+- Không thay đổi Prisma schema hoặc tạo migration trong phần Customer Order APIs này. PR #14 tiếp tục ở trạng thái Draft.
