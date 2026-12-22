@@ -26,7 +26,8 @@
     "test:customer-cart": "node scripts/run-development-task.js test:customer-cart",
     "test:customer-profile": "node scripts/run-development-task.js test:customer-profile",
     "test:admin-customer": "node scripts/run-development-task.js test:admin-customer",
-    "test:admin-dashboard": "node scripts/run-development-task.js test:admin-dashboard"
+    "test:admin-dashboard": "node scripts/run-development-task.js test:admin-dashboard",
+    "test:coupons": "node scripts/run-development-task.js test:coupons"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
