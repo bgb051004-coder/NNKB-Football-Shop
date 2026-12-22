@@ -1283,3 +1283,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Nếu key chưa tồn tại, script tạo cấu hình với giá trị đã thống nhất trước đây `0.25`; nếu key đã tồn tại, giữ nguyên giá trị, không ghi đè.
 - Không thay đổi Prisma schema/migration; không truy cập Official DB; không merge vào main.
 - Chờ người dùng pull branch và chạy script provision, sau đó xác minh bằng `node check-config.mjs`.
+
+### Xác minh cấu hình AI Visual Search trên Development DB – 23/12/2026
+
+- Người dùng đã chạy `npm run config:visual-search:ensure`; script xác nhận đúng identity `localhost:5433/nnkb_football_shop_dev` và tạo `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25`.
+- Người dùng tiếp tục chạy `node check-config.mjs`; kết quả xác nhận `AI Visual Search threshold: 0.25`.
+- Runtime config AI Visual Search hiện đã được provision và xác minh trên Development DB. Không cần migration hoặc thay đổi schema.
+- Công cụ provision có tính idempotent theo hướng bảo toàn: nếu key đã tồn tại thì không ghi đè.
+- Không tác động Official DB; chưa merge vào main.
