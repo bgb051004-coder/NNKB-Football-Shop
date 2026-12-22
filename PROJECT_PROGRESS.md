@@ -1265,3 +1265,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Kết quả này bổ sung bằng chứng sau khi thêm AI Visual Search HTTP E2E; Backend regression trước đó cũng đã được người dùng xác nhận PASS toàn bộ 16/16 nhóm.
 - Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
 - Việc còn lại: thiết lập/kiểm tra cấu hình threshold vận hành thực tế cho AI Visual Search và hoàn thiện ma trận truy vết Acceptance Criteria Backend.
+
+### Đính chính rà soát cấu hình AI Visual Search – 23/12/2026
+
+- Rà soát lại lịch sử làm việc ngày 16/12/2026 xác nhận người dùng đã tạo cấu hình Development DB: `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25`, mô tả “Minimum cosine similarity threshold for AI visual search.”
+- Code hiện tại đã có đầy đủ đường đọc và áp dụng threshold: `system-config.service.js` đọc/validate SystemConfiguration; `ai.service.js` expose `getVisualSearchThreshold()`; `visual-search.service.js` lọc cosine similarity theo threshold.
+- `backend/check-config.mjs` là script kiểm tra cấu hình threshold hiện có.
+- Admin Settings `GET/PATCH /admin/settings` đã tồn tại, nhưng chỉ quản lý `shippingFee` và `lowStockThreshold`; chưa cung cấp API chỉnh AI threshold. API Design mục 20.10 hiện mô tả đúng hai field này.
+- E2E test chỉ tạo tạm threshold 0.5 khi DB test không có key, bảo toàn cấu hình có sẵn và chỉ xóa fixture do test tạo. Đây không phải bằng chứng cấu hình Development DB thực tế đang thiếu.
+- Đính chính trạng thái: không cần triển khai lại threshold service hoặc mặc định threshold. Việc còn lại trước khi kết luận runtime config là xác minh key/value hiện đang có trong Development DB bằng `npm run check-config` (script `backend/check-config.mjs`). Mở rộng Admin Settings để chỉnh threshold là tính năng mới, không phải lỗi thiếu cơ chế AI Visual Search hiện tại.
