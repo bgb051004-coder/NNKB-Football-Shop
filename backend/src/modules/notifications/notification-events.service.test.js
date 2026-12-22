@@ -162,3 +162,54 @@ test('AuditLog writer retries independently and does not throw after the final f
   assert.equal(result.created, true);
   assert.equal(errors.length, 0);
 });
+
+
+test('inventory notification is emitted only when stock crosses into low or empty state', async () => {
+  const database = createDatabase();
+  const writer = createNotificationEventWriter({
+    database,
+    sleep: async () => {},
+    logger: { error() {} },
+  });
+
+  const stillLow = await writer.notifyInventoryThresholdCrossing({
+    adjustmentId: 'adjustment-a',
+    variantId: 'variant-a',
+    productCode: 'SP-000001',
+    productName: 'Home Shirt',
+    size: 'M',
+    quantityBefore: 4,
+    quantityAfter: 3,
+    threshold: 5,
+  });
+  assert.equal(stillLow.skipped, true);
+  assert.equal(database.calls.length, 0);
+
+  const low = await writer.notifyInventoryThresholdCrossing({
+    adjustmentId: 'adjustment-b',
+    variantId: 'variant-a',
+    productCode: 'SP-000001',
+    productName: 'Home Shirt',
+    size: 'M',
+    quantityBefore: 7,
+    quantityAfter: 5,
+    threshold: 5,
+  });
+  assert.equal(low.createdCount, 2);
+  assert.equal(database.calls[0].type, 'INVENTORY');
+  assert.equal(database.calls[0].relatedEntityType, 'PRODUCT_VARIANT');
+  assert.equal(database.calls[0].relatedEntityId, 'variant-a');
+
+  const empty = await writer.notifyInventoryThresholdCrossing({
+    adjustmentId: 'adjustment-c',
+    variantId: 'variant-a',
+    productCode: 'SP-000001',
+    productName: 'Home Shirt',
+    size: 'M',
+    quantityBefore: 1,
+    quantityAfter: 0,
+    threshold: 5,
+  });
+  assert.equal(empty.createdCount, 2);
+  assert.match(database.calls[2].title, /hết hàng/);
+});
