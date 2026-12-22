@@ -1291,3 +1291,16 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Runtime config AI Visual Search hiện đã được provision và xác minh trên Development DB. Không cần migration hoặc thay đổi schema.
 - Công cụ provision có tính idempotent theo hướng bảo toàn: nếu key đã tồn tại thì không ghi đè.
 - Không tác động Official DB; chưa merge vào main.
+
+
+### Xác nhận AI Visual Search với threshold Development thực tế – 23/12/2026
+
+- Người dùng đã chạy lại `npm run test:ai-visual-search` sau khi provision và xác minh `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25` trên Development DB.
+- **Kết quả: 3/3 tests PASS**:
+  - Customer account rate limit độc lập 5 request/phút.
+  - Concurrency tối đa 2 request và giải phóng slot đúng một lần.
+  - HTTP E2E Guest/Customer upload ảnh, tạo embedding, truy vấn vector và xử lý các trường hợp AI Service lỗi, ảnh không hợp lệ, thiếu file.
+- E2E có log `AI_SERVICE_AUTH_ERROR` vì test chủ động mô phỏng AI Service authentication/configuration failure; assertion xử lý lỗi thành công, không phải lỗi runtime còn tồn tại.
+- Như vậy AI Visual Search đã có bằng chứng kiểm thử trên cấu hình Development thực tế `0.25`; không chỉ dựa vào threshold fixture tạm của test.
+- Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu cấu hình; không reset DB, không truy cập Official DB và không merge vào `main`.
+- Tiếp tục Stage 4: truy vết Acceptance Criteria Backend theo module/API/test evidence, rà soát các NFR còn lại và xác minh lại Prisma migration status trước khi chốt nghiệm thu.
