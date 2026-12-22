@@ -158,7 +158,7 @@ test('checkout creates an order once, checks price and deducts inventory', async
   const successfulCouponRace = couponRaceResults.find(({ response }) => response.status === 201);
   const rejectedCouponRace = couponRaceResults.find(({ response }) => response.status === 422);
   ids.couponOrder = successfulCouponRace.data.data.order.id;
-  assert.equal(rejectedCouponRace.data.code, 'COUPON_INVALID');
+  assert.equal(rejectedCouponRace.data.error.code, 'COUPON_INVALID');
   assert.equal(await prisma.order.count({ where: { couponId: coupon.id } }), 1);
   assert.equal((await prisma.coupon.findUnique({ where: { id: coupon.id } })).usedCount, 1);
   assert.equal((await prisma.productVariant.findUnique({ where: { id: ids.variant } })).stockQuantity, 2);
