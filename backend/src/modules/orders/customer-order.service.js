@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 
 const SHIPPING_FEE_KEY = 'shipping_fee';
 
@@ -72,22 +73,24 @@ async function findExistingOrder(customerId, key, requestHash, tx = prisma) {
 }
 
 async function writePostCommitEvents(order, customer) {
-  try {
-    await prisma.notification.create({
-      data: {
-        recipientAccountId: customer.id,
-        recipientRole: 'CUSTOMER',
-        type: 'ORDER_CREATED',
-        title: 'Đặt hàng thành công',
-        content: `Đơn hàng ${order.orderCode} đã được tạo và đang chờ xác nhận.`,
-        relatedEntityType: 'ORDER',
-        relatedEntityId: order.id,
-        eventKey: `ORDER_CREATED:${order.id}`,
-      },
-    });
-  } catch (error) {
-    console.error('Failed to write ORDER_CREATED notification.', error);
-  }
+  await notificationEvents.createCustomerNotification({
+    accountId: customer.id,
+    type: 'ORDER_CREATED',
+    title: 'Đặt hàng thành công',
+    content: `Đơn hàng ${order.orderCode} đã được tạo và đang chờ xác nhận.`,
+    relatedEntityType: 'ORDER',
+    relatedEntityId: order.id,
+    eventKey: `ORDER_CREATED:${order.id}`,
+  });
+
+  await notificationEvents.createAdminNotification({
+    type: 'ORDER',
+    title: 'Có đơn hàng mới',
+    content: `Đơn hàng ${order.orderCode} vừa được tạo và đang chờ xác nhận.`,
+    relatedEntityType: 'ORDER',
+    relatedEntityId: order.id,
+    eventKey: `ORDER_CREATED:${order.id}`,
+  });
 }
 
 export async function createCustomerOrder(customerId, idempotencyKey, body) {
