@@ -680,3 +680,13 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã cô lập BusinessStatistic fixtures: ngày test được tạo động theo UUID và cleanup chỉ xóa các dòng có `dimensionLabelSnapshot` chứa suffix riêng của test, thay vì xóa toàn bộ thống kê trong một khoảng ngày cố định. Điều này tránh xóa nhầm dữ liệu thống kê khác trong Development DB.
 - Commit sửa: `6935a3c` (`test(admin): align dashboard query validation and isolate fixtures`).
 - **Trạng thái:** đã push lên `feature/admin-customer-management`; chờ người dùng pull và chạy lại `npm run test:admin-dashboard`. Chưa ghi nhận PASS cho đến khi có kết quả chạy thực tế.
+
+
+#### Xác nhận kiểm thử Admin Dashboard – 22/12/2026
+
+- Người dùng đã cập nhật nhánh `feature/admin-customer-management` và chạy lại `npm run test:admin-dashboard` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bốn validation tests và một HTTP E2E đều PASS.
+- HTTP E2E xác nhận quyền truy cập Dashboard, dữ liệu trend theo kỳ, Top Product đã giao, tổng quan tồn kho, số lượng Order theo trạng thái và validation date range/monthly bucket.
+- Lỗi assertion trước đó đã được xử lý bằng cách thống nhất kỳ vọng HTTP 400 theo `validateQuery()`; fixture BusinessStatistic đã được cô lập theo suffix riêng để cleanup không xóa dữ liệu thống kê ngoài test.
+- **Kết luận:** Admin Dashboard read API đã vượt qua bộ kiểm thử hiện có trên Development DB. Phần tích hợp BusinessStatistic writers từ Checkout và Order DELIVERED vẫn là công việc tiếp theo; không xem Dashboard hoàn tất dữ liệu vận hành cho đến khi writer được triển khai và kiểm thử.
+- Không thay đổi Prisma schema hoặc migration trong đợt sửa test này.
