@@ -48,6 +48,11 @@ const tasks = {
     'src/modules/cart/cart.validation.test.js',
     'test/customer-cart.http.e2e.test.js',
   ],
+  'test:customer-profile': [
+    '--test',
+    'src/modules/customers/customer.validation.test.js',
+    'test/customer-profile-address.http.e2e.test.js',
+  ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],
