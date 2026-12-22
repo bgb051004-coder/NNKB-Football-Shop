@@ -645,3 +645,10 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã bổ sung Zod validation, validation tests, HTTP E2E (Guest 401, Customer 403, Admin list/detail/order history, CSRF, lock/unlock, session revocation, AuditLog/Notification và idempotent same-status), Development Guard task `npm run test:admin-customer`; đã cập nhật API Design.
 - Không thay đổi Prisma schema hoặc migration.
 - **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB; chưa đánh dấu PASS. Người dùng cần pull nhánh và chạy `npm run test:admin-customer` từ thư mục `backend`. Nếu có lỗi, tiếp tục sửa trên cùng nhánh.
+
+
+#### Xác nhận kiểm thử hồi quy Customer Profile/Address/Account Deletion – 22/12/2026
+
+- Người dùng đã chạy `npm run test:customer-profile` trên nhánh làm việc Admin Customer Management qua Development Guard.
+- Kết quả xác nhận: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests và 1 HTTP E2E cho profile, address, giới hạn/default/ownership và xóa tài khoản có xác minh mật khẩu, chặn active Order, thu hồi Session.
+- Kết luận: Customer Profile/Address/Account Deletion tiếp tục hoạt động sau khi kế thừa vào nhánh Admin Customer Management.
