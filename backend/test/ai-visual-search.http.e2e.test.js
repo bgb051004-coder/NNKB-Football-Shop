@@ -20,6 +20,7 @@ const suffix = randomUUID();
 const origin = process.env.FRONTEND_URL || 'http://localhost:5173';
 const internalKey = process.env.AI_SERVICE_INTERNAL_KEY;
 const ids = { sessions: [] };
+const thresholdConfigKey = 'AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD';
 const queryVector = Array.from({ length: 512 }, (_, index) => index === 0 ? 1 : 0);
 const pngBuffer = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
@@ -99,14 +100,29 @@ async function sendImage(session, {
 test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector match and error handling', async () => {
   assert.ok(internalKey, 'AI_SERVICE_INTERNAL_KEY must be configured in Development environment.');
 
-  const thresholdConfig = await prisma.systemConfiguration.findUnique({
-    where: { configKey: 'AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD' },
-    select: { configValue: true },
+  let thresholdConfig = await prisma.systemConfiguration.findUnique({
+    where: { configKey: thresholdConfigKey },
+    select: { id: true, configValue: true },
   });
+
+  // The local Development DB may not have the operational threshold seeded.
+  // Create a test-only value when absent, and remove only the row owned by this test.
+  if (!thresholdConfig) {
+    thresholdConfig = await prisma.systemConfiguration.create({
+      data: {
+        configKey: thresholdConfigKey,
+        configValue: 0.5,
+        description: 'Temporary AI Visual Search HTTP E2E fixture.',
+      },
+      select: { id: true, configValue: true },
+    });
+    ids.thresholdConfig = thresholdConfig.id;
+  }
+
   assert.equal(
-    typeof thresholdConfig?.configValue,
+    typeof thresholdConfig.configValue,
     'number',
-    'AI Visual Search similarity threshold must be configured.',
+    'AI Visual Search similarity threshold must be numeric.',
   );
   assert.ok(
     thresholdConfig.configValue >= 0 && thresholdConfig.configValue <= 1,
@@ -271,6 +287,9 @@ after(async () => {
     }
     if (ids.customer) {
       await prisma.account.deleteMany({ where: { id: ids.customer } });
+    }
+    if (ids.thresholdConfig) {
+      await prisma.systemConfiguration.deleteMany({ where: { id: ids.thresholdConfig } });
     }
     if (ids.product) {
       await prisma.product.deleteMany({ where: { id: ids.product } });
