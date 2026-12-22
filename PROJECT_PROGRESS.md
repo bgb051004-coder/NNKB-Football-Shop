@@ -541,3 +541,12 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã chạy `npm run test:customer-order` qua Development Guard trên Dev DB: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests (4 checkout validation + 2 customer order validation) và 1 HTTP E2E cho ownership/read/cancel, hoàn kho và chống hoàn lặp.
 - Đã chạy `npm run test:customer-checkout` qua Development Guard: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests (4 checkout validation + 2 customer order validation) và 1 HTTP E2E checkout tạo Order, kiểm tra giá và trừ tồn kho.
 - Đây là kết quả test thực tế do người dùng xác nhận; chưa bao gồm kiểm thử stress concurrency hoặc toàn bộ biến thể Coupon/Cart conditional delete.
+
+
+### Bổ sung kiểm thử Checkout concurrency vào nhánh Customer Checkout (22/12/2026)
+
+- Đã đưa các tình huống kiểm thử concurrency từ nhánh tích hợp vào HTTP E2E của nhánh `feature/customer-checkout`, để PR #14 có thể được kiểm chứng độc lập mà không phụ thuộc nhánh Admin Order Lifecycle.
+- Bổ sung hai Customer đồng thời mua đơn vị hàng cuối của cùng Variant: kỳ vọng một Checkout thành công (201), một request bị từ chối (409), tồn kho bằng 0 và chỉ có một InventoryAdjustment `ORDER_CREATED`.
+- Bổ sung hai Customer đồng thời dùng cùng Coupon có `usageLimit = 1`: kỳ vọng một Checkout thành công (201), request còn lại bị từ chối với `COUPON_INVALID`, `usedCount = 1`, chỉ có một Order dùng Coupon và một InventoryAdjustment cho Order thành công.
+- **Trạng thái:** mã kiểm thử đã được commit trên `feature/customer-checkout` tại `97c5b6a`; chưa xác nhận trên máy local của người dùng. Cần pull nhánh này và chạy `npm run test:customer-checkout` trong thư mục `backend` qua Development Guard trước khi đánh dấu PASS.
+- Không thay đổi production logic, Prisma schema hoặc migration; PR #14 vẫn Draft và chưa merge.
