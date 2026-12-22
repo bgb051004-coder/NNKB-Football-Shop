@@ -228,7 +228,6 @@ test('Admin rejection restores stock once and records inventory/order history at
   );
   result = concurrentRejectResults.find(({ response }) => response.status === 200);
   assert.equal(result.data.data.status, 'REJECTED');
-  assert.equal(result.data.data.status, 'REJECTED');
   assert.equal(result.data.data.totalAmount, '1900');
   assert.equal(typeof result.data.data.totalAmount, 'string');
   assert.equal(await prisma.coupon.findUnique({ where: { id: coupon.id }, select: { usedCount: true } }).then((row) => row.usedCount), 0);
