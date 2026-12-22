@@ -130,7 +130,7 @@ test('Notification APIs enforce account ownership, role, CSRF, filters, read lif
 
   const customerUnread = await createNotification(customer.id, 'CUSTOMER', 'ORDER_CREATED');
   const customerUnread2 = await createNotification(customer.id, 'CUSTOMER', 'ORDER_SHIPPED');
-  const customerRead = await createNotification(customer.id, 'CUSTOMER', 'ACCOUNT_UPDATED', true);
+  const customerRead = await createNotification(customer.id, 'CUSTOMER', 'ACCOUNT_LOCKED', true);
   const otherUnread = await createNotification(otherCustomer.id, 'CUSTOMER', 'ORDER_CREATED');
   const adminUnread = await createNotification(admin.id, 'ADMIN', 'SYSTEM_ALERT');
 
@@ -148,6 +148,15 @@ test('Notification APIs enforce account ownership, role, CSRF, filters, read lif
   assert.equal(result.data.data.items.length, 3);
   assert.equal(result.data.data.unreadCount, 2);
   assert.equal(result.data.data.items.every((item) => item.isRead === false || item.isRead === true), true);
+
+  result = await request(customerSession, '/api/v1/customers/me/notifications?type=ORDER');
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.pagination.totalItems, 2);
+
+  result = await request(customerSession, '/api/v1/customers/me/notifications?type=ACCOUNT');
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.pagination.totalItems, 1);
+  assert.equal(result.data.data.items[0].id, customerRead);
 
   result = await request(customerSession, '/api/v1/customers/me/notifications?type=ORDER_CREATED&isRead=false&page=1&limit=1');
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
