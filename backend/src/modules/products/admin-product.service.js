@@ -566,6 +566,14 @@ export async function adjustAdminProductVariantStock(
       );
     }
 
+    const admin = await tx.account.findFirst({
+      where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' },
+      select: { id: true, fullName: true },
+    });
+    if (!admin) {
+      throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+    }
+
     const variant = lockedVariants[0];
     const quantityBefore = variant.stockQuantity;
     const quantityChange = stockQuantity - quantityBefore;
@@ -609,6 +617,8 @@ export async function adjustAdminProductVariantStock(
   });
 
   if (result.stockEvent) {
+    await notificationEvents.writeAuditLog(result.stockEvent.auditData);
+
     const configuration = await prisma.systemConfiguration.findUnique({
       where: { configKey: 'low_stock_threshold' },
       select: { configValue: true },
