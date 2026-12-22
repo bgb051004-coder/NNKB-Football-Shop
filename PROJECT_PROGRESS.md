@@ -625,3 +625,5 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Không thay đổi schema/migration; không cập nhật `main`, không merge PR #14.
 
 - [x] Kiểm thử tranh chấp tồn kho giữa hai Customer khác nhau: hai Checkout đồng thời cùng mua đơn vị hàng cuối của một Variant phải có đúng một Order thành công (201), request còn lại bị từ chối (409), tồn kho về 0 và chỉ ghi một InventoryAdjustment. **Chưa xác nhận PASS**; cần chạy lại `npm run test:order-regression` trên Development DB sau khi pull commit kiểm thử.
+
+- [ ] Đã bổ sung kiểm thử tranh chấp Coupon: hai Customer Checkout đồng thời với cùng Coupon có `usageLimit = 1` phải chỉ có một Order thành công, một request bị từ chối do Coupon hết lượt, `usedCount` bằng 1 và chỉ ghi nhận một điều chỉnh tồn kho cho Order thành công. **Chưa xác nhận PASS**; cần chạy lại `npm run test:order-regression` trên Development DB sau khi pull các commit kiểm thử.
