@@ -1054,3 +1054,5 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Các commit phần hoàn thiện Copy/Bulk Copy: `9c7b7ae`, `3e57178`, `17123d5`, `23b17ce`, `4eee52d`, `1de11e1`.
 - **Trạng thái kiểm thử:** chưa thể chạy Node/Prisma trên Development DB từ phiên làm việc này. Các test mới chỉ được thêm vào source, chưa được xác nhận PASS. Sau khi pull nhánh, bắt buộc chạy `npm run test:admin-product`; nếu PASS mới chạy `npm run test:backend`.
 - Không thay đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+- **Cập nhật sau rà soát source:** response Product Copy đã include `embeddingStatus` của ảnh; E2E không giả định worker embedding bất đồng bộ luôn dừng ở PENDING mà chấp nhận các trạng thái hợp lệ trong lifecycle. Commits bổ sung: `e9ba919`, `468ca68`. Latest branch commit tại thời điểm ghi nhận: `468ca68`.
