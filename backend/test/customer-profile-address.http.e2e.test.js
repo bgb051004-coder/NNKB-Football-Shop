@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import bcrypt from 'bcrypt';
 import { createHmac, randomUUID } from 'node:crypto';
 import test, { after } from 'node:test';
 import { loadDevelopmentEnvironment } from '../src/config/development-environment.js';
@@ -39,7 +40,7 @@ test('customer profile and address APIs enforce ownership, default rules and add
   await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
   baseUrl = 'http://127.0.0.1:' + server.address().port;
 
-  const account = await prisma.account.create({ data: { fullName: 'Profile test', email: 'profile-' + suffix + '@example.test', passwordHash: 'unused', role: 'CUSTOMER', status: 'ACTIVE' }, select: { id: true } });
+  const account = await prisma.account.create({ data: { fullName: 'Profile test', email: 'profile-' + suffix + '@example.test', passwordHash: await bcrypt.hash('CorrectPassword123', 4), role: 'CUSTOMER', status: 'ACTIVE' }, select: { id: true } });
   ids.account = account.id;
   const other = await prisma.account.create({ data: { fullName: 'Other customer', email: 'profile-other-' + suffix + '@example.test', passwordHash: 'unused', role: 'CUSTOMER', status: 'ACTIVE' }, select: { id: true } });
   ids.other = other.id;
@@ -94,6 +95,58 @@ test('customer profile and address APIs enforce ownership, default rules and add
   assert.equal(result.response.status, 200);
   assert.equal(result.data.data.addresses.length, 5);
   assert.equal(result.data.data.addresses.filter((item) => item.isDefault).length, 1);
+
+  const activeOrder = await prisma.order.create({
+    data: {
+      customerId: account.id,
+      sourceAddressId: firstAddressId,
+      status: 'PENDING_CONFIRMATION',
+      paymentMethod: 'COD',
+      paymentStatus: 'UNPAID',
+      subtotal: 10000n,
+      discountAmount: 0n,
+      shippingFee: 0n,
+      totalAmount: 10000n,
+      recipientNameSnapshot: 'Recipient',
+      recipientPhoneSnapshot: '0912345678',
+      provinceSnapshot: 'Ha Noi',
+      wardSnapshot: 'Ward 1',
+      detailAddressSnapshot: 'No. 1 Test Street',
+      idempotencyKey: 'delete-account-' + suffix,
+      requestHash: 'a'.repeat(64),
+    },
+    select: { id: true },
+  });
+
+  result = await request(session, '/api/v1/customers/me', {
+    method: 'DELETE',
+    body: { currentPassword: 'CorrectPassword123' },
+  });
+  assert.equal(result.response.status, 409, JSON.stringify(result.data));
+  assert.equal(result.data.error.code, 'CUSTOMER_HAS_ACTIVE_ORDERS');
+  assert.ok(await prisma.account.findUnique({ where: { id: account.id } }));
+
+  await prisma.order.delete({ where: { id: activeOrder.id } });
+
+  result = await request(session, '/api/v1/customers/me', {
+    method: 'DELETE',
+    body: { currentPassword: 'WrongPassword123' },
+  });
+  assert.equal(result.response.status, 401, JSON.stringify(result.data));
+  assert.equal(result.data.error.code, 'CURRENT_PASSWORD_INVALID');
+
+  result = await request(session, '/api/v1/customers/me', {
+    method: 'DELETE',
+    body: { currentPassword: 'CorrectPassword123' },
+  });
+  assert.equal(result.response.status, 204, JSON.stringify(result.data));
+  assert.equal(await prisma.account.findUnique({ where: { id: account.id } }), null);
+
+  const remainingSessions = await querySessionStore(
+    'SELECT sid FROM public.user_sessions WHERE sess->>\'accountId\' = $1',
+    [account.id]
+  );
+  assert.equal(remainingSessions.rowCount, 0);
 });
 
 after(async () => {
