@@ -29,11 +29,17 @@ const adminLoginLockPool = new Pool({
 });
 
 sessionPool.on('error', (error) => {
-  console.error('Session PostgreSQL pool error:', error);
+  console.error('Session PostgreSQL pool error.', {
+    errorName: error?.name ?? 'Error',
+    errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+  });
 });
 
 adminLoginLockPool.on('error', (error) => {
-  console.error('Admin login lock PostgreSQL pool error:', error);
+  console.error('Admin login lock PostgreSQL pool error.', {
+    errorName: error?.name ?? 'Error',
+    errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+  });
 });
 
 const sessionStore = new PgSession({
@@ -93,7 +99,10 @@ export async function withAdminLoginLock(callback) {
         releaseError = error;
 
         if (operationError) {
-          console.error('Failed to release Admin login advisory lock:', error);
+          console.error('Failed to release Admin login advisory lock.', {
+            errorName: error?.name ?? 'Error',
+            errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+          });
         } else {
           unlockError = error;
         }
