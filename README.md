@@ -206,7 +206,7 @@ Các phân hệ Backend hiện có:
 - AI Visual Search: Backend gọi AI Service tạo embedding và tìm kiếm vector qua PostgreSQL/pgvector; AI Service không truy cập Database trực tiếp.
 
 **Kết quả kiểm tra Backend đã được xác nhận trên máy phát triển:**
-- `npm run test:backend`: toàn bộ 15/15 nhóm regression PASS.
+- `npm run test:backend`: toàn bộ 16/16 nhóm regression PASS (đã bao gồm `test:ai-visual-search`, kiểm tra quota độc lập theo IP/Customer và giới hạn concurrency).
 - `npm run test:nfr-load`: PASS với 20 người dùng mô phỏng và 10 request thông thường đồng thời. Số đo smoke test local: public API tối đa 236,6 ms; nhóm request đồng thời tối đa 81,3 ms; Admin Dashboard tối đa 30,2 ms. Đây không phải chứng nhận tải production.
 - `npm run prisma:dev:status`: 6 migrations được tìm thấy và Development Database báo `Database schema is up to date!`.
 - Các lệnh trên dùng Development Database `localhost:5433/nnkb_football_shop_dev`; không dùng Official Database.
