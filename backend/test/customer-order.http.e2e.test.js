@@ -96,6 +96,18 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
   });
   ids.otherCustomer = otherCustomer.id;
 
+  const deliveryAdmin = await prisma.account.create({
+    data: {
+      fullName: 'Delivery Admin ' + suffix.slice(0, 8),
+      email: 'delivery-admin-' + suffix + '@example.test',
+      passwordHash: 'unused',
+      role: 'ADMIN',
+      status: 'ACTIVE',
+    },
+    select: { id: true },
+  });
+  ids.deliveryAdmin = deliveryAdmin.id;
+
   const session = await createSession(customer.id);
   const otherSession = await createSession(otherCustomer.id);
 
@@ -196,6 +208,16 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
   });
   ids.order = order.id;
 
+  await prisma.order.update({ where: { id: order.id }, data: { status: 'SHIPPING' } });
+  await prisma.deliveryFailure.create({
+    data: {
+      orderId: order.id,
+      adminId: deliveryAdmin.id,
+      reason: 'Khách hàng không có mặt tại địa chỉ.',
+      attemptedAt: new Date('2026-12-22T09:30:00.000Z'),
+    },
+  });
+
   let result = await request(null, '/api/v1/orders');
   assert.equal(result.response.status, 401);
 
@@ -209,7 +231,13 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.data.order.orderItems[0].productNameSnapshot, 'Snapshot football shirt');
   assert.equal(result.data.data.order.totalAmount, '269000');
-  assert.equal(result.data.data.order.canCancel, true);
+  assert.equal(result.data.data.order.canCancel, false);
+  assert.equal(result.data.data.order.deliveryFailures.length, 1);
+  assert.equal(result.data.data.order.deliveryFailures[0].reason, 'Khách hàng không có mặt tại địa chỉ.');
+  assert.equal(result.data.data.order.deliveryFailures[0].attemptedAt, '2026-12-22T09:30:00.000Z');
+  assert.equal(result.data.data.order.deliveryFailures[0].admin.fullName, 'Delivery Admin ' + suffix.slice(0, 8));
+
+  await prisma.order.update({ where: { id: order.id }, data: { status: 'PENDING_CONFIRMATION' } });
 
   result = await request(otherSession, '/api/v1/orders/' + order.id);
   assert.equal(result.response.status, 404);
@@ -272,6 +300,7 @@ after(async () => {
       if (ids.team) await tx.team.deleteMany({ where: { id: ids.team } });
       if (ids.customer) await tx.account.deleteMany({ where: { id: ids.customer } });
       if (ids.otherCustomer) await tx.account.deleteMany({ where: { id: ids.otherCustomer } });
+      if (ids.deliveryAdmin) await tx.account.deleteMany({ where: { id: ids.deliveryAdmin } });
     });
   } finally {
     await closeSessionPool();
