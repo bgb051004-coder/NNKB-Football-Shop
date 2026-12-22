@@ -19,7 +19,8 @@
     "prisma:dev:migrate": "node scripts/prisma-development.js migrate",
     "prisma:dev:reset": "node scripts/prisma-development.js reset",
     "prisma:dev:status": "node scripts/prisma-development.js status",
-    "provision:admin": "node scripts/provision-admin.js"
+    "provision:admin": "node scripts/provision-admin.js",
+    "test:admin-order": "node scripts/run-development-task.js test:admin-order"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

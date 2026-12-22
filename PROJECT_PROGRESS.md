@@ -160,7 +160,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.5 | Xây dựng Catalog dependency APIs (Category, Team, Season) | Đã triển khai public GET và Admin endpoints, schema/migrations, backfill; unit/DB integration và HTTP E2E đều PASS (Catalog suite 17/17 tests) |
 | 4.6 | Xây dựng Public Product API và Admin Product API | Đã triển khai; các kiểm tra thủ công P1 Public Product API đã PASS; Admin Product API đã được triển khai |
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
-| 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã triển khai trên feature branch và `npm run test:admin-inventory` PASS 4/4 trên Dev DB; đang chờ PR review/merge |
+| 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
@@ -496,3 +496,14 @@ Bộ tài liệu Giai đoạn 1 gồm `requirements.md`, `functional-requirement
 
 ### 16.6. Bước tiếp theo
 Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao diện và luồng xử lý. Cần chốt quy tắc tính toán chi tiết cho sáu nhóm Dashboard trong thiết kế Dashboard; không tự suy diễn hoặc mở rộng phạm vi MVP trước khi phân tích.
+
+### Cập nhật Order – Admin từ chối đơn và hoàn tồn kho (21/12/2026)
+
+- Đã tạo branch `feature/admin-order-stock-lifecycle` từ `main` sau merge PR #12.
+- Đã triển khai endpoint `POST /api/v1/admin/orders/:orderId/reject`, chỉ cho phép Order ở trạng thái `PENDING_CONFIRMATION`; yêu cầu reason.
+- Trong cùng transaction, Backend khóa Order, khóa các ProductVariant theo thứ tự ID ổn định, hoàn số lượng theo OrderItem, ghi InventoryAdjustment với sourceType `ORDER_REJECTED`, giảm Coupon.usedCount nếu Order sử dụng Coupon, cập nhật Order thành `REJECTED` và ghi OrderStatusHistory.
+- Việc khóa Order bảo đảm request reject đồng thời/lặp không hoàn kho hoặc Coupon hai lần. AuditLog và Customer Notification được ghi sau transaction; lỗi ghi các event này không rollback nghiệp vụ đã hoàn tất.
+- Đã bổ sung validation unit tests, HTTP E2E test, Development Guard task `npm run test:admin-order`; test bao phủ quyền truy cập, reason, hoàn kho, hoàn Coupon, InventoryAdjustment, OrderStatusHistory và retry không hoàn lặp.
+- **Trạng thái kiểm thử:** người dùng đã chạy `npm run test:admin-order` trên Dev DB và xác nhận **4/4 tests PASS** (3 validation unit tests + 1 HTTP E2E). E2E xác nhận response `totalAmount` được serialize thành chuỗi thập phân để tương thích Prisma BigInt. Chưa có schema/migration mới.
+- **Quy tắc tồn kho đã đối chiếu với API Design:** stock được trừ ngay trong transaction tạo Order; vì vậy Order ở trạng thái `PENDING_CONFIRMATION` đã giữ phần tồn kho tương ứng. Reject chỉ hoàn đúng số lượng đã trừ và hoàn Coupon.usedCount đúng một lần. Fixture E2E của reject biểu diễn tồn kho sau khi Order được tạo.
+- **Phạm vi còn lại:** tạo Order từ Cart (trừ kho và tăng Coupon.usedCount trong transaction), Customer Order APIs, Admin confirm/ship/deliver, DeliveryFailure và hủy sau 3 lần giao thất bại. Các phần này chưa được đánh dấu hoàn thành.

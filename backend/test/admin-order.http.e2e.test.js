@@ -1,0 +1,309 @@
+import assert from 'node:assert/strict';
+import { createHmac, randomUUID } from 'node:crypto';
+import test, { after } from 'node:test';
+
+import { loadDevelopmentEnvironment } from '../src/config/development-environment.js';
+
+loadDevelopmentEnvironment();
+
+const [
+  { default: app },
+  { default: prisma },
+  { closeSessionPool, querySessionStore },
+] = await Promise.all([
+  import('../src/app.js'),
+  import('../src/config/prisma.js'),
+  import('../src/config/session.js'),
+]);
+
+const suffix = randomUUID();
+const frontendOrigin = process.env.FRONTEND_URL || 'http://localhost:5173';
+const ids = {
+  accounts: [],
+  categories: [],
+  teams: [],
+  products: [],
+  variants: [],
+  sessions: [],
+  orders: [],
+  coupons: [],
+  adjustments: [],
+};
+let server;
+let baseUrl;
+
+async function createAccount(role) {
+  const account = await prisma.account.create({
+    data: {
+      fullName: `Order API ${role}`,
+      email: `order-api-${role}-${suffix}@example.test`,
+      passwordHash: 'not-used-by-this-test',
+      role,
+      status: 'ACTIVE',
+    },
+    select: { id: true, fullName: true },
+  });
+  ids.accounts.push(account.id);
+  return account;
+}
+
+async function createSession(accountId) {
+  const sid = randomUUID();
+  const csrfToken = randomUUID();
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+  const sessionData = {
+    cookie: {
+      originalMaxAge: 60 * 60 * 1000,
+      expires: expiresAt.toISOString(),
+      secure: false,
+      httpOnly: true,
+      path: '/',
+      sameSite: 'lax',
+    },
+    accountId,
+    csrfToken,
+  };
+  await querySessionStore(
+    'INSERT INTO public.user_sessions (sid, sess, expire) VALUES ($1, $2::json, $3)',
+    [sid, JSON.stringify(sessionData), expiresAt]
+  );
+  ids.sessions.push(sid);
+  const signature = createHmac('sha256', process.env.SESSION_SECRET)
+    .update(sid).digest('base64').replace(/=+$/, '');
+  return {
+    cookie: `nnkb.sid=${encodeURIComponent(`s:${sid}.${signature}`)}`,
+    csrfToken,
+  };
+}
+
+async function request(path, session, body) {
+  const headers = { Origin: frontendOrigin };
+  if (session) {
+    headers.Cookie = session.cookie;
+    headers['X-CSRF-Token'] = session.csrfToken;
+  }
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = await fetch(`${baseUrl}${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers,
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const text = await response.text();
+  return { response, data: text ? JSON.parse(text) : null };
+}
+
+test('Admin rejection restores stock once and records inventory/order history atomically', async () => {
+  server = app.listen(0, '127.0.0.1');
+  await new Promise((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  const admin = await createAccount('ADMIN');
+  const customer = await createAccount('CUSTOMER');
+  const adminSession = await createSession(admin.id);
+  const customerSession = await createSession(customer.id);
+
+  const category = await prisma.category.create({
+    data: {
+      name: `Order API ${suffix}`,
+      normalizedName: `order-api-${suffix}`,
+      status: 'ACTIVE',
+    },
+    select: { id: true },
+  });
+  ids.categories.push(category.id);
+
+  const team = await prisma.team.create({
+    data: {
+      name: `Order API ${suffix}`,
+      normalizedName: `order-api-${suffix}`,
+      status: 'ACTIVE',
+    },
+    select: { id: true },
+  });
+  ids.teams.push(team.id);
+
+  const product = await prisma.product.create({
+    data: {
+      name: `Order rejection fixture ${suffix}`,
+      categoryId: category.id,
+      teamId: team.id,
+      shirtType: 'HOME',
+      price: 1000,
+      status: 'ACTIVE',
+      variants: {
+        create: { size: 'M', stockQuantity: 3, status: 'ACTIVE' },
+      },
+    },
+    select: {
+      id: true,
+      variants: { select: { id: true } },
+    },
+  });
+  ids.products.push(product.id);
+  ids.variants.push(product.variants[0].id);
+
+  const coupon = await prisma.coupon.create({
+    data: {
+      code: `ORDER-${suffix.slice(0, 8).toUpperCase()}`,
+      discountType: 'FIXED_AMOUNT',
+      discountValue: 100n,
+      minOrderAmount: 0n,
+      startAt: new Date(Date.now() - 60 * 60 * 1000),
+      endAt: new Date(Date.now() + 60 * 60 * 1000),
+      usageLimit: 10,
+      usedCount: 1,
+      status: 'ACTIVE',
+    },
+    select: { id: true },
+  });
+  ids.coupons.push(coupon.id);
+
+  const order = await prisma.order.create({
+    data: {
+      customerId: customer.id,
+      status: 'PENDING_CONFIRMATION',
+      paymentMethod: 'COD',
+      paymentStatus: 'UNPAID',
+      subtotal: 2000n,
+      discountAmount: 100n,
+      shippingFee: 0n,
+      totalAmount: 1900n,
+      couponId: coupon.id,
+      couponCodeSnapshot: `ORDER-${suffix.slice(0, 8).toUpperCase()}`,
+      recipientNameSnapshot: 'Order API Customer',
+      recipientPhoneSnapshot: '0912345678',
+      provinceSnapshot: 'Ha Noi',
+      wardSnapshot: 'Phuong Test',
+      detailAddressSnapshot: 'Test address',
+      idempotencyKey: `order-test-${suffix}`,
+      requestHash: 'a'.repeat(64),
+      orderItems: {
+        create: {
+          productId: product.id,
+          variantId: product.variants[0].id,
+          productCodeSnapshot: 'SP-TEST',
+          productNameSnapshot: 'Order rejection fixture',
+          shirtTypeSnapshot: 'HOME',
+          sizeSnapshot: 'M',
+          unitPrice: 1000,
+          quantity: 2,
+          lineTotal: 2000n,
+        },
+      },
+    },
+    select: { id: true, orderCode: true },
+  });
+  ids.orders.push(order.id);
+
+  let result = await request(`/api/v1/admin/orders/${order.id}/reject`, null, {
+    reason: 'Không đủ hàng để xử lý đơn.',
+  });
+  assert.equal(result.response.status, 401);
+
+  result = await request(`/api/v1/admin/orders/${order.id}/reject`, customerSession, {
+    reason: 'Không đủ hàng để xử lý đơn.',
+  });
+  assert.equal(result.response.status, 403);
+
+  result = await request(`/api/v1/admin/orders/${order.id}/reject`, adminSession, {
+    reason: '   ',
+  });
+  assert.equal(result.response.status, 422);
+
+  result = await request(`/api/v1/admin/orders/${order.id}/reject`, adminSession, {
+    reason: 'Không đủ hàng để xử lý đơn.',
+  });
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.status, 'REJECTED');
+  assert.equal(result.data.data.totalAmount, '1900');
+  assert.equal(typeof result.data.data.totalAmount, 'string');
+  assert.equal(await prisma.coupon.findUnique({ where: { id: coupon.id }, select: { usedCount: true } }).then((row) => row.usedCount), 0);
+
+  const variantAfterReject = await prisma.productVariant.findUnique({
+    where: { id: product.variants[0].id },
+    select: { stockQuantity: true },
+  });
+  assert.equal(variantAfterReject.stockQuantity, 5);
+
+  const adjustments = await prisma.inventoryAdjustment.findMany({
+    where: { orderId: order.id, sourceType: 'ORDER_REJECTED' },
+  });
+  assert.equal(adjustments.length, 1);
+  assert.equal(adjustments[0].quantityBefore, 3);
+  assert.equal(adjustments[0].quantityAfter, 5);
+
+  const histories = await prisma.orderStatusHistory.findMany({
+    where: { orderId: order.id },
+  });
+  assert.equal(histories.length, 1);
+  assert.equal(histories[0].oldStatus, 'PENDING_CONFIRMATION');
+  assert.equal(histories[0].newStatus, 'REJECTED');
+  assert.equal(histories[0].changedByAccountId, admin.id);
+
+  result = await request(`/api/v1/admin/orders/${order.id}/reject`, adminSession, {
+    reason: 'Retry must not restore stock twice.',
+  });
+  assert.equal(result.response.status, 409);
+
+  const variantAfterRetry = await prisma.productVariant.findUnique({
+    where: { id: product.variants[0].id },
+    select: { stockQuantity: true },
+  });
+  assert.equal(variantAfterRetry.stockQuantity, 5);
+  assert.equal(
+    await prisma.inventoryAdjustment.count({
+      where: { orderId: order.id, sourceType: 'ORDER_REJECTED' },
+    }),
+    1
+  );
+});
+
+after(async () => {
+  try {
+    if (server) {
+      await new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections?.();
+      });
+    }
+    for (const sid of ids.sessions) {
+      await querySessionStore('DELETE FROM public.user_sessions WHERE sid = $1', [sid]);
+    }
+    await prisma.$transaction(async (tx) => {
+      if (ids.orders.length) {
+        await tx.inventoryAdjustment.deleteMany({ where: { orderId: { in: ids.orders } } });
+        await tx.notification.deleteMany({
+          where: { relatedEntityType: 'ORDER', relatedEntityId: { in: ids.orders } },
+        });
+        await tx.auditLog.deleteMany({
+          where: { entityType: 'ORDER', entityId: { in: ids.orders } },
+        });
+        await tx.order.deleteMany({ where: { id: { in: ids.orders } } });
+      }
+      if (ids.coupons.length) {
+        await tx.coupon.deleteMany({ where: { id: { in: ids.coupons } } });
+      }
+      if (ids.variants.length) {
+        await tx.inventoryAdjustment.deleteMany({ where: { variantId: { in: ids.variants } } });
+      }
+      if (ids.products.length) {
+        await tx.product.deleteMany({ where: { id: { in: ids.products } } });
+      }
+      if (ids.categories.length) {
+        await tx.category.deleteMany({ where: { id: { in: ids.categories } } });
+      }
+      if (ids.teams.length) {
+        await tx.team.deleteMany({ where: { id: { in: ids.teams } } });
+      }
+      if (ids.accounts.length) {
+        await tx.account.deleteMany({ where: { id: { in: ids.accounts } } });
+      }
+    });
+  } finally {
+    await closeSessionPool();
+    await prisma.$disconnect();
+  }
+});
