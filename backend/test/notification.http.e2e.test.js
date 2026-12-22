@@ -165,7 +165,7 @@ test('Notification APIs enforce account ownership, role, CSRF, filters, read lif
   result = await request(otherSession, '/api/v1/customers/me/notifications/' + customerUnread);
   assert.equal(result.response.status, 404);
 
-  result = await request(customerSession, '/api/v1/customers/me/notifications/' + customerUnread, {
+  result = await request(customerSession, '/api/v1/customers/me/notifications/' + customerUnread + '/read', {
     method: 'PATCH',
     csrf: false,
   });
