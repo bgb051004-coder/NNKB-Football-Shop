@@ -554,6 +554,7 @@ export async function updateAdminProductWithImages(
             metadata: Object.fromEntries(metadataFields.map((field) => [field, data[field]])),
             imageChanges: {
               addedImageCount,
+              addedImageIds: newImageIds,
               replacedImageIds,
               removedImageIds: mutation.removeImageIds,
               primaryImageId: mutation.primaryImageId ?? currentPrimaryId,
