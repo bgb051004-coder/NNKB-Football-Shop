@@ -92,7 +92,7 @@ export async function deleteCustomerAddress(customerId, addressId) {
     if (!address) throw new AppError(404, 'ADDRESS_NOT_FOUND', 'Address was not found.');
 
     const activeOrder = await tx.order.findFirst({
-      where: { addressId, status: { in: activeOrderStatuses } },
+      where: { sourceAddressId: addressId, status: { in: activeOrderStatuses } },
       select: { id: true },
     });
     if (activeOrder) {
