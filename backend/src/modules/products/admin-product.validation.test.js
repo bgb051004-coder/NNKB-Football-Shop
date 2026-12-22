@@ -8,6 +8,7 @@ import {
   adminProductVariantParamsSchema,
   adminProductBulkDeleteSchema,
   adminProductCreateSchema,
+  adminProductBulkCopySchema,
 } from './admin-product.validation.js';
 
 const productId = 'c71b1d83-60f2-4c0f-a0de-46e7a1a1d1b3';
@@ -102,5 +103,23 @@ test('Product creation requires valid metadata and unique non-negative size stoc
     { ...valid, productCode: 'CLIENT-CODE' },
   ]) {
     assert.equal(adminProductCreateSchema.safeParse(invalid).success, false);
+  }
+});
+
+
+test('bulk copy validation requires 1-100 unique Product UUIDs', () => {
+  assert.equal(adminProductBulkCopySchema.safeParse({ productIds: [productId] }).success, true);
+  assert.equal(
+    adminProductBulkCopySchema.safeParse({ productIds: [productId, variantId] }).success,
+    true
+  );
+  for (const input of [
+    { productIds: [] },
+    { productIds: [productId, productId] },
+    { productIds: ['invalid'] },
+    { productIds: [productId], adminId: variantId },
+    { productIds: Array.from({ length: 101 }, () => productId) },
+  ]) {
+    assert.equal(adminProductBulkCopySchema.safeParse(input).success, false);
   }
 });
