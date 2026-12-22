@@ -148,3 +148,13 @@ export const adminProductCreateImageMetadataSchema = z.array(
     isPrimary: z.boolean().optional(),
   }).strict()
 ).max(10);
+
+
+export const adminProductBulkCopySchema = z.object({
+  productIds: z.array(uuidSchema)
+    .min(1, 'At least one Product ID must be provided.')
+    .max(100, 'At most 100 Products can be copied per request.')
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: 'Product IDs must not contain duplicates.',
+    }),
+}).strict();
