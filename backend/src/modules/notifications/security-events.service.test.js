@@ -108,7 +108,7 @@ test('forbidden-access alerts are deduplicated within a ten-minute incident wind
   assert.equal(state.auditEvents.length, 6);
   assert.equal(state.adminNotifications.length, 1);
 
-  currentTime += 10 * 60 * 1000 + 1;
+  recorder.recordAuthorizedAccessSuccess();
   for (let index = 0; index < 5; index += 1) {
     await recorder.recordForbiddenAccessAttempt({
       method: 'GET',
@@ -117,6 +117,10 @@ test('forbidden-access alerts are deduplicated within a ten-minute incident wind
     }, null);
   }
   assert.equal(state.adminNotifications.length, 2);
+  assert.notEqual(
+    state.adminNotifications[0].eventKey,
+    state.adminNotifications[1].eventKey
+  );
 });
 
 test('critical function alerts trigger after three matching 5xx failures within five minutes', async () => {
@@ -140,9 +144,13 @@ test('critical function alerts trigger after three matching 5xx failures within 
   assert.equal(state.adminNotifications.length, 1);
   assert.equal(state.adminNotifications[0].type, 'SYSTEM');
 
-  currentTime += 5 * 60 * 1000 + 1;
+  recorder.recordCriticalSystemSuccess(request);
   for (let index = 0; index < 3; index += 1) {
     await recorder.recordCriticalSystemFailure(request, { status: 500, code: 'DB_UNAVAILABLE' });
   }
   assert.equal(state.adminNotifications.length, 2);
+  assert.notEqual(
+    state.adminNotifications[0].eventKey,
+    state.adminNotifications[1].eventKey
+  );
 });
