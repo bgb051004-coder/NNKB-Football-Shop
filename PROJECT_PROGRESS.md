@@ -507,3 +507,19 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - **Trạng thái kiểm thử:** người dùng đã chạy `npm run test:admin-order` trên Dev DB và xác nhận **4/4 tests PASS** (3 validation unit tests + 1 HTTP E2E). E2E xác nhận response `totalAmount` được serialize thành chuỗi thập phân để tương thích Prisma BigInt. Chưa có schema/migration mới.
 - **Quy tắc tồn kho đã đối chiếu với API Design:** stock được trừ ngay trong transaction tạo Order; vì vậy Order ở trạng thái `PENDING_CONFIRMATION` đã giữ phần tồn kho tương ứng. Reject chỉ hoàn đúng số lượng đã trừ và hoàn Coupon.usedCount đúng một lần. Fixture E2E của reject biểu diễn tồn kho sau khi Order được tạo.
 - **Phạm vi còn lại:** tạo Order từ Cart (trừ kho và tăng Coupon.usedCount trong transaction), Customer Order APIs, Admin confirm/ship/deliver, DeliveryFailure và hủy sau 3 lần giao thất bại. Các phần này chưa được đánh dấu hoàn thành.
+
+
+### Cập nhật Admin Order Lifecycle – triển khai bước đầu (22/12/2026)
+
+- Đã tạo nhánh riêng `feature/admin-order-lifecycle` từ `main` (base commit `5d98602`); không đưa thay đổi của Customer Checkout PR #14 vào nhánh này.
+- Trước khi triển khai, người dùng chạy lại `npm run test:admin-order` trên Development DB: **4/4 PASS**, xác nhận Admin Reject không bị hồi quy sau các thay đổi Customer Order/Checkout.
+- Đã mở rộng Admin Order API:
+  - `POST /admin/orders/:orderId/confirm`: PENDING_CONFIRMATION → CONFIRMED.
+  - `POST /admin/orders/:orderId/ship`: CONFIRMED → SHIPPING.
+  - `POST /admin/orders/:orderId/delivery-failures`: chỉ ghi nhận khi SHIPPING, khóa Order và giới hạn tối đa 3 lần; lần thứ ba không tự hủy.
+  - `POST /admin/orders/:orderId/cancel`: chỉ hủy SHIPPING khi có đúng 3 DeliveryFailure; hoàn stock, InventoryAdjustment và Coupon.usedCount trong cùng transaction.
+  - `POST /admin/orders/:orderId/deliver`: SHIPPING → DELIVERED; cập nhật DAILY_REVENUE và DAILY_PRODUCT_SALES cùng transaction.
+  - `POST /admin/orders/:orderId/confirm-payment`: chỉ xác nhận COD khi DELIVERED + UNPAID; amount lấy từ Order.totalAmount và Admin lấy từ Session.
+- Các thay đổi trạng thái đều khóa Order bằng `SELECT ... FOR UPDATE`, ghi OrderStatusHistory nguyên tử; AuditLog/Customer Notification được ghi sau transaction để lỗi thông báo không rollback nghiệp vụ.
+- Đã bổ sung validation cho DeliveryFailure/Cancel và mở rộng HTTP E2E để kiểm tra confirm → ship → 3 lần giao thất bại → cancel/hoàn kho, deliver/thống kê và COD payment/idempotency.
+- **Trạng thái hiện tại:** code đã được commit trên nhánh feature; chưa chạy kiểm thử sau triển khai. Cần chạy `npm run test:admin-order` trên Development DB trước khi kết luận PASS. Chưa thay đổi Prisma schema hoặc tạo migration.
