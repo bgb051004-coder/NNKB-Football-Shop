@@ -52,6 +52,37 @@ export function createNotificationEventWriter({
     return { created: false, duplicate: false, notification: null };
   }
 
+
+  async function writeAuditLog(data) {
+    if (!database.auditLog?.create) {
+      logger.error('AuditLog writer is not available.', {
+        action: data.action,
+        entityType: data.entityType,
+      });
+      return { created: false, failed: true };
+    }
+
+    for (let attempt = 1; attempt <= MAX_NOTIFICATION_ATTEMPTS; attempt += 1) {
+      try {
+        const auditLog = await database.auditLog.create({ data });
+        return { created: true, failed: false, auditLog };
+      } catch (error) {
+        if (attempt === MAX_NOTIFICATION_ATTEMPTS) {
+          logger.error('AuditLog event could not be persisted after retries.', {
+            action: data.action,
+            entityType: data.entityType,
+            attempt,
+            ...safeErrorMetadata(error),
+          });
+          return { created: false, failed: true };
+        }
+        await sleep(RETRY_DELAYS_MS[attempt - 1]);
+      }
+    }
+
+    return { created: false, failed: true };
+  }
+
   async function createCustomerNotification({
     accountId,
     type,
@@ -114,7 +145,7 @@ export function createNotificationEventWriter({
     };
   }
 
-  return { createCustomerNotification, createAdminNotification };
+  return { createCustomerNotification, createAdminNotification, writeAuditLog };
 }
 
 export const notificationEvents = createNotificationEventWriter({
