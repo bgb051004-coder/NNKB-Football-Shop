@@ -532,3 +532,12 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Nguyên nhân 2: Notification yêu cầu trường `content`, nhưng nhánh hủy sau 3 lần giao thất bại chưa truyền nội dung.
 - Đã sửa `lockOrder` lấy thêm `total_amount`; bổ sung nội dung Notification cho hủy đơn và giữ lý do trong thông báo khi có.
 - **Trạng thái:** đã commit sửa lỗi `e61ab28`; cần đồng bộ và chạy lại `npm run test:admin-order`. Chưa kết luận E2E PASS.
+
+
+#### Sửa lỗi Notification khi giao hàng thành công (22/12/2026)
+
+- Người dùng chạy lại `npm run test:admin-order`: **5/5 tests PASS**, 0 FAIL. Tuy nhiên log vẫn ghi nhận PrismaClientValidationError khi tạo Notification `ORDER_DELIVERED` vì thiếu trường bắt buộc `content`; lỗi post-commit được bắt và log nên không làm test thất bại.
+- Nguyên nhân: luồng `deliverAdminOrder` gọi `writePostCommitEvents` mà chưa truyền nội dung thông báo; hàm ghi event trước đó không có fallback dùng chung.
+- Đã cập nhật `writePostCommitEvents` để tự tạo nội dung mặc định từ OrderCode và trạng thái mới nếu caller không truyền `content`. Các luồng đã có nội dung riêng tiếp tục giữ nguyên nội dung đó.
+- Commit sửa lỗi: `611d7b5` (`fix(orders): provide content for delivery notification`).
+- **Trạng thái:** cần pull commit mới và chạy lại `npm run test:admin-order`; chỉ xác nhận hoàn tất khi test PASS và không còn log lỗi Notification. Không thay đổi schema/migration; chưa merge vào `main`.
