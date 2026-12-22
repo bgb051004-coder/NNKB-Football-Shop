@@ -1203,3 +1203,17 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Auth HTTP E2E cũng PASS trong lượt regression mới nhất. Trước đó đã có một lần chạy đơn lẻ thất bại ở assertion hai Admin login đồng thời (kỳ vọng 1 session hoạt động, quan sát 2), nhưng lần chạy `test:auth` tiếp theo PASS 9/9 và full regression mới nhất PASS. Chưa đủ bằng chứng để kết luận nguyên nhân gốc đã được loại bỏ; tiếp tục theo dõi nếu lỗi tái diễn.
 - Không thay đổi Prisma Schema/migration; không cần reset Development DB. Không truy cập Official DB, không xóa dữ liệu/file local và không merge vào `main`.
 - **Trạng thái tiếp theo:** tiếp tục kiểm toán truy vết Acceptance Criteria Backend và đối chiếu cấu hình demo local. Regression PASS là bằng chứng thực thi test, không thay thế việc rà soát độ bao phủ từng AC.
+
+### Mở rộng truy vết CUS-AC-50..58 – Customer tự xóa tài khoản – 23/12/2026
+
+- Kiểm tra `customer.service.js`, `customer.routes.js` và HTTP E2E hiện có: luồng tự xóa đã có kiểm tra Customer đang Active qua `authenticate`, xác minh mật khẩu, chặn Order Pending Confirmation/Confirmed/Shipping, transaction xóa Account và thu hồi session, nhưng bằng chứng E2E chưa bao phủ đầy đủ rollback, đăng ký lại email, dữ liệu giao dịch phụ thuộc và bảo toàn thống kê tổng hợp.
+- Mở rộng `backend/test/customer-profile-address.http.e2e.test.js` để kiểm tra:
+  - Customer LOCKED không thể gọi API tự xóa; session bị thu hồi.
+  - Nhiều session của Customer được giữ nguyên khi transaction xóa thất bại và đều bị thu hồi khi xóa thành công.
+  - Dùng một quan hệ `SystemConfiguration.updatedByAdminId` có FK RESTRICT làm điều kiện gây lỗi ở bước xóa Account; xác nhận transaction rollback giữ Account, Address, Order, OrderItem, Cart, CartSyncRequest và session.
+  - Khi xóa thành công, xác nhận cascade xóa Address, Cart/CartItem, CartSyncRequest, Order lịch sử, OrderItem, OrderStatusHistory, CODPayment, DeliveryFailure và Notification Customer.
+  - Xác nhận BusinessStatistic tổng hợp vẫn tồn tại; thao tác xóa thành công không tạo AuditLog hoặc Notification Admin.
+  - Session cũ không thể gọi API sau khi xóa; Guest có thể đăng ký lại bằng email cũ và nhận Account ID mới.
+- File kiểm thử đã được cập nhật trên branch `feature/admin-customer-management`; task `test:customer-profile` hiện đã được đăng ký trong `test:backend`, nên full regression sẽ thực thi các kiểm tra mới.
+- **Trạng thái xác minh:** CHƯA CHẠY trên Development local. Cần chạy `npm run test:customer-profile` trước; chỉ sau khi PASS mới chạy lại `npm run test:backend`. Không chạy migration/reset và không thay đổi Prisma Schema.
+- Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
