@@ -1,4 +1,5 @@
 import {
+  bulkDeleteAdminProducts,
   adjustAdminProductVariantStock,
   listAdminProducts,
   getAdminProductById,
