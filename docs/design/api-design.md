@@ -104,6 +104,15 @@ Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đ
 | PATCH | `/admin/categories/:id/status`, `/admin/teams/:id/status`, `/admin/seasons/:id/status` | Admin | ACTIVE/INACTIVE |
 ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Create yêu cầu Category/Team ACTIVE; Season nếu có phải ACTIVE. Product/Variant mặc định ACTIVE. PATCH không sửa id, ProductCode, stock, status hoặc embedding qua endpoint metadata. Thay ảnh dùng `images` (metadata của ảnh thay thế có `replaceImageId`), `removeImageIds` và `primaryImageId`; không cần upload lại ảnh giữ nguyên; sau cập nhật phải còn tối thiểu một ảnh và đúng một ảnh chính. Product chỉ hard-delete nếu chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc Variant; nếu không chuyển INACTIVE. Copy tạo ProductCode mới, stock 0, INACTIVE. Import xử lý từng dòng, trả lỗi; không tạo ImportHistory entity. Catalog được Product tham chiếu không hard-delete.
 
+### 8.1. Import/Export Product
+- POST `/admin/products/import` nhận multipart/form-data với field `file`, hỗ trợ `.xlsx`, `.json`, `.xml`; tối đa 10 MB và 5.000 bản ghi mỗi lần.
+- Dữ liệu mỗi Product gồm `name`, `description`, `categoryId`, `teamId`, `seasonId`, `shirtType`, `price`, `variants[]` (size). Có thể gửi kèm `productCode`, tên catalog, status, stock/status Variant từ file Export; Backend không sử dụng ProductCode/status/stock từ file để ghi đè.
+- Mỗi bản ghi được validate độc lập và tạo trong transaction riêng. Category/Team bắt buộc ACTIVE; Season nếu có phải ACTIVE. Product/Variant được tạo ACTIVE, ProductCode do Database sinh, mọi Variant có stockQuantity=0. Không tạo InventoryAdjustment vì tồn kho ban đầu bằng 0.
+- Import không tạo/cập nhật ảnh; dữ liệu ảnh không nằm trong bộ cột Export. Sau import, Admin có thể bổ sung ảnh qua API tạo/cập nhật Product.
+- Response gồm totalRecords/importedCount/failedCount, danh sách Product tạo thành công và lỗi theo rowNumber. Nếu có lỗi, `failedRecordsDownload` trả JSON content để Frontend tạo tệp lỗi có thể chỉnh sửa và import lại. Không tạo ImportHistory entity.
+- GET `/admin/products/export` hỗ trợ filter `keyword`, `status`, `categoryId`, `teamId`, `seasonId`, `shirtType`, sortBy/sortOrder và format=xlsx|json|xml (mặc định xlsx). Export tối đa 5.000 Product mỗi file; vượt giới hạn trả 422 để Admin thu hẹp filter.
+- XLSX dùng worksheet Products với cột metadata Product và variants dạng JSON trong một cell; JSON dùng object `{ products: [] }`; XML dùng root `<products>` và mỗi Product có nested `<variants><variant><size>…</size></variant></variants>`. ProductCode trong file Export chỉ để tham khảo, không được tái sử dụng khi Import.
+
 ### Quản lý embedding ảnh
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
