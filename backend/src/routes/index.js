@@ -9,6 +9,7 @@ import publicCatalogRoutes from '../modules/catalog/public-catalog.routes.js';
 import publicProductRoutes from '../modules/products/public-product.routes.js';
 import customerOrderRoutes from '../modules/orders/customer-order.routes.js';
 import customerCartRoutes from '../modules/cart/cart.routes.js';
+import customerRoutes from '../modules/customers/customer.routes.js';
 
 const router = express.Router();
 
@@ -31,5 +32,6 @@ router.use('/v1/admin', adminRoutes);
 router.use('/v1/products', publicProductRoutes);
 router.use('/v1/orders', customerOrderRoutes);
 router.use('/v1/cart', customerCartRoutes);
+router.use('/v1/customers', customerRoutes);
 
 export default router;
