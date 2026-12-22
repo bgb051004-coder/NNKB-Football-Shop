@@ -175,7 +175,13 @@ export function createAuditLogWorkbook(rows) {
       + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
       + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
       + '</Relationships>')],
-    ['xl/worksheets/sheet1.xml', worksheetXml(rows, [\n      'STT', 'Admin thực hiện', 'Hành động', 'Đối tượng liên quan', 'Thời điểm', 'Kết quả', 'Nguyên nhân thất bại',\n    ], (item, rowNumber) => {\n      const entity = item.entityLabelSnapshot || [item.entityType, item.entityId].filter(Boolean).join(': ');\n      const localDate = new Date(item.createdAt.getTime() + 7 * 60 * 60 * 1000).toISOString().replace('T', ' ').replace('Z', ' UTC+7');\n      return [rowNumber, item.actorNameSnapshot, item.action, entity, localDate, item.result, item.result === 'SUCCESS' ? '' : item.reason];\n    })],
+    ['xl/worksheets/sheet1.xml', worksheetXml(rows, [
+      'STT', 'Admin thực hiện', 'Hành động', 'Đối tượng liên quan', 'Thời điểm', 'Kết quả', 'Nguyên nhân thất bại',
+    ], (item, rowNumber) => {
+      const entity = item.entityLabelSnapshot || [item.entityType, item.entityId].filter(Boolean).join(': ');
+      const localDate = new Date(item.createdAt.getTime() + 7 * 60 * 60 * 1000).toISOString().replace('T', ' ').replace('Z', ' UTC+7');
+      return [rowNumber, item.actorNameSnapshot, item.action, entity, localDate, item.result, item.result === 'SUCCESS' ? '' : item.reason];
+    })],
   ];
   return Readable.from(archive(entries));
 }
