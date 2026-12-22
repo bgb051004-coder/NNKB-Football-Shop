@@ -907,3 +907,14 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **NFR load/performance:** Regression 12 nhóm đã PASS theo xác nhận người dùng nhưng chưa chứng minh NFR-PER-01/02 và NFR-LOAD-01/02/03; cần kế hoạch đo riêng, không đánh đồng unit/integration/E2E với load test.
 - **Migration audit:** đã đọc các migration init, catalog constraints, connect-pg-simple và pending-primary; initial migration có CHECK stock không âm, coupon usedCount hợp lệ, unique primary image, unique PROCESSING embedding history, HNSW vector index và composite FK bảo đảm OrderItem.variant thuộc đúng Product. Migration session có kiểm tra cấu trúc bảng hiện hữu trước khi chấp nhận; chưa thấy drift đã xác nhận từ file migration.
 - **Kết luận tạm thời:** Backend regression hiện tại pass nhưng Backend chưa đủ điều kiện nghiệm thu đầy đủ theo toàn bộ API Design/Acceptance Criteria do Notification và AuditLog APIs chưa có. Không tự ý thu hẹp yêu cầu hoặc bỏ qua các khoảng trống này. Chưa merge vào `main`.
+
+
+### Backend Audit tổng thể – Đợt 4: Triển khai Notification API (23/12/2026)
+
+- Bắt đầu triển khai Notification API trên nhánh `feature/admin-customer-management`, không thay đổi Prisma Schema/migration và không merge vào `main`.
+- Tạo module dùng chung `backend/src/modules/notifications/` gồm validation, service, controller và routes; mount cho Admin tại `/admin/notifications` và Customer tại `/customers/me/notifications`.
+- Hoàn thành các endpoint list/detail/mark-read/read-all/delete/bulk-delete cho cả hai role. Mọi truy vấn và mutation đều scope theo đồng thời `recipientAccountId = req.account.id` và `recipientRole = req.account.role`, tránh đọc hoặc xóa thông báo của tài khoản khác.
+- List hỗ trợ phân trang, lọc theo type/isRead và trả unreadCount; chỉ detail/mark-read/read-all mới cập nhật trạng thái đọc. Bulk delete trả deletedCount/notDeletedCount để thể hiện partial success.
+- Mark-read chỉ cập nhật bản ghi chưa đọc, giữ nguyên readAt gốc khi request lặp lại. Không phát sinh AuditLog cho thao tác đọc/lọc/xóa Notification vì API Design không yêu cầu audit các thao tác này.
+- **Trạng thái:** mã nguồn đã được ghi lên GitHub; chưa chạy được test/runtime trên Development DB trong môi trường này. Cần bổ sung HTTP E2E cho Admin/Customer, kiểm tra ownership, CSRF, filter/pagination, detail-read và bulk partial success trước khi xem hạng mục hoàn tất.
+- AuditLog API/export Excel, System Configuration và load/performance tests vẫn còn trong danh sách công việc. Không tuyên bố Backend đã đủ điều kiện nghiệm thu Giai đoạn 4.
