@@ -34,24 +34,18 @@ async function getActiveAdmin(tx, adminId) {
 }
 
 async function writePostCommitEvents(order, admin, { action, oldStatus, newStatus, reason, notificationType, title, content }) {
-  try {
-    await prisma.auditLog.create({
-      data: {
-        actorAccountId: admin.id,
-        actorNameSnapshot: admin.fullName,
-        action,
-        entityType: 'ORDER',
-        entityId: order.id,
-        entityLabelSnapshot: order.orderCode,
-        result: 'SUCCESS',
-        reason: reason ?? null,
-        oldData: { status: oldStatus },
-        newData: { status: newStatus },
-      },
-    });
-  } catch (error) {
-    console.error(`Failed to write ${action} audit log.`, error);
-  }
+  await notificationEvents.writeAuditLog({
+    actorAccountId: admin.id,
+    actorNameSnapshot: admin.fullName,
+    action,
+    entityType: 'ORDER',
+    entityId: order.id,
+    entityLabelSnapshot: order.orderCode,
+    result: 'SUCCESS',
+    reason: reason ?? null,
+    oldData: { status: oldStatus },
+    newData: { status: newStatus },
+  });
 
   if (!notificationType) return;
   await notificationEvents.createCustomerNotification({
