@@ -738,3 +738,13 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Tổng cộng **32/32 tests PASS** theo kết quả các suite; không ghi nhận lỗi trong xác nhận của người dùng.
 - **Kết luận:** Customer Cart, Customer Order, Customer Profile/Address/Account Deletion, Admin Customer Management, Admin Inventory Read và Admin Product Stock/Status đã vượt qua đợt kiểm thử hồi quy sau khi tích hợp vào nhánh `feature/admin-customer-management`.
 - Chưa thay đổi Prisma schema/migration và không merge vào `main`.
+
+
+### Admin Order List & Detail API – triển khai ban đầu (22/12/2026)
+
+- Đã bổ sung `GET /api/v1/admin/orders` và `GET /api/v1/admin/orders/:orderId` theo API Design trên nhánh `feature/admin-customer-management`.
+- Danh sách hỗ trợ phân trang (page/limit), tìm theo OrderCode và thông tin Customer, lọc status/paymentStatus/khoảng ngày, sắp xếp createdAt/totalAmount/orderCode.
+- Chi tiết trả Customer, OrderItems snapshot, địa chỉ nhận hàng snapshot, Coupon snapshot, CODPayment, OrderStatusHistory và DeliveryFailure.
+- BigInt của subtotal/discountAmount/shippingFee/totalAmount/lineTotal/COD amount được serialize thành chuỗi; loại bỏ idempotencyKey/requestHash và các ID tài khoản Admin nội bộ khỏi response chi tiết.
+- Đã bổ sung validation cho query list và test validation. Đã đồng bộ API Design.
+- **Trạng thái kiểm thử:** Chưa xác nhận trên Dev DB/HTTP E2E; cần chạy `npm run test:order-regression` và `npm run test:admin-order` sau khi pull commit mới. Chưa có thay đổi Prisma Schema/migration; không thao tác Official DB; không merge vào main.
