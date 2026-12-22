@@ -983,3 +983,15 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - ADM-AC-33 đến ADM-AC-35 (ẩn/hiện/lưu cột, phím tắt và hướng dẫn phím tắt) là trách nhiệm Frontend; chưa thể nghiệm thu ở giai đoạn Backend.
 - **Kết luận:** 15/15 regression PASS chỉ xác nhận phạm vi test đã đăng ký, không đồng nghĩa toàn bộ Admin Product Management 11 chức năng đã hoàn tất. Cần triển khai và kiểm thử các API còn thiếu theo API Design trước khi chốt Backend acceptance.
 - Chưa sửa runtime code trong bước đối chiếu này; không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Triển khai Admin Product Bulk Delete – 23/12/2026
+
+- Bổ sung `POST /api/v1/admin/products/bulk-delete` trên nhánh `feature/admin-customer-management`.
+- Validation: nhận danh sách 1–100 Product UUID, từ chối ID trùng và field ngoài hợp đồng; route yêu cầu ADMIN thông qua Admin router và CSRF.
+- Xử lý từng Product trong transaction riêng để hỗ trợ partial success. Khóa Product row; từ chối hard-delete nếu Product đã có OrderItem hoặc bất kỳ Variant nào có InventoryAdjustment. Product đủ điều kiện sẽ xóa CartItem liên quan trước, sau đó xóa Product.
+- Lấy ảnh trước khi xóa và gọi lifecycle cleanup sau commit để abort embedding jobs và dọn file ảnh; lỗi dọn file được ghi log kỹ thuật, không báo xóa DB thất bại khi Product đã xóa.
+- Ghi một AuditLog tổng hợp cho cả request với số lượng yêu cầu/xóa/thất bại và chi tiết kết quả; partial failure được đánh dấu AuditResult FAILURE.
+- Thêm unit validation và HTTP E2E bao phủ quyền truy cập, CSRF, payload lỗi, partial success, bảo vệ lịch sử tồn kho, Product không tồn tại, xóa CartItem và AuditLog tổng hợp. Đã đăng ký E2E mới vào `test:admin-product`.
+- **Chưa có kết quả chạy test sau commit**; cần người dùng pull nhánh và chạy `npm run test:admin-product` trong Backend Development trước khi xem tính năng này là PASS.
+- Chưa thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
