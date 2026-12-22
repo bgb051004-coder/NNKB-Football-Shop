@@ -162,7 +162,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
 | 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
 | 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock; `npm run test:admin-customer` PASS 5/5 trên Dev DB |
-| 4.10 | Admin Dashboard API | Read API đã PASS 5/5; Checkout ghi DAILY_ORDER_COUNT và Admin Order Lifecycle ghi DAILY_REVENUE/DAILY_PRODUCT_SALES trong transaction; đang chờ kiểm thử hồi quy tích hợp trên Dev DB |
+| 4.10 | Admin Dashboard API | Read API và tích hợp Checkout/Order Lifecycle writers đã PASS kiểm thử hồi quy trên Dev DB: Dashboard 5/5, Checkout 7/7, Admin Order 4/4 |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
@@ -688,7 +688,7 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - **Kết quả xác nhận: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bốn validation tests và một HTTP E2E đều PASS.
 - HTTP E2E xác nhận quyền truy cập Dashboard, dữ liệu trend theo kỳ, Top Product đã giao, tổng quan tồn kho, số lượng Order theo trạng thái và validation date range/monthly bucket.
 - Lỗi assertion trước đó đã được xử lý bằng cách thống nhất kỳ vọng HTTP 400 theo `validateQuery()`; fixture BusinessStatistic đã được cô lập theo suffix riêng để cleanup không xóa dữ liệu thống kê ngoài test.
-- **Kết luận:** Admin Dashboard read API đã vượt qua bộ kiểm thử hiện có trên Development DB. Phần tích hợp BusinessStatistic writers từ Checkout và Order DELIVERED vẫn là công việc tiếp theo; không xem Dashboard hoàn tất dữ liệu vận hành cho đến khi writer được triển khai và kiểm thử.
+- **Kết luận:** Admin Dashboard read API đã vượt qua bộ kiểm thử hiện có trên Development DB. Phần writer từ Checkout và Order DELIVERED được tích hợp sau đó và đã được xác nhận bằng kiểm thử hồi quy tại mục bên dưới.
 - Không thay đổi Prisma schema hoặc migration trong đợt sửa test này.
 
 
@@ -708,8 +708,19 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã đồng bộ mã nguồn từ nhánh `feature/admin-order-lifecycle` theo từng file vào nhánh hiện tại; không merge toàn bộ branch và không đưa các thay đổi không liên quan vào.
 - Các file tích hợp: `admin-order.service.js`, `admin-order.controller.js`, `admin-order.routes.js`, `admin-order.validation.js`, `admin-order.validation.test.js`, `admin-order.http.e2e.test.js`.
 - Không thay đổi Prisma schema/migration; không thay đổi `main`.
-- **Trạng thái kiểm thử:** code đã push; chưa có kết quả chạy lại trên nhánh tích hợp. Cần chạy lần lượt:
-  1. `npm run test:customer-checkout`
-  2. `npm run test:admin-order`
-  3. `npm run test:admin-dashboard`
-  Chỉ đánh dấu tích hợp hoàn thành sau khi cả ba lệnh PASS trên Development DB.
+- **Kết quả kiểm thử tích hợp do người dùng xác nhận (22/12/2026):**
+  - `npm run test:admin-dashboard`: **5/5 PASS**, 0 fail/cancelled/skipped/todo.
+  - `npm run test:customer-checkout`: **7/7 PASS**, 0 fail/cancelled/skipped/todo.
+  - `npm run test:admin-order`: **4/4 PASS**, 0 fail/cancelled/skipped/todo.
+  - Tổng cộng **16/16 test PASS** trên Development DB sau khi pull commit tích hợp.
+  - Admin Order E2E được viết thành một test tổng hợp; bên trong test có thực thi confirm → ship → ba delivery failures → cancel, sau đó một đơn riêng đi qua deliver → kiểm tra DAILY_REVENUE/DAILY_PRODUCT_SALES → confirm-payment COD. Vì vậy số lượng 4 test hiển thị không có nghĩa chỉ kiểm tra Reject.
+- **Kết luận:** tích hợp Checkout writer `DAILY_ORDER_COUNT`, Admin Order Lifecycle và Dashboard readers/writers đã vượt qua ba bộ kiểm thử hồi quy hiện có trên Development DB. Không thay đổi Prisma schema/migration.
+
+
+#### Xác nhận kiểm thử hồi quy tích hợp Checkout, Admin Order Lifecycle và Dashboard – 22/12/2026
+
+- Người dùng đã pull cập nhật mới nhất của `feature/admin-customer-management` và chạy đủ ba Development Guard tasks trên Development DB.
+- Kết quả: `test:admin-dashboard` **5/5 PASS**; `test:customer-checkout` **7/7 PASS**; `test:admin-order` **4/4 PASS**. Tổng cộng **16/16 PASS**, không có fail/cancelled/skipped/todo.
+- Admin Order HTTP E2E là một test tổng hợp. Trong cùng test, hệ thống đã xác nhận Reject/hoàn kho/Coupon; Confirm → Ship → ghi ba lần giao thất bại → Cancel và hoàn kho; một đơn khác chuyển DELIVERED, ghi DAILY_REVENUE và DAILY_PRODUCT_SALES, sau đó xác nhận COD payment. Vì thế output 4/4 vẫn bao gồm các bước lifecycle được assert bên trong test E2E.
+- Checkout E2E xác nhận tạo Order và trừ tồn kho/idempotency theo các assertion hiện có; Dashboard E2E xác nhận đọc trend, Top Product đã giao, tồn kho, trạng thái đơn và validation.
+- **Kết luận:** tích hợp BusinessStatistic writers và Dashboard readers đã vượt qua kiểm thử hồi quy hiện có trên Development DB. Chưa có thay đổi Prisma schema/migration; `main` không bị thay đổi hoặc merge.
