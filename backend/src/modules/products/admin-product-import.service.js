@@ -166,6 +166,7 @@ export async function exportAdminProducts(query) {
   const products = await prisma.product.findMany({
     where: { id: { in: ids.map((item) => item.id) } },
     select: {
+      id: true,
       productCode: true,
       name: true,
       description: true,
@@ -184,7 +185,6 @@ export async function exportAdminProducts(query) {
       },
     },
   });
-  const byId = new Map(products.map((product) => [product.productCode, product]));
   return buildProductExportRecords(ids.map((item) => {
     const product = products.find((candidate) => candidate.id === item.id);
     return product;
