@@ -19,6 +19,7 @@ import { adminDashboardQuerySchema } from './admin-dashboard.validation.js';
 import { validateQuery } from '../../middlewares/validate.middleware.js';
 import { adminNotificationRoutes } from '../notifications/notification.routes.js';
 import auditLogRoutes from '../audit-logs/audit-log.routes.js';
+import adminSettingsRoutes from '../system-config/admin-settings.routes.js';
 
 const router = express.Router();
 
@@ -39,5 +40,6 @@ router.use('/customers', adminCustomerRoutes);
 router.use('/coupons', adminCouponRoutes);
 router.use('/notifications', adminNotificationRoutes);
 router.use('/audit-logs', auditLogRoutes);
+router.use('/settings', adminSettingsRoutes);
 
 export default router;
