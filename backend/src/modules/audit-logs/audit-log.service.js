@@ -25,6 +25,20 @@ function dateRangeWhere(query) {
   return { createdAt: { gte: from, lt: to } };
 }
 
+const accentGroups = [
+  ['áàảãạăắằẳẵặâấầẩẫậ', 'a'],
+  ['éèẻẽẹêếềểễệ', 'e'],
+  ['íìỉĩị', 'i'],
+  ['óòỏõọôốồổỗộơớờởỡợ', 'o'],
+  ['úùủũụưứừửữự', 'u'],
+  ['ýỳỷỹỵ', 'y'],
+  ['đ', 'd'],
+];
+
+function normalizeSearchKeyword(value) {
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('đ', 'd');
+}
+
 async function buildAuditLogWhere(query, snapshotAt) {
   const and = [];
   if (query.action) and.push({ action: query.action });
@@ -34,23 +48,32 @@ async function buildAuditLogWhere(query, snapshotAt) {
   if (snapshotAt) and.push({ createdAt: { lte: snapshotAt } });
 
   if (query.keyword) {
-    const products = await prisma.product.findMany({
-      where: {
-        OR: [
-          { name: { contains: query.keyword, mode: 'insensitive' } },
-          { productCode: { contains: query.keyword, mode: 'insensitive' } },
-        ],
-      },
-      select: { id: true },
-      take: 5000,
-    });
+    const source = accentGroups.map(([characters]) => characters).join('');
+    const target = accentGroups.map(([characters, replacement]) => replacement.repeat([...characters].length)).join('');
+    const keyword = normalizeSearchKeyword(query.keyword) || query.keyword.toLowerCase();
+    const pattern = '%' + keyword + '%';
+    const [products, labelledLogs] = await Promise.all([
+      prisma.$queryRaw`
+        SELECT id
+        FROM public.products
+        WHERE translate(lower(name), ${source}, ${target}) LIKE ${pattern}
+           OR lower(product_code) LIKE ${pattern}
+        LIMIT 5000
+      `,
+      prisma.$queryRaw`
+        SELECT id
+        FROM public.audit_logs
+        WHERE translate(lower(entity_label_snapshot), ${source}, ${target}) LIKE ${pattern}
+        LIMIT 10000
+      `,
+    ]);
     and.push({
       OR: [
-        { entityLabelSnapshot: { contains: query.keyword, mode: 'insensitive' } },
         ...(products.length ? [{
           entityType: 'PRODUCT',
           entityId: { in: products.map((product) => product.id) },
         }] : []),
+        ...(labelledLogs.length ? [{ id: { in: labelledLogs.map((log) => log.id) } }] : []),
       ],
     });
   }
