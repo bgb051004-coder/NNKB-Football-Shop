@@ -63,6 +63,10 @@ const tasks = {
     'src/modules/admin/admin-dashboard.validation.test.js',
     'test/admin-dashboard.http.e2e.test.js',
   ],
+  'test:coupons': [
+    '--test',
+    'src/modules/coupons/coupon.validation.test.js',
+  ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],
