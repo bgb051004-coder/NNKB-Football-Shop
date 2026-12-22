@@ -194,28 +194,39 @@ Endpoint `/api/ai/health` của Backend yêu cầu AI Service đang hoạt độ
 
 **Giai đoạn 3 – Thiết lập môi trường:** Hoàn thành.
 
-**Giai đoạn 4 – Phát triển Backend:** Đang thực hiện. Các phần đã triển khai và kiểm tra trong môi trường phát triển gồm:
+**Giai đoạn 4 – Phát triển Backend:** Đã triển khai phần lớn API và nghiệp vụ Backend; đang thực hiện rà soát nghiệm thu cuối theo `docs/acceptance-criteria.md`.
 
-- Prisma Schema và các SQL migration cho mô hình dữ liệu đã thiết kế.
-- AI Visual Search: Backend tiếp nhận ảnh, gọi AI Service tạo embedding CLIP và truy vấn độ tương đồng qua pgvector; endpoint đã được chạy thử thành công.
-- Session: `express-session` với PostgreSQL store (`connect-pg-simple`); đã kiểm tra lưu trữ, cookie và khôi phục Session sau khi tải lại trang.
-- Auth Module: đã triển khai đăng ký Customer, đăng nhập/đăng xuất, lấy Account hiện tại (`/auth/me`), cấp CSRF token và đổi mật khẩu; sử dụng Zod validation, bcrypt, rate limit và API error envelope.
-- Bảo mật Session: xác thực Account/role/status từ Database ở mỗi request; CSRF constant-time comparison, kiểm tra Origin/Referer, CORS allowlist và service thu hồi Session theo Account.
-- Admin Profile: đã triển khai xem/cập nhật `fullName`; ghi AuditLog cùng transaction khi giá trị thực sự thay đổi.
-- Đăng nhập Admin đồng thời: dùng PostgreSQL advisory lock để tuần tự hóa quá trình tạo Session Admin mới.
-- Đã chạy 8 unit tests Auth/CSRF, kiểm tra cú pháp/import, health endpoint, smoke test Session và kiểm tra cơ chế advisory lock độc lập.
+Các phân hệ Backend hiện có:
+- Auth và Session: đăng ký/đăng nhập/đăng xuất Customer, Admin login, CSRF, đổi mật khẩu, thu hồi Session và Admin profile.
+- Catalog và Product: dữ liệu danh mục, đội bóng, mùa giải; API sản phẩm Admin, biến thể/kích thước, hình ảnh và vòng đời embedding.
+- Product management nâng cao: điều chỉnh trạng thái/tồn kho, xóa/sao chép hàng loạt, Import/Export XLSX/JSON/XML.
+- Customer: hồ sơ, địa chỉ giao hàng, Cart, Checkout, Order và tự hủy đơn theo quy tắc nghiệp vụ.
+- Admin operations: quản lý Customer, Order, Inventory, Dashboard, Coupon và Store Settings.
+- AuditLog và In-app Notification: phân quyền dữ liệu Admin/Customer, idempotency, retry, các producer cho Order, Inventory, AI, System và Security.
+- AI Visual Search: Backend gọi AI Service tạo embedding và tìm kiếm vector qua PostgreSQL/pgvector; AI Service không truy cập Database trực tiếp.
 
-**Kiểm thử tích hợp Auth đã thực hiện thủ công bằng Thunder Client với tài khoản Customer local chuyên dụng:**
-- Lấy CSRF Token thành công; đăng ký Customer trả HTTP 201 và tự động đăng nhập.
-- GET `/auth/me` sau đăng ký trả đúng Customer; đối chiếu PostgreSQL xác nhận Session có `accountId` tương ứng và không có `password`/`passwordHash`.
-- Đăng nhập Customer thành công; GET `/auth/me` tiếp tục trả đúng tài khoản.
-- Logout trả HTTP 204; gọi lại `/auth/me` sau logout trả HTTP 401.
-- Đăng nhập với mật khẩu sai và email không tồn tại đều trả HTTP 401 cùng mã `INVALID_CREDENTIALS` và thông báo chung, không tiết lộ sự tồn tại của email.
-- Các kết quả trên xác nhận những luồng cơ bản đã kiểm tra trong môi trường local; chưa thay thế kiểm thử tự động/tích hợp toàn diện.
+**Kết quả kiểm tra Backend đã được xác nhận trên máy phát triển:**
+- `npm run test:backend`: toàn bộ 15/15 nhóm regression PASS.
+- `npm run test:nfr-load`: PASS với 20 người dùng mô phỏng và 10 request thông thường đồng thời. Số đo smoke test local: public API tối đa 236,6 ms; nhóm request đồng thời tối đa 81,3 ms; Admin Dashboard tối đa 30,2 ms. Đây không phải chứng nhận tải production.
+- `npm run prisma:dev:status`: 6 migrations được tìm thấy và Development Database báo `Database schema is up to date!`.
+- Các lệnh trên dùng Development Database `localhost:5433/nnkb_football_shop_dev`; không dùng Official Database.
 
-**Kiểm thử còn hoãn:** Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog, hai request đăng nhập Admin hoàn chỉnh đồng thời, cùng các kiểm thử bảo mật và concurrency toàn hệ thống. Các module nghiệp vụ còn lại và Frontend chức năng vẫn đang chờ triển khai.
+**Môi trường demo hiện tại:** chạy local trên cùng máy tính:
+- Frontend: `http://localhost:5173`.
+- Backend: `http://localhost:5000`.
+- AI Service: `http://localhost:8000`.
+- PostgreSQL/pgvector: Docker, cổng host `5433`.
+- Cần khởi động các dịch vụ cần thiết trước khi mở Frontend. Demo localhost không yêu cầu hosting hoặc tên miền công khai.
 
-Các trạng thái trên phản ánh phần đã triển khai trong môi trường phát triển, không có nghĩa toàn bộ Backend hoặc hệ thống MVP đã hoàn thành. `docs/design/api-design.md` vẫn là đặc tả hợp đồng API; mã nguồn triển khai phải tuân thủ tài liệu này.
+**Rà soát nghiệm thu Giai đoạn 4 còn tiếp tục:**
+- Đối chiếu từng tiêu chí Backend trong `docs/acceptance-criteria.md` với API, kiểm thử và bằng chứng thực thi; phân biệt rõ tiêu chí giao diện thuộc Giai đoạn 5, tích hợp/NFR toàn hệ thống thuộc Giai đoạn 7 và backup/restore vận hành thuộc Giai đoạn 8.
+- Xác nhận cấu hình Session cookie, CORS và CSRF đúng với mô hình demo localhost. Cookie hiện dùng `HttpOnly`, `SameSite=Lax`, `Secure=false` khi chạy local HTTP; CORS chỉ cho phép Frontend origin đã cấu hình. Không cần cấu hình `trust proxy` cho demo localhost trực tiếp.
+- Chưa tuyên bố Giai đoạn 4 hoàn tất cho đến khi ma trận nghiệm thu Backend được rà soát và các khoảng trống thuộc đúng phạm vi được xử lý.
+
+**Giai đoạn 5 – Frontend:** Đã có một phần nền tảng Admin ban đầu trong nhánh phát triển, nhưng chưa nghiệm thu và không dùng tiến độ Frontend làm điều kiện đánh giá hoàn thành Backend Giai đoạn 4.
+
+Các mốc tích hợp xuyên Frontend/Backend/AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. Sao lưu/khôi phục PostgreSQL và producer thông báo Backup thuộc Giai đoạn 8.
+
 
 ## 9. Tài liệu dự án
 
