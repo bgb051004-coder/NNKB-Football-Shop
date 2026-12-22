@@ -47,7 +47,11 @@ export async function createCustomerAddress(customerId, input) {
       await tx.address.update({ where: { id: currentDefault.id }, data: { isDefault: false } });
     }
     return tx.address.create({
-      data: { ...input, isDefault },
+      data: {
+        ...input,
+        isDefault,
+        customer: { connect: { id: customerId } },
+      },
       select: {
         id: true, recipientName: true, recipientPhone: true, province: true,
         ward: true, detailAddress: true, isDefault: true, createdAt: true, updatedAt: true,
