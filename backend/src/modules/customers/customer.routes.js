@@ -6,11 +6,13 @@ import { validateBody, validateParams } from '../../middlewares/validate.middlew
 import {
   createCustomerAddressSchema,
   customerAddressParamsSchema,
+  deleteCustomerAccountSchema,
   updateCustomerAddressSchema,
   updateCustomerProfileSchema,
 } from './customer.validation.js';
 import {
   createCustomerAddressController,
+  deleteCustomerAccountController,
   deleteCustomerAddressController,
   getCustomerProfileController,
   listCustomerAddressesController,
@@ -23,6 +25,7 @@ router.use(authenticate, authorize('CUSTOMER'));
 
 router.get('/me', getCustomerProfileController);
 router.patch('/me', csrfProtection, validateBody(updateCustomerProfileSchema), updateCustomerProfileController);
+router.delete('/me', csrfProtection, validateBody(deleteCustomerAccountSchema), deleteCustomerAccountController);
 router.get('/me/addresses', listCustomerAddressesController);
 router.post('/me/addresses', csrfProtection, validateBody(createCustomerAddressSchema), createCustomerAddressController);
 router.patch('/me/addresses/:addressId', csrfProtection, validateParams(customerAddressParamsSchema), validateBody(updateCustomerAddressSchema), updateCustomerAddressController);
