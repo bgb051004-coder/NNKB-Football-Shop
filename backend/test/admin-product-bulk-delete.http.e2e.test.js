@@ -150,13 +150,17 @@ test('Admin Product bulk delete enforces ownership rules, partial success, CSRF 
   const protectedProduct = await createProduct('Protected');
   const cartProduct = await createProduct('Cart cleanup');
 
+  await prisma.productVariant.update({
+    where: { id: protectedProduct.variants[0].id },
+    data: { stockQuantity: 1 },
+  });
   await prisma.inventoryAdjustment.create({
     data: {
       variantId: protectedProduct.variants[0].id,
       adminId,
       sourceType: 'MANUAL',
       quantityBefore: 0,
-      quantityAfter: 0,
+      quantityAfter: 1,
     },
   });
 
