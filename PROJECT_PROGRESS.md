@@ -757,3 +757,11 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã sửa helper nhận tham số `method` tùy chọn (mặc định POST để giữ nguyên các request lifecycle) và chuyển năm request đọc danh sách/chi tiết/kiểm tra quyền sang GET.
 - Commit sửa: `26993e7623dcb75ddbe5db867a398b3bd7851a00` (`test(orders): use GET for admin order read endpoints`).
 - **Trạng thái:** đã push lên `feature/admin-customer-management`; cần pull commit mới và chạy lại `npm run test:admin-order` trên Development DB để xác nhận toàn bộ HTTP E2E. Chưa ghi nhận PASS sau bản sửa này. Không thay đổi API runtime, Prisma schema/migration hoặc `main`.
+
+
+#### Xác nhận Admin Order List & Detail HTTP E2E – 22/12/2026
+
+- Người dùng đã pull commit sửa HTTP method và chạy lại `npm run test:admin-order` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: 6/6 tests PASS, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bao gồm năm validation tests và một HTTP E2E tổng hợp.
+- HTTP E2E đã vượt qua các assertion Guest 401, Customer 403, Admin list/detail 200, tìm kiếm/phân trang, Order snapshot, BigInt serialization, ẩn idempotencyKey/requestHash, Reject/hoàn kho/Coupon, chống hoàn kho hai lần, Confirm → Ship → delivery failures → Cancel, Deliver → cập nhật BusinessStatistic và xác nhận COD payment.
+- **Kết luận:** Admin Order List & Detail API cùng Admin Order Lifecycle đã vượt qua suite hiện có trên Development DB. Không thay đổi Prisma schema/migration; không merge vào `main`.
