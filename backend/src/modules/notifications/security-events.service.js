@@ -1,8 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import prisma from '../../config/prisma.js';
 import { notificationEvents } from './notification-events.service.js';
 
 const SECURITY_WINDOW_MS = 10 * 60 * 1000;
 const LOGIN_ACTIONS = ['ADMIN_LOGIN_FAILED', 'ADMIN_LOGIN_SUCCEEDED'];
+const loginFailureWindows = new Map();
+let forbiddenAccessWindow = { attempts: [], incidentId: null };
 
 function requestMetadata(request) {
   return {
@@ -40,50 +43,35 @@ export async function recordAdminLoginAttempt({ account, success, request }) {
     metadata: requestMetadata(request),
   });
 
-  if (success) return;
+  if (success) {
+    loginFailureWindows.delete(account.id);
+    return;
+  }
 
-  try {
-    const since = new Date(Date.now() - SECURITY_WINDOW_MS);
-    const attempts = await prisma.auditLog.findMany({
-      where: {
-        entityType: 'ACCOUNT',
-        entityId: account.id,
-        action: { in: LOGIN_ACTIONS },
-        createdAt: { gte: since },
-      },
-      select: { id: true, action: true, createdAt: true },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take: 5,
-    });
+  const now = Date.now();
+  const windowState = loginFailureWindows.get(account.id) ?? {
+    attempts: [],
+    incidentId: randomUUID(),
+  };
+  windowState.attempts = windowState.attempts.filter(
+    (timestamp) => now - timestamp <= SECURITY_WINDOW_MS
+  );
+  if (windowState.attempts.length === 0) windowState.incidentId = randomUUID();
+  windowState.attempts.push(now);
+  loginFailureWindows.set(account.id, windowState);
 
-    let consecutiveFailures = 0;
-    for (const attempt of attempts) {
-      if (attempt.action !== 'ADMIN_LOGIN_FAILED') break;
-      consecutiveFailures += 1;
-    }
-    if (consecutiveFailures < 5) return;
-
-    const lastSuccess = await prisma.auditLog.findFirst({
-      where: {
-        entityType: 'ACCOUNT',
-        entityId: account.id,
-        action: 'ADMIN_LOGIN_SUCCEEDED',
-      },
-      select: { id: true },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    });
-
+  if (windowState.attempts.length >= 5) {
     await createSecurityAlert({
-      eventKey: `SECURITY_ADMIN_LOGIN_FAILURE:${account.id}:${lastSuccess?.id ?? 'initial'}`,
+      eventKey: `SECURITY_ADMIN_LOGIN_FAILURE:${account.id}:${windowState.incidentId}`,
       title: 'Cảnh báo đăng nhập Admin',
       content: 'Phát hiện ít nhất 5 lần đăng nhập Admin thất bại liên tiếp trong 10 phút.',
       relatedEntityId: account.id,
     });
-  } catch (error) {
-    console.error('Admin login security threshold could not be evaluated.', {
-      errorName: error?.name ?? 'Error',
-      errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
-      auditLogWritten: auditResult.created,
+  }
+
+  if (!auditResult.created) {
+    console.error('Admin login attempt was counted for security alerting but its AuditLog could not be persisted.', {
+      accountId: account.id,
     });
   }
 }
@@ -100,29 +88,20 @@ export async function recordForbiddenAccessAttempt(request, account = null) {
     metadata: requestMetadata(request),
   });
 
-  try {
-    const since = new Date(Date.now() - SECURITY_WINDOW_MS);
-    const attempts = await prisma.auditLog.findMany({
-      where: {
-        action: 'SECURITY_ACCESS_DENIED',
-        createdAt: { gte: since },
-      },
-      select: { id: true, createdAt: true },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      take: 100,
-    });
-    if (attempts.length < 5) return;
+  const now = Date.now();
+  forbiddenAccessWindow.attempts = forbiddenAccessWindow.attempts.filter(
+    (timestamp) => now - timestamp <= SECURITY_WINDOW_MS
+  );
+  if (forbiddenAccessWindow.attempts.length === 0) {
+    forbiddenAccessWindow.incidentId = randomUUID();
+  }
+  forbiddenAccessWindow.attempts.push(now);
 
-    const incidentKey = attempts[0].id;
+  if (forbiddenAccessWindow.attempts.length >= 5) {
     await createSecurityAlert({
-      eventKey: `SECURITY_FORBIDDEN_ACCESS:${incidentKey}`,
+      eventKey: `SECURITY_FORBIDDEN_ACCESS:${forbiddenAccessWindow.incidentId}`,
       title: 'Cảnh báo truy cập trái quyền',
       content: 'Phát hiện ít nhất 5 lần truy cập bị từ chối trong 10 phút.',
-    });
-  } catch (error) {
-    console.error('Forbidden-access security threshold could not be evaluated.', {
-      errorName: error?.name ?? 'Error',
-      errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
     });
   }
 }
