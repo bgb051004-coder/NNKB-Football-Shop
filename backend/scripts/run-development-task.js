@@ -5,6 +5,10 @@ import { loadDevelopmentEnvironment } from '../src/config/development-environmen
 
 const backendDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tasks = {
+  'test:ai-visual-search': [
+    '--test',
+    'src/middlewares/visual-search-rate-limit.test.js',
+  ],
   'test:catalog': [
     '--test',
     'src/modules/catalog/name-normalization.test.js',
@@ -103,6 +107,7 @@ const tasks = {
 };
 
 const regressionTaskNames = [
+  'test:ai-visual-search',
   'test:catalog',
   'test:auth',
   'test:admin-product',
