@@ -973,3 +973,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Kết quả này xác nhận regression chức năng/unit/integration/HTTP E2E được đăng ký trong runner trên Development DB; không thay thế kiểm thử tải/hiệu năng và không tự chứng minh toàn bộ Acceptance Criteria đã được đáp ứng.
 - Tiếp tục Backend Audit: lập ma trận Acceptance Criteria ↔ API ↔ implementation ↔ test; xác minh các hạng mục Product Management mở rộng và NFR latency/concurrency; kiểm tra migration/schema thực tế trên Development DB và chuẩn bị điều kiện nghiệm thu.
 - Không thao tác Official DB, không thay đổi Prisma Schema/migration trong đợt xác nhận này và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
+
+
+### Đối chiếu Admin Product Acceptance Criteria – phát hiện khoảng trống API (23/12/2026)
+
+- Đã đọc trực tiếp `docs/acceptance-criteria.md` (ADM-AC-16 đến ADM-AC-35), `docs/design/api-design.md` (mục 8) và route/controller hiện tại trên `feature/admin-customer-management`.
+- `backend/src/modules/products/admin-product.routes.js` hiện có GET danh sách, GET chi tiết, PATCH metadata, PATCH Product/Variant status, PATCH stock và các GET/POST embedding image lifecycle; chưa mount các route tạo Product (`POST /admin/products`), bulk-delete, copy một Product, bulk-copy, import và export như API Design.
+- Vì vậy, dù regression hiện tại PASS, các tiêu chí ADM-AC-17 đến ADM-AC-19 (tạo Product và kiểm tra create/update), ADM-AC-21 (bulk delete), ADM-AC-25 đến ADM-AC-32 (copy/import/export) chưa có bằng chứng API tương ứng trong module route hiện tại. ADM-AC-16/20/23/24 đã có một phần API list/detail/search nhưng cần đối chiếu đầy đủ các quy tắc page size, filter và response.
+- ADM-AC-33 đến ADM-AC-35 (ẩn/hiện/lưu cột, phím tắt và hướng dẫn phím tắt) là trách nhiệm Frontend; chưa thể nghiệm thu ở giai đoạn Backend.
+- **Kết luận:** 15/15 regression PASS chỉ xác nhận phạm vi test đã đăng ký, không đồng nghĩa toàn bộ Admin Product Management 11 chức năng đã hoàn tất. Cần triển khai và kiểm thử các API còn thiếu theo API Design trước khi chốt Backend acceptance.
+- Chưa sửa runtime code trong bước đối chiếu này; không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
