@@ -724,3 +724,17 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Admin Order HTTP E2E là một test tổng hợp. Trong cùng test, hệ thống đã xác nhận Reject/hoàn kho/Coupon; Confirm → Ship → ghi ba lần giao thất bại → Cancel và hoàn kho; một đơn khác chuyển DELIVERED, ghi DAILY_REVENUE và DAILY_PRODUCT_SALES, sau đó xác nhận COD payment. Vì thế output 4/4 vẫn bao gồm các bước lifecycle được assert bên trong test E2E.
 - Checkout E2E xác nhận tạo Order và trừ tồn kho/idempotency theo các assertion hiện có; Dashboard E2E xác nhận đọc trend, Top Product đã giao, tồn kho, trạng thái đơn và validation.
 - **Kết luận:** tích hợp BusinessStatistic writers và Dashboard readers đã vượt qua kiểm thử hồi quy hiện có trên Development DB. Chưa có thay đổi Prisma schema/migration; `main` không bị thay đổi hoặc merge.
+
+
+### Xác nhận kiểm thử hồi quy các module Customer và Admin – 22/12/2026
+
+- Người dùng xác nhận toàn bộ sáu Development Guard tasks được yêu cầu trong đợt hồi quy đều chạy hoàn tất và PASS trên Development DB:
+  - `npm run test:customer-cart`: **5/5 PASS**.
+  - `npm run test:customer-order`: **7/7 PASS**.
+  - `npm run test:customer-profile`: **7/7 PASS**.
+  - `npm run test:admin-customer`: **5/5 PASS**.
+  - `npm run test:admin-inventory`: **4/4 PASS**.
+  - `npm run test:admin-product`: **4/4 PASS**.
+- Tổng cộng **32/32 tests PASS** theo kết quả các suite; không ghi nhận lỗi trong xác nhận của người dùng.
+- **Kết luận:** Customer Cart, Customer Order, Customer Profile/Address/Account Deletion, Admin Customer Management, Admin Inventory Read và Admin Product Stock/Status đã vượt qua đợt kiểm thử hồi quy sau khi tích hợp vào nhánh `feature/admin-customer-management`.
+- Chưa thay đổi Prisma schema/migration và không merge vào `main`.
