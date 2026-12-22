@@ -66,17 +66,25 @@ export function createSecurityEventRecorder({
     if (account?.role !== 'ADMIN') return;
 
     const action = success ? 'ADMIN_LOGIN_SUCCEEDED' : 'ADMIN_LOGIN_FAILED';
-    const auditResult = await notificationWriter.writeAuditLog({
-      actorAccountId: account.id,
-      actorNameSnapshot: account.fullName,
-      action,
-      entityType: 'ACCOUNT',
-      entityId: account.id,
-      entityLabelSnapshot: account.email,
-      result: success ? 'SUCCESS' : 'FAILURE',
-      reason: success ? null : 'Admin authentication failed.',
-      metadata: requestMetadata(request),
-    });
+    let auditResult = { created: false, failed: true, auditLog: null };
+    try {
+      auditResult = await notificationWriter.writeAuditLog({
+        actorAccountId: account.id,
+        actorNameSnapshot: account.fullName,
+        action,
+        entityType: 'ACCOUNT',
+        entityId: account.id,
+        entityLabelSnapshot: account.email,
+        result: success ? 'SUCCESS' : 'FAILURE',
+        reason: success ? null : 'Admin authentication failed.',
+        metadata: requestMetadata(request),
+      });
+    } catch (error) {
+      logger.error('Admin login AuditLog writer threw unexpectedly.', {
+        errorName: error?.name ?? 'Error',
+        errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+      });
+    }
 
     if (success) {
       loginFailureWindows.delete(account.id);
@@ -100,14 +108,21 @@ export function createSecurityEventRecorder({
     loginFailureWindows.set(account.id, windowState);
 
     if (windowState.attempts.length >= 5 && !windowState.alerted) {
-      const alertResult = await createSecurityAlert({
-        eventKey: `SECURITY_ADMIN_LOGIN_FAILURE:${account.id}:${windowState.incidentId}`,
-        title: 'Cảnh báo đăng nhập Admin',
-        content: 'Mức độ: Cảnh báo. Phát hiện ít nhất 5 lần đăng nhập Admin thất bại liên tiếp trong 10 phút.',
-        relatedEntityId: auditResult.auditLog?.id ?? null,
-        relatedEntityType: 'AUDIT_LOG',
-      });
-      windowState.alerted = !alertResult?.failed;
+      try {
+        const alertResult = await createSecurityAlert({
+          eventKey: `SECURITY_ADMIN_LOGIN_FAILURE:${account.id}:${windowState.incidentId}`,
+          title: 'Cảnh báo đăng nhập Admin',
+          content: 'Mức độ: Cảnh báo. Phát hiện ít nhất 5 lần đăng nhập Admin thất bại liên tiếp trong 10 phút.',
+          relatedEntityId: auditResult.auditLog?.id ?? null,
+          relatedEntityType: 'AUDIT_LOG',
+        });
+        windowState.alerted = !alertResult?.failed;
+      } catch (error) {
+        logger.error('Admin login security notification writer threw unexpectedly.', {
+          errorName: error?.name ?? 'Error',
+          errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+        });
+      }
     }
 
     if (!auditResult?.created) {
