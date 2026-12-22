@@ -738,9 +738,12 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
           );
         }
 
-        await tx.cartItem.deleteMany({
-          where: { variant: { productId } },
-        });
+        await tx.$executeRaw`
+          DELETE FROM cart_items
+          WHERE variant_id IN (
+            SELECT id FROM product_variants WHERE product_id = ${productId}::uuid
+          )
+        `;
         await tx.product.delete({ where: { id: productId } });
 
         return {
@@ -776,12 +779,20 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
         }
       }
     } catch (error) {
+      const isKnownBusinessError = error?.name === 'AppError';
+      const isForeignKeyConflict = error?.code === 'P2003';
       failed.push({
         productId,
-        errorCode: error?.code ?? 'UNEXPECTED_ERROR',
-        message: error?.statusCode
+        errorCode: isForeignKeyConflict
+          ? 'PRODUCT_REFERENCED'
+          : isKnownBusinessError
+            ? error.code
+            : 'UNEXPECTED_ERROR',
+        message: isKnownBusinessError
           ? error.message
-          : 'Product could not be deleted due to a server-side error.',
+          : isForeignKeyConflict
+            ? 'Product is still referenced by order or inventory records and cannot be deleted.'
+            : 'Product could not be deleted due to a server-side error.',
       });
     }
   }
