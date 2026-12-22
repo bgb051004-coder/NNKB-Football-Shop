@@ -667,7 +667,7 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
   - `GET /api/v1/admin/orders/:orderId`: trả snapshot đơn hàng, Customer identity tối thiểu, OrderItems, địa chỉ nhận hàng, Coupon snapshot, COD payment, StatusHistory và DeliveryFailure.
 - Đã thêm Zod validation cho query: default page=1/limit=10/sortBy=createdAt/sortOrder=desc; limit tối đa 50; dateFrom không sau dateTo; strict unknown-field rejection.
 - Serialization các trường tiền BigInt ở list/detail thành chuỗi thập phân; query chỉ select thông tin Customer cần hiển thị, không lấy passwordHash/session; detail dùng snapshot Order thay vì dữ liệu Product hiện tại.
-- Đã thêm HTTP E2E vào test Admin Order hiện hữu: kiểm tra 401 Guest, 403 Customer, 422 query/orderId không hợp lệ, 404 Order không tồn tại, lọc keyword, pagination, Customer identity, snapshot, BigInt serialization và không lộ passwordHash.
+- Đã thêm HTTP E2E vào test Admin Order hiện hữu: kiểm tra 401 Guest, 403 Customer, 400 query/orderId không hợp lệ, 404 Order không tồn tại, lọc keyword, pagination, Customer identity, snapshot, BigInt serialization và không lộ passwordHash.
 - Đã bổ sung validation unit test cho query filters. `test:order-regression` đã có sẵn hai test file Admin Order validation + HTTP E2E nên không cần thay đổi Development Guard runner.
 - Các commit code/test/docs được tạo trực tiếp trên `test/order-lifecycle-integration`; không sửa `main`, không merge PR #14 hoặc các nhánh tính năng. Không thay đổi Prisma schema/migration.
 - **Trạng thái kiểm thử:** code và test đã được commit nhưng chưa chạy trên Development DB. Cần đồng bộ nhánh tích hợp và chạy `npm run test:order-regression` qua Development Guard; chỉ ghi nhận PASS sau khi có output thực tế.
@@ -678,3 +678,5 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Regression lần đầu đạt 13/14. E2E báo 400 thực tế nhưng test mong 422 ở query status không hợp lệ.
 - Đã kiểm tra `validateQuery` và `validateParams`: middleware hiện tại quy định lỗi query/route params trả HTTP 400 (`BAD_REQUEST`); 422 chỉ áp dụng cho một số lỗi quy tắc dữ liệu body. Giữ nguyên middleware chung để tránh thay đổi hành vi các API khác.
 - Đã sửa kỳ vọng E2E cho query sai và orderId sai định dạng thành 400; cập nhật API Design tương ứng. Chưa ghi nhận regression PASS cho đến khi chạy lại trên Development DB.
+
+- Sau lần chạy 13/14, rà soát lại assertion còn sót tại `admin-order.http.e2e.test.js`: trường hợp `orderId` sai định dạng vẫn mong 422. Đã sửa thành 400, thống nhất với `validateParams`; commit `22aa922`. Cần chạy lại `npm run test:order-regression` để xác nhận kết quả cuối cùng.
