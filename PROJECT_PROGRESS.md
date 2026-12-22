@@ -1397,3 +1397,18 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Regression nền trước đó: `npm run test:backend` 16/16 nhóm, 143/143 PASS; lượt Admin Product có trace riêng hiện tại 36/36 PASS.
 - Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB và không merge vào `main`.
 - Tiếp tục Giai đoạn 4 với các hạng mục còn mở: hoàn thiện audit NFR-AC-12 logging toàn repo, truy vết Backend Acceptance Criteria và rà soát các NFR-AC còn lại trước khi lập biên bản nghiệm thu.
+
+
+### Rà soát NFR-AC-18..22 và hoàn thiện cấu hình AI Service – 23/12/2026
+
+- Đối chiếu trực tiếp mục 7 trong `docs/acceptance-criteria.md` với tài liệu kiến trúc, README, package scripts và cấu hình runtime:
+  - **NFR-AC-18 – Cấu trúc/ranh giới kiến trúc:** có `docs/design/architecture.md` mô tả Frontend React/Vite, Backend Express Modular Monolith, PostgreSQL/pgvector và AI Service FastAPI; xác định Backend là đầu mối nghiệp vụ và thành phần duy nhất truy cập Database. README và cấu trúc thư mục phản ánh cùng ranh giới. Có bằng chứng tài liệu/source; chưa phải kiểm toán dependency toàn bộ module.
+  - **NFR-AC-19 – Kiểm thử độc lập:** `backend/package.json` có các script test theo nhóm cho Auth, Inventory, Checkout, Order, AI Visual Search và các phân hệ Backend khác; `npm run test:backend` đã được người dùng xác nhận 16/16 nhóm, 143/143 tests PASS. Bằng chứng kiểm thử Backend độc lập có; phạm vi tiêu chí NFR này không được dùng để kết luận kiểm thử Frontend đã hoàn tất.
+  - **NFR-AC-21 – Hướng dẫn cài đặt/chạy:** README có hướng dẫn Docker Compose/PostgreSQL, Backend, AI Service, Frontend, biến môi trường và endpoint health. Rà soát phát hiện thiếu hướng dẫn tạo/cấu hình khóa nội bộ AI Service; đã bổ sung hướng dẫn ở README.
+  - **NFR-AC-22 – Thông báo thiếu cấu hình/phụ thuộc:** Backend production startup kiểm tra các biến bắt buộc `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`; Development Guard báo rõ khi thiếu file/cấu hình hoặc sai Development DB identity. AI embedding API trả lỗi 503 nếu thiếu `INTERNAL_SERVICE_KEY`, 401 nếu khóa không hợp lệ; Backend trả mã lỗi tổng quát xác định AI Service config/auth. Tuy nhiên cách nạp env trước đây dựa vào working directory, trong khi README khởi chạy Uvicorn từ project root; đây là điểm cấu hình cần sửa để thông báo/kiểm tra hoạt động ổn định.
+- Đã sửa:
+  - `ai-service/.env.example`: bổ sung `INTERNAL_SERVICE_KEY` placeholder; file local `ai-service/.env` được `.gitignore` loại trừ bởi quy tắc `.env`.
+  - `ai-service/app/main.py`: nạp `ai-service/.env` theo đường dẫn tuyệt đối tính từ file mã nguồn, không phụ thuộc working directory.
+  - `README.md`: hướng dẫn tạo `ai-service/.env` và dùng cùng một giá trị local giữa `INTERNAL_SERVICE_KEY` của AI Service và `AI_SERVICE_INTERNAL_KEY` của Backend; nêu rõ HTTP 503 khi thiếu khóa và HTTP 401 khi khóa không khớp.
+- **Trạng thái:** NFR-AC-18/19/21 có bằng chứng tài liệu/source/test nêu trên. NFR-AC-22 đã được gia cố về tài liệu và cách nạp cấu hình nhưng cần người dùng pull và xác minh khởi động AI Service + gọi embedding thực tế trước khi đóng tiêu chí. NFR-AC-12 technical logging vẫn còn mở, chờ audit toàn repo.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB và không merge vào `main`.
