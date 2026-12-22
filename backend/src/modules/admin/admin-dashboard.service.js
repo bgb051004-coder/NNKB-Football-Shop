@@ -75,7 +75,8 @@ export async function getAdminDashboard(query) {
   const { from, to } = await getDateRange(query);
   const toExclusive = shiftDate(to, 1);
   const period = query.period;
-  const [statistics, orderStatuses, lowStockThreshold, activeVariantCount, lowStockCount, outOfStockCount] = await Promise.all([
+  const lowStockThreshold = await getLowStockThreshold();
+  const [statistics, orderStatuses, activeVariantCount, lowStockCount, outOfStockCount] = await Promise.all([
     prisma.businessStatistic.findMany({
       where: {
         statisticDate: { gte: from, lt: toExclusive },
@@ -95,17 +96,16 @@ export async function getAdminDashboard(query) {
       by: ['status'],
       _count: { _all: true },
     }),
-    getLowStockThreshold(),
     prisma.productVariant.count({
       where: { status: 'ACTIVE', product: { status: 'ACTIVE' } },
     }),
-    getLowStockThreshold().then((threshold) => prisma.productVariant.count({
+    prisma.productVariant.count({
       where: {
         status: 'ACTIVE',
-        stockQuantity: { gt: 0, lte: threshold },
+        stockQuantity: { gt: 0, lte: lowStockThreshold },
         product: { status: 'ACTIVE' },
       },
-    })),
+    }),
     prisma.productVariant.count({
       where: {
         status: 'ACTIVE',
