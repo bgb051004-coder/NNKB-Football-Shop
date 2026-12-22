@@ -50,3 +50,22 @@ export async function confirmAdminCODPaymentController(req, res) {
   const payment = await confirmAdminCODPayment(req.validatedParams.orderId, req.account.id);
   return res.status(200).json({ success: true, data: payment, message: 'COD payment confirmed successfully.' });
 }
+
+
+export async function listAdminOrdersController(req, res) {
+  const result = await listAdminOrders(req.validatedQuery);
+  return res.status(200).json({
+    success: true,
+    data: result,
+    message: 'Orders retrieved successfully.',
+  });
+}
+
+export async function getAdminOrderController(req, res) {
+  const order = await getAdminOrder(req.validatedParams.orderId);
+  return res.status(200).json({
+    success: true,
+    data: { order },
+    message: 'Order retrieved successfully.',
+  });
+}
