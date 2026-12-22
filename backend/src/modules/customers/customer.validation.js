@@ -36,3 +36,7 @@ export const updateCustomerAddressSchema = z.object({
 export const customerAddressParamsSchema = z.object({
   addressId: z.uuid(),
 }).strict();
+
+export const deleteCustomerAccountSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required.'),
+}).strict();
