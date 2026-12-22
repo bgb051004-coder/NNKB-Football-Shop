@@ -4,6 +4,8 @@ import { validateProductImage } from '../../utils/image-validation.js';
 import {
   adminProductMetadataSchema,
   updateAdminProductSchema,
+  adminProductCreateSchema,
+  adminProductCreateImageMetadataSchema,
 } from './admin-product.validation.js';
 
 const uuidSchema = z.uuid();
@@ -231,6 +233,104 @@ export async function validateAdminProductPatchRequest(req, res, next) {
       removeImageIds: operations.removeImageIds,
       primaryImageId: operations.primaryImageId,
     };
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+export async function validateAdminProductCreateRequest(req, res, next) {
+  try {
+    if (!req.is('multipart/form-data')) {
+      throw new AppError(
+        400,
+        'BAD_REQUEST',
+        'Product creation requires multipart/form-data with at least one image.'
+      );
+    }
+
+    const body = { ...(req.body ?? {}) };
+    const files = req.files ?? [];
+    const rawVariants = parseJsonField(body, 'variants');
+    const rawImageMetadata = parseJsonField(body, 'imageMetadata');
+    delete body.variants;
+    delete body.imageMetadata;
+
+    if (typeof body.price === 'string' && body.price.trim() !== '') {
+      body.price = Number(body.price);
+    }
+    if (body.seasonId === '') body.seasonId = null;
+
+    const metadataResult = adminProductCreateSchema.safeParse({
+      ...body,
+      variants: rawVariants,
+    });
+    if (!metadataResult.success) throwValidationError(metadataResult.error);
+
+    if (files.length === 0) {
+      throw new AppError(
+        422,
+        'VALIDATION_ERROR',
+        'At least one Product image is required.',
+        [{ field: 'images', message: 'Upload at least one image.' }]
+      );
+    }
+
+    const imageMetadata = rawImageMetadata === undefined
+      ? files.map((file, index) => ({
+          clientId: `upload-${index + 1}`,
+          displayOrder: index,
+          isPrimary: index === 0,
+        }))
+      : rawImageMetadata;
+
+    const imageMetadataResult =
+      adminProductCreateImageMetadataSchema.safeParse(imageMetadata);
+    if (!imageMetadataResult.success) {
+      throwValidationError(imageMetadataResult.error, 'imageMetadata');
+    }
+    if (imageMetadataResult.data.length !== files.length) {
+      throw new AppError(
+        422,
+        'VALIDATION_ERROR',
+        'imageMetadata must contain one entry for each uploaded image in the same order.',
+        [{ field: 'imageMetadata', message: 'The file and metadata counts must match.' }]
+      );
+    }
+    if (new Set(imageMetadataResult.data.map((item) => item.clientId)).size
+      !== imageMetadataResult.data.length) {
+      throw new AppError(
+        422,
+        'VALIDATION_ERROR',
+        'Image clientId values must be unique.',
+        [{ field: 'imageMetadata.clientId', message: 'Duplicate clientId.' }]
+      );
+    }
+    if (imageMetadataResult.data.filter((item) => item.isPrimary === true).length > 1) {
+      throw new AppError(
+        422,
+        'VALIDATION_ERROR',
+        'Only one uploaded image can be primary.',
+        [{ field: 'imageMetadata', message: 'Multiple primary images were selected.' }]
+      );
+    }
+
+    const normalizedImageMetadata = imageMetadataResult.data.map((item, index) => ({
+      ...item,
+      displayOrder: item.displayOrder ?? index,
+      isPrimary: item.isPrimary ?? (
+        imageMetadataResult.data.every((candidate) => candidate.isPrimary !== true)
+          && index === 0
+      ),
+    }));
+
+    req.validatedBody = metadataResult.data;
+    req.validatedProductImages = await Promise.all(files.map(async (file, index) => ({
+      file,
+      metadata: normalizedImageMetadata[index],
+      imageInfo: await validateProductImage(file),
+    })));
     return next();
   } catch (error) {
     return next(error);
