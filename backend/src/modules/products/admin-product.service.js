@@ -597,6 +597,7 @@ export async function adjustAdminProductVariantStock(
       quantityChange,
       stockEvent: {
         adjustmentId: adjustment.id,
+        variantId,
         productId,
         productCode: variant.productCode,
         productName: variant.productName,
