@@ -611,3 +611,11 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Prisma model `Order` lưu địa chỉ nguồn tại `sourceAddressId`; đã sửa điều kiện kiểm tra Order đang tham chiếu Address thành `where: { sourceAddressId: addressId, status: { in: activeOrderStatuses } }`.
 - Commit sửa lỗi: `18c33b5` (`fix(customers): query order source address field`). Không thay đổi schema/migration.
 - **Trạng thái:** chờ người dùng pull và chạy lại `npm run test:customer-profile`; HTTP E2E chưa được xác nhận PASS.
+
+#### Xác nhận kiểm thử Customer Profile và Address – 22/12/2026
+
+- Người dùng đã cập nhật nhánh `feature/customer-profile-address` sau commit sửa truy vấn `Order.sourceAddressId` và chạy lại `npm run test:customer-profile` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: PASS 6/6 tests, FAIL 0.** Bao gồm 5 validation tests và 1 HTTP E2E; HTTP E2E đã đi qua các luồng đọc/cập nhật Customer Profile, tạo/cập nhật/xóa Address, kiểm tra ownership, default address, giới hạn 5 địa chỉ và chặn xóa địa chỉ đang được Order hợp lệ tham chiếu.
+- Hai lỗi E2E liên tiếp đã được xử lý: tạo Address thiếu nested relation `customer.connect`; truy vấn Order dùng sai field `addressId` thay vì `sourceAddressId`.
+- **Kết luận:** Customer Profile/Address API đã vượt qua bộ kiểm thử hiện có trên Development DB. Customer Cart suite trước đó cũng đã PASS 5/5 trên nhánh nền. Không phát sinh thay đổi Prisma schema hoặc migration.
+- Nhánh `feature/customer-profile-address` vẫn độc lập; không merge vào `main`. PR #14 (Customer Checkout/Order) vẫn Draft/Open và không bị thay đổi.
