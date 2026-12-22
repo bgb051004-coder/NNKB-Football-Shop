@@ -3,7 +3,8 @@ import test from 'node:test';
 import {
   adminCancelOrderSchema,
   adminDeliveryFailureSchema,
-  adminOrderIdParamsSchema,\n  listAdminOrdersQuerySchema,
+  adminOrderIdParamsSchema,
+  listAdminOrdersQuerySchema,
   rejectAdminOrderSchema,
 } from './admin-order.validation.js';
 
