@@ -242,3 +242,32 @@ test('AuditLog writer exhausts three attempts without throwing or blocking calle
   assert.equal(attempts, 3);
   assert.equal(errors.length, 1);
 });
+
+
+test('Admin recipient lookup retries transient database failures', async () => {
+  const database = createDatabase();
+  let lookups = 0;
+  const originalFindMany = database.account.findMany;
+  database.account.findMany = async (query) => {
+    lookups += 1;
+    if (lookups < 3) throw Object.assign(new Error('temporary'), { code: 'P1001' });
+    return originalFindMany(query);
+  };
+  const delays = [];
+  const writer = createNotificationEventWriter({
+    database,
+    sleep: async (milliseconds) => delays.push(milliseconds),
+    logger: { error() {} },
+  });
+
+  const result = await writer.createAdminNotification({
+    type: 'ORDER',
+    title: 'New order',
+    content: 'Order created.',
+    eventKey: 'ORDER_CREATED:order-retry',
+  });
+
+  assert.equal(lookups, 3);
+  assert.deepEqual(delays, [100, 300]);
+  assert.equal(result.createdCount, 2);
+});
