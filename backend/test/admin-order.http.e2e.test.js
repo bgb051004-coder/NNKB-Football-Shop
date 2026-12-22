@@ -214,10 +214,20 @@ test('Admin rejection restores stock once and records inventory/order history at
   });
   assert.equal(result.response.status, 422);
 
-  result = await request(`/api/v1/admin/orders/${order.id}/reject`, adminSession, {
-    reason: 'Không đủ hàng để xử lý đơn.',
-  });
-  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  const concurrentRejectResults = await Promise.all([
+    request(`/api/v1/admin/orders/${order.id}/reject`, adminSession, {
+      reason: 'Không đủ hàng để xử lý đơn.',
+    }),
+    request(`/api/v1/admin/orders/${order.id}/reject`, adminSession, {
+      reason: 'Yêu cầu từ chối đồng thời thứ hai.',
+    }),
+  ]);
+  assert.deepEqual(
+    concurrentRejectResults.map(({ response }) => response.status).sort((a, b) => a - b),
+    [200, 409]
+  );
+  result = concurrentRejectResults.find(({ response }) => response.status === 200);
+  assert.equal(result.data.data.status, 'REJECTED');
   assert.equal(result.data.data.status, 'REJECTED');
   assert.equal(result.data.data.totalAmount, '1900');
   assert.equal(typeof result.data.data.totalAmount, 'string');
@@ -301,9 +311,22 @@ test('Admin rejection restores stock once and records inventory/order history at
   });
   ids.orders.push(lifecycleOrder.id);
 
-  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/confirm`, adminSession);
-  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  const concurrentConfirmResults = await Promise.all([
+    request(`/api/v1/admin/orders/${lifecycleOrder.id}/confirm`, adminSession),
+    request(`/api/v1/admin/orders/${lifecycleOrder.id}/confirm`, adminSession),
+  ]);
+  assert.deepEqual(
+    concurrentConfirmResults.map(({ response }) => response.status).sort((a, b) => a - b),
+    [200, 409]
+  );
+  result = concurrentConfirmResults.find(({ response }) => response.status === 200);
   assert.equal(result.data.data.status, 'CONFIRMED');
+  assert.equal(
+    await prisma.orderStatusHistory.count({
+      where: { orderId: lifecycleOrder.id, oldStatus: 'PENDING_CONFIRMATION', newStatus: 'CONFIRMED' },
+    }),
+    1
+  );
 
   result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/ship`, adminSession);
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
@@ -418,10 +441,18 @@ test('Admin rejection restores stock once and records inventory/order history at
     assert.equal(after.metricValue, (before?.metricValue ?? 0n) + 1000n * (key.metricType === 'DAILY_PRODUCT_SALES' ? 0n : 1n) + (key.metricType === 'DAILY_PRODUCT_SALES' ? 1n : 0n));
   }
 
-  result = await request(`/api/v1/admin/orders/${deliveredOrder.id}/confirm-payment`, adminSession);
-  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  const concurrentPaymentResults = await Promise.all([
+    request(`/api/v1/admin/orders/${deliveredOrder.id}/confirm-payment`, adminSession),
+    request(`/api/v1/admin/orders/${deliveredOrder.id}/confirm-payment`, adminSession),
+  ]);
+  assert.deepEqual(
+    concurrentPaymentResults.map(({ response }) => response.status).sort((a, b) => a - b),
+    [200, 409]
+  );
+  result = concurrentPaymentResults.find(({ response }) => response.status === 200);
   assert.equal(result.data.data.amount, '1000');
   assert.equal(result.data.data.confirmedByAdminId, admin.id);
+  assert.equal(await prisma.cODPayment.count({ where: { orderId: deliveredOrder.id } }), 1);
 
   const paidOrder = await prisma.order.findUnique({
     where: { id: deliveredOrder.id },
