@@ -95,6 +95,7 @@ test('Coupon public, customer validation and admin management APIs enforce acces
     usageLimit: 10,
   };
 
+  ids.couponCode = payload.code;
   result = await request(adminSession, '/api/v1/admin/coupons', {
     method: 'POST', body: payload, csrf: false,
   });
@@ -166,7 +167,7 @@ after(async () => {
     if (ids.sessions.length) {
       await querySessionStore('DELETE FROM public.user_sessions WHERE sid = ANY($1::text[])', [ids.sessions]);
     }
-    if (ids.coupon) await prisma.coupon.deleteMany({ where: { id: ids.coupon } });
+    if (ids.coupon || ids.couponCode) await prisma.coupon.deleteMany({ where: ids.coupon ? { id: ids.coupon } : { code: ids.couponCode } });
     if (ids.customer) await prisma.account.deleteMany({ where: { id: ids.customer } });
     if (ids.admin) await prisma.account.deleteMany({ where: { id: ids.admin } });
   } finally {
