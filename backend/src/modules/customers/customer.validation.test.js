@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   createCustomerAddressSchema,
   customerAddressParamsSchema,
+  deleteCustomerAccountSchema,
   updateCustomerAddressSchema,
   updateCustomerProfileSchema,
 } from './customer.validation.js';
@@ -41,4 +42,11 @@ test('address patch accepts partial updates but rejects empty payload', () => {
 test('address route params require UUID', () => {
   assert.equal(customerAddressParamsSchema.safeParse({ addressId: '00000000-0000-4000-8000-000000000001' }).success, true);
   assert.equal(customerAddressParamsSchema.safeParse({ addressId: 'bad' }).success, false);
+});
+
+test('customer account deletion requires only a non-empty current password', () => {
+  assert.equal(deleteCustomerAccountSchema.safeParse({ currentPassword: 'Current123' }).success, true);
+  assert.equal(deleteCustomerAccountSchema.safeParse({ currentPassword: '' }).success, false);
+  assert.equal(deleteCustomerAccountSchema.safeParse({}).success, false);
+  assert.equal(deleteCustomerAccountSchema.safeParse({ currentPassword: 'x', force: true }).success, false);
 });
