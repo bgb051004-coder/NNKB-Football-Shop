@@ -201,7 +201,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Các luồng Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog và hành vi đăng nhập Admin thứ hai thu hồi Session Admin trước đã được kiểm tra trong Auth HTTP E2E. Chưa có kết quả xác nhận cho hai request đăng nhập Admin thực sự đồng thời.
 - Kiểm thử Auth còn cần bổ sung: hai request đăng nhập Admin thực sự đồng thời; các kiểm thử tích hợp/bảo mật/concurrency ở phạm vi toàn hệ thống vẫn chưa hoàn thành.
 - Các API đọc tồn kho và API Admin điều chỉnh stock/trạng thái Product/Variant đã triển khai; phần trừ/hoàn kho tích hợp trong transaction tạo/hủy/từ chối Order vẫn chờ Order module. Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và các phần AuditLog chưa hoàn thiện; chưa có kiểm thử tích hợp, bảo mật và concurrency toàn hệ thống.
-- Giai đoạn 5 – Frontend chưa bắt đầu. Giai đoạn 6 có một phần nền tảng AI (CLIP, embedding và lifecycle) được triển khai song song trong Giai đoạn 4; chất lượng threshold và kiểm thử AI tổng thể vẫn cần tiếp tục.
+- Giai đoạn 5 – Frontend đã khởi động độc lập; phần Admin Login/Product Workspace được theo dõi ở Giai đoạn 5 và không làm thay đổi phạm vi nghiệm thu Backend Giai đoạn 4. Giai đoạn 6 có một phần nền tảng AI (CLIP, embedding và lifecycle) được triển khai song song trong Giai đoạn 4; chất lượng threshold và kiểm thử AI tổng thể vẫn cần tiếp tục.
 - Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
 **Định hướng thực hiện tiếp theo:**
