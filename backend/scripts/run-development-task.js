@@ -53,6 +53,11 @@ const tasks = {
     'src/modules/customers/customer.validation.test.js',
     'test/customer-profile-address.http.e2e.test.js',
   ],
+  'test:admin-customer': [
+    '--test',
+    'src/modules/customers/admin-customer.validation.test.js',
+    'test/admin-customer.http.e2e.test.js',
+  ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],
