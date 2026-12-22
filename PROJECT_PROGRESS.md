@@ -671,3 +671,10 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã bổ sung validation unit test cho query filters. `test:order-regression` đã có sẵn hai test file Admin Order validation + HTTP E2E nên không cần thay đổi Development Guard runner.
 - Các commit code/test/docs được tạo trực tiếp trên `test/order-lifecycle-integration`; không sửa `main`, không merge PR #14 hoặc các nhánh tính năng. Không thay đổi Prisma schema/migration.
 - **Trạng thái kiểm thử:** code và test đã được commit nhưng chưa chạy trên Development DB. Cần đồng bộ nhánh tích hợp và chạy `npm run test:order-regression` qua Development Guard; chỉ ghi nhận PASS sau khi có output thực tế.
+
+
+#### Điều chỉnh sau lần chạy regression đầu tiên
+
+- Regression lần đầu đạt 13/14. E2E báo 400 thực tế nhưng test mong 422 ở query status không hợp lệ.
+- Đã kiểm tra `validateQuery` và `validateParams`: middleware hiện tại quy định lỗi query/route params trả HTTP 400 (`BAD_REQUEST`); 422 chỉ áp dụng cho một số lỗi quy tắc dữ liệu body. Giữ nguyên middleware chung để tránh thay đổi hành vi các API khác.
+- Đã sửa kỳ vọng E2E cho query sai và orderId sai định dạng thành 400; cập nhật API Design tương ứng. Chưa ghi nhận regression PASS cho đến khi chạy lại trên Development DB.
