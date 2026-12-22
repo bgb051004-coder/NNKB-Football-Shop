@@ -590,3 +590,14 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đồng bộ các file Admin Order Lifecycle đã kiểm thử từ `feature/admin-order-lifecycle` vào nhánh tích hợp để chạy Customer Checkout, Customer Order và Admin Order trên cùng một codebase.
 - Đây là nhánh kiểm thử, không phải nhánh phát hành; không thay đổi `main` và không merge PR #14.
 - **Trạng thái:** đang chuẩn bị tác vụ regression có Development Guard; chưa chạy trên Development DB.
+
+
+#### Hoàn tất chuẩn bị bộ kiểm thử Order Regression (22/12/2026)
+
+- Nhánh `test/order-lifecycle-integration` đã được ghép các file Customer Checkout/Customer Order từ nhánh checkout và Admin Order Lifecycle đã kiểm thử; giữ nguyên các nhánh tính năng gốc và PR #14 Draft.
+- Đã thêm Development Guard task `npm run test:order-regression`.
+- Task chạy tuần tự (`--test-concurrency=1`) các validation test Admin/Customer và ba HTTP E2E: checkout tạo đơn/idempotency/trừ kho, Customer đọc/hủy đơn/hoàn kho, Admin reject/confirm/ship/delivery failure/cancel/deliver/thống kê/COD.
+- Tổng số dự kiến theo test hiện tại: 13 tests (10 validation + 3 HTTP E2E). Kết quả chưa được xác nhận; phải chạy trên Development DB qua Development Guard.
+- Không thêm migration/schema. Task chỉ dùng Development Guard; không được chạy trực tiếp bằng `node --test` hoặc nhắm vào DB chính thức.
+- **Lệnh kiểm thử:** `npm run test:order-regression` trong thư mục `backend` trên nhánh `test/order-lifecycle-integration`.
+- PR thử nghiệm #15 không còn cần thiết vì đã đồng bộ trực tiếp các file cần thiết vào nhánh tích hợp; PR #15 được đóng, không ảnh hưởng PR #14 hoặc `main`.
