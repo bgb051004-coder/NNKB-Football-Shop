@@ -8,6 +8,7 @@ const tasks = {
   'test:ai-visual-search': [
     '--test',
     'src/middlewares/visual-search-rate-limit.test.js',
+    'test/ai-visual-search.http.e2e.test.js',
   ],
   'test:catalog': [
     '--test',
