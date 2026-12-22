@@ -374,10 +374,19 @@ test('Admin Product API validates authorization, stock transactions, and statuse
     finalConcurrentStock
   );
 
-  const eventCountsBeforeNoOps = await countProductEvents(fixture.productId);
+  const eventCountsBeforeStatusChange = await countProductEvents(fixture.productId);
   result = await patch(productStatusPath, { status: 'INACTIVE' }, adminSession);
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.data.product.status, 'INACTIVE');
+  const eventCountsAfterStatusChange = await countProductEvents(fixture.productId);
+  assert.equal(
+    eventCountsAfterStatusChange.auditLogs,
+    eventCountsBeforeStatusChange.auditLogs + 1
+  );
+  assert.equal(
+    eventCountsAfterStatusChange.notifications,
+    eventCountsBeforeStatusChange.notifications
+  );
   const stockBeforeProductNoOp = await prisma.productVariant.findUnique({
     where: { id: fixture.variant.id },
     select: { stockQuantity: true },
@@ -402,7 +411,7 @@ test('Admin Product API validates authorization, stock transactions, and statuse
   assert.equal(result.response.status, 200);
   assert.deepEqual(
     await countProductEvents(fixture.productId),
-    eventCountsBeforeNoOps
+    eventCountsAfterStatusChange
   );
 
   result = await patch(
