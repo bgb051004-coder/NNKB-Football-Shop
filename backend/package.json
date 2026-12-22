@@ -23,7 +23,8 @@
     "test:admin-order": "node scripts/run-development-task.js test:admin-order",
     "test:customer-checkout": "node scripts/run-development-task.js test:customer-checkout",
     "test:customer-order": "node scripts/run-development-task.js test:customer-order",
-    "test:customer-cart": "node scripts/run-development-task.js test:customer-cart"
+    "test:customer-cart": "node scripts/run-development-task.js test:customer-cart",
+    "test:customer-profile": "node scripts/run-development-task.js test:customer-profile"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
