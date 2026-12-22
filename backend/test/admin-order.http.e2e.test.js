@@ -77,7 +77,7 @@ async function createSession(accountId) {
   };
 }
 
-async function request(path, session, body) {
+async function request(path, session, body, method = 'POST') {
   const headers = { Origin: frontendOrigin };
   if (session) {
     headers.Cookie = session.cookie;
@@ -85,7 +85,7 @@ async function request(path, session, body) {
   }
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
+    method,
     headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
@@ -199,19 +199,19 @@ test('Admin rejection restores stock once and records inventory/order history at
   });
   ids.orders.push(order.id);
 
-  let readResult = await request('/api/v1/admin/orders', null);
+  let readResult = await request('/api/v1/admin/orders', null, undefined, 'GET');
   assert.equal(readResult.response.status, 401);
-  readResult = await request('/api/v1/admin/orders', customerSession);
+  readResult = await request('/api/v1/admin/orders', customerSession, undefined, 'GET');
   assert.equal(readResult.response.status, 403);
 
-  readResult = await request(`/api/v1/admin/orders?keyword=${encodeURIComponent(order.orderCode)}&page=1&limit=5&sortBy=createdAt&sortOrder=desc`, adminSession);
+  readResult = await request(`/api/v1/admin/orders?keyword=${encodeURIComponent(order.orderCode)}&page=1&limit=5&sortBy=createdAt&sortOrder=desc`, adminSession, undefined, 'GET');
   assert.equal(readResult.response.status, 200, JSON.stringify(readResult.data));
   assert.equal(readResult.data.data.items.length, 1);
   assert.equal(readResult.data.data.items[0].orderCode, order.orderCode);
   assert.equal(readResult.data.data.items[0].totalAmount, '1900');
   assert.equal(readResult.data.data.pagination.totalItems, 1);
 
-  readResult = await request(`/api/v1/admin/orders/${order.id}`, adminSession);
+  readResult = await request(`/api/v1/admin/orders/${order.id}`, adminSession, undefined, 'GET');
   assert.equal(readResult.response.status, 200, JSON.stringify(readResult.data));
   assert.equal(readResult.data.data.order.orderCode, order.orderCode);
   assert.equal(readResult.data.data.order.subtotal, '2000');
@@ -223,7 +223,7 @@ test('Admin rejection restores stock once and records inventory/order history at
   assert.equal(Object.hasOwn(readResult.data.data.order, 'idempotencyKey'), false);
   assert.equal(Object.hasOwn(readResult.data.data.order, 'requestHash'), false);
 
-  readResult = await request(`/api/v1/admin/orders/${randomUUID()}`, adminSession);
+  readResult = await request(`/api/v1/admin/orders/${randomUUID()}`, adminSession, undefined, 'GET');
   assert.equal(readResult.response.status, 404);
 
   let result = await request(`/api/v1/admin/orders/${order.id}/reject`, null, {
