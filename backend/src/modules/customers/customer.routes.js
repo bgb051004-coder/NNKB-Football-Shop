@@ -1,0 +1,31 @@
+import express from 'express';
+import { authenticate } from '../../middlewares/authenticate.middleware.js';
+import { authorize } from '../../middlewares/authorize.middleware.js';
+import { csrfProtection } from '../../middlewares/csrf.middleware.js';
+import { validateBody, validateParams } from '../../middlewares/validate.middleware.js';
+import {
+  createCustomerAddressSchema,
+  customerAddressParamsSchema,
+  updateCustomerAddressSchema,
+  updateCustomerProfileSchema,
+} from './customer.validation.js';
+import {
+  createCustomerAddressController,
+  deleteCustomerAddressController,
+  getCustomerProfileController,
+  listCustomerAddressesController,
+  updateCustomerAddressController,
+  updateCustomerProfileController,
+} from './customer.controller.js';
+
+const router = express.Router();
+router.use(authenticate, authorize('CUSTOMER'));
+
+router.get('/me', getCustomerProfileController);
+router.patch('/me', csrfProtection, validateBody(updateCustomerProfileSchema), updateCustomerProfileController);
+router.get('/me/addresses', listCustomerAddressesController);
+router.post('/me/addresses', csrfProtection, validateBody(createCustomerAddressSchema), createCustomerAddressController);
+router.patch('/me/addresses/:addressId', csrfProtection, validateParams(customerAddressParamsSchema), validateBody(updateCustomerAddressSchema), updateCustomerAddressController);
+router.delete('/me/addresses/:addressId', csrfProtection, validateParams(customerAddressParamsSchema), deleteCustomerAddressController);
+
+export default router;
