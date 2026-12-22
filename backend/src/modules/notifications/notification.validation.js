@@ -8,7 +8,7 @@ export const notificationParamsSchema = z.object({
 
 export const notificationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
   type: z.string().trim().min(1).max(50).optional(),
   isRead: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
 }).strict();
