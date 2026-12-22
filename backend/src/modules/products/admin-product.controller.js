@@ -77,7 +77,8 @@ export async function adjustAdminProductVariantStockController(req, res) {
 export async function updateAdminProductStatusController(req, res) {
   const result = await updateAdminProductStatus(
     req.validatedParams.productId,
-    req.validatedBody.status
+    req.validatedBody.status,
+    req.account.id
   );
 
   return res.status(200).json({
@@ -91,7 +92,8 @@ export async function updateAdminProductVariantStatusController(req, res) {
   const result = await updateAdminProductVariantStatus(
     req.validatedParams.productId,
     req.validatedParams.variantId,
-    req.validatedBody.status
+    req.validatedBody.status,
+    req.account.id
   );
 
   return res.status(200).json({
