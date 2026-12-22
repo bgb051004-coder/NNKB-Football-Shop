@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 import { parseProductImportFile } from './product-data-format.js';
 import { adminProductImportRecordSchema } from './admin-product-import.validation.js';
 import { buildAdminProductConditions } from './admin-product.service.js';
@@ -19,7 +20,7 @@ async function importOneProduct(record, admin) {
   if (!parsed.success) throw parsed.error;
   const data = parsed.data;
 
-  return prisma.$transaction(async (tx) => {
+  const product = await prisma.$transaction(async (tx) => {
     const [category, team, season] = await Promise.all([
       tx.category.findFirst({
         where: { id: data.categoryId, status: 'ACTIVE' },
@@ -66,26 +67,26 @@ async function importOneProduct(record, admin) {
       },
     });
 
-    await tx.auditLog.create({
-      data: {
-        actorAccountId: admin.id,
-        actorNameSnapshot: admin.fullName,
-        action: 'ADMIN_PRODUCT_CREATED',
-        entityType: 'PRODUCT',
-        entityId: product.id,
-        entityLabelSnapshot: product.productCode,
-        result: 'SUCCESS',
-        newData: {
-          productCode: product.productCode,
-          name: product.name,
-          source: 'IMPORT',
-          variantCount: product.variants.length,
-          stockInitializedToZero: true,
-        },
-      },
-    });
     return product;
   });
+
+  await notificationEvents.writeAuditLog({
+    actorAccountId: admin.id,
+    actorNameSnapshot: admin.fullName,
+    action: 'ADMIN_PRODUCT_CREATED',
+    entityType: 'PRODUCT',
+    entityId: product.id,
+    entityLabelSnapshot: product.productCode,
+    result: 'SUCCESS',
+    newData: {
+      productCode: product.productCode,
+      name: product.name,
+      source: 'IMPORT',
+      variantCount: product.variants.length,
+      stockInitializedToZero: true,
+    },
+  });
+  return product;
 }
 
 export async function importAdminProducts(file, adminId) {
