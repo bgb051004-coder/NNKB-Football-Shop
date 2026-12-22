@@ -67,14 +67,19 @@ test('checkout creates an order once, checks price and deducts inventory', async
   assert.equal(result.response.status, 422);
   assert.equal(await prisma.order.count({ where: { customerId: customer.id } }), 0);
 
-  result = await send(session, body, key);
-  assert.equal(result.response.status, 201, JSON.stringify(result.data));
-  assert.equal(result.data.data.order.totalAmount, '270000');
-  ids.order = result.data.data.order.id;
-
-  const replay = await send(session, body, key);
-  assert.equal(replay.response.status, 200);
-  assert.equal(replay.data.data.order.id, ids.order);
+  const concurrentCheckoutResults = await Promise.all([
+    send(session, body, key),
+    send(session, body, key),
+  ]);
+  assert.deepEqual(
+    concurrentCheckoutResults.map(({ response }) => response.status).sort((a, b) => a - b),
+    [200, 201]
+  );
+  const createdCheckout = concurrentCheckoutResults.find(({ response }) => response.status === 201);
+  const replayedCheckout = concurrentCheckoutResults.find(({ response }) => response.status === 200);
+  assert.equal(createdCheckout.data.data.order.totalAmount, '270000');
+  ids.order = createdCheckout.data.data.order.id;
+  assert.equal(replayedCheckout.data.data.order.id, ids.order);
   assert.equal(await prisma.order.count({ where: { customerId: customer.id } }), 1);
   assert.equal((await prisma.productVariant.findUnique({ where: { id: ids.variant } })).stockQuantity, 3);
   assert.equal(await prisma.inventoryAdjustment.count({ where: { orderId: ids.order, sourceType: 'ORDER_CREATED' } }), 1);
