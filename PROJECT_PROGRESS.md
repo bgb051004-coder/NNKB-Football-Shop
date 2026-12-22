@@ -581,3 +581,17 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - **Kết quả xác nhận: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0; thời gian 1.227 giây.**
 - 4 validation tests và 1 HTTP E2E PASS. HTTP E2E xác nhận Session CUSTOMER, Guest 401, đọc Cart, add/update, warning tồn kho, Guest Cart sync, replay idempotency, conflict 409, delete item và clear Cart.
 - **Kết luận:** Customer Cart API foundation đã được kiểm thử HTTP E2E thành công trên Development DB. Không thay đổi Prisma schema/migration.
+
+
+### Triển khai Customer Profile và Address API – 22/12/2026
+
+- Tạo nhánh `feature/customer-profile-address` từ nhánh đã có Customer Cart; không thay đổi `main`, không merge PR #14.
+- Bổ sung:
+  - `GET/PATCH /api/v1/customers/me`: đọc/cập nhật fullName và phone; không expose passwordHash, email không được sửa qua endpoint này.
+  - `GET/POST /api/v1/customers/me/addresses`: liệt kê/tạo địa chỉ, tối đa 5 địa chỉ/customer; địa chỉ đầu tiên tự động default.
+  - `PATCH/DELETE /api/v1/customers/me/addresses/:addressId`: kiểm tra ownership; chuyển default trong transaction; khi xóa default chọn địa chỉ còn lại cũ nhất.
+  - Từ chối xóa Address được Order PENDING_CONFIRMATION, CONFIRMED hoặc SHIPPING tham chiếu bằng 409 ADDRESS_IN_USE.
+- Tất cả route yêu cầu Session CUSTOMER; mutation có CSRF; Zod validation và structured API error handling.
+- Đã bổ sung 5 validation tests và 1 HTTP E2E kiểm tra Guest 401, profile update, không lộ passwordHash, address default, ownership, delete/default fallback và giới hạn 5 địa chỉ.
+- Đã cập nhật API Design và thêm Development Guard task `npm run test:customer-profile`.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Chưa đánh dấu PASS; chờ người dùng pull nhánh và chạy task qua Development Guard. Không thay đổi Prisma schema/migration.
