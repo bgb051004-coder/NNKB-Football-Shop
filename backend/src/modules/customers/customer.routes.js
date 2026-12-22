@@ -1,4 +1,5 @@
 import express from 'express';
+import { customerNotificationRoutes } from '../notifications/notification.routes.js';
 import { authenticate } from '../../middlewares/authenticate.middleware.js';
 import { authorize } from '../../middlewares/authorize.middleware.js';
 import { csrfProtection } from '../../middlewares/csrf.middleware.js';
@@ -22,6 +23,7 @@ import {
 
 const router = express.Router();
 router.use(authenticate, authorize('CUSTOMER'));
+router.use('/me/notifications', customerNotificationRoutes);
 
 router.get('/me', getCustomerProfileController);
 router.patch('/me', csrfProtection, validateBody(updateCustomerProfileSchema), updateCustomerProfileController);
