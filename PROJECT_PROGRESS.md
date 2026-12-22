@@ -629,3 +629,18 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã cập nhật hợp đồng trong `docs/design/api-design.md`.
 - **Trạng thái kiểm thử:** mã đã được cập nhật vào Development Guard task `npm run test:customer-profile`; người dùng chưa chạy lại sau phần bổ sung. Kỳ vọng 6 validation tests + 1 HTTP E2E = **7/7 PASS**. Chỉ ghi nhận hoàn thành sau khi có kết quả thực tế.
 - Không thay đổi Prisma schema hoặc migration. Không merge nhánh vào `main`.
+
+
+### Triển khai Admin Customer Management – 22/12/2026
+
+- Tạo nhánh `feature/admin-customer-management` từ `feature/customer-profile-address`; giữ nguyên `main` và các PR đang mở.
+- Bổ sung các API Admin:
+  - `GET /api/v1/admin/customers`: tìm theo họ tên/email/số điện thoại; lọc ACTIVE/LOCKED; phân trang 10/15; sắp xếp mới/cũ.
+  - `GET /api/v1/admin/customers/:customerId`: thông tin hồ sơ, Address, số lượng Order theo trạng thái và tổng tiền Order DELIVERED.
+  - `GET /api/v1/admin/customers/:customerId/orders`: lịch sử Order có phân trang/lọc trạng thái; tiền BigInt trả dưới dạng chuỗi.
+  - `PATCH /api/v1/admin/customers/:customerId/status`: khóa/mở khóa; khóa bắt buộc reason; mutation có CSRF.
+- Lock/unlock khóa Account row và thực hiện cập nhật trạng thái, thu hồi toàn bộ Session, ghi AuditLog và tạo Customer Account Notification trong cùng transaction. Gửi lại trạng thái hiện tại không tạo event lặp; eventKey dùng UUID để hỗ trợ nhiều chu kỳ khóa/mở khóa. Không tạo Admin Notification.
+- Chỉ truy vấn Account role CUSTOMER; không trả passwordHash/session; Admin không được sửa hồ sơ, reset mật khẩu hoặc xóa tài khoản Customer.
+- Đã bổ sung Zod validation, validation tests, HTTP E2E (Guest 401, Customer 403, Admin list/detail/order history, CSRF, lock/unlock, session revocation, AuditLog/Notification và idempotent same-status), Development Guard task `npm run test:admin-customer`; đã cập nhật API Design.
+- Không thay đổi Prisma schema hoặc migration.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB; chưa đánh dấu PASS. Người dùng cần pull nhánh và chạy `npm run test:admin-customer` từ thư mục `backend`. Nếu có lỗi, tiếp tục sửa trên cùng nhánh.
