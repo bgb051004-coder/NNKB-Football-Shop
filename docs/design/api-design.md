@@ -71,8 +71,8 @@ POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, 
 ## 7. Admin Order và COD
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
-| GET | `/admin/orders` | Admin | Danh sách/tìm kiếm/lọc |
-| GET | `/admin/orders/:orderId` | Admin | Chi tiết |
+| GET | `/admin/orders` | Admin | Danh sách/tìm kiếm/lọc/phân trang/sắp xếp |
+| GET | `/admin/orders/:orderId` | Admin | Chi tiết snapshot, Customer, OrderItems, CODPayment và lịch sử |
 | POST | `/admin/orders/:orderId/confirm` | Admin | PENDING_CONFIRMATION → CONFIRMED |
 | POST | `/admin/orders/:orderId/reject` | Admin | Từ chối, hoàn stock/Coupon |
 | POST | `/admin/orders/:orderId/ship` | Admin | CONFIRMED → SHIPPING |
@@ -80,7 +80,7 @@ POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, 
 | POST | `/admin/orders/:orderId/delivery-failures` | Admin | Ghi lần giao thất bại |
 | POST | `/admin/orders/:orderId/cancel` | Admin | Hủy SHIPPING sau 3 lần lỗi |
 | POST | `/admin/orders/:orderId/confirm-payment` | Admin | Xác nhận thu COD sau DELIVERED |
-Admin xác nhận/từ chối trong 24h; quá hạn chỉ nhắc/cảnh báo, không tự đổi trạng thái. Reject/Cancel hợp lệ hoàn stock/Coupon đúng một lần. Chỉ xác nhận COD khi DELIVERED và UNPAID; amount = Order.totalAmount, không nhập thủ công. Chuyển DELIVERED cập nhật DAILY_PRODUCT_SALES và DAILY_REVENUE theo ngày giao, chỉ tính Order DELIVERED; idempotent cùng transaction.
+Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đa 50), keyword theo OrderCode/Customer name/email/phone, status, paymentStatus, dateFrom/dateTo ISO 8601, sortBy createdAt/totalAmount/orderCode và sortOrder asc/desc. Chi tiết trả Customer, các snapshot địa chỉ/giá/Coupon, OrderItems snapshot, CODPayment, OrderStatusHistory và DeliveryFailure; không trả idempotencyKey/requestHash hoặc ID tài khoản nội bộ của Admin. BigInt được serialize thành chuỗi thập phân. Admin xác nhận/từ chối trong 24h; quá hạn chỉ nhắc/cảnh báo, không tự đổi trạng thái. Reject/Cancel hợp lệ hoàn stock/Coupon đúng một lần. Chỉ xác nhận COD khi DELIVERED và UNPAID; amount = Order.totalAmount, không nhập thủ công. Chuyển DELIVERED cập nhật DAILY_PRODUCT_SALES và DAILY_REVENUE theo ngày giao, chỉ tính Order DELIVERED; idempotent cùng transaction.
 
 ## 8. Admin Product, Catalog và Image
 | Method | Endpoint | Actor | Mục đích |
