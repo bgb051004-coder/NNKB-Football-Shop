@@ -1,3 +1,4 @@
+import bcrypt from 'bcrypt';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
 
@@ -110,5 +111,44 @@ export async function deleteCustomerAddress(customerId, addressId) {
         await tx.address.update({ where: { id: nextAddress.id }, data: { isDefault: true } });
       }
     }
+  });
+}
+
+
+export async function deleteCustomerAccount(customerId, currentPassword) {
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM accounts WHERE id = ${customerId}::uuid FOR UPDATE`;
+
+    const account = await tx.account.findUnique({
+      where: { id: customerId },
+      select: { id: true, passwordHash: true, role: true },
+    });
+    if (!account || account.role !== 'CUSTOMER') {
+      throw new AppError(404, 'CUSTOMER_NOT_FOUND', 'Customer was not found.');
+    }
+
+    if (!(await bcrypt.compare(currentPassword, account.passwordHash))) {
+      throw new AppError(401, 'CURRENT_PASSWORD_INVALID', 'Current password is incorrect.');
+    }
+
+    const activeOrder = await tx.order.findFirst({
+      where: { customerId, status: { in: activeOrderStatuses } },
+      select: { id: true, orderCode: true },
+    });
+    if (activeOrder) {
+      throw new AppError(
+        409,
+        'CUSTOMER_HAS_ACTIVE_ORDERS',
+        'Account cannot be deleted while active orders exist.'
+      );
+    }
+
+    // Revoke every Customer session in the same transaction as account deletion.
+    await tx.$executeRaw`
+      DELETE FROM public.user_sessions
+      WHERE sess->>'accountId' = ${customerId}
+    `;
+
+    await tx.account.delete({ where: { id: customerId } });
   });
 }
