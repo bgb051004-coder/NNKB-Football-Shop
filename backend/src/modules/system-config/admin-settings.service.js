@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 
 const DEFAULT_LOW_STOCK_THRESHOLD = 5;
 const CONFIG_KEYS = {
@@ -38,7 +39,7 @@ export async function getAdminSettings() {
 }
 
 export async function updateAdminSettings(adminId, input) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const admin = await tx.account.findFirst({
       where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' },
       select: { id: true, fullName: true },
@@ -92,27 +93,29 @@ export async function updateAdminSettings(adminId, input) {
       select: { configKey: true, configValue: true },
     });
     const settings = mapSettings(updatedRows);
+    const auditData = changedKeys.length > 0
+      ? {
+        actorAccountId: admin.id,
+        actorNameSnapshot: admin.fullName,
+        action: 'ADMIN_SETTINGS_UPDATED',
+        entityType: 'SYSTEM_CONFIGURATION',
+        entityLabelSnapshot: 'Business settings',
+        result: 'SUCCESS',
+        oldData: Object.fromEntries(changedKeys.map((key) => [key, oldSettings[key]])),
+        newData: Object.fromEntries(changedKeys.map((key) => [key, settings[key]])),
+        metadata: { changedKeys },
+      }
+      : null;
 
-    if (changedKeys.length > 0) {
-      const newData = Object.fromEntries(changedKeys.map((key) => [key, settings[key]]));
-      const oldData = Object.fromEntries(changedKeys.map((key) => [key, oldSettings[key]]));
-      await tx.auditLog.create({
-        data: {
-          actorAccountId: admin.id,
-          actorNameSnapshot: admin.fullName,
-          action: 'ADMIN_SETTINGS_UPDATED',
-          entityType: 'SYSTEM_CONFIGURATION',
-          entityLabelSnapshot: 'Business settings',
-          result: 'SUCCESS',
-          oldData,
-          newData,
-          metadata: { changedKeys },
-        },
-      });
-    }
-
-    return { settings, changed: changedKeys.length > 0, changedKeys };
+    return { settings, changed: changedKeys.length > 0, changedKeys, auditData };
   }, {
     isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
   });
+
+  if (result.auditData) {
+    await notificationEvents.writeAuditLog(result.auditData);
+  }
+
+  const { auditData, ...response } = result;
+  return response;
 }
