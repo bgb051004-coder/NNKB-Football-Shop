@@ -66,6 +66,7 @@ const tasks = {
   'test:coupons': [
     '--test',
     'src/modules/coupons/coupon.validation.test.js',
+    'test/coupon.http.e2e.test.js',
   ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
