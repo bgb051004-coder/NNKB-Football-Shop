@@ -995,3 +995,15 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Thêm unit validation và HTTP E2E bao phủ quyền truy cập, CSRF, payload lỗi, partial success, bảo vệ lịch sử tồn kho, Product không tồn tại, xóa CartItem và AuditLog tổng hợp. Đã đăng ký E2E mới vào `test:admin-product`.
 - **Chưa có kết quả chạy test sau commit**; cần người dùng pull nhánh và chạy `npm run test:admin-product` trong Backend Development trước khi xem tính năng này là PASS.
 - Chưa thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Triển khai Admin Product Create – 23/12/2026
+
+- Bổ sung `POST /api/v1/admin/products` dùng multipart/form-data, CSRF, ADMIN authorization kế thừa từ Admin router và middleware upload ảnh hiện có.
+- Validation metadata: tên, mô tả tùy chọn, Category/Team UUID, Season tùy chọn, shirtType, giá VND số nguyên, danh sách size/stock; từ chối size trùng không phân biệt hoa thường, stock/price âm hoặc không nguyên, field ngoài hợp đồng.
+- Bắt buộc ít nhất một ảnh JPG/JPEG/PNG hợp lệ; tối đa 10 file theo giới hạn middleware 10 MiB/file. Hỗ trợ metadata thứ tự và ảnh chính; nếu không gửi metadata thì ảnh đầu tiên được chọn làm ảnh chính.
+- Transaction kiểm tra Category/Team ACTIVE và Season ACTIVE nếu có; tạo Product với ProductCode từ DB sequence, Product/Variant ACTIVE, size chuẩn hóa uppercase; tạo ProductImage PENDING; tạo InventoryAdjustment MANUAL cho từng Variant có stock ban đầu > 0; ghi AuditLog `ADMIN_PRODUCT_CREATED`.
+- Sau commit đọc snapshot Product/Variant/Image rồi lên lịch embedding bất đồng bộ. Lỗi lên lịch trả 503 và Technical Log nhưng không rollback Product đã commit. Nếu transaction thất bại, dọn file ảnh đã finalize.
+- Bổ sung unit validation cho metadata và multipart image, HTTP E2E tạo Product có 2 size, stock ban đầu, ảnh chính, ProductCode sinh tự động và AuditLog. Đã đăng ký vào `test:admin-product`.
+- **Chưa có kết quả chạy test sau các thay đổi này**. Cần chạy `npm run test:admin-product` trước; chỉ khi PASS mới chạy lại `npm run test:backend`.
+- Kết hợp với Bulk Delete ở mục trước, hai API mới hiện đang chờ xác nhận kiểm thử trên Development DB. Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge `main`.
