@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 
 function paginationFor(query, totalItems) {
   return {
@@ -170,7 +171,8 @@ export async function listAdminCustomerOrders(customerId, query) {
 }
 
 export async function updateAdminCustomerStatus(customerId, adminId, input) {
-  return prisma.$transaction(async (tx) => {
+  const eventId = randomUUID();
+  const result = await prisma.$transaction(async (tx) => {
     const lockedAccounts = await tx.$queryRaw`
       SELECT id, full_name AS "fullName", status::text AS status
       FROM accounts
@@ -209,41 +211,48 @@ export async function updateAdminCustomerStatus(customerId, adminId, input) {
       WHERE sess->>'accountId' = ${customerId}
     `;
 
-    const action = input.status === 'LOCKED'
-      ? 'ADMIN_CUSTOMER_LOCKED'
-      : 'ADMIN_CUSTOMER_UNLOCKED';
-    await tx.auditLog.create({
-      data: {
-        actorAccountId: admin.id,
-        actorNameSnapshot: admin.fullName,
-        action,
-        entityType: 'CUSTOMER',
-        entityId: customerId,
-        entityLabelSnapshot: customer.fullName,
-        result: 'SUCCESS',
-        reason: input.reason ?? null,
-        oldData: { status: customer.status },
-        newData: { status: updated.status },
-      },
-    });
-
-    await tx.notification.create({
-      data: {
-        recipientAccountId: customerId,
-        recipientRole: 'CUSTOMER',
-        type: input.status === 'LOCKED' ? 'ACCOUNT_LOCKED' : 'ACCOUNT_UNLOCKED',
-        title: input.status === 'LOCKED' ? 'Tài khoản đã bị khóa' : 'Tài khoản đã được mở khóa',
-        content: input.status === 'LOCKED'
-          ? `Tài khoản của bạn đã bị khóa. Lý do: ${input.reason}`
-          : 'Tài khoản của bạn đã được mở khóa.',
-        relatedEntityType: 'ACCOUNT',
-        relatedEntityId: customerId,
-        eventKey: `${action}:${customerId}:${randomUUID()}`,
-      },
-    });
-
-    return { ...updated, changed: true };
+    return {
+      ...updated,
+      changed: true,
+      adminNameSnapshot: admin.fullName,
+      oldStatus: customer.status,
+    };
   }, {
     isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
   });
+
+  if (!result.changed) {
+    return { id: result.id, status: result.status, changed: false };
+  }
+
+  const action = input.status === 'LOCKED'
+    ? 'ADMIN_CUSTOMER_LOCKED'
+    : 'ADMIN_CUSTOMER_UNLOCKED';
+
+  await notificationEvents.writeAuditLog({
+    actorAccountId: adminId,
+    actorNameSnapshot: result.adminNameSnapshot,
+    action,
+    entityType: 'CUSTOMER',
+    entityId: customerId,
+    entityLabelSnapshot: 'Customer',
+    result: 'SUCCESS',
+    reason: input.reason ?? null,
+    oldData: { status: result.oldStatus },
+    newData: { status: result.status },
+  });
+
+  await notificationEvents.createCustomerNotification({
+    accountId: customerId,
+    type: input.status === 'LOCKED' ? 'ACCOUNT_LOCKED' : 'ACCOUNT_UNLOCKED',
+    title: input.status === 'LOCKED' ? 'Tài khoản đã bị khóa' : 'Tài khoản đã được mở khóa',
+    content: input.status === 'LOCKED'
+      ? `Tài khoản của bạn đã bị khóa. Lý do: ${input.reason}`
+      : 'Tài khoản của bạn đã được mở khóa.',
+    relatedEntityType: 'ACCOUNT',
+    relatedEntityId: customerId,
+    eventKey: `${action}:${customerId}:${eventId}`,
+  });
+
+  return { id: result.id, status: result.status, changed: true };
 }
