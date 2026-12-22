@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Giai đoạn 4 – Backend đã triển khai các module nghiệp vụ chính; xác nhận mới nhất: Backend regression 15/15 nhóm PASS, NFR load smoke PASS và Prisma migration status PASS (6/6 migrations, Development DB up to date). Đang thực hiện rà soát cấu hình triển khai/bảo mật và đối chiếu Acceptance Criteria trước khi chốt nghiệm thu Backend. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (regression, NFR smoke và migration status đã PASS; còn cấu hình triển khai và truy vết AC). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
+- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Giai đoạn 4 – Backend đã triển khai các module nghiệp vụ chính; xác nhận mới nhất: Backend regression 16/16 nhóm PASS (bao gồm Customer Order HTTP E2E mới), NFR load smoke PASS và Prisma migration status PASS (6/6 migrations, Development DB up to date). Đang tiếp tục truy vết Acceptance Criteria và hoàn tất kiểm toán nghiệm thu Backend. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (regression 16/16, NFR smoke và migration status đã PASS; tiếp tục truy vết AC và kiểm toán cấu hình cho topology demo local). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -1193,5 +1193,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Sửa `customer-order.service.js` để select quan hệ Admin và trả `admin.fullName` trong từng DeliveryFailure; không cần thêm cột, migration hoặc thay đổi schema.
 - Bổ sung HTTP E2E trong `test/customer-order.http.e2e.test.js`: tạo DeliveryFailure gắn Admin fixture, gọi Customer Order detail và assert reason, thời điểm, tên Admin. Cleanup fixture theo thứ tự an toàn.
 - Cập nhật API Design mô tả đầy đủ trường Admin trong DeliveryFailure.
-- **Trạng thái kiểm thử:** thay đổi đã push lên branch nhưng chưa được chạy trên máy local; cần xác nhận `npm run test:customer-order` PASS trước khi tính ORDER-AC-36 đã có bằng chứng E2E. Regression 16/16 trước thay đổi này không bao gồm test mới.
+- **Trạng thái kiểm thử:** người dùng đã xác nhận `npm run test:backend` PASS toàn bộ sau khi bổ sung HTTP E2E này. Vì `test:customer-order` nằm trong danh sách regressionTaskNames, bài kiểm thử ORDER-AC-36 đã được thực thi trong lần regression mới nhất. Không ghi nhận lỗi.
 - Không thay đổi Prisma Schema/migration; không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+
+### Xác nhận Backend Regression sau bổ sung Customer Order E2E – 23/12/2026
+
+- Người dùng xác nhận chạy `npm run test:backend` trên Development local: **toàn bộ 16/16 nhóm regression PASS**, không có nhóm thất bại.
+- Regression runner gọi `test:customer-order`; task này bao gồm validation tests và `test/customer-order.http.e2e.test.js`. Do đó HTTP E2E mới cho `ORDER-AC-36` (DeliveryFailure reason, attemptedAt và tên Admin thực hiện) đã được chạy trong lượt regression này.
+- Auth HTTP E2E cũng PASS trong lượt regression mới nhất. Trước đó đã có một lần chạy đơn lẻ thất bại ở assertion hai Admin login đồng thời (kỳ vọng 1 session hoạt động, quan sát 2), nhưng lần chạy `test:auth` tiếp theo PASS 9/9 và full regression mới nhất PASS. Chưa đủ bằng chứng để kết luận nguyên nhân gốc đã được loại bỏ; tiếp tục theo dõi nếu lỗi tái diễn.
+- Không thay đổi Prisma Schema/migration; không cần reset Development DB. Không truy cập Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+- **Trạng thái tiếp theo:** tiếp tục kiểm toán truy vết Acceptance Criteria Backend và đối chiếu cấu hình demo local. Regression PASS là bằng chứng thực thi test, không thay thế việc rà soát độ bao phủ từng AC.
