@@ -777,3 +777,13 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Admin create/list/detail/update/status; chuẩn hóa code uppercase, BigInt serialize thành chuỗi, khóa Coupon row khi update/status và không cho hạ usageLimit dưới usedCount.
 - Đã thêm npm run test:coupons và unit tests cho validation request schemas. Đã đồng bộ chi tiết hợp đồng Coupon vào docs/design/api-design.md.
 - **Chưa xác nhận kiểm thử runtime/HTTP E2E** vì cần chạy trong môi trường local Development Guard; chưa ghi nhận PASS. Bước tiếp theo là chạy npm run test:coupons, bổ sung HTTP E2E cho public/customer/admin, xử lý lỗi phát hiện và cập nhật kết quả. Không thao tác official DB; không tạo migration.
+
+#### Coupon Management – kiểm thử validation và bổ sung HTTP E2E (22/12/2026)
+
+- Người dùng đã chạy `npm run test:coupons` trên Development Guard; kết quả **5/5 PASS**, 0 fail/cancelled/skipped/todo. Đây là bộ kiểm thử Zod request schemas, chưa phải kiểm thử API/Database.
+- Trong quá trình chuẩn bị HTTP E2E, rà soát route phát hiện `coupon.routes.js` đang dùng `authenticate` và `authorize` nhưng thiếu import hai middleware. Đã bổ sung import; đây là lỗi có thể làm module Coupon không khởi tạo được khi load routes.
+- Bổ sung `backend/test/coupon.http.e2e.test.js` để kiểm tra public list, Guest 401, Customer 403 khi gọi Admin, Admin tạo/list/detail/update/status, Customer validate yêu cầu CSRF và trả CART_EMPTY khi chưa có Cart.
+- Đưa HTTP E2E vào Development Guard task `npm run test:coupons`; đồng thời bổ sung đường dẫn `/api/v1/coupons` vào nhóm structured API error để lỗi không dự kiến có response JSON thống nhất.
+- Fixture Coupon được cleanup theo code duy nhất của test, kể cả khi assertion lỗi trước khi nhận ID.
+- Các cập nhật đã push tuần tự lên `feature/admin-customer-management`; **HTTP E2E chưa được chạy trên máy local/Dev DB, chưa ghi nhận PASS**. Cần pull commit mới nhất và chạy lại `npm run test:coupons`; nếu có lỗi sẽ tiếp tục sửa trên cùng nhánh.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
