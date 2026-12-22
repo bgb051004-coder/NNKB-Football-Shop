@@ -585,7 +585,7 @@ GET `/admin/inventory/adjustments` hỗ trợ lọc theo Product/Variant, source
 - `GET /admin/orders` hỗ trợ `page` (mặc định 1), `limit` (mặc định 10, tối đa 50), `keyword` (OrderCode/fullName/email/phone Customer), `status`, `paymentStatus`, `dateFrom`, `dateTo`, `sortBy` (`createdAt`, `totalAmount`, `orderCode`) và `sortOrder` (`asc`, `desc`). Mặc định sắp xếp `createdAt desc`; `dateFrom` không được lớn hơn `dateTo`.
 - Response list chỉ chứa thông tin tổng quan: `id`, `orderCode`, `customer` (`id`, `fullName`, `email`, `phone`), `status`, `paymentStatus`, `totalAmount` dạng chuỗi thập phân và `createdAt`; kèm `pagination` (`page`, `limit`, `totalItems`, `totalPages`).
 - `GET /admin/orders/:orderId` trả Order snapshot, Customer identity cần thiết, OrderItems snapshot, địa chỉ nhận hàng snapshot, Coupon snapshot, COD payment (nếu có), StatusHistory và DeliveryFailure. Các trường tiền BigInt (`subtotal`, `discountAmount`, `shippingFee`, `totalAmount`, `lineTotal`, `codPayment.amount`) được serialize thành chuỗi thập phân.
-- Không lấy dữ liệu hiện tại của Product để ghi đè snapshot Order; không trả `passwordHash`, Session hoặc thông tin xác thực Customer. Hai endpoint yêu cầu Session ADMIN; orderId sai định dạng trả 422, không tìm thấy Order trả 404.
+- Không lấy dữ liệu hiện tại của Product để ghi đè snapshot Order; không trả `passwordHash`, Session hoặc thông tin xác thực Customer. Hai endpoint yêu cầu Session ADMIN; query hoặc orderId sai định dạng trả 400, không tìm thấy Order trả 404.
 
 ### 20.2. POST /admin/orders/:orderId/confirm
 
