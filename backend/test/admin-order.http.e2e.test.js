@@ -259,6 +259,85 @@ test('Admin rejection restores stock once and records inventory/order history at
     }),
     1
   );
+
+  // Simulate a second order whose stock was already deducted by checkout.
+  await prisma.productVariant.update({
+    where: { id: product.variants[0].id },
+    data: { stockQuantity: 4 },
+  });
+  const lifecycleOrder = await prisma.order.create({
+    data: {
+      customerId: customer.id,
+      status: 'PENDING_CONFIRMATION',
+      paymentMethod: 'COD',
+      paymentStatus: 'UNPAID',
+      subtotal: 1000n,
+      discountAmount: 0n,
+      shippingFee: 0n,
+      totalAmount: 1000n,
+      recipientNameSnapshot: 'Order API Customer',
+      recipientPhoneSnapshot: '0912345678',
+      provinceSnapshot: 'Ha Noi',
+      wardSnapshot: 'Phuong Test',
+      detailAddressSnapshot: 'Lifecycle test address',
+      idempotencyKey: `lifecycle-order-${suffix}`,
+      requestHash: 'b'.repeat(64),
+      orderItems: {
+        create: {
+          productId: product.id,
+          variantId: product.variants[0].id,
+          productCodeSnapshot: 'SP-TEST',
+          productNameSnapshot: 'Order lifecycle fixture',
+          shirtTypeSnapshot: 'HOME',
+          sizeSnapshot: 'M',
+          unitPrice: 1000,
+          quantity: 1,
+          lineTotal: 1000n,
+        },
+      },
+    },
+    select: { id: true },
+  });
+  ids.orders.push(lifecycleOrder.id);
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/confirm`, adminSession);
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.status, 'CONFIRMED');
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/ship`, adminSession);
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.status, 'SHIPPING');
+
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/delivery-failures`, adminSession, {
+      reason: `Giao thất bại lần ${attempt}`,
+    });
+    assert.equal(result.response.status, 201, JSON.stringify(result.data));
+    assert.equal(result.data.data.failureCount, attempt);
+  }
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/delivery-failures`, adminSession, {
+    reason: 'Không được vượt quá ba lần.',
+  });
+  assert.equal(result.response.status, 409);
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/cancel`, adminSession, {
+    reason: 'Đã giao thất bại đủ ba lần.',
+  });
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.status, 'CANCELLED');
+
+  const variantAfterCancel = await prisma.productVariant.findUnique({
+    where: { id: product.variants[0].id },
+    select: { stockQuantity: true },
+  });
+  assert.equal(variantAfterCancel.stockQuantity, 5);
+  assert.equal(
+    await prisma.inventoryAdjustment.count({
+      where: { orderId: lifecycleOrder.id, sourceType: 'DELIVERY_FAILURE_CANCELLED' },
+    }),
+    1
+  );
 });
 
 after(async () => {
