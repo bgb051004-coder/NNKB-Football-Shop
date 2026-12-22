@@ -2,12 +2,6 @@ import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
 
-const publicFields = {
-  id: true, code: true, description: true, discountType: true,
-  discountValue: true, minOrderAmount: true, maxDiscountAmount: true,
-  startAt: true, endAt: true,
-};
-
 function moneyString(value) {
   return value === null || value === undefined ? null : value.toString();
 }
