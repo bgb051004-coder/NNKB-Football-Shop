@@ -657,3 +657,17 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã xác nhận các API Customer Order GET list/detail/status-history và POST cancel, cùng các Admin Order POST confirm/reject/ship/deliver/delivery-failures/cancel/confirm-payment có route trên nhánh tích hợp.
 - **Khoảng trống còn lại:** API Design đã đặc tả GET `/admin/orders` và GET `/admin/orders/:orderId`, nhưng Admin Order routes hiện chưa triển khai hai endpoint đọc này. Bộ Order Regression 13/13 không bao phủ Admin Order list/detail. Cần triển khai và bổ sung HTTP E2E cho hai API này trước khi xem Admin Order module hoàn tất.
 - Thay đổi tài liệu không ảnh hưởng schema/migration hoặc nghiệp vụ; chỉ cập nhật nhánh kiểm thử `test/order-lifecycle-integration`, không cập nhật `main`, không merge PR #14 hoặc nhánh tích hợp.
+
+
+### Triển khai Admin Order List/Detail APIs – 22/12/2026
+
+- Đã xác minh khoảng trống từ audit trước: `admin-order.routes.js` chưa có hai route GET, trong khi API Design đã đặc tả.
+- Đã bổ sung:
+  - `GET /api/v1/admin/orders`: phân trang; tìm theo OrderCode, tên/email/số điện thoại Customer; lọc status/paymentStatus/date range; sắp xếp theo createdAt/totalAmount/orderCode.
+  - `GET /api/v1/admin/orders/:orderId`: trả snapshot đơn hàng, Customer identity tối thiểu, OrderItems, địa chỉ nhận hàng, Coupon snapshot, COD payment, StatusHistory và DeliveryFailure.
+- Đã thêm Zod validation cho query: default page=1/limit=10/sortBy=createdAt/sortOrder=desc; limit tối đa 50; dateFrom không sau dateTo; strict unknown-field rejection.
+- Serialization các trường tiền BigInt ở list/detail thành chuỗi thập phân; query chỉ select thông tin Customer cần hiển thị, không lấy passwordHash/session; detail dùng snapshot Order thay vì dữ liệu Product hiện tại.
+- Đã thêm HTTP E2E vào test Admin Order hiện hữu: kiểm tra 401 Guest, 403 Customer, 422 query/orderId không hợp lệ, 404 Order không tồn tại, lọc keyword, pagination, Customer identity, snapshot, BigInt serialization và không lộ passwordHash.
+- Đã bổ sung validation unit test cho query filters. `test:order-regression` đã có sẵn hai test file Admin Order validation + HTTP E2E nên không cần thay đổi Development Guard runner.
+- Các commit code/test/docs được tạo trực tiếp trên `test/order-lifecycle-integration`; không sửa `main`, không merge PR #14 hoặc các nhánh tính năng. Không thay đổi Prisma schema/migration.
+- **Trạng thái kiểm thử:** code và test đã được commit nhưng chưa chạy trên Development DB. Cần đồng bộ nhánh tích hợp và chạy `npm run test:order-regression` qua Development Guard; chỉ ghi nhận PASS sau khi có output thực tế.
