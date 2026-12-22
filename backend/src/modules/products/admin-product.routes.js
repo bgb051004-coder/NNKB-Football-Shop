@@ -8,6 +8,9 @@ import {
 
 import { csrfProtection } from '../../middlewares/csrf.middleware.js';
 import { uploadProductImages } from '../../middlewares/product-image-upload.middleware.js';
+import { uploadProductImportFile } from '../../middlewares/admin-product-import-upload.middleware.js';
+import { adminProductExportQuerySchema } from './admin-product-import.validation.js';
+import { importAdminProductsController, exportAdminProductsController } from './admin-product-import.controller.js';
 
 import {
   adminProductStatusSchema,
@@ -50,6 +53,20 @@ router.post(
   uploadProductImages,
   validateAdminProductCreateRequest,
   createAdminProductController
+);
+
+
+router.post(
+  '/import',
+  csrfProtection,
+  uploadProductImportFile,
+  importAdminProductsController
+);
+
+router.get(
+  '/export',
+  validateQuery(adminProductExportQuerySchema),
+  exportAdminProductsController
 );
 
 router.post(
