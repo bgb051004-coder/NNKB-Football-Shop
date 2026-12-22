@@ -236,6 +236,7 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
         },
       });
 
+      const stockEvents = [];
       for (const item of normalized.items) {
         const variant = variantMap.get(item.variantId);
         const quantityAfter = variant.stockQuantity - item.quantity;
@@ -243,7 +244,7 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
           where: { id: item.variantId },
           data: { stockQuantity: quantityAfter },
         });
-        await tx.inventoryAdjustment.create({
+        const adjustment = await tx.inventoryAdjustment.create({
           data: {
             variantId: item.variantId,
             orderId: order.id,
@@ -251,6 +252,16 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
             quantityBefore: variant.stockQuantity,
             quantityAfter,
           },
+          select: { id: true },
+        });
+        stockEvents.push({
+          adjustmentId: adjustment.id,
+          productId: variant.productId,
+          productCode: variant.productCode,
+          productName: variant.productName,
+          size: variant.size,
+          quantityBefore: variant.stockQuantity,
+          quantityAfter,
         });
       }
 
@@ -302,10 +313,27 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
         });
       }
 
-      return { replayed: false, order: serializeOrder(order), orderRecord: order };
+      return { replayed: false, order: serializeOrder(order), orderRecord: order, stockEvents };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 
-    if (!created.replayed) await writePostCommitEvents(created.orderRecord, { id: customerId });
+    if (!created.replayed) {
+      await writePostCommitEvents(created.orderRecord, { id: customerId });
+      const configuration = await prisma.systemConfiguration.findUnique({
+        where: { configKey: 'low_stock_threshold' },
+        select: { configValue: true },
+      });
+      const configuredThreshold = Number(configuration?.configValue ?? 5);
+      const threshold = Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0
+        ? configuredThreshold
+        : 5;
+
+      for (const stockEvent of created.stockEvents) {
+        await notificationEvents.notifyInventoryThresholdCrossing({
+          ...stockEvent,
+          threshold,
+        });
+      }
+    }
     return { replayed: created.replayed, order: created.order };
   } catch (error) {
     if (error?.code === 'P2002') {
