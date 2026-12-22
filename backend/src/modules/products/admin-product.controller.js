@@ -137,3 +137,16 @@ export async function retryAdminProductImageEmbeddingController(req, res) {
     message: 'Product image embedding retry started.',
   });
 }
+
+export async function bulkDeleteAdminProductsController(req, res) {
+  const result = await bulkDeleteAdminProducts(
+    req.validatedBody.productIds,
+    req.account.id
+  );
+
+  return res.status(200).json({
+    success: true,
+    data: result,
+    message: 'Admin bulk product deletion processed.',
+  });
+}
