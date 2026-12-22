@@ -147,7 +147,7 @@ export function createNotificationEventWriter({
 
   async function notifyInventoryThresholdCrossing({
     adjustmentId,
-    productId,
+    variantId,
     productCode,
     productName,
     size,
@@ -172,7 +172,7 @@ export function createNotificationEventWriter({
         ? `Sản phẩm ${productCode} – ${productName}, size ${size} đã hết hàng.`
         : `Sản phẩm ${productCode} – ${productName}, size ${size} còn ${quantityAfter} sản phẩm (ngưỡng cảnh báo: ${threshold}).`,
       relatedEntityType: 'PRODUCT_VARIANT',
-      relatedEntityId: productId,
+      relatedEntityId: variantId,
       eventKey: `INVENTORY_THRESHOLD:${adjustmentId}`,
     });
   }
