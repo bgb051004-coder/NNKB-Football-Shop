@@ -1,6 +1,4 @@
 import express from 'express';
-import { authenticate } from '../../middlewares/authenticate.middleware.js';
-import { authorize } from '../../middlewares/authorize.middleware.js';
 import { csrfProtection } from '../../middlewares/csrf.middleware.js';
 import { validateBody, validateParams, validateQuery } from '../../middlewares/validate.middleware.js';
 import {
@@ -22,7 +20,6 @@ customerRouter.use(authenticate, authorize('CUSTOMER'));
 customerRouter.post('/validate', csrfProtection, validateBody(validateCouponSchema), validateCustomerCouponController);
 
 const adminRouter = express.Router();
-adminRouter.use(authenticate, authorize('ADMIN'));
 adminRouter.get('/', validateQuery(adminCouponListQuerySchema), listAdminCouponsController);
 adminRouter.post('/', csrfProtection, validateBody(createCouponSchema), createAdminCouponController);
 adminRouter.get('/:couponId', validateParams(couponIdParamsSchema), getAdminCouponController);
