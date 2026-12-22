@@ -30,7 +30,10 @@ async function shutdown(signal) {
 
   server.close(async (error) => {
     if (error) {
-      console.error('Error while closing HTTP server:', error);
+      console.error('Error while closing HTTP server.', {
+        errorName: error?.name ?? 'Error',
+        errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+      });
       process.exitCode = 1;
     }
 
@@ -51,7 +54,10 @@ async function shutdown(signal) {
       await prisma.$disconnect();
       console.log('Prisma connection closed successfully.');
     } catch (disconnectError) {
-      console.error('Error while disconnecting Prisma:', disconnectError);
+      console.error('Error while disconnecting Prisma.', {
+        errorName: disconnectError?.name ?? 'Error',
+        errorCode: typeof disconnectError?.code === 'string' ? disconnectError.code : 'UNKNOWN',
+      });
       process.exitCode = 1;
     }
 
@@ -59,7 +65,10 @@ async function shutdown(signal) {
       await closeSessionPool();
       console.log('Session PostgreSQL pool closed successfully.');
     } catch (poolError) {
-      console.error('Error while closing Session pool:', poolError);
+      console.error('Error while closing Session pool.', {
+        errorName: poolError?.name ?? 'Error',
+        errorCode: typeof poolError?.code === 'string' ? poolError.code : 'UNKNOWN',
+      });
       process.exitCode = 1;
     }
   });
