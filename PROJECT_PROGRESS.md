@@ -644,3 +644,16 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - HTTP E2E Checkout PASS bao gồm idempotency cùng key, tranh chấp tồn kho giữa hai Customer cho đơn vị cuối (201/409), và tranh chấp Coupon usageLimit=1 (201/422, usedCount=1). Các tình huống concurrency nằm bên trong test E2E tổng hợp nên không làm tăng tổng số test case.
 - **Kết luận:** ba luồng concurrency mới được xác nhận: Admin DeliveryFailure giới hạn ba lần; Customer checkout tranh tồn kho cuối; Customer checkout tranh lượt Coupon cuối. Không còn mục nào trong ba tình huống trên ở trạng thái chờ xác nhận.
 - Không thay đổi schema/migration; không cập nhật `main`, không merge PR #14 hoặc nhánh tích hợp.
+
+
+### Rà soát API Design với Order implementation – 22/12/2026
+
+- Đã đối chiếu `docs/design/api-design.md` với code trên nhánh `test/order-lifecycle-integration`: Customer Checkout/Create Order, Customer Order read/cancel, Admin Order state lifecycle và các HTTP E2E liên quan.
+- Đã cập nhật API Design để phản ánh đúng hợp đồng JSON đang chạy:
+  - Các trường tiền Order dùng Prisma BigInt được serialize thành chuỗi số nguyên thập phân; ví dụ `subtotal`, `discountAmount`, `shippingFee`, `totalAmount` và `lineTotal`.
+  - POST `/orders` trả HTTP 201 khi tạo mới, HTTP 200 khi replay cùng Idempotency-Key/requestHash; replay không tạo Order/trừ kho lần nữa.
+  - Customer Order status history trả `changedByRole`, `changedByName`, không trả `changedByAccountId`.
+  - Đồng bộ mã lỗi Checkout thực tế: `INSUFFICIENT_STOCK` là HTTP 409; Address/Variant không tồn tại trả 404; Coupon không đạt minOrderAmount dùng `COUPON_MINIMUM_NOT_MET`.
+- Đã xác nhận các API Customer Order GET list/detail/status-history và POST cancel, cùng các Admin Order POST confirm/reject/ship/deliver/delivery-failures/cancel/confirm-payment có route trên nhánh tích hợp.
+- **Khoảng trống còn lại:** API Design đã đặc tả GET `/admin/orders` và GET `/admin/orders/:orderId`, nhưng Admin Order routes hiện chưa triển khai hai endpoint đọc này. Bộ Order Regression 13/13 không bao phủ Admin Order list/detail. Cần triển khai và bổ sung HTTP E2E cho hai API này trước khi xem Admin Order module hoàn tất.
+- Thay đổi tài liệu không ảnh hưởng schema/migration hoặc nghiệp vụ; chỉ cập nhật nhánh kiểm thử `test/order-lifecycle-integration`, không cập nhật `main`, không merge PR #14 hoặc nhánh tích hợp.
