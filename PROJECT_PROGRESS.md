@@ -659,3 +659,14 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Người dùng đã chạy `npm run test:admin-customer` qua Development Guard trên Development DB.
 - Kết quả xác nhận: **PASS 5/5**, không có lỗi. Bộ test bao gồm validation và HTTP E2E cho phân quyền, tìm kiếm/danh sách, chi tiết Customer, lịch sử Order, CSRF, khóa/mở khóa, thu hồi Session, AuditLog/Notification và tính idempotent khi gửi lại trạng thái.
 - Kết luận: Admin Customer Management đã vượt qua bộ kiểm thử local hiện có. Không thay đổi Prisma schema hoặc migration.
+
+
+### Triển khai Admin Dashboard API – 22/12/2026
+
+- Bổ sung `GET /api/v1/admin/dashboard` sau Admin authentication/authorization; query hỗ trợ `period=day|month`, `from` và `to` YYYY-MM-DD, bắt buộc truyền đủ cặp ngày, kiểm tra ngày lịch hợp lệ và giới hạn khoảng thời gian.
+- Dashboard trả trend doanh thu/đơn theo ngày hoặc tháng từ BusinessStatistic; Top 5 Product theo DAILY_PRODUCT_SALES; tồn kho Variant ACTIVE thuộc Product ACTIVE với ngưỡng low_stock_threshold (mặc định 5); số Order hiện tại theo từng trạng thái.
+- Doanh thu và tiền thống kê trả chuỗi số nguyên để bảo toàn BigInt. Top Product dùng dimensionLabelSnapshot, không phụ thuộc Product còn tồn tại; bucket ngày/tháng liên tục kể cả bucket không có dữ liệu.
+- Đã bổ sung Zod validation tests và HTTP E2E bao phủ Guest 401, Customer 403, Admin dashboard, trend, Top Product, status summary, date validation và monthly bucket; Development Guard task `npm run test:admin-dashboard`.
+- Đã cập nhật API Design. Không thay đổi Prisma schema/migration.
+- **Trạng thái kiểm thử:** chưa chạy trên local/Dev DB; chưa đánh dấu PASS. Người dùng cần chạy `npm run test:admin-dashboard` qua Development Guard.
+- **Phụ thuộc thống kê:** Dashboard đọc BusinessStatistic theo hợp đồng đã thiết kế. Các luồng nghiệp vụ tạo Order và chuyển Order sang DELIVERED phải ghi DAILY_ORDER_COUNT/DAILY_REVENUE/DAILY_PRODUCT_SALES trong transaction tương ứng; việc rà soát/tích hợp các writer thống kê là phần tiếp theo, không được giả định số liệu tự sinh chỉ từ việc có Dashboard API.
