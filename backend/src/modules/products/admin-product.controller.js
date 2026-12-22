@@ -1,5 +1,7 @@
 import {
   bulkDeleteAdminProducts,
+  copyAdminProduct,
+  bulkCopyAdminProducts,
   adjustAdminProductVariantStock,
   listAdminProducts,
   getAdminProductById,
@@ -165,5 +167,24 @@ export async function createAdminProductController(req, res) {
     success: true,
     data: result,
     message: 'Admin product created successfully.',
+  });
+}
+
+
+export async function copyAdminProductController(req, res) {
+  const result = await copyAdminProduct(req.validatedParams.productId, req.account.id);
+  return res.status(201).json({
+    success: true,
+    data: result,
+    message: 'Admin product copied successfully.',
+  });
+}
+
+export async function bulkCopyAdminProductsController(req, res) {
+  const result = await bulkCopyAdminProducts(req.validatedBody.productIds, req.account.id);
+  return res.status(200).json({
+    success: true,
+    data: result,
+    message: 'Admin bulk product copy processed.',
   });
 }
