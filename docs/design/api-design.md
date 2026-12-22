@@ -4,7 +4,7 @@
 > Base path: `/api/v1`. Frontend React → Node.js/Express Backend → PostgreSQL qua Prisma. Chỉ Node Backend truy cập Database; Python/FastAPI AI Service không truy cập Database.
 
 ## 1. Quy ước chung
-- REST/JSON; field camelCase, Database snake_case; thời gian ISO 8601 UTC; tiền VND là số nguyên.
+- REST/JSON; field camelCase, Database snake_case; thời gian ISO 8601 UTC; tiền VND là số nguyên. Các trường tiền dùng Prisma BigInt được serialize thành chuỗi thập phân trong JSON để giữ chính xác giá trị.
 - Upload dùng multipart/form-data; ảnh JPG/JPEG/PNG tối đa 10 MB.
 - Session dùng express-session, không dùng JWT. Backend suy ra Account/role từ Session; không tin accountId/customerId/adminId/role do Frontend gửi.
 - Success: `{ success: true, data: {}, message: "..." }`; Error: `{ success: false, error: { code, message, details: [] } }`. Không trả stack trace, SQL, secret/token hoặc lỗi kỹ thuật nội bộ.
@@ -440,7 +440,7 @@ Không có body. Backend lấy Cart theo Customer trong Session.
 6. Chỉ xóa CartItem nếu cartItemId và cartItemUpdatedAt vẫn khớp phiên bản đã gửi. CartItem mới hoặc đã thay đổi sau lúc Frontend xác nhận phải được giữ.
 7. Response thành công mới xác nhận Order đã tạo; mọi lỗi transaction rollback các thay đổi nghiệp vụ.
 
-**Response 201 – data**
+**Response 201 – data (Order mới được tạo)**; nếu Idempotency-Key và requestHash đã tồn tại hợp lệ, Backend trả lại Order cũ với HTTP 200, không tạo Order hoặc trừ kho lần nữa.
 ```json
 {
   "order": {
@@ -449,21 +449,21 @@ Không có body. Backend lấy Cart theo Customer trong Session.
     "status": "PENDING_CONFIRMATION",
     "paymentMethod": "COD",
     "paymentStatus": "UNPAID",
-    "subtotal": 900000,
-    "discountAmount": 90000,
-    "shippingFee": 30000,
-    "totalAmount": 840000,
+    "subtotal": "900000",
+    "discountAmount": "90000",
+    "shippingFee": "30000",
+    "totalAmount": "840000",
     "createdAt": "2026-12-14T08:35:00.000Z"
   }
 }
 ```
-Giá trị minh họa chỉ mô tả kiểu dữ liệu; Backend tính toàn bộ số tiền. Chi tiết Order trả snapshot đầy đủ ở endpoint GET detail.
+Các trường tiền của Order được trả dưới dạng chuỗi số nguyên thập phân do Prisma BigInt; Backend tính toàn bộ số tiền. Chi tiết Order trả snapshot đầy đủ ở endpoint GET detail.
 
 **Lỗi chính**
 - 401 Session không hợp lệ.
 - 404 Address/Variant không tồn tại hoặc không thuộc phạm vi Customer.
 - 409 IDEMPOTENCY_KEY_REUSED, stock thay đổi đồng thời hoặc trạng thái không còn cho phép.
-- 422 PRICE_CHANGED, SHIPPING_FEE_CHANGED, PRODUCT_INACTIVE, VARIANT_INACTIVE, INSUFFICIENT_STOCK, COUPON_INVALID, ADDRESS_INVALID.
+- 422 PRICE_CHANGED, SHIPPING_FEE_CHANGED, PRODUCT_INACTIVE, VARIANT_INACTIVE, COUPON_INVALID, COUPON_MINIMUM_NOT_MET. `INSUFFICIENT_STOCK` trả 409; Address/Variant không tồn tại hoặc không thuộc phạm vi Customer trả 404 (`ADDRESS_NOT_FOUND`/`VARIANT_NOT_FOUND`).
 - 503 AI Service không liên quan đến bước tạo Order; lỗi phụ thuộc ngoài phạm vi không được làm sai trạng thái transaction.
 
 
@@ -938,7 +938,7 @@ Public Guest/Customer; chỉ trả Coupon ACTIVE, đã đến startAt, chưa h�
 
 - **GET /orders:** chỉ Order thuộc Customer trong Session; page mặc định 1, limit 10; createdAt DESC. Có thể lọc status và paymentStatus. Không cho Client truyền customerId.
 - **GET /orders/:orderId:** xác minh ownership; trả Order snapshot, OrderItem snapshot, địa chỉ snapshot, Coupon snapshot, paymentStatus, CODPayment nếu đã xác nhận, DeliveryFailure (reason/attemptedAt) và canCancel. Không lấy giá/tên hiện tại của Product để ghi đè snapshot.
-- **GET /orders/:orderId/status-history:** xác minh ownership; trả lịch sử tăng dần theo createdAt, gồm oldStatus, newStatus, changedBy (SYSTEM/ADMIN/CUSTOMER), reason nếu có và createdAt; không trả changedByAccountId.
+- **GET /orders/:orderId/status-history:** xác minh ownership; trả lịch sử tăng dần theo createdAt, gồm `oldStatus`, `newStatus`, `changedByRole` (SYSTEM/ADMIN/CUSTOMER), `changedByName` (tên snapshot tại thời điểm thay đổi), `reason` nếu có và `createdAt`; không trả `changedByAccountId`.
 - **POST /orders/:orderId/cancel:** body `{ "reason": "..." }`; reason bắt buộc. Chỉ Order PENDING_CONFIRMATION thuộc Customer hiện tại. Trong một transaction chuyển CANCELLED, tạo history, hoàn stock/InventoryAdjustment và Coupon.usedCount đúng một lần. Sau thành công tạo AuditLog và Customer Notification. Request lặp không được hoàn kho/Coupon hoặc tạo event lần hai.
 - COD là phương thức duy nhất của MVP; Order tạo mới luôn paymentMethod=COD, paymentStatus=UNPAID. UC-C07 chỉ hiển thị thông tin COD, không cần API chọn phương thức thanh toán riêng.
 
