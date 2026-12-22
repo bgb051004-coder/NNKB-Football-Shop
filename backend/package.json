@@ -32,7 +32,8 @@
     "test:audit-logs": "node scripts/run-development-task.js test:audit-logs",
     "test:admin-settings": "node scripts/run-development-task.js test:admin-settings",
     "test:nfr-load": "node scripts/run-development-task.js test:nfr-load",
-    "test:backend": "node scripts/run-development-task.js test:backend"
+    "test:backend": "node scripts/run-development-task.js test:backend",
+    "test:ai-visual-search": "node scripts/run-development-task.js test:ai-visual-search"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
