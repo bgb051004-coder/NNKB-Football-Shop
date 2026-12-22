@@ -1072,3 +1072,4 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **Trạng thái kiểm thử:** code và test mới đã được push lên branch nhưng chưa chạy trên Development DB. Kết quả PASS trước đó của user không bao gồm các thay đổi Import/Export này. Sau khi pull, chạy `npm run test:admin-product`, rồi `npm run test:backend`; kiểm tra thêm `npm run test:audit-logs` nếu muốn khoanh vùng regression của XLSX writer.
 - Chưa merge vào `main`; không thao tác Official DB hoặc dữ liệu cục bộ.
 
+- Rà soát bổ sung: giới hạn số ZIP entries của XLSX và tổng kích thước XML giải nén, chỉ giải nén worksheet/sharedStrings cần thiết; sanitize control characters khi xuất XML; giữ thứ tự Export theo sort của SQL. Latest code commit: `0d7ce33`. Các test mới vẫn đang chờ chạy ở Development.
