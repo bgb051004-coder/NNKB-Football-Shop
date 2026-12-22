@@ -20,6 +20,7 @@ export function errorHandler(error, req, res, next) {
     req.originalUrl?.startsWith('/api/v1/orders') ||
     req.originalUrl?.startsWith('/api/v1/cart') ||
     req.originalUrl?.startsWith('/api/v1/customers') ||
+    req.originalUrl?.startsWith('/api/v1/coupons') ||
     req.originalUrl?.startsWith('/api/v1/admin') ||
     isPublicCatalogRequest ||
     isPublicProductRequest;
