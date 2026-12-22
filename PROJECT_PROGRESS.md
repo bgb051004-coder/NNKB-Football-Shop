@@ -162,7 +162,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
 | 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
 | 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock; `npm run test:admin-customer` PASS 5/5 trên Dev DB |
-| 4.10 | Admin Dashboard API | Đã triển khai dashboard read API, validation và HTTP E2E; chờ kiểm thử trên Dev DB; cần tích hợp BusinessStatistic writers từ luồng tạo Order/DELIVERED |
+| 4.10 | Admin Dashboard API | Read API đã PASS 5/5; Checkout ghi DAILY_ORDER_COUNT và Admin Order Lifecycle ghi DAILY_REVENUE/DAILY_PRODUCT_SALES trong transaction; đang chờ kiểm thử hồi quy tích hợp trên Dev DB |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
@@ -670,7 +670,7 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã bổ sung Zod validation tests và HTTP E2E bao phủ Guest 401, Customer 403, Admin dashboard, trend, Top Product, status summary, date validation và monthly bucket; Development Guard task `npm run test:admin-dashboard`.
 - Đã cập nhật API Design. Không thay đổi Prisma schema/migration.
 - **Trạng thái kiểm thử:** chưa chạy trên local/Dev DB; chưa đánh dấu PASS. Người dùng cần chạy `npm run test:admin-dashboard` qua Development Guard.
-- **Phụ thuộc thống kê:** Dashboard đọc BusinessStatistic theo hợp đồng đã thiết kế. Các luồng nghiệp vụ tạo Order và chuyển Order sang DELIVERED phải ghi DAILY_ORDER_COUNT/DAILY_REVENUE/DAILY_PRODUCT_SALES trong transaction tương ứng; việc rà soát/tích hợp các writer thống kê là phần tiếp theo, không được giả định số liệu tự sinh chỉ từ việc có Dashboard API.
+- **Phụ thuộc thống kê (đã triển khai trên nhánh hiện tại):** Checkout ghi DAILY_ORDER_COUNT trong transaction tạo Order; Admin Order Lifecycle ghi DAILY_REVENUE và DAILY_PRODUCT_SALES cùng transaction chuyển SHIPPING → DELIVERED. Cần chạy hồi quy `test:customer-checkout`, `test:admin-order`, `test:admin-dashboard` để xác nhận tích hợp thực tế trên Development DB.
 
 
 #### Sửa lỗi kiểm thử Admin Dashboard – 22/12/2026
@@ -690,3 +690,26 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Lỗi assertion trước đó đã được xử lý bằng cách thống nhất kỳ vọng HTTP 400 theo `validateQuery()`; fixture BusinessStatistic đã được cô lập theo suffix riêng để cleanup không xóa dữ liệu thống kê ngoài test.
 - **Kết luận:** Admin Dashboard read API đã vượt qua bộ kiểm thử hiện có trên Development DB. Phần tích hợp BusinessStatistic writers từ Checkout và Order DELIVERED vẫn là công việc tiếp theo; không xem Dashboard hoàn tất dữ liệu vận hành cho đến khi writer được triển khai và kiểm thử.
 - Không thay đổi Prisma schema hoặc migration trong đợt sửa test này.
+
+
+### Tích hợp Admin Order Lifecycle và BusinessStatistic writers vào nhánh Dashboard (22/12/2026)
+
+- Tiếp tục trực tiếp trên nhánh `feature/admin-customer-management`; không merge hoặc thay đổi `main`.
+- Tích hợp các endpoint Admin Order Lifecycle vào `admin-order.routes.js` và controller:
+  - `POST /api/v1/admin/orders/:orderId/confirm`: PENDING_CONFIRMATION → CONFIRMED.
+  - `POST /api/v1/admin/orders/:orderId/ship`: CONFIRMED → SHIPPING.
+  - `POST /api/v1/admin/orders/:orderId/delivery-failures`: ghi nhận tối đa ba lần giao thất bại.
+  - `POST /api/v1/admin/orders/:orderId/cancel`: chỉ hủy đơn SHIPPING sau đúng ba lần thất bại; hoàn tồn kho và Coupon trong transaction.
+  - `POST /api/v1/admin/orders/:orderId/deliver`: SHIPPING → DELIVERED.
+  - `POST /api/v1/admin/orders/:orderId/confirm-payment`: chỉ xác nhận COD khi DELIVERED + UNPAID.
+- Checkout hiện có ghi `DAILY_ORDER_COUNT` cùng transaction tạo Order. Luồng DELIVERED được tích hợp ghi `DAILY_REVENUE` theo `Order.totalAmount` và `DAILY_PRODUCT_SALES` theo tổng số lượng từng Product, cùng transaction cập nhật trạng thái Order và OrderStatusHistory.
+- Chống ghi trùng: Order được khóa bằng `SELECT ... FOR UPDATE`; chỉ cho phép chuyển từ SHIPPING sang DELIVERED một lần. Nếu transaction thất bại, thay đổi trạng thái và các BusinessStatistic cùng rollback.
+- Tích hợp bộ validation và HTTP E2E Admin Order Lifecycle, bao gồm quyền truy cập, reject/hoàn kho/Coupon, confirm → ship → ba delivery failures → cancel, deliver/thống kê và COD payment.
+- Đã đồng bộ mã nguồn từ nhánh `feature/admin-order-lifecycle` theo từng file vào nhánh hiện tại; không merge toàn bộ branch và không đưa các thay đổi không liên quan vào.
+- Các file tích hợp: `admin-order.service.js`, `admin-order.controller.js`, `admin-order.routes.js`, `admin-order.validation.js`, `admin-order.validation.test.js`, `admin-order.http.e2e.test.js`.
+- Không thay đổi Prisma schema/migration; không thay đổi `main`.
+- **Trạng thái kiểm thử:** code đã push; chưa có kết quả chạy lại trên nhánh tích hợp. Cần chạy lần lượt:
+  1. `npm run test:customer-checkout`
+  2. `npm run test:admin-order`
+  3. `npm run test:admin-dashboard`
+  Chỉ đánh dấu tích hợp hoàn thành sau khi cả ba lệnh PASS trên Development DB.
