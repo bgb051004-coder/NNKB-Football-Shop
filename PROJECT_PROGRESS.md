@@ -834,3 +834,16 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Tổng cộng đợt xác nhận này: **20/20 test PASS**.
 - Các kiểm thử được xác nhận trên môi trường Development theo Development Guard; không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`.
 - Coupon Lifecycle qua Checkout → Customer Cancel → Admin Cancel hiện đã có kiểm thử E2E được người dùng xác nhận PASS.
+
+
+### Bổ sung lệnh Backend Full Regression có Development Guard (23/12/2026)
+
+- Đã bổ sung lệnh `npm run test:backend` để chạy tuần tự toàn bộ 12 nhóm kiểm thử backend hiện có: Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard và Coupons.
+- Runner chỉ nạp Development Environment một lần, sau đó chạy từng nhóm bằng Node test runner; dừng ngay khi một nhóm có lỗi và trả exit code khác 0. Chạy tuần tự để tránh các HTTP E2E fixtures tranh chấp tài nguyên/port khi thực thi song song.
+- Lệnh đi qua `scripts/run-development-task.js`, do đó vẫn sử dụng Development Guard; không gọi Prisma trực tiếp và không thay đổi cơ chế bảo vệ Official DB.
+- Các commit:
+  - `5f38703` – thêm orchestration task vào Development Guard runner.
+  - `e0a8eb0` – expose script `test:backend` trong package.json.
+  - Commit kế tiếp – chỉnh định dạng log của runner.
+- **Trạng thái:** mới bổ sung, chưa xác nhận chạy toàn bộ trên máy local. Cần pull nhánh và chạy `npm run test:backend`; nếu nhóm nào fail, runner sẽ dừng tại nhóm đó để sửa và chạy lại.
+- Không thay đổi API runtime, Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
