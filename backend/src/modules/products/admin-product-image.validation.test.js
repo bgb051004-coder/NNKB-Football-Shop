@@ -6,6 +6,7 @@ import {
   adminEmbeddingHistoryQuerySchema,
   adminProductImagesQuerySchema,
   validateAdminProductPatchRequest,
+  validateAdminProductCreateRequest,
 } from './admin-product-image.validation.js';
 
 function runValidation(req) {
