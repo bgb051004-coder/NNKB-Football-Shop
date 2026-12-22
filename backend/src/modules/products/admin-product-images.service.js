@@ -339,9 +339,16 @@ export async function updateAdminProductWithImages(
   mutation,
   triggeredByAdminId
 ) {
+  const admin = await prisma.account.findFirst({
+    where: { id: triggeredByAdminId, role: 'ADMIN', status: 'ACTIVE' },
+    select: { id: true, fullName: true },
+  });
+  if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+
   const { stagedKeys, finalized } = await finalizeUploads(mutation.uploads);
   let committed = false;
   let deletedImages = [];
+  let auditData = null;
   const newImageIds = [];
   const replacementJobs = [];
 
@@ -352,7 +359,17 @@ export async function updateAdminProductWithImages(
       `;
       const existingProduct = await tx.product.findUnique({
         where: { id: productId },
-        select: { id: true },
+        select: {
+          id: true,
+          productCode: true,
+          name: true,
+          description: true,
+          categoryId: true,
+          teamId: true,
+          seasonId: true,
+          shirtType: true,
+          price: true,
+        },
       });
       if (!existingProduct) {
         throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
@@ -502,8 +519,52 @@ export async function updateAdminProductWithImages(
         );
       }
 
+      const metadataFields = Object.keys(data).filter(
+        (field) => existingProduct[field] !== data[field]
+      );
+      const addedImageCount = finalized.filter(
+        (upload) => !upload.metadata.replaceImageId
+      ).length;
+      const replacedImageIds = finalized
+        .filter((upload) => upload.metadata.replaceImageId)
+        .map((upload) => upload.metadata.replaceImageId);
+      const primaryChanged = mutation.primaryImageId !== undefined
+        && mutation.primaryImageId !== currentPrimaryId;
+      if (
+        metadataFields.length
+        || addedImageCount
+        || replacedImageIds.length
+        || mutation.removeImageIds.length
+        || primaryChanged
+      ) {
+        auditData = {
+          actorAccountId: admin.id,
+          actorNameSnapshot: admin.fullName,
+          action: 'ADMIN_PRODUCT_UPDATED',
+          entityType: 'PRODUCT',
+          entityId: productId,
+          entityLabelSnapshot: existingProduct.productCode,
+          result: 'SUCCESS',
+          oldData: {
+            metadata: Object.fromEntries(metadataFields.map((field) => [field, existingProduct[field]])),
+            imageIds: existingImages.map((image) => image.id),
+            primaryImageId: currentPrimaryId,
+          },
+          newData: {
+            metadata: Object.fromEntries(metadataFields.map((field) => [field, data[field]])),
+            imageChanges: {
+              addedImageCount,
+              replacedImageIds,
+              removedImageIds: mutation.removeImageIds,
+              primaryImageId: mutation.primaryImageId ?? currentPrimaryId,
+            },
+          },
+        };
+      }
     });
     committed = true;
+
+    if (auditData) await notificationEvents.writeAuditLog(auditData);
 
     let cleanupError;
     try {
