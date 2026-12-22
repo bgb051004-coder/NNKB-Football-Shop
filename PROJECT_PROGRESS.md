@@ -1385,3 +1385,15 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Các log `AI_SERVICE_AUTH_ERROR`, `P2003`, lỗi embedding và notification persistence thuộc các nhánh lỗi được test có chủ đích; không làm thay đổi kết quả PASS.
 - Không chạy migration/reset; không thao tác Official DB; không merge vào `main`.
 
+
+
+### Xác nhận dứt điểm cảnh báo pg client.query bằng deprecation trace – 23/12/2026
+
+- Người dùng đã chạy đúng trình tự PowerShell: đặt `$env:NODE_OPTIONS="--trace-deprecation"`, chạy `npm run test:admin-product`, sau đó xóa biến môi trường bằng `Remove-Item Env:NODE_OPTIONS`.
+- **Kết quả: 36/36 Admin Product tests PASS**, fail/cancel/skip đều bằng 0.
+- Output có bật deprecation trace không xuất hiện `DeprecationWarning: Calling client.query() when the client is already executing a query` và không có stack trace deprecation.
+- Xác nhận workaround trong `bulkDeleteAdminProducts()` đã loại bỏ cảnh báo ở kịch bản tái hiện Admin Product. Các log `AI_SERVICE_UNAVAILABLE` và `P2003` là log từ các nhánh lỗi được kiểm thử có chủ đích; toàn bộ test vẫn PASS.
+- **Đóng hạng mục điều tra cảnh báo pg adapter**; không cần thay đổi dependency hoặc tắt warning.
+- Regression nền trước đó: `npm run test:backend` 16/16 nhóm, 143/143 PASS; lượt Admin Product có trace riêng hiện tại 36/36 PASS.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB và không merge vào `main`.
+- Tiếp tục Giai đoạn 4 với các hạng mục còn mở: hoàn thiện audit NFR-AC-12 logging toàn repo, truy vết Backend Acceptance Criteria và rà soát các NFR-AC còn lại trước khi lập biên bản nghiệm thu.
