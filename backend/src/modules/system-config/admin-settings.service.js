@@ -52,7 +52,7 @@ export async function updateAdminSettings(adminId, input) {
       .sort(([keyA], [keyB]) => keyA.localeCompare(keyB));
 
     for (const [configKey] of entries) {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'nnkb:system-config:' + configKey})::bigint)`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'nnkb:system-config:' + configKey})::bigint)`;
     }
 
     const existingRows = await tx.systemConfiguration.findMany({
