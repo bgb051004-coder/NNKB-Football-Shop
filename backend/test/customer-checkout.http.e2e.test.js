@@ -22,7 +22,8 @@ async function makeSession(accountId) {
   const expire = new Date(Date.now() + 3600000);
   const sess = { cookie: { originalMaxAge: 3600000, expires: expire.toISOString(), secure: false, httpOnly: true, path: '/', sameSite: 'lax' }, accountId, csrfToken };
   await querySessionStore('INSERT INTO public.user_sessions (sid, sess, expire) VALUES ($1, $2::json, $3)', [sid, JSON.stringify(sess), expire]);
-  ids.session = sid;
+  ids.sessions ??= [];
+  ids.sessions.push(sid);
   const signature = createHmac('sha256', process.env.SESSION_SECRET).update(sid).digest('base64').replace(/=+$/, '');
   return { cookie: 'nnkb.sid=' + encodeURIComponent('s:' + sid + '.' + signature), csrfToken };
 }
@@ -83,23 +84,66 @@ test('checkout creates an order once, checks price and deducts inventory', async
   assert.equal(await prisma.order.count({ where: { customerId: customer.id } }), 1);
   assert.equal((await prisma.productVariant.findUnique({ where: { id: ids.variant } })).stockQuantity, 3);
   assert.equal(await prisma.inventoryAdjustment.count({ where: { orderId: ids.order, sourceType: 'ORDER_CREATED' } }), 1);
+
+  // Two different customers compete for the final unit of the same variant.
+  const secondCustomer = await prisma.account.create({
+    data: { fullName: 'Checkout race test', email: 'checkout-race-' + suffix + '@example.test', passwordHash: 'unused', role: 'CUSTOMER', status: 'ACTIVE' },
+    select: { id: true },
+  });
+  ids.secondAccount = secondCustomer.id;
+  const secondSession = await makeSession(secondCustomer.id);
+  const secondAddress = await prisma.address.create({
+    data: { customerId: secondCustomer.id, recipientName: 'Checkout race', recipientPhone: '0912345679', province: 'Ha Noi', ward: 'Ward', detailAddress: 'Race test address', isDefault: true },
+    select: { id: true },
+  });
+  ids.secondAddress = secondAddress.id;
+  const raceProduct = await prisma.product.create({
+    data: { name: 'Checkout race ' + suffix, categoryId: category.id, teamId: team.id, shirtType: 'HOME', price: 150000, status: 'ACTIVE', variants: { create: { size: 'L', stockQuantity: 1, status: 'ACTIVE' } } },
+    select: { id: true, variants: { select: { id: true } } },
+  });
+  ids.raceProduct = raceProduct.id;
+  const raceVariantId = raceProduct.variants[0].id;
+  const raceBody = {
+    addressId: address.id,
+    items: [{ variantId: raceVariantId, quantity: 1, expectedUnitPrice: 150000 }],
+    coupon: null,
+    expectedShippingFee: 30000,
+  };
+  const secondRaceBody = { ...raceBody, addressId: secondAddress.id };
+  const raceResults = await Promise.all([
+    send(session, raceBody, 'checkout-stock-race-a-' + suffix),
+    send(secondSession, secondRaceBody, 'checkout-stock-race-b-' + suffix),
+  ]);
+  assert.deepEqual(
+    raceResults.map(({ response }) => response.status).sort((a, b) => a - b),
+    [201, 409],
+  );
+  const successfulRace = raceResults.find(({ response }) => response.status === 201);
+  ids.raceOrder = successfulRace.data.data.order.id;
+  assert.equal(await prisma.order.count({ where: { id: ids.raceOrder } }), 1);
+  assert.equal((await prisma.productVariant.findUnique({ where: { id: raceVariantId } })).stockQuantity, 0);
+  assert.equal(await prisma.inventoryAdjustment.count({ where: { orderId: ids.raceOrder, sourceType: 'ORDER_CREATED' } }), 1);
 });
 
 after(async () => {
   try {
     if (server) await new Promise((resolve) => { server.close(resolve); server.closeAllConnections?.(); });
-    if (ids.session) await querySessionStore('DELETE FROM public.user_sessions WHERE sid = $1', [ids.session]);
+    for (const sid of ids.sessions ?? []) await querySessionStore('DELETE FROM public.user_sessions WHERE sid = $1', [sid]);
     await prisma.$transaction(async (tx) => {
-      if (ids.order) {
-        await tx.inventoryAdjustment.deleteMany({ where: { orderId: ids.order } });
-        await tx.notification.deleteMany({ where: { relatedEntityId: ids.order } });
-        await tx.order.deleteMany({ where: { id: ids.order } });
+      for (const orderId of [ids.order, ids.raceOrder].filter(Boolean)) {
+        await tx.inventoryAdjustment.deleteMany({ where: { orderId } });
+        await tx.notification.deleteMany({ where: { relatedEntityId: orderId } });
+        await tx.order.deleteMany({ where: { id: orderId } });
       }
-      if (ids.product) await tx.product.deleteMany({ where: { id: ids.product } });
-      if (ids.address) await tx.address.deleteMany({ where: { id: ids.address } });
+      for (const productId of [ids.product, ids.raceProduct].filter(Boolean)) {
+        await tx.product.deleteMany({ where: { id: productId } });
+      }
+      for (const addressId of [ids.address, ids.secondAddress].filter(Boolean)) {
+        await tx.address.deleteMany({ where: { id: addressId } });
+      }
       if (ids.category) await tx.category.deleteMany({ where: { id: ids.category } });
       if (ids.team) await tx.team.deleteMany({ where: { id: ids.team } });
-      if (ids.account) await tx.account.deleteMany({ where: { id: ids.account } });
+      for (const accountId of [ids.account, ids.secondAccount].filter(Boolean)) await tx.account.deleteMany({ where: { id: accountId } });
       if (previousDailyCount) await tx.businessStatistic.update({ where: { id: previousDailyCount.id }, data: { metricValue: previousDailyCount.metricValue } });
       else if (statisticDate) await tx.businessStatistic.deleteMany({ where: { statisticDate, metricType: 'DAILY_ORDER_COUNT', dimensionType: 'ALL', dimensionKey: 'ALL' } });
       if (previousShipping) await tx.systemConfiguration.update({ where: { configKey: 'shipping_fee' }, data: { configValue: previousShipping.configValue, description: previousShipping.description } });
