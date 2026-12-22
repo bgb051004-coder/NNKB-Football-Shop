@@ -595,3 +595,11 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã bổ sung 5 validation tests và 1 HTTP E2E kiểm tra Guest 401, profile update, không lộ passwordHash, address default, ownership, delete/default fallback và giới hạn 5 địa chỉ.
 - Đã cập nhật API Design và thêm Development Guard task `npm run test:customer-profile`.
 - **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Chưa đánh dấu PASS; chờ người dùng pull nhánh và chạy task qua Development Guard. Không thay đổi Prisma schema/migration.
+
+
+#### Sửa lỗi kiểm thử Customer Profile/Address – 22/12/2026
+
+- Lần chạy đầu tiên của người dùng: 5/5 validation tests PASS; HTTP E2E FAIL tại bước tạo địa chỉ do Prisma yêu cầu quan hệ bắt buộc `Address.customer` nhưng payload `prisma.address.create()` chưa connect Customer.
+- Đã sửa `createCustomerAddress()` bằng nested relation `customer: { connect: { id: customerId } }`, vẫn giữ transaction khóa Account, giới hạn 5 địa chỉ và quy tắc default; không sửa schema/migration.
+- Commit sửa lỗi: `0b307db` (`fix(customers): connect owner when creating address`).
+- **Trạng thái:** chờ người dùng pull commit và chạy lại `npm run test:customer-profile`; chưa đánh dấu E2E PASS.
