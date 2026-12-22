@@ -182,5 +182,8 @@ export async function recordAuditLogExport({
       lastError = error;
     }
   }
-  console.error('Failed to persist AuditLog export event after 3 attempts.', lastError);
+  console.error('Failed to persist AuditLog export event after 3 attempts.', {
+    errorName: lastError?.name ?? 'Error',
+    errorCode: typeof lastError?.code === 'string' ? lastError.code : 'UNKNOWN',
+  });
 }
