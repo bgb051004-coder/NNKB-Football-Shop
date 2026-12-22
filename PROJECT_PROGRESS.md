@@ -614,3 +614,12 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Các luồng đã xác nhận: checkout tạo đơn và trừ kho; customer API kiểm tra quyền sở hữu và hủy đơn pending hoàn kho nguyên tử; admin reject hoàn kho và ghi inventory/order history nguyên tử.
 - **Phạm vi Admin Order E2E:** dù Node hiển thị một test case Admin E2E, test này bao gồm cả reject/hoàn kho, confirm → ship → ghi nhận 3 lần giao thất bại → cancel/hoàn kho, và deliver → cập nhật DAILY_REVENUE/DAILY_PRODUCT_SALES → xác nhận COD → chặn xác nhận thanh toán trùng. Các nhánh này đều nằm trong test case đã PASS.
 - Không thay đổi `main`, không merge PR #14.
+
+#### Xác nhận Order concurrency và Checkout idempotency concurrency – 22/12/2026
+
+- Người dùng đã cập nhật nhánh tích hợp và chạy lại `npm run test:order-regression`: **13/13 PASS**, không có FAIL/CANCELLED/SKIPPED/TODO.
+- Bốn tình huống Order concurrency đã được kiểm thử: hai Admin reject cùng Order chỉ hoàn kho một lần; hai Admin confirm chỉ ghi một lần chuyển trạng thái; hai Customer cancel chỉ hoàn kho một lần; hai Admin xác nhận COD đồng thời chỉ tạo một CODPayment.
+- HTTP E2E Checkout đã được mở rộng để gửi đồng thời hai request cùng Customer, Idempotency-Key và payload. Kết quả kỳ vọng và được kiểm tra: một response 201, một response 200; cả hai cùng Order ID; chỉ có một Order, stock chỉ giảm một lần và chỉ có một InventoryAdjustment `ORDER_CREATED`.
+- **Kết quả:** do người dùng xác nhận bộ Order Regression 13/13 PASS sau khi đồng bộ nhánh có thay đổi này, Checkout idempotency concurrency được ghi nhận PASS trong HTTP E2E hiện có (không làm tăng số lượng test case vì mở rộng test hiện hữu).
+- Phạm vi chưa bao phủ: tranh chấp tồn kho giữa nhiều Customer khác nhau và tranh chấp Coupon có usage limit khi nhiều Checkout diễn ra đồng thời. Đây là các kiểm thử tiếp theo; không suy diễn rằng 13/13 đã bao phủ chúng.
+- Không thay đổi schema/migration; không cập nhật `main`, không merge PR #14.
