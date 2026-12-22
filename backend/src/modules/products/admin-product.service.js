@@ -842,18 +842,90 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
 }
 
 
-async function createCopiedProduct(tx, sourceProductId) {
+async function duplicateProductImageFiles(sourceImages) {
+  const imageStorage = await import('../../services/image-storage.service.js');
+  const stagedKeys = [];
+  const finalized = [];
+
+  try {
+    for (const sourceImage of sourceImages) {
+      const sourceKey = imageStorage.getProductImageStorageKey(sourceImage.imageUrl);
+      const stored = await imageStorage.readStoredImage(sourceKey);
+      const extension = stored.filename.split('.').pop().toLowerCase();
+      const stagingKey = await imageStorage.saveStagedImage(stored.buffer, extension);
+      stagedKeys.push(stagingKey);
+      const storageKey = await imageStorage.finalizeStagedImage(stagingKey);
+      stagedKeys.splice(stagedKeys.indexOf(stagingKey), 1);
+      finalized.push({
+        imageUrl: imageStorage.getImagePublicUrl(storageKey),
+        isPrimary: sourceImage.isPrimary,
+        displayOrder: sourceImage.displayOrder,
+        storageKey,
+      });
+    }
+    return { finalized, stagedKeys };
+  } catch (error) {
+    for (const key of [...stagedKeys, ...finalized.map((image) => image.storageKey)]) {
+      try {
+        if (key.startsWith('.staging/')) await imageStorage.deleteStagedImage(key);
+        else await imageStorage.deleteStoredImage(key);
+      } catch (cleanupError) {
+        console.error('Failed to clean Product Copy image files.', {
+          errorName: cleanupError?.name ?? 'Error',
+        });
+      }
+    }
+    throw error;
+  }
+}
+
+async function cleanupCopiedImageFiles(finalized, stagedKeys = []) {
+  const imageStorage = await import('../../services/image-storage.service.js');
+  const keys = [...stagedKeys, ...finalized.map((image) => image.storageKey)];
+  const results = await Promise.allSettled(keys.map((key) => (
+    key.startsWith('.staging/')
+      ? imageStorage.deleteStagedImage(key)
+      : imageStorage.deleteStoredImage(key)
+  )));
+  const failures = results.filter((result) => result.status === 'rejected');
+  if (failures.length) {
+    console.error('Product Copy image cleanup failed.', {
+      failureCount: failures.length,
+    });
+  }
+}
+
+async function createCopiedProduct(tx, sourceProductId, copiedImages) {
   const source = await tx.product.findUnique({
     where: { id: sourceProductId },
     select: {
       id: true, name: true, description: true, categoryId: true, teamId: true,
       seasonId: true, shirtType: true, price: true,
       variants: { select: { size: true }, orderBy: [{ size: 'asc' }, { id: 'asc' }] },
+      images: {
+        select: { id: true, imageUrl: true, isPrimary: true, displayOrder: true },
+        orderBy: [{ displayOrder: 'asc' }, { id: 'asc' }],
+      },
     },
   });
   if (!source) {
     throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
   }
+
+  if (
+    source.images.length !== copiedImages.length
+    || source.images.some((image, index) => (
+      image.id !== copiedImages[index].sourceImageId
+      || image.imageUrl !== copiedImages[index].sourceImageUrl
+    ))
+  ) {
+    throw new AppError(
+      409,
+      'PRODUCT_IMAGES_CHANGED',
+      'Product images changed while the copy was being prepared. Please retry.'
+    );
+  }
+
   const product = await tx.product.create({
     data: {
       name: source.name,
@@ -871,13 +943,110 @@ async function createCopiedProduct(tx, sourceProductId) {
           status: 'INACTIVE',
         })),
       },
+      images: {
+        create: copiedImages.map((image) => ({
+          imageUrl: image.imageUrl,
+          isPrimary: image.isPrimary,
+          displayOrder: image.displayOrder,
+          embeddingStatus: 'PENDING',
+        })),
+      },
     },
     select: {
       id: true, productCode: true, name: true, status: true,
       variants: { select: { id: true, size: true, stockQuantity: true, status: true } },
+      images: { select: { id: true, imageUrl: true, isPrimary: true, displayOrder: true } },
     },
   });
   return { sourceProductId, product };
+}
+
+async function performProductCopy(sourceProductId, admin, { writeAuditLog = true } = {}) {
+  const sourceSnapshot = await prisma.product.findUnique({
+    where: { id: sourceProductId },
+    select: {
+      images: {
+        select: { id: true, imageUrl: true, isPrimary: true, displayOrder: true },
+        orderBy: [{ displayOrder: 'asc' }, { id: 'asc' }],
+      },
+    },
+  });
+  if (!sourceSnapshot) {
+    throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+  }
+  if (sourceSnapshot.images.length === 0) {
+    throw new AppError(409, 'PRODUCT_REQUIRES_IMAGE', 'A product must have at least one image before it can be copied.');
+  }
+
+  const { finalized, stagedKeys } = await duplicateProductImageFiles(sourceSnapshot.images);
+  const copiedImages = finalized.map((image, index) => ({
+    sourceImageId: sourceSnapshot.images[index].id,
+    sourceImageUrl: sourceSnapshot.images[index].imageUrl,
+    imageUrl: image.imageUrl,
+    isPrimary: image.isPrimary,
+    displayOrder: image.displayOrder,
+    storageKey: image.storageKey,
+  }));
+  let committed = false;
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM products WHERE id = ${sourceProductId}::uuid FOR UPDATE`;
+      const copied = await createCopiedProduct(tx, sourceProductId, copiedImages);
+      if (writeAuditLog) {
+        await tx.auditLog.create({
+          data: {
+            actorAccountId: admin.id,
+            actorNameSnapshot: admin.fullName,
+            action: 'ADMIN_PRODUCT_COPIED',
+            entityType: 'PRODUCT',
+            entityId: copied.product.id,
+            entityLabelSnapshot: copied.product.name,
+            result: 'SUCCESS',
+            oldData: { sourceProductId },
+            newData: {
+              productCode: copied.product.productCode,
+              status: copied.product.status,
+              variantCount: copied.product.variants.length,
+              imageCount: copied.product.images.length,
+            },
+          },
+        });
+      }
+      return copied;
+    });
+    committed = true;
+
+    const { startNewImageEmbedding } = await import(
+      '../../services/product-image-embedding.runtime.js'
+    );
+    const schedulingErrors = [];
+    for (const image of result.product.images) {
+      try {
+        await startNewImageEmbedding({
+          productImageId: image.id,
+          triggeredByAdminId: admin.id,
+        });
+      } catch (error) {
+        schedulingErrors.push(error);
+        console.error('Copied Product image embedding did not start.', {
+          productImageId: image.id,
+          errorName: error?.name ?? 'Error',
+        });
+      }
+    }
+    if (schedulingErrors.length) {
+      throw new AppError(
+        503,
+        'IMAGE_EMBEDDING_SCHEDULING_FAILED',
+        'Product was copied, but one or more image embedding tasks could not be scheduled.'
+      );
+    }
+    return result;
+  } catch (error) {
+    if (!committed) await cleanupCopiedImageFiles(finalized, stagedKeys);
+    throw error;
+  }
 }
 
 export async function copyAdminProduct(productId, adminId) {
@@ -886,25 +1055,7 @@ export async function copyAdminProduct(productId, adminId) {
     select: { id: true, fullName: true },
   });
   if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
-
-  const result = await prisma.$transaction(async (tx) => {
-    const copied = await createCopiedProduct(tx, productId);
-    await tx.auditLog.create({
-      data: {
-        actorAccountId: admin.id,
-        actorNameSnapshot: admin.fullName,
-        action: 'ADMIN_PRODUCT_COPIED',
-        entityType: 'PRODUCT',
-        entityId: copied.product.id,
-        entityLabelSnapshot: copied.product.name,
-        result: 'SUCCESS',
-        oldData: { sourceProductId: productId },
-        newData: { productCode: copied.product.productCode, status: copied.product.status, variantCount: copied.product.variants.length },
-      },
-    });
-    return copied;
-  });
-  return result;
+  return performProductCopy(productId, admin);
 }
 
 export async function bulkCopyAdminProducts(productIds, adminId) {
@@ -918,7 +1069,7 @@ export async function bulkCopyAdminProducts(productIds, adminId) {
   const failed = [];
   for (const sourceProductId of productIds) {
     try {
-      const item = await prisma.$transaction((tx) => createCopiedProduct(tx, sourceProductId));
+      const item = await performProductCopy(sourceProductId, admin, { writeAuditLog: false });
       copied.push({
         sourceProductId,
         productId: item.product.id,
@@ -942,7 +1093,12 @@ export async function bulkCopyAdminProducts(productIds, adminId) {
       entityLabelSnapshot: `Bulk copy (${productIds.length})`,
       result: failed.length ? 'FAILURE' : 'SUCCESS',
       oldData: { requestedProductIds: productIds, failed },
-      newData: { copied, requestedCount: productIds.length, copiedCount: copied.length, failedCount: failed.length },
+      newData: {
+        copied,
+        requestedCount: productIds.length,
+        copiedCount: copied.length,
+        failedCount: failed.length,
+      },
     },
   });
 
