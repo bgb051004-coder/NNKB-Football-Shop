@@ -861,37 +861,52 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
           throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
         }
 
+        // Avoid Prisma's adapter-pg relation fan-out on a single interactive-transaction
+        // connection: issue each relation lookup sequentially instead of selecting
+        // three Product relations in one query.
         const product = await tx.product.findUnique({
           where: { id: productId },
           select: {
             id: true,
             productCode: true,
             name: true,
-            variants: {
-              select: {
-                id: true,
-                inventoryAdjustments: { select: { id: true }, take: 1 },
-              },
-            },
-            orderItems: { select: { id: true }, take: 1 },
-            images: {
-              select: {
-                id: true,
-                imageUrl: true,
-                pendingImageUrl: true,
-              },
-            },
           },
         });
 
-        if (product.orderItems.length > 0) {
+        if (!product) {
+          throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+        }
+
+        const variants = await tx.productVariant.findMany({
+          where: { productId },
+          select: {
+            id: true,
+            inventoryAdjustments: { select: { id: true }, take: 1 },
+          },
+        });
+
+        const orderItem = await tx.orderItem.findFirst({
+          where: { productId },
+          select: { id: true },
+        });
+
+        const images = await tx.productImage.findMany({
+          where: { productId },
+          select: {
+            id: true,
+            imageUrl: true,
+            pendingImageUrl: true,
+          },
+        });
+
+        if (orderItem) {
           throw new AppError(
             409,
             'PRODUCT_HAS_ORDER_HISTORY',
             'Product cannot be hard-deleted because it has OrderItem history.'
           );
         }
-        if (product.variants.some((variant) => variant.inventoryAdjustments.length > 0)) {
+        if (variants.some((variant) => variant.inventoryAdjustments.length > 0)) {
           throw new AppError(
             409,
             'PRODUCT_HAS_INVENTORY_HISTORY',
@@ -911,7 +926,7 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
           productId,
           productCode: product.productCode,
           name: product.name,
-          images: product.images,
+          images,
         };
       });
 
