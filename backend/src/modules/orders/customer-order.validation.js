@@ -25,3 +25,14 @@ export const createCustomerOrderSchema = z.object({
 
 export const customerOrderIdParamsSchema = z.object({ orderId: uuidSchema }).strict();
 export const idempotencyKeySchema = z.string().trim().min(8).max(100).regex(/^[A-Za-z0-9._:-]+$/);
+
+export const listCustomerOrdersQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+  status: z.enum(['PENDING_CONFIRMATION', 'CONFIRMED', 'REJECTED', 'CANCELLED', 'SHIPPING', 'DELIVERED']).optional(),
+  paymentStatus: z.enum(['UNPAID', 'PAID']).optional(),
+}).strict();
+
+export const cancelCustomerOrderSchema = z.object({
+  reason: z.string().trim().min(1).max(1000),
+}).strict();
