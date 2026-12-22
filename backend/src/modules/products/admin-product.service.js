@@ -955,7 +955,15 @@ async function createCopiedProduct(tx, sourceProductId, copiedImages) {
     select: {
       id: true, productCode: true, name: true, status: true,
       variants: { select: { id: true, size: true, stockQuantity: true, status: true } },
-      images: { select: { id: true, imageUrl: true, isPrimary: true, displayOrder: true } },
+      images: {
+        select: {
+          id: true,
+          imageUrl: true,
+          isPrimary: true,
+          displayOrder: true,
+          embeddingStatus: true,
+        },
+      },
     },
   });
   return { sourceProductId, product };
