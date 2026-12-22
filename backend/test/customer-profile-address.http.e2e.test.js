@@ -59,7 +59,7 @@ test('customer profile and address APIs enforce ownership, default rules and add
   const otherSession = await makeSession(other.id);
   const lockedSession = await makeSession(lockedAccount.id);
 
-  result = await request(lockedSession, '/api/v1/customers/me', {
+  let result = await request(lockedSession, '/api/v1/customers/me', {
     method: 'DELETE',
     body: { currentPassword: 'CorrectPassword123' },
   });
@@ -71,7 +71,7 @@ test('customer profile and address APIs enforce ownership, default rules and add
   );
   assert.equal(lockedSessions.rowCount, 0);
 
-  let result = await request(null, '/api/v1/customers/me');
+  result = await request(null, '/api/v1/customers/me');
   assert.equal(result.response.status, 401);
 
   result = await request(session, '/api/v1/customers/me');
@@ -265,7 +265,7 @@ test('customer profile and address APIs enforce ownership, default rules and add
   });
   const statistic = await prisma.businessStatistic.create({
     data: {
-      statisticDate: new Date('2026-12-23T00:00:00.000Z'),
+      statisticDate: new Date('2099-12-31T00:00:00.000Z'),
       metricType: 'DAILY_REVENUE',
       dimensionType: 'ALL',
       dimensionKey: 'ALL',
