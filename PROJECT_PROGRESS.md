@@ -573,3 +573,11 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Các route yêu cầu Session CUSTOMER; mutation có CSRF. Đã thêm Zod validation, structured error handling và Development Guard task `npm run test:customer-cart`.
 - Đã bổ sung 4 validation tests và 1 HTTP E2E bao phủ Guest 401, đọc Cart rỗng, add/update, cảnh báo thiếu tồn kho, sync/replay/idempotency conflict, delete item và clear Cart.
 - **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Chưa đánh dấu PASS; cần pull nhánh và chạy `npm run test:customer-cart` qua Development Guard. Chưa thay đổi Prisma schema/migration.
+
+
+#### Xác nhận Customer Cart – 22/12/2026
+
+- Người dùng đã chạy `npm run test:customer-cart` qua Development Guard trên nhánh `feature/customer-cart`.
+- **Kết quả xác nhận: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0; thời gian 1.227 giây.**
+- 4 validation tests và 1 HTTP E2E PASS. HTTP E2E xác nhận Session CUSTOMER, Guest 401, đọc Cart, add/update, warning tồn kho, Guest Cart sync, replay idempotency, conflict 409, delete item và clear Cart.
+- **Kết luận:** Customer Cart API foundation đã được kiểm thử HTTP E2E thành công trên Development DB. Không thay đổi Prisma schema/migration.
