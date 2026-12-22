@@ -331,13 +331,33 @@ test('Admin rejection restores stock once and records inventory/order history at
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.data.status, 'SHIPPING');
 
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
     result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/delivery-failures`, adminSession, {
       reason: `Giao thất bại lần ${attempt}`,
     });
     assert.equal(result.response.status, 201, JSON.stringify(result.data));
     assert.equal(result.data.data.failureCount, attempt);
   }
+
+  // Two Admin requests compete to record the third and final delivery failure.
+  const concurrentFailureResults = await Promise.all([
+    request(`/api/v1/admin/orders/${lifecycleOrder.id}/delivery-failures`, adminSession, {
+      reason: 'Giao thất bại lần thứ ba - request A',
+    }),
+    request(`/api/v1/admin/orders/${lifecycleOrder.id}/delivery-failures`, adminSession, {
+      reason: 'Giao thất bại lần thứ ba - request B',
+    }),
+  ]);
+  assert.deepEqual(
+    concurrentFailureResults.map(({ response }) => response.status).sort((a, b) => a - b),
+    [201, 409]
+  );
+  const successfulFailure = concurrentFailureResults.find(({ response }) => response.status === 201);
+  assert.equal(successfulFailure.data.data.failureCount, 3);
+  assert.equal(
+    await prisma.deliveryFailure.count({ where: { orderId: lifecycleOrder.id } }),
+    3
+  );
 
   result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/delivery-failures`, adminSession, {
     reason: 'Không được vượt quá ba lần.',
