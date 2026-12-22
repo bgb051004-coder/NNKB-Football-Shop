@@ -4,14 +4,18 @@ import { authorize } from '../../middlewares/authorize.middleware.js';
 import { csrfProtection } from '../../middlewares/csrf.middleware.js';
 import { validateBody, validateParams, validateQuery } from '../../middlewares/validate.middleware.js';
 import {
-  couponIdParamsSchema, createCouponSchema, updateCouponSchema,
-  updateCouponStatusSchema, validateCouponSchema,
+  adminCouponListQuerySchema, couponIdParamsSchema, couponListQuerySchema,
+  createCouponSchema, updateCouponSchema, updateCouponStatusSchema,
+  validateCouponSchema,
 } from './coupon.validation.js';
 import {
   createAdminCouponController, getAdminCouponController, listAdminCouponsController,
-  updateAdminCouponController, updateAdminCouponStatusController,
-  validateCustomerCouponController,
+  listPublicCouponsController, updateAdminCouponController,
+  updateAdminCouponStatusController, validateCustomerCouponController,
 } from './coupon.controller.js';
+
+const publicRouter = express.Router();
+publicRouter.get('/', validateQuery(couponListQuerySchema), listPublicCouponsController);
 
 const customerRouter = express.Router();
 customerRouter.use(authenticate, authorize('CUSTOMER'));
@@ -19,10 +23,10 @@ customerRouter.post('/validate', csrfProtection, validateBody(validateCouponSche
 
 const adminRouter = express.Router();
 adminRouter.use(authenticate, authorize('ADMIN'));
-adminRouter.get('/', validateQuery((await import('./coupon.validation.js')).adminCouponListQuerySchema), listAdminCouponsController);
+adminRouter.get('/', validateQuery(adminCouponListQuerySchema), listAdminCouponsController);
 adminRouter.post('/', csrfProtection, validateBody(createCouponSchema), createAdminCouponController);
 adminRouter.get('/:couponId', validateParams(couponIdParamsSchema), getAdminCouponController);
-adminRouter.patch('/:couponId', csrfProtection, validateParams(couponIdParamsSchema), validateBody(updateCouponSchema), updateAdminCouponController);
 adminRouter.patch('/:couponId/status', csrfProtection, validateParams(couponIdParamsSchema), validateBody(updateCouponStatusSchema), updateAdminCouponStatusController);
+adminRouter.patch('/:couponId', csrfProtection, validateParams(couponIdParamsSchema), validateBody(updateCouponSchema), updateAdminCouponController);
 
-export { customerRouter, adminRouter };
+export { publicRouter, customerRouter, adminRouter };
