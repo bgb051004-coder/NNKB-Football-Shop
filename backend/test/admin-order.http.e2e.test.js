@@ -226,7 +226,7 @@ test('Admin rejection restores stock once and records inventory/order history at
   readResult = await getRequest(`/api/v1/admin/orders/${order.id}`, null);
   assert.equal(readResult.response.status, 401);
   readResult = await getRequest(`/api/v1/admin/orders/not-a-uuid`, adminSession);
-  assert.equal(readResult.response.status, 422);
+  assert.equal(readResult.response.status, 400);
   readResult = await getRequest(`/api/v1/admin/orders/${randomUUID()}`, adminSession);
   assert.equal(readResult.response.status, 404);
   readResult = await getRequest(`/api/v1/admin/orders/${order.id}`, adminSession);
