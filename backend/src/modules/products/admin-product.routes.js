@@ -59,6 +59,20 @@ router.post(
   bulkDeleteAdminProductsController
 );
 
+router.post(
+  '/bulk-copy',
+  csrfProtection,
+  validateBody(adminProductBulkCopySchema),
+  bulkCopyAdminProductsController
+);
+
+router.post(
+  '/:productId/copy',
+  csrfProtection,
+  validateParams(adminProductIdParamsSchema),
+  copyAdminProductController
+);
+
 router.get(
   '/',
   validateQuery(adminProductListQuerySchema),
