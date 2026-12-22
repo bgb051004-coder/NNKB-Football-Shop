@@ -797,3 +797,13 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Commit sửa: `14df53dbea5da249752e5792cb88ac42221db7dc` (`test(coupons): expect normalized uppercase code`).
 - **Trạng thái:** đã push lên `feature/admin-customer-management`; chờ người dùng pull và chạy lại `npm run test:coupons`. HTTP E2E chưa được xác nhận PASS sau bản sửa.
 - Không thao tác Official DB, không tạo migration và không merge vào `main`.
+
+
+#### Xác nhận kiểm thử Coupon Management – 23/12/2026
+
+- Người dùng đã pull bản sửa assertion chuẩn hóa Coupon code và chạy lại `npm run test:coupons` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: 6/6 tests PASS, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.**
+- Năm validation tests và HTTP E2E tổng hợp đều PASS. HTTP E2E xác nhận public coupon list, Guest 401, Customer 403 khi truy cập Admin, Admin create/list/detail/update/status, CSRF cho Admin mutation và Customer validate, cùng CART_EMPTY khi Customer chưa có Cart.
+- Lỗi trước đó chỉ nằm ở kỳ vọng test chưa chuyển code sang uppercase; đã sửa assertion theo hợp đồng API. Không thay đổi runtime API hoặc Prisma Schema/migration.
+- **Kết luận:** Coupon validation và các API public/Customer/Admin đã vượt qua bộ kiểm thử hiện có trên Development DB. Cần tiếp tục kiểm thử tích hợp Coupon với Checkout và Order lifecycle trong đợt regression tổng thể.
+- Không thao tác Official DB và không merge vào `main`.
