@@ -393,6 +393,15 @@ test('Admin rejection restores stock once and records inventory/order history at
     },
     select: { metricType: true, dimensionType: true, dimensionKey: true, metricValue: true },
   });
+  for (const key of statisticKeys) {
+    const before = statisticBefore.find((row) => row.metricType === key.metricType && row.dimensionType === key.dimensionType && row.dimensionKey === key.dimensionKey);
+    ids.statisticSnapshots.push({
+      statisticDate,
+      ...key,
+      existed: Boolean(before),
+      metricValue: before?.metricValue ?? null,
+    });
+  }
 
   result = await request(`/api/v1/admin/orders/${deliveredOrder.id}/deliver`, adminSession);
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
@@ -406,12 +415,6 @@ test('Admin rejection restores stock once and records inventory/order history at
   for (const key of statisticKeys) {
     const before = statisticBefore.find((row) => row.metricType === key.metricType && row.dimensionType === key.dimensionType && row.dimensionKey === key.dimensionKey);
     const after = statisticAfter.find((row) => row.metricType === key.metricType && row.dimensionType === key.dimensionType && row.dimensionKey === key.dimensionKey);
-    ids.statisticSnapshots.push({
-      statisticDate,
-      ...key,
-      existed: Boolean(before),
-      metricValue: before?.metricValue ?? null,
-    });
     assert.equal(after.metricValue, (before?.metricValue ?? 0n) + 1000n * (key.metricType === 'DAILY_PRODUCT_SALES' ? 0n : 1n) + (key.metricType === 'DAILY_PRODUCT_SALES' ? 1n : 0n));
   }
 
