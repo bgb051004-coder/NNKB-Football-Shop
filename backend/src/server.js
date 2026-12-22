@@ -3,6 +3,10 @@ import app from './app.js';
 import prisma from './config/prisma.js';
 import { closeSessionPool } from './config/session.js';
 import {
+  startAdminNotificationJobs,
+  stopAdminNotificationJobs,
+} from './modules/notifications/admin-notification-jobs.runtime.js';
+import {
   initializeProductImageEmbeddingLifecycle,
   stopProductImageEmbeddingLifecycle,
 } from './services/product-image-embedding.runtime.js';
@@ -10,6 +14,7 @@ import {
 const PORT = process.env.PORT || 5000;
 
 await initializeProductImageEmbeddingLifecycle();
+startAdminNotificationJobs();
 
 const server = app.listen(PORT, () => {
   console.log(`NNKB Backend is running at http://localhost:${PORT}`);
@@ -30,6 +35,8 @@ async function shutdown(signal) {
     }
 
     try {
+      stopAdminNotificationJobs();
+      console.log('Admin notification jobs stopped successfully.');
       await stopProductImageEmbeddingLifecycle();
       console.log('Product image embedding workers stopped successfully.');
     } catch (workerError) {
