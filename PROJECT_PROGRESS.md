@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 2 và Giai đoạn 3 đã hoàn thành. Giai đoạn 4 – Backend đang triển khai; Auth, Catalog, Product/Image, Inventory, Customer Cart/Checkout/Order/Profile/Address và Admin Customer Management đã có mã nguồn ở các nhánh tính năng; kiểm thử từng module và tích hợp tổng thể tiếp tục được thực hiện. Catalog HTTP E2E đã PASS 17/17 tests; Auth HTTP E2E đã PASS 9/9 tests và được merge qua PR #10. P3.4 đã hoàn tất kiểm tra schema/migration, Prisma Client, Dev DB integration, unit/integration tests và HTTP E2E. Các module Backend còn lại và kiểm thử tổng thể vẫn đang thực hiện.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend. Các mốc gần nhất đã hoàn thành gồm P3.4 Admin Product Image API, Catalog HTTP E2E và Auth HTTP E2E. Giai đoạn 5 – Frontend chưa bắt đầu.
+- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 2 và Giai đoạn 3 đã hoàn thành. Giai đoạn 4 – Backend đã triển khai các module nghiệp vụ chính và trước đợt rà soát cuối người dùng xác nhận 15/15 nhóm Backend regression PASS. Đợt hoàn thiện cuối đang bổ sung retry/idempotency cho Notification/AuditLog, cảnh báo vận hành/bảo mật/tồn kho, kiểm thử Admin login đồng thời và 3 Checkout cạnh tranh; các thay đổi mới đang chờ chạy lại trên Development DB. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Chốt nghiệm thu Backend. Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -149,7 +149,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 4 – Phát triển Backend
 
-**Trạng thái:** Đang triển khai. Các module nền tảng, Auth, Catalog, Product APIs và Product Image lifecycle đã được triển khai ở những phạm vi nêu dưới đây; Backend nghiệp vụ tổng thể chưa hoàn chỉnh.
+**Trạng thái:** Các module Backend nghiệp vụ chính đã được triển khai; đang hoàn thiện kiểm toán Acceptance Criteria, bổ sung event handling/observability và chờ xác nhận hồi quy sau đợt chỉnh sửa cuối. Không dùng trạng thái Frontend để đánh giá Giai đoạn 4.
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
@@ -163,6 +163,12 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
 | 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock; `npm run test:admin-customer` PASS 5/5 trên Dev DB |
 | 4.10 | Admin Dashboard API | Read API và tích hợp Checkout/Order Lifecycle writers đã PASS kiểm thử hồi quy trên Dev DB: Dashboard 5/5, Checkout 7/7, Admin Order 4/4 |
+| 4.11 | Customer Cart, Checkout, Order Lifecycle, Inventory, COD và Coupon | Đã triển khai; các nhóm regression trước đợt chỉnh sửa cuối đã PASS; bổ sung kiểm thử 3 Checkout cạnh tranh đang chờ chạy lại |
+| 4.12 | Customer Account, Profile, Address và Admin Customer Management | Đã triển khai; Auth/Customer Profile/Admin Customer regression trước đợt chỉnh sửa cuối đã PASS; bổ sung kiểm thử Admin login đồng thời và tách hậu transaction đang chờ chạy lại |
+| 4.13 | Admin/Customer Notification APIs và event producers | API CRUD/list/filter/read/delete đã triển khai; bổ sung event retry, Admin operational/security alerts, overdue-order scheduler và Customer category filters; chờ test mới |
+| 4.14 | AuditLog API, immutable history và XLSX export | Đã triển khai; bổ sung retry writer và tách AuditLog khỏi transaction nghiệp vụ; chờ test hồi quy mới |
+| 4.15 | Admin Settings, shipping fee và low-stock threshold | Đã triển khai; cập nhật AuditLog theo post-commit; chờ test hồi quy mới |
+| 4.16 | Product Create/Update/Status/Stock, Bulk Delete/Copy, Import/Export | Đã triển khai; bổ sung AuditLog post-commit và cảnh báo tồn kho; chờ test:admin-product và full regression sau thay đổi |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
@@ -1088,3 +1094,20 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **Trạng thái kiểm thử Frontend: CHƯA CHẠY trong môi trường local**. Cần người dùng pull nhánh rồi chạy `cd frontend; npm run lint; npm run build`. Sau đó kiểm tra tích hợp thật với Backend đang chạy tại `http://localhost:5000` và `FRONTEND_URL=http://localhost:5173` (hoặc cấu hình URL tương ứng).
 - Phạm vi hiện tại chưa có Product detail/create/edit, image management UI, import/export UI, bulk actions hoặc các trang quản trị khác; nút “Thêm sản phẩm” đang disabled có chủ đích, không giả lập chức năng chưa triển khai.
 - Không thêm dependency, không đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+
+### Hoàn thiện Backend Acceptance – 23/12/2026 (đang chờ kiểm thử)
+
+- Xác định lại ranh giới giai đoạn: Frontend thuộc **Giai đoạn 5**, không phải điều kiện hoàn thành Giai đoạn 4. Các commit Frontend Admin đã có ở cùng nhánh chỉ được theo dõi trong mục Giai đoạn 5.
+- Bổ sung notification-events.service.js: Notification có retry 3 lần, delay tăng dần, idempotency theo eventKey; AuditLog có retry 3 lần và không throw làm rollback nghiệp vụ đã commit.
+- Bổ sung Admin Notification producers: đơn hàng mới, đơn Pending Confirmation quá 24 giờ (scheduler quét 15 phút/lần), tồn kho vừa chuyển xuống ngưỡng thấp/hết hàng, embedding ảnh thất bại, lỗi chức năng quan trọng đạt 3 lần/5 phút và cảnh báo bảo mật theo 5 lần/10 phút.
+- Bổ sung Security AuditLog cho Admin login thành công/thất bại và truy cập Admin trái quyền; không khóa Admin tự động. Incident được deduplicate và reset khi ghi nhận recovery thành công.
+- Customer Notification hỗ trợ lọc theo nhóm Order/Account; Admin/Customer notification list mặc định 10 item/trang.
+- Tách AuditLog/Notification ra sau transaction trong Customer lock/unlock, Admin Profile, Admin Settings, Product create/update/status/stock, Product import/copy/bulk-copy/bulk-delete và các luồng Order liên quan; lỗi ghi AuditLog không rollback nghiệp vụ đã commit.
+- Bổ sung unit tests cho Notification/AuditLog retry, security alert thresholds, recovery/deduplication, overdue-order scheduler và embedding failure callback.
+- Bổ sung Auth HTTP E2E cho hai request Admin login thực sự đồng thời; bổ sung Checkout HTTP E2E cho ba Customer đặt hàng cạnh tranh với tồn kho giới hạn (2 thành công, 1 thất bại, không oversell).
+- Bổ sung npm run test:nfr-load: đo 20 request đồng thời, 10 request thông thường đồng thời và latency Admin Dashboard trên Development DB. Đây là smoke test cục bộ; chưa có kết quả đo.
+- **Kiểm thử sau các thay đổi trong mục này CHƯA ĐƯỢC CHẠY.** Kết quả 15/15 nhóm PASS trước đó không bao gồm các thay đổi mới này.
+- Cần chạy trên Backend Development: npm run test:notifications; npm run test:auth; npm run test:admin-product; npm run test:customer-checkout; npm run test:admin-settings; npm run test:backend; npm run test:nfr-load.
+- **Khoảng việc không thuộc phạm vi Backend API Giai đoạn 4:** automated PostgreSQL backup/restore và thông báo nhóm Backup được hoàn thiện cùng quy trình vận hành tại Giai đoạn 8; kiểm thử tích hợp xuyên Frontend/Backend/AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. API Design không định nghĩa Backup API/BackupLog/BackupHistory.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào main.
