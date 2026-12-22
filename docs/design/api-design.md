@@ -119,12 +119,29 @@ Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh m
 ## 10. Customer Management và Dashboard
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
-| GET | `/admin/customers` | Admin | Danh sách/tìm kiếm |
-| GET | `/admin/customers/:customerId` | Admin | Chi tiết |
-| GET | `/admin/customers/:customerId/orders` | Admin | Lịch sử Order |
+| GET | `/admin/customers` | Admin | Danh sách/tìm kiếm/lọc/phân trang |
+| GET | `/admin/customers/:customerId` | Admin | Chi tiết hồ sơ, Address và tổng hợp Order |
+| GET | `/admin/customers/:customerId/orders` | Admin | Lịch sử Order có lọc/phân trang |
 | PATCH | `/admin/customers/:customerId/status` | Admin | Khóa/mở khóa |
 | GET | `/admin/dashboard` | Admin | Dashboard tổng hợp |
-Admin chỉ xem/tìm kiếm/lịch sử/khóa/mở khóa; không sửa hồ sơ, reset mật khẩu hoặc xóa Customer thay Customer. Lock yêu cầu reason; unlock reason tùy chọn; revoke sessions; tạo AuditLog và đúng một Customer Account Notification. Admin chỉ nhận Toast, không tạo Admin Notification. Dashboard gồm doanh thu/đơn, ngày/tháng, Top Products chỉ từ Order DELIVERED, tồn kho thấp/hết và Order theo trạng thái; dùng BusinessStatistic và tồn kho hiện tại.
+
+### 10.1. Danh sách và chi tiết Customer
+- GET /admin/customers hỗ trợ page (mặc định 1), limit (10 hoặc 15, mặc định 10), keyword tìm không phân biệt hoa thường trên fullName/email/phone, status ACTIVE/LOCKED và sort newest/oldest theo createdAt. Chỉ trả Account role CUSTOMER.
+- Mỗi item gồm id, fullName, email, phone, status, createdAt, updatedAt và orderCount. Không trả passwordHash hoặc Session.
+- GET /admin/customers/:customerId trả hồ sơ Customer, danh sách Address (default trước, createdAt tăng dần), tổng orderCount, số Order theo từng status, deliveredOrderCount và deliveredOrderTotal dạng chuỗi số nguyên để tránh mất chính xác BigInt.
+- Customer không tồn tại hoặc ID không phải UUID trả 404/422 tương ứng.
+
+### 10.2. Lịch sử Order Customer
+- GET /admin/customers/:customerId/orders hỗ trợ page/limit (mặc định 1/10; limit 10 hoặc 15), lọc status và paymentStatus; sắp xếp createdAt DESC.
+- Response trả snapshot Order gồm orderCode/status/paymentMethod/paymentStatus, subtotal/discountAmount/shippingFee/totalAmount dạng chuỗi số nguyên, couponCodeSnapshot, snapshot người nhận/địa chỉ, createdAt/updatedAt và itemCount. Không thay snapshot bằng dữ liệu Product/Address hiện tại.
+- Không tồn tại Customer trả 404.
+
+### 10.3. Khóa/mở khóa Customer
+- PATCH /admin/customers/:customerId/status yêu cầu CSRF và body { "status": "LOCKED", "reason": "..." } hoặc { "status": "ACTIVE" } (reason khi unlock tùy chọn, tối đa 500 ký tự).
+- Khi LOCKED, reason bắt buộc. Backend khóa Account row và cập nhật status, thu hồi tất cả Session, tạo AuditLog và đúng một Notification cho Customer trong cùng transaction. Khi ACTIVE, thực hiện tương tự với sự kiện mở khóa. Không tạo Admin Notification; Admin nhận kết quả để hiển thị Toast.
+- Gửi lại trạng thái hiện tại là thao tác idempotent: không tạo thêm AuditLog/Notification và không thay đổi Session.
+- Chỉ Account role CUSTOMER được thao tác. Không cho Admin sửa hồ sơ, reset mật khẩu hoặc xóa Customer thay Customer.
+- Dashboard gồm doanh thu/đơn theo ngày/tháng, Top Products chỉ từ Order DELIVERED, tồn kho thấp/hết và Order theo trạng thái; dùng BusinessStatistic và tồn kho hiện tại.
 
 ## 11. Notifications và AuditLog
 | Method | Endpoint | Actor |
