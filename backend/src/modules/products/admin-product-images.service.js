@@ -564,3 +564,166 @@ export async function updateAdminProductWithImages(
     throw error;
   }
 }
+
+
+export async function createAdminProductWithImages(
+  data,
+  uploads,
+  triggeredByAdminId
+) {
+  const { stagedKeys, finalized } = await finalizeUploads(uploads);
+  let committed = false;
+  const newImageIds = [];
+
+  try {
+    const admin = await prisma.account.findFirst({
+      where: { id: triggeredByAdminId, role: 'ADMIN', status: 'ACTIVE' },
+      select: { id: true, fullName: true },
+    });
+    if (!admin) {
+      throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+    }
+
+    const productId = await prisma.$transaction(async (tx) => {
+      const [category, team, season] = await Promise.all([
+        tx.category.findFirst({
+          where: { id: data.categoryId, status: 'ACTIVE' },
+          select: { id: true },
+        }),
+        tx.team.findFirst({
+          where: { id: data.teamId, status: 'ACTIVE' },
+          select: { id: true },
+        }),
+        data.seasonId
+          ? tx.season.findFirst({
+              where: { id: data.seasonId, status: 'ACTIVE' },
+              select: { id: true },
+            })
+          : Promise.resolve(null),
+      ]);
+
+      if (!category) {
+        throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Active category not found.');
+      }
+      if (!team) {
+        throw new AppError(404, 'TEAM_NOT_FOUND', 'Active team not found.');
+      }
+      if (data.seasonId && !season) {
+        throw new AppError(404, 'SEASON_NOT_FOUND', 'Active season not found.');
+      }
+
+      const product = await tx.product.create({
+        data: {
+          name: data.name,
+          description: data.description ?? null,
+          categoryId: data.categoryId,
+          teamId: data.teamId,
+          seasonId: data.seasonId ?? null,
+          shirtType: data.shirtType,
+          price: data.price,
+          status: 'ACTIVE',
+          variants: {
+            create: data.variants.map((variant) => ({
+              size: variant.size.trim().toUpperCase(),
+              stockQuantity: variant.stockQuantity,
+              status: 'ACTIVE',
+            })),
+          },
+        },
+        select: {
+          id: true,
+          productCode: true,
+          variants: {
+            select: { id: true, size: true, stockQuantity: true },
+          },
+        },
+      });
+
+      await tx.productImage.createMany({
+        data: finalized.map((image) => ({
+          productId: product.id,
+          imageUrl: image.imageUrl,
+          isPrimary: image.metadata.isPrimary === true,
+          displayOrder: image.metadata.displayOrder,
+          embeddingStatus: 'PENDING',
+        })),
+      });
+
+      const initialStockAdjustments = product.variants
+        .filter((variant) => variant.stockQuantity > 0)
+        .map((variant) => ({
+          variantId: variant.id,
+          adminId: admin.id,
+          orderId: null,
+          sourceType: 'MANUAL',
+          quantityBefore: 0,
+          quantityAfter: variant.stockQuantity,
+        }));
+      if (initialStockAdjustments.length > 0) {
+        await tx.inventoryAdjustment.createMany({
+          data: initialStockAdjustments,
+        });
+      }
+
+      const images = await tx.productImage.findMany({
+        where: { productId: product.id },
+        select: { id: true },
+      });
+      newImageIds.push(...images.map((image) => image.id));
+
+      await tx.auditLog.create({
+        data: {
+          actorAccountId: admin.id,
+          actorNameSnapshot: admin.fullName,
+          action: 'ADMIN_PRODUCT_CREATED',
+          entityType: 'PRODUCT',
+          entityId: product.id,
+          entityLabelSnapshot: product.productCode,
+          result: 'SUCCESS',
+          newData: {
+            productCode: product.productCode,
+            name: data.name,
+            variantCount: product.variants.length,
+            imageCount: images.length,
+          },
+        },
+      });
+
+      return product.id;
+    });
+
+    committed = true;
+    const productDetails = await getAdminProductById(productId);
+
+    const schedulingErrors = [];
+    for (const productImageId of newImageIds) {
+      try {
+        await startNewImageEmbedding({
+          productImageId,
+          triggeredByAdminId,
+        });
+      } catch (error) {
+        schedulingErrors.push(error);
+        console.error('New Product image embedding did not start.', {
+          productImageId,
+          errorCode: getSafeErrorCode(error),
+        });
+      }
+    }
+
+    if (schedulingErrors.length > 0) {
+      throw new AppError(
+        503,
+        'IMAGE_EMBEDDING_SCHEDULING_FAILED',
+        'Product was created, but one or more image embedding tasks could not be scheduled.'
+      );
+    }
+
+    return productDetails;
+  } catch (error) {
+    if (!committed) {
+      await cleanupFinalizedUploads(finalized, stagedKeys);
+    }
+    throw error;
+  }
+}
