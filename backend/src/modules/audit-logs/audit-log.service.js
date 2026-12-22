@@ -51,20 +51,18 @@ async function buildAuditLogWhere(query, snapshotAt) {
     const source = accentGroups.map(([characters]) => characters).join('');
     const target = accentGroups.map(([characters, replacement]) => replacement.repeat([...characters].length)).join('');
     const keyword = normalizeSearchKeyword(query.keyword) || query.keyword.toLowerCase();
-    const pattern = '%' + keyword + '%';
     const [products, labelledLogs] = await Promise.all([
       prisma.$queryRaw`
         SELECT id
         FROM public.products
-        WHERE translate(lower(name), ${source}, ${target}) LIKE ${pattern}
-           OR lower(product_code) LIKE ${pattern}
-        LIMIT 5000
+        WHERE strpos(translate(lower(name), ${source}, ${target}), ${keyword}) > 0
+           OR strpos(lower(product_code), ${keyword}) > 0
       `,
       prisma.$queryRaw`
         SELECT id
         FROM public.audit_logs
-        WHERE translate(lower(entity_label_snapshot), ${source}, ${target}) LIKE ${pattern}
-        LIMIT 10000
+        WHERE entity_type = 'PRODUCT'
+          AND strpos(translate(lower(entity_label_snapshot), ${source}, ${target}), ${keyword}) > 0
       `,
     ]);
     and.push({
