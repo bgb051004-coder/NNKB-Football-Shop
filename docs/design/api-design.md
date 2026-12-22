@@ -185,7 +185,7 @@ Notification list filter/pagination; list không mark read; mở detail mark rea
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
 | POST | `/ai/visual-search` | Guest/Customer | Tìm Product bằng ảnh |
-Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node truy vấn PostgreSQL/pgvector. Python không truy cập DB. JPG/JPEG/PNG tối đa 10 MB; 5 request/phút/Guest IP và 5 request/phút/Customer account, kèm IP limit; timeout 30 giây; tối đa 2 tác vụ đồng thời. Tối đa 10 Product ACTIVE vượt threshold, không trả similarity/score. Không partial result, keyword fallback, automatic retry; không lưu ảnh truy vấn/lịch sử tìm kiếm.
+Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node truy vấn PostgreSQL/pgvector. Python không truy cập DB. JPG/JPEG/PNG tối đa 10 MB; Backend áp dụng giới hạn IP 5 request/phút cho mọi caller và thêm giới hạn độc lập 5 request/phút theo account cho Customer đã đăng nhập (Guest không cần Session); timeout 30 giây; tối đa 2 tác vụ đồng thời. Tối đa 10 Product ACTIVE vượt threshold, không trả similarity/score. Không partial result, keyword fallback, automatic retry; không lưu ảnh truy vấn/lịch sử tìm kiếm.
 
 ## 13. Use Case traceability
 | Use Case | Nhóm API |
@@ -834,7 +834,7 @@ Trả một bản ghi đầy đủ theo snapshot đã lưu. AuditLog bất biế
 
 **Request:** multipart/form-data field `image`; chỉ JPG/JPEG/PNG, tối đa 10 MB. Không nhận image URL từ Client để Backend tải tùy ý.
 
-**Actor:** Guest hoặc Customer. Guest rate limit 5 request/phút/IP; Customer 5 request/phút/account và vẫn áp dụng IP limit chống abuse. Tối đa 2 tác vụ đồng thời; timeout 30 giây.
+**Actor:** Guest hoặc Customer. IP limiter 5 request/phút áp dụng cho mọi caller. Optional Session authentication nạp account nếu có; Customer đã đăng nhập chịu thêm account limiter độc lập 5 request/phút, trong khi Guest không cần đăng nhập. Tối đa 2 tác vụ đồng thời; timeout 30 giây.
 
 **Luồng xử lý:** Frontend gửi ảnh đến Node Backend; Node xác thực loại/kích thước, gọi Python FastAPI tạo CLIP query embedding; Node Backend truy vấn pgvector. Python không kết nối PostgreSQL. Chỉ Product ACTIVE được trả về; tối đa 10 kết quả vượt threshold.
 
