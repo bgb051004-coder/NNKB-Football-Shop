@@ -1175,3 +1175,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
   - `6d4aeb978adf049baffe5525c9f0420bddc6ae58` API Design.
 - **Trạng thái xác minh:** code và test đã được thêm nhưng chưa chạy trong môi trường local của người dùng. Chưa ghi nhận PASS cho task mới hoặc regression tổng thể sau thay đổi.
 - Không thay đổi Prisma Schema/migration, không thao tác dữ liệu Database, không truy cập Official DB và không merge vào `main`.
+
+
+### Xác nhận AI Visual Search rate limit và Backend Regression 16/16 – 23/12/2026
+
+- Người dùng đã chạy lại `npm run test:backend` trên Development local và xác nhận **tất cả đều PASS** sau khi thêm `test:ai-visual-search` vào regression runner.
+- Regression runner hiện gồm 16 nhóm: AI Visual Search, Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs và Admin Settings.
+- Kết quả xác nhận mới bao gồm unit test quota Visual Search 5 request/phút theo IP cho mọi caller, quota độc lập 5 request/phút theo Customer account, và concurrency tối đa 2. Guest/Admin không chịu account quota; mỗi Customer có quota riêng.
+- README đã được đồng bộ từ 15/15 lên 16/16 nhóm regression.
+- Không có thay đổi Prisma Schema/migration; không cần reset database. Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+- Tiếp tục rà soát Acceptance Criteria Backend theo module và bằng chứng API/E2E; PASS của regression không tự động đồng nghĩa mọi tiêu chí nghiệm thu đã được chứng minh.
