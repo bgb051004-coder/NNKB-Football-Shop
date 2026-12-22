@@ -41,6 +41,13 @@ export async function errorHandler(error, req, res, next) {
     isPublicProductRequest;
 
   if (error instanceof AppError) {
+    if (error.status >= 500) {
+      console.error('Backend application failure.', {
+        errorName: error?.name ?? 'AppError',
+        errorCode: error.code,
+        status: error.status,
+      });
+    }
     return res.status(error.status).json({
       success: false,
       error: {
