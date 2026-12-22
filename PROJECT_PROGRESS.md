@@ -1111,3 +1111,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Cần chạy trên Backend Development: npm run test:notifications; npm run test:auth; npm run test:admin-product; npm run test:customer-checkout; npm run test:admin-settings; npm run test:backend; npm run test:nfr-load.
 - **Khoảng việc không thuộc phạm vi Backend API Giai đoạn 4:** automated PostgreSQL backup/restore và thông báo nhóm Backup được hoàn thiện cùng quy trình vận hành tại Giai đoạn 8; kiểm thử tích hợp xuyên Frontend/Backend/AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. API Design không định nghĩa Backup API/BackupLog/BackupHistory.
 - Không thay đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào main.
+
+### Xác nhận Regression Backend và NFR Load Smoke – 23/12/2026
+
+- Người dùng đã xác nhận toàn bộ lệnh hồi quy Backend sau đợt hoàn thiện cuối đều PASS: `npm run test:backend`, bao gồm 15/15 nhóm regression.
+- Người dùng chạy `npm run test:nfr-load` trên local Development DB và xác nhận PASS: 1/1 test; 20 người dùng mô phỏng, 10 request đồng thời; public API max 236,6 ms, nhóm 10 request max 81,3 ms, Admin Dashboard max 30,2 ms; tổng thời gian test 1.671,8 ms.
+- Các số liệu trên là **load smoke test cục bộ**, không thay thế kiểm thử tải production hoặc bài kiểm thử sức chịu tải kéo dài.
+- Kết quả này xác nhận regression và NFR smoke test thuộc Backend đã đạt tại môi trường local Development DB. Chưa tuyên bố nghiệm thu toàn bộ Giai đoạn 4 cho đến khi hoàn tất rà soát cuối: xác nhận migration status/schema trên đúng Development DB, kiểm tra cấu hình session cookie/CSRF/CORS và reverse proxy theo môi trường triển khai, rà soát các Acceptance Criteria còn lại và cập nhật ma trận truy vết.
+- Backup/restore vận hành thuộc Giai đoạn 8; kiểm thử tích hợp Frontend–Backend–AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. Frontend thuộc Giai đoạn 5 và không phải điều kiện để chốt riêng Backend Giai đoạn 4.
+- Không thao tác Official DB, không thay đổi schema/migration trong cập nhật tiến độ này, không xóa dữ liệu/file cục bộ và không merge vào `main`.
