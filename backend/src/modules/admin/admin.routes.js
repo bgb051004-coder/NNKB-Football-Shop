@@ -17,6 +17,7 @@ import { getAdminDashboardController } from './admin-dashboard.controller.js';
 import { adminRouter as adminCouponRoutes } from '../coupons/coupon.routes.js';
 import { adminDashboardQuerySchema } from './admin-dashboard.validation.js';
 import { validateQuery } from '../../middlewares/validate.middleware.js';
+import { adminNotificationRoutes } from '../notifications/notification.routes.js';
 
 const router = express.Router();
 
@@ -35,5 +36,6 @@ router.use('/inventory', adminInventoryRoutes);
 router.use('/orders', adminOrderRoutes);
 router.use('/customers', adminCustomerRoutes);
 router.use('/coupons', adminCouponRoutes);
+router.use('/notifications', adminNotificationRoutes);
 
 export default router;
