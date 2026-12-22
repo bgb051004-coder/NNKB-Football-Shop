@@ -5,6 +5,7 @@ import { AppError } from '../../utils/app-error.js';
 import {
   revokeAdminSessions,
   revokeOtherAccountSessions,
+  revokeOtherAdminSessions,
 } from './session-revocation.service.js';
 import { recordAdminLoginAttempt } from '../notifications/security-events.service.js';
 
@@ -151,6 +152,7 @@ export async function loginAndAuthenticate(input, req) {
     await withAdminLoginLock(async () => {
       await revokeAdminSessions();
       await establishAccountSession(req, account.id);
+      await revokeOtherAdminSessions(account.id, req.sessionID);
     });
     await recordAdminLoginAttempt({
       account,
