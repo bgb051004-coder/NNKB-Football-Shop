@@ -147,6 +147,24 @@ export function createSecurityEventRecorder({
     }
   }
 
+  function recordAuthorizedAccessSuccess() {
+    forbiddenAccessWindow = {
+      attempts: [],
+      incidentId: null,
+      alerted: false,
+    };
+  }
+
+  function recordCriticalSystemSuccess(request) {
+    const functionKey = criticalFunctionForRequest(request);
+    if (!functionKey) return;
+    for (const key of criticalFailureWindows.keys()) {
+      if (key.startsWith(`${functionKey}:`)) {
+        criticalFailureWindows.delete(key);
+      }
+    }
+  }
+
   async function recordCriticalSystemFailure(request, error) {
     const functionKey = criticalFunctionForRequest(request);
     const status = Number(error?.status ?? error?.statusCode ?? 500);
@@ -188,7 +206,9 @@ export function createSecurityEventRecorder({
   return {
     recordAdminLoginAttempt,
     recordForbiddenAccessAttempt,
+    recordAuthorizedAccessSuccess,
     recordCriticalSystemFailure,
+    recordCriticalSystemSuccess,
   };
 }
 
@@ -198,4 +218,6 @@ const securityEventRecorder = createSecurityEventRecorder({
 
 export const recordAdminLoginAttempt = securityEventRecorder.recordAdminLoginAttempt;
 export const recordForbiddenAccessAttempt = securityEventRecorder.recordForbiddenAccessAttempt;
+export const recordAuthorizedAccessSuccess = securityEventRecorder.recordAuthorizedAccessSuccess;
 export const recordCriticalSystemFailure = securityEventRecorder.recordCriticalSystemFailure;
+export const recordCriticalSystemSuccess = securityEventRecorder.recordCriticalSystemSuccess;
