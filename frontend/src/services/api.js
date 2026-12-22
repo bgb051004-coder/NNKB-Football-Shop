@@ -1,0 +1,72 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+
+let csrfToken = null;
+
+async function request(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+  const isFormData = options.body instanceof FormData;
+
+  if (options.body && !isFormData && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (options.csrf) {
+    if (!csrfToken) await refreshCsrfToken();
+    headers.set('X-CSRF-Token', csrfToken);
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+    credentials: 'include',
+  });
+
+  if (response.status === 204) return null;
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || payload?.success === false) {
+    const error = new Error(payload?.error?.message || 'Không thể xử lý yêu cầu.');
+    error.status = response.status;
+    error.code = payload?.error?.code;
+    error.details = payload?.error?.details || [];
+    throw error;
+  }
+
+  return payload?.data ?? payload;
+}
+
+export async function refreshCsrfToken() {
+  const payload = await request('/v1/auth/csrf');
+  csrfToken = payload.csrfToken;
+  return csrfToken;
+}
+
+export async function getCurrentAccount() {
+  const payload = await request('/v1/auth/me');
+  return payload.account;
+}
+
+export async function login(credentials) {
+  await refreshCsrfToken();
+  const payload = await request('/v1/auth/login', {
+    method: 'POST',
+    csrf: true,
+    body: JSON.stringify(credentials),
+  });
+  return payload.account;
+}
+
+export async function logout() {
+  try {
+    await request('/v1/auth/logout', { method: 'POST', csrf: true });
+  } finally {
+    csrfToken = null;
+  }
+}
+
+export async function listAdminProducts(params, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request(`/v1/admin/products?${query.toString()}`, { signal });
+}
