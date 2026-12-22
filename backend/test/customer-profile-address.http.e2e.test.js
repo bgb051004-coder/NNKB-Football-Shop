@@ -331,7 +331,7 @@ test('customer profile and address APIs enforce ownership, default rules and add
   assert.equal(await prisma.order.count({ where: { customerId: account.id } }), 0);
   assert.equal(await prisma.orderItem.count({ where: { orderId: historicalOrder.id } }), 0);
   assert.equal(await prisma.orderStatusHistory.count({ where: { orderId: historicalOrder.id } }), 0);
-  assert.equal(await prisma.codPayment.count({ where: { orderId: historicalOrder.id } }), 0);
+  assert.equal(await prisma.cODPayment.count({ where: { orderId: historicalOrder.id } }), 0);
   assert.equal(await prisma.deliveryFailure.count({ where: { orderId: historicalOrder.id } }), 0);
   assert.equal(await prisma.notification.count({ where: { recipientAccountId: account.id } }), 0);
   assert.equal(await prisma.auditLog.count(), auditCountBeforeDelete);
