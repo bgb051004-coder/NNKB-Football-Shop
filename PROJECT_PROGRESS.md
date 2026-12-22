@@ -1015,3 +1015,14 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Nguyên nhân: fixture tạo InventoryAdjustment với `quantityBefore = quantityAfter = 0`, vi phạm CHECK constraint `chk_inventory_adjustments_quantities_different`. Đây là lỗi dữ liệu test, không phải lỗi endpoint bulk-delete.
 - Đã sửa fixture: cập nhật Variant tồn kho lên 1, sau đó tạo MANUAL adjustment từ 0 lên 1. Giữ nguyên mục đích kiểm thử Product có lịch sử điều chỉnh tồn kho phải bị bảo vệ khi bulk-delete.
 - Commit sửa test: `da6326a`. **Chưa có kết quả chạy lại**, cần pull và chạy lại `npm run test:admin-product`.
+
+
+### Xác nhận Admin Product Create/Bulk Delete và Full Backend Regression – 23/12/2026
+
+- Người dùng đã chạy `npm run test:admin-product` sau khi cập nhật fixture Bulk Delete: 16/17 test PASS, còn 1 test thất bại do dữ liệu fixture InventoryAdjustment có quantityBefore và quantityAfter cùng bằng 0, vi phạm CHECK constraint `chk_inventory_adjustments_quantities_different`.
+- Đã sửa fixture trong HTTP E2E: thiết lập tồn kho Variant từ 0 lên 1 và tạo InventoryAdjustment MANUAL với quantityBefore = 0, quantityAfter = 1. Đây là lỗi chuẩn bị dữ liệu test, không phải lỗi nghiệp vụ của API Bulk Delete.
+- Sau đó người dùng xác nhận `npm run test:admin-product` đã chạy lại thành công (cả 17 test PASS; bao gồm Product Create, Bulk Delete, validation và Admin Product HTTP E2E).
+- Người dùng tiếp tục xác nhận `npm run test:backend`: **toàn bộ 15/15 nhóm regression PASS** trên Development DB qua Development Guard. Các nhóm bao gồm Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs và Admin Settings.
+- Kết quả xác nhận các test unit/validation, integration và HTTP E2E hiện có trong runner đều PASS; không thay thế kiểm thử tải/hiệu năng (mục tiêu NFR 20 người dùng đồng thời), kiểm thử Admin login song song, kiểm thử backup/recovery hoặc xác nhận toàn bộ Acceptance Criteria.
+- Tiếp tục hoàn thiện các tiêu chí Admin Product Management còn thiếu theo API Design: Copy Product, Bulk Copy, Import/Export; sau đó chuyển sang đối chiếu Frontend criteria ADM-AC-33–35 và ma trận Acceptance Criteria toàn hệ thống.
+- Không thay đổi Prisma Schema/migration trong đợt sửa fixture; không thao tác Official DB và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
