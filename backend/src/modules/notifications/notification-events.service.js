@@ -145,7 +145,39 @@ export function createNotificationEventWriter({
     };
   }
 
-  return { createCustomerNotification, createAdminNotification, writeAuditLog };
+  async function notifyInventoryThresholdCrossing({
+    adjustmentId,
+    productId,
+    productCode,
+    productName,
+    size,
+    quantityBefore,
+    quantityAfter,
+    threshold,
+  }) {
+    const isOutOfStock = quantityBefore > 0 && quantityAfter === 0;
+    const isLowStock = !isOutOfStock
+      && quantityBefore > threshold
+      && quantityAfter > 0
+      && quantityAfter <= threshold;
+
+    if (!isOutOfStock && !isLowStock) {
+      return { createdCount: 0, duplicateCount: 0, failed: false, skipped: true };
+    }
+
+    return createAdminNotification({
+      type: 'INVENTORY',
+      title: isOutOfStock ? 'Biến thể sản phẩm đã hết hàng' : 'Tồn kho sản phẩm xuống thấp',
+      content: isOutOfStock
+        ? `Sản phẩm ${productCode} – ${productName}, size ${size} đã hết hàng.`
+        : `Sản phẩm ${productCode} – ${productName}, size ${size} còn ${quantityAfter} sản phẩm (ngưỡng cảnh báo: ${threshold}).`,
+      relatedEntityType: 'PRODUCT_VARIANT',
+      relatedEntityId: productId,
+      eventKey: `INVENTORY_THRESHOLD:${adjustmentId}`,
+    });
+  }
+
+  return { createCustomerNotification, createAdminNotification, writeAuditLog, notifyInventoryThresholdCrossing };
 }
 
 export const notificationEvents = createNotificationEventWriter({
