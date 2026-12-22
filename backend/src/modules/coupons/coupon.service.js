@@ -40,11 +40,7 @@ function validateMergedCoupon(value, usedCount = 0) {
 
 export async function listPublicCoupons(query) {
   const now = new Date();
-  const where = {
-    status: 'ACTIVE', startAt: { lte: now }, endAt: { gte: now },
-    OR: [{ usageLimit: null }, { usedCount: { lt: prisma.coupon.fields.usageLimit } }],
-  };
-  // Prisma cannot compare two columns in a normal where clause; filter exhaustion with a parameterized SQL query.
+  // Usage exhaustion is checked with a column-to-column comparison in SQL.
   const rows = await prisma.$queryRaw`
     SELECT id, code, description, discount_type AS "discountType",
       discount_value AS "discountValue", min_order_amount AS "minOrderAmount",
