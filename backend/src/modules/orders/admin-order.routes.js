@@ -4,11 +4,14 @@ import { validateBody, validateParams, validateQuery } from '../../middlewares/v
 import {
   adminCancelOrderSchema,
   adminDeliveryFailureSchema,
-  adminOrderIdParamsSchema,\n  listAdminOrdersQuerySchema,
+  adminOrderIdParamsSchema,
+  listAdminOrdersQuerySchema,
   rejectAdminOrderSchema,
 } from './admin-order.validation.js';
 import {
-  cancelAdminOrderController,\n  getAdminOrderController,\n  listAdminOrdersController,
+  cancelAdminOrderController,
+  getAdminOrderController,
+  listAdminOrdersController,
   confirmAdminCODPaymentController,
   confirmAdminOrderController,
   deliverAdminOrderController,
@@ -18,7 +21,10 @@ import {
 } from './admin-order.controller.js';
 
 const router = express.Router();
-const params = validateParams(adminOrderIdParamsSchema);\n\nrouter.get('/', validateQuery(listAdminOrdersQuerySchema), listAdminOrdersController);\nrouter.get('/:orderId', params, getAdminOrderController);
+const params = validateParams(adminOrderIdParamsSchema);
+
+router.get('/', validateQuery(listAdminOrdersQuerySchema), listAdminOrdersController);
+router.get('/:orderId', params, getAdminOrderController);
 
 router.post('/:orderId/reject', csrfProtection, params, validateBody(rejectAdminOrderSchema), rejectAdminOrderController);
 router.post('/:orderId/confirm', csrfProtection, params, confirmAdminOrderController);
