@@ -748,3 +748,12 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - BigInt của subtotal/discountAmount/shippingFee/totalAmount/lineTotal/COD amount được serialize thành chuỗi; loại bỏ idempotencyKey/requestHash và các ID tài khoản Admin nội bộ khỏi response chi tiết.
 - Đã bổ sung validation cho query list và test validation; HTTP E2E bổ sung kiểm tra Guest 401, Customer 403, Admin list/detail 200, snapshot/BigInt serialization và không lộ idempotencyKey/requestHash; đã đồng bộ API Design.
 - **Trạng thái kiểm thử:** Test mới đã được bổ sung nhưng chưa xác nhận chạy trên Dev DB/HTTP E2E; cần chạy `npm run test:admin-order` sau khi pull commit mới (nhánh này không khai báo script `test:order-regression`; script đó thuộc nhánh test riêng). Chưa có thay đổi Prisma Schema/migration; không thao tác Official DB; không merge vào main.
+
+
+#### Sửa HTTP method trong Admin Order E2E – 22/12/2026
+
+- Người dùng chạy `npm run test:admin-order`: 5 validation tests PASS; HTTP E2E lỗi khi parse response HTML thành JSON.
+- Đã truy nguyên nguyên nhân: helper `request()` trong `backend/test/admin-order.http.e2e.test.js` mặc định gửi POST cho mọi endpoint, trong khi các bước kiểm tra Admin Order list/detail cần GET. Các request GET sai method nên không đi vào route đọc dữ liệu và nhận HTML response.
+- Đã sửa helper nhận tham số `method` tùy chọn (mặc định POST để giữ nguyên các request lifecycle) và chuyển năm request đọc danh sách/chi tiết/kiểm tra quyền sang GET.
+- Commit sửa: `26993e7623dcb75ddbe5db867a398b3bd7851a00` (`test(orders): use GET for admin order read endpoints`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; cần pull commit mới và chạy lại `npm run test:admin-order` trên Development DB để xác nhận toàn bộ HTTP E2E. Chưa ghi nhận PASS sau bản sửa này. Không thay đổi API runtime, Prisma schema/migration hoặc `main`.
