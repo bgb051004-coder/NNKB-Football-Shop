@@ -123,6 +123,46 @@ test('checkout creates an order once, checks price and deducts inventory', async
   assert.equal(await prisma.order.count({ where: { id: ids.raceOrder } }), 1);
   assert.equal((await prisma.productVariant.findUnique({ where: { id: raceVariantId } })).stockQuantity, 0);
   assert.equal(await prisma.inventoryAdjustment.count({ where: { orderId: ids.raceOrder, sourceType: 'ORDER_CREATED' } }), 1);
+
+  // Two different customers compete for the final use of one coupon.
+  const coupon = await prisma.coupon.create({
+    data: {
+      code: 'RACE-' + suffix.slice(0, 8).toUpperCase(),
+      discountType: 'PERCENTAGE',
+      discountValue: 10n,
+      minOrderAmount: 0n,
+      startAt: new Date(Date.now() - 60_000),
+      endAt: new Date(Date.now() + 3_600_000),
+      usageLimit: 1,
+      usedCount: 0,
+      status: 'ACTIVE',
+    },
+    select: { id: true, code: true },
+  });
+  ids.coupon = coupon.id;
+  const couponRaceBodyA = {
+    addressId: address.id,
+    items: [{ variantId: ids.variant, quantity: 1, expectedUnitPrice: 120000 }],
+    coupon: { code: coupon.code },
+    expectedShippingFee: 30000,
+  };
+  const couponRaceBodyB = { ...couponRaceBodyA, addressId: secondAddress.id };
+  const couponRaceResults = await Promise.all([
+    send(session, couponRaceBodyA, 'checkout-coupon-race-a-' + suffix),
+    send(secondSession, couponRaceBodyB, 'checkout-coupon-race-b-' + suffix),
+  ]);
+  assert.deepEqual(
+    couponRaceResults.map(({ response }) => response.status).sort((a, b) => a - b),
+    [201, 422],
+  );
+  const successfulCouponRace = couponRaceResults.find(({ response }) => response.status === 201);
+  const rejectedCouponRace = couponRaceResults.find(({ response }) => response.status === 422);
+  ids.couponOrder = successfulCouponRace.data.data.order.id;
+  assert.equal(rejectedCouponRace.data.code, 'COUPON_INVALID');
+  assert.equal(await prisma.order.count({ where: { couponId: coupon.id } }), 1);
+  assert.equal((await prisma.coupon.findUnique({ where: { id: coupon.id } })).usedCount, 1);
+  assert.equal((await prisma.productVariant.findUnique({ where: { id: ids.variant } })).stockQuantity, 2);
+  assert.equal(await prisma.inventoryAdjustment.count({ where: { orderId: ids.couponOrder, sourceType: 'ORDER_CREATED' } }), 1);
 });
 
 after(async () => {
@@ -130,11 +170,12 @@ after(async () => {
     if (server) await new Promise((resolve) => { server.close(resolve); server.closeAllConnections?.(); });
     for (const sid of ids.sessions ?? []) await querySessionStore('DELETE FROM public.user_sessions WHERE sid = $1', [sid]);
     await prisma.$transaction(async (tx) => {
-      for (const orderId of [ids.order, ids.raceOrder].filter(Boolean)) {
+      for (const orderId of [ids.order, ids.raceOrder, ids.couponOrder].filter(Boolean)) {
         await tx.inventoryAdjustment.deleteMany({ where: { orderId } });
         await tx.notification.deleteMany({ where: { relatedEntityId: orderId } });
         await tx.order.deleteMany({ where: { id: orderId } });
       }
+      if (ids.coupon) await tx.coupon.deleteMany({ where: { id: ids.coupon } });
       for (const productId of [ids.product, ids.raceProduct].filter(Boolean)) {
         await tx.product.deleteMany({ where: { id: productId } });
       }
