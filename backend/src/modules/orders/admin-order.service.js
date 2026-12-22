@@ -278,3 +278,112 @@ export async function confirmAdminCODPayment(orderId, adminId) {
   });
   return { ...result.payment, amount: result.payment.amount.toString() };
 }
+
+
+function serializeAdminOrderMoney(order) {
+  return {
+    ...order,
+    subtotal: order.subtotal.toString(),
+    discountAmount: order.discountAmount.toString(),
+    shippingFee: order.shippingFee.toString(),
+    totalAmount: order.totalAmount.toString(),
+    ...(order.orderItems ? {
+      orderItems: order.orderItems.map((item) => ({
+        ...item,
+        lineTotal: item.lineTotal.toString(),
+      })),
+    } : {}),
+    ...(order.codPayment ? {
+      codPayment: { ...order.codPayment, amount: order.codPayment.amount.toString() },
+    } : {}),
+  };
+}
+
+export async function listAdminOrders(filters) {
+  const where = {
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.paymentStatus ? { paymentStatus: filters.paymentStatus } : {}),
+    ...(filters.dateFrom || filters.dateTo ? {
+      createdAt: {
+        ...(filters.dateFrom ? { gte: new Date(filters.dateFrom) } : {}),
+        ...(filters.dateTo ? { lte: new Date(filters.dateTo) } : {}),
+      },
+    } : {}),
+    ...(filters.keyword ? {
+      OR: [
+        { orderCode: { contains: filters.keyword, mode: 'insensitive' } },
+        { customer: { fullName: { contains: filters.keyword, mode: 'insensitive' } } },
+        { customer: { email: { contains: filters.keyword, mode: 'insensitive' } } },
+        { customer: { phone: { contains: filters.keyword, mode: 'insensitive' } } },
+      ],
+    } : {}),
+  };
+  const skip = (filters.page - 1) * filters.limit;
+  const orderBy = { [filters.sortBy]: filters.sortOrder };
+  const [rows, totalItems] = await prisma.$transaction([
+    prisma.order.findMany({
+      where, orderBy, skip, take: filters.limit,
+      select: {
+        id: true, orderCode: true, customerId: true, status: true,
+        paymentStatus: true, totalAmount: true, createdAt: true,
+        customer: { select: { fullName: true, email: true, phone: true } },
+      },
+    }),
+    prisma.order.count({ where }),
+  ]);
+  return {
+    items: rows.map((order) => ({
+      id: order.id,
+      orderCode: order.orderCode,
+      customer: { id: order.customerId, ...order.customer },
+      status: order.status,
+      paymentStatus: order.paymentStatus,
+      totalAmount: order.totalAmount.toString(),
+      createdAt: order.createdAt,
+    })),
+    pagination: {
+      page: filters.page,
+      limit: filters.limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / filters.limit),
+    },
+  };
+}
+
+export async function getAdminOrder(orderId) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      customer: { select: { id: true, fullName: true, email: true, phone: true } },
+      orderItems: {
+        select: {
+          id: true, productCodeSnapshot: true, productNameSnapshot: true,
+          shirtTypeSnapshot: true, sizeSnapshot: true, unitPrice: true,
+          quantity: true, lineTotal: true,
+        },
+        orderBy: { id: 'asc' },
+      },
+      codPayment: {
+        select: {
+          id: true, amount: true, paidAt: true, confirmedByAdminId: true,
+        },
+      },
+      statusHistories: {
+        select: {
+          id: true, oldStatus: true, newStatus: true,
+          changedByAccountId: true, changedByNameSnapshot: true,
+          reason: true, createdAt: true,
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      },
+      deliveryFailures: {
+        select: {
+          id: true, reason: true, attemptedAt: true, adminId: true,
+        },
+        orderBy: [{ attemptedAt: 'asc' }, { id: 'asc' }],
+      },
+    },
+  });
+  if (!order) throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
+  return serializeAdminOrderMoney(order);
+}
