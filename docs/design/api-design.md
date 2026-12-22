@@ -141,7 +141,12 @@ Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh m
 - Khi LOCKED, reason bắt buộc. Backend khóa Account row và cập nhật status, thu hồi tất cả Session, tạo AuditLog và đúng một Notification cho Customer trong cùng transaction. Khi ACTIVE, thực hiện tương tự với sự kiện mở khóa. Không tạo Admin Notification; Admin nhận kết quả để hiển thị Toast.
 - Gửi lại trạng thái hiện tại là thao tác idempotent: không tạo thêm AuditLog/Notification và không thay đổi Session.
 - Chỉ Account role CUSTOMER được thao tác. Không cho Admin sửa hồ sơ, reset mật khẩu hoặc xóa Customer thay Customer.
-- Dashboard gồm doanh thu/đơn theo ngày/tháng, Top Products chỉ từ Order DELIVERED, tồn kho thấp/hết và Order theo trạng thái; dùng BusinessStatistic và tồn kho hiện tại.
+- `GET /admin/dashboard` hỗ trợ `period=day|month` (mặc định day), `from` và `to` theo YYYY-MM-DD; phải truyền cả hai hoặc không truyền. Mặc định lấy 7 ngày gần nhất với period day hoặc 6 tháng gần nhất với period month. Giới hạn khoảng ngày 90 ngày hoặc 24 tháng tương ứng.
+- `trends` trả từng bucket liên tục (ngày/tháng), `revenue` là chuỗi số nguyên và `orderCount` là số an toàn hoặc chuỗi nếu vượt Number.MAX_SAFE_INTEGER. Đọc DAILY_REVENUE và DAILY_ORDER_COUNT với dimensionType=ALL, dimensionKey=ALL.
+- `topProducts` tối đa 5 Product, cộng DAILY_PRODUCT_SALES theo dimensionType=PRODUCT trong khoảng đã chọn; chỉ lấy dữ liệu được ghi nhận khi Order chuyển DELIVERED, trả productId, snapshot productName và quantitySold.
+- `inventory` chỉ đếm Variant ACTIVE thuộc Product ACTIVE; trả activeVariantCount, lowStockThreshold (đọc SystemConfiguration key low_stock_threshold, mặc định 5), lowStockVariantCount (stock > 0 và <= threshold) và outOfStockVariantCount (stock = 0).
+- `orderStatusCounts` là số Order hiện tại theo từng trạng thái, không giới hạn theo khoảng ngày.
+- BusinessStatistic độc lập với Order/Product; không suy ra doanh thu từ Order chưa DELIVERED. Các luồng tạo Order và chuyển DELIVERED phải cập nhật BusinessStatistic trong cùng transaction và chống cộng trùng theo quy tắc mục 14.
 
 ## 11. Notifications và AuditLog
 | Method | Endpoint | Actor |
