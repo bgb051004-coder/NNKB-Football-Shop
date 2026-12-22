@@ -44,8 +44,32 @@ test('customer profile and address APIs enforce ownership, default rules and add
   ids.account = account.id;
   const other = await prisma.account.create({ data: { fullName: 'Other customer', email: 'profile-other-' + suffix + '@example.test', passwordHash: 'unused', role: 'CUSTOMER', status: 'ACTIVE' }, select: { id: true } });
   ids.other = other.id;
+  const lockedAccount = await prisma.account.create({
+    data: {
+      fullName: 'Locked deletion test',
+      email: 'profile-locked-' + suffix + '@example.test',
+      passwordHash: await bcrypt.hash('CorrectPassword123', 4),
+      role: 'CUSTOMER',
+      status: 'LOCKED',
+    },
+    select: { id: true },
+  });
+  ids.lockedAccount = lockedAccount.id;
   const session = await makeSession(account.id);
   const otherSession = await makeSession(other.id);
+  const lockedSession = await makeSession(lockedAccount.id);
+
+  result = await request(lockedSession, '/api/v1/customers/me', {
+    method: 'DELETE',
+    body: { currentPassword: 'CorrectPassword123' },
+  });
+  assert.equal(result.response.status, 401);
+  assert.ok(await prisma.account.findUnique({ where: { id: lockedAccount.id } }));
+  const lockedSessions = await querySessionStore(
+    "SELECT sid FROM public.user_sessions WHERE sess->>'accountId' = $1",
+    [lockedAccount.id]
+  );
+  assert.equal(lockedSessions.rowCount, 0);
 
   let result = await request(null, '/api/v1/customers/me');
   assert.equal(result.response.status, 401);
@@ -135,26 +159,214 @@ test('customer profile and address APIs enforce ownership, default rules and add
   assert.equal(result.response.status, 401, JSON.stringify(result.data));
   assert.equal(result.data.error.code, 'CURRENT_PASSWORD_INVALID');
 
+  const admin = await prisma.account.findUnique({
+    where: { email: 'admin@nnkb.test' },
+    select: { id: true },
+  });
+  assert.ok(admin, 'Development Admin fixture must exist.');
+
+  const category = await prisma.category.create({
+    data: { name: 'Delete Category ' + suffix, normalizedName: 'delete-category-' + suffix, status: 'ACTIVE' },
+    select: { id: true },
+  });
+  ids.category = category.id;
+  const team = await prisma.team.create({
+    data: { name: 'Delete Team ' + suffix, normalizedName: 'delete-team-' + suffix, status: 'ACTIVE' },
+    select: { id: true },
+  });
+  ids.team = team.id;
+  const product = await prisma.product.create({
+    data: {
+      name: 'Delete Product ' + suffix,
+      categoryId: category.id,
+      teamId: team.id,
+      shirtType: 'HOME',
+      price: 100000,
+      status: 'ACTIVE',
+      variants: { create: { size: 'M', stockQuantity: 0 } },
+    },
+    include: { variants: true },
+  });
+  ids.product = product.id;
+  const variantId = product.variants[0].id;
+
+  const historicalOrder = await prisma.order.create({
+    data: {
+      customerId: account.id,
+      sourceAddressId: firstAddressId,
+      status: 'DELIVERED',
+      paymentMethod: 'COD',
+      paymentStatus: 'PAID',
+      subtotal: 100000n,
+      discountAmount: 0n,
+      shippingFee: 0n,
+      totalAmount: 100000n,
+      recipientNameSnapshot: 'Recipient',
+      recipientPhoneSnapshot: '0912345678',
+      provinceSnapshot: 'Ha Noi',
+      wardSnapshot: 'Ward 1',
+      detailAddressSnapshot: 'No. 1 Test Street',
+      idempotencyKey: 'historical-delete-' + suffix,
+      requestHash: 'b'.repeat(64),
+      orderItems: {
+        create: [{
+          productId: product.id,
+          variantId,
+          productCodeSnapshot: product.productCode,
+          productNameSnapshot: product.name,
+          shirtTypeSnapshot: product.shirtType,
+          sizeSnapshot: 'M',
+          unitPrice: 100000,
+          quantity: 1,
+          lineTotal: 100000n,
+        }],
+      },
+      statusHistories: {
+        create: [{
+          oldStatus: 'SHIPPING',
+          newStatus: 'DELIVERED',
+          changedByNameSnapshot: 'System',
+        }],
+      },
+      codPayment: {
+        create: {
+          amount: 100000n,
+          confirmedByAdminId: admin.id,
+          paidAt: new Date(),
+        },
+      },
+    },
+    select: { id: true },
+  });
+  ids.historicalOrder = historicalOrder.id;
+
+  const cart = await prisma.cart.create({
+    data: { customerId: account.id, items: { create: { variantId, quantity: 1 } } },
+    select: { id: true },
+  });
+  ids.cart = cart.id;
+  await prisma.cartSyncRequest.create({
+    data: {
+      customerId: account.id,
+      idempotencyKey: 'cart-sync-delete-' + suffix,
+      requestHash: 'c'.repeat(64),
+      responseSnapshot: { items: [{ variantId, quantity: 1 }] },
+    },
+  });
+  await prisma.notification.create({
+    data: {
+      recipientAccountId: account.id,
+      recipientRole: 'CUSTOMER',
+      type: 'ORDER',
+      title: 'Deletion test notification',
+      content: 'This notification must be removed with the Customer.',
+      eventKey: 'SELF_DELETE_TEST_' + suffix,
+    },
+  });
+  const statistic = await prisma.businessStatistic.create({
+    data: {
+      statisticDate: new Date('2026-12-23T00:00:00.000Z'),
+      metricType: 'DAILY_REVENUE',
+      dimensionType: 'ALL',
+      dimensionKey: 'ALL',
+      dimensionLabelSnapshot: 'All customers',
+      metricValue: 100000n,
+    },
+    select: { id: true },
+  });
+  ids.statistic = statistic.id;
+
+  const blocker = await prisma.systemConfiguration.create({
+    data: {
+      configKey: 'test-delete-blocker-' + suffix,
+      configValue: { enabled: true },
+      updatedByAdminId: account.id,
+    },
+    select: { id: true },
+  });
+  ids.blocker = blocker.id;
+
+  result = await request(session, '/api/v1/customers/me', {
+    method: 'DELETE',
+    body: { currentPassword: 'CorrectPassword123' },
+  });
+  assert.equal(result.response.status, 500, JSON.stringify(result.data));
+  assert.ok(await prisma.account.findUnique({ where: { id: account.id } }));
+  assert.equal(await prisma.address.count({ where: { customerId: account.id } }), 5);
+  assert.equal(await prisma.order.count({ where: { customerId: account.id } }), 1);
+  assert.equal(await prisma.orderItem.count({ where: { order: { customerId: account.id } } }), 1);
+  assert.ok(await prisma.cart.findUnique({ where: { customerId: account.id } }));
+  assert.equal(await prisma.cartSyncRequest.count({ where: { customerId: account.id } }), 1);
+  const sessionsAfterRollback = await querySessionStore(
+    "SELECT sid FROM public.user_sessions WHERE sess->>'accountId' = $1",
+    [account.id]
+  );
+  assert.equal(sessionsAfterRollback.rowCount, 1);
+
+  await prisma.systemConfiguration.delete({ where: { id: blocker.id } });
+  ids.blocker = null;
+
+  const auditCountBeforeDelete = await prisma.auditLog.count();
+  const adminNotificationCountBeforeDelete = await prisma.notification.count({
+    where: { recipientRole: 'ADMIN' },
+  });
+
   result = await request(session, '/api/v1/customers/me', {
     method: 'DELETE',
     body: { currentPassword: 'CorrectPassword123' },
   });
   assert.equal(result.response.status, 204, JSON.stringify(result.data));
   assert.equal(await prisma.account.findUnique({ where: { id: account.id } }), null);
+  assert.equal(await prisma.address.count({ where: { customerId: account.id } }), 0);
+  assert.equal(await prisma.cart.count({ where: { customerId: account.id } }), 0);
+  assert.equal(await prisma.cartSyncRequest.count({ where: { customerId: account.id } }), 0);
+  assert.equal(await prisma.order.count({ where: { customerId: account.id } }), 0);
+  assert.equal(await prisma.orderItem.count({ where: { orderId: historicalOrder.id } }), 0);
+  assert.equal(await prisma.orderStatusHistory.count({ where: { orderId: historicalOrder.id } }), 0);
+  assert.equal(await prisma.codPayment.count({ where: { orderId: historicalOrder.id } }), 0);
+  assert.equal(await prisma.notification.count({ where: { recipientAccountId: account.id } }), 0);
+  assert.equal(await prisma.auditLog.count(), auditCountBeforeDelete);
+  assert.equal(await prisma.notification.count({ where: { recipientRole: 'ADMIN' } }), adminNotificationCountBeforeDelete);
+  assert.ok(await prisma.businessStatistic.findUnique({ where: { id: statistic.id } }));
 
   const remainingSessions = await querySessionStore(
     'SELECT sid FROM public.user_sessions WHERE sess->>\'accountId\' = $1',
     [account.id]
   );
   assert.equal(remainingSessions.rowCount, 0);
+
+  result = await request(session, '/api/v1/customers/me');
+  assert.equal(result.response.status, 401);
+
+  const guestSession = await makeSession(null);
+  result = await request(guestSession, '/api/v1/auth/register', {
+    method: 'POST',
+    body: {
+      fullName: 'Re-registered Customer',
+      email: 'profile-' + suffix + '@example.test',
+      password: 'NewPassword123',
+    },
+  });
+  assert.equal(result.response.status, 201, JSON.stringify(result.data));
+  assert.equal(result.data.data.account.email, 'profile-' + suffix + '@example.test');
+  assert.equal(result.data.data.account.role, 'CUSTOMER');
+  ids.reRegisteredAccount = result.data.data.account.id;
+  assert.notEqual(ids.reRegisteredAccount, account.id);
 });
 
 after(async () => {
   try {
     if (server) await new Promise((resolve) => { server.close(resolve); server.closeAllConnections?.(); });
     if (ids.sessions.length) await querySessionStore('DELETE FROM public.user_sessions WHERE sid = ANY($1::text[])', [ids.sessions]);
+    if (ids.blocker) await prisma.systemConfiguration.deleteMany({ where: { id: ids.blocker } });
+    if (ids.reRegisteredAccount) await prisma.account.deleteMany({ where: { id: ids.reRegisteredAccount } });
     if (ids.account) await prisma.account.deleteMany({ where: { id: ids.account } });
     if (ids.other) await prisma.account.deleteMany({ where: { id: ids.other } });
+    if (ids.lockedAccount) await prisma.account.deleteMany({ where: { id: ids.lockedAccount } });
+    if (ids.product) await prisma.product.deleteMany({ where: { id: ids.product } });
+    if (ids.category) await prisma.category.deleteMany({ where: { id: ids.category } });
+    if (ids.team) await prisma.team.deleteMany({ where: { id: ids.team } });
+    if (ids.statistic) await prisma.businessStatistic.deleteMany({ where: { id: ids.statistic } });
   } finally {
     await closeSessionPool();
     await prisma.$disconnect();
