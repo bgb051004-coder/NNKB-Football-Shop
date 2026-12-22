@@ -1,9 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import prisma from '../../config/prisma.js';
 import { notificationEvents } from './notification-events.service.js';
 
 const SECURITY_WINDOW_MS = 10 * 60 * 1000;
-const LOGIN_ACTIONS = ['ADMIN_LOGIN_FAILED', 'ADMIN_LOGIN_SUCCEEDED'];
 const loginFailureWindows = new Map();
 let forbiddenAccessWindow = { attempts: [], incidentId: null };
 
