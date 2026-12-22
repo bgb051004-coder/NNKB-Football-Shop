@@ -12,6 +12,7 @@ import { uploadProductImages } from '../../middlewares/product-image-upload.midd
 import {
   adminProductStatusSchema,
   adminProductBulkDeleteSchema,
+  adminProductBulkCopySchema,
   adminProductListQuerySchema,
   adminProductIdParamsSchema,
   adminProductStockSchema,
@@ -37,6 +38,8 @@ import {
   retryAdminProductImageEmbeddingController,
   createAdminProductController,
   bulkDeleteAdminProductsController,
+  copyAdminProductController,
+  bulkCopyAdminProductsController,
 } from './admin-product.controller.js';
 
 const router = express.Router();
