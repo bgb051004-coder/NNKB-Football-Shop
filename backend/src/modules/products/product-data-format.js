@@ -9,7 +9,9 @@ function decodeXml(value) {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&');
+    .replace(/&amp;/g, '&')
+    .replace(/&#(\\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
 }
 
 function extractTag(xml, tag) {
@@ -56,6 +58,11 @@ function readZipEntries(buffer) {
   const count = buffer.readUInt16LE(eocd + 10);
   let cursor = buffer.readUInt32LE(eocd + 16);
   const entries = new Map();
+  let totalUncompressedBytes = 0;
+  const requiredEntries = new Set([
+    'xl/worksheets/sheet1.xml',
+    'xl/sharedStrings.xml',
+  ]);
   for (let index = 0; index < count; index += 1) {
     if (buffer.readUInt32LE(cursor) !== 0x02014b50) throw new Error('Invalid XLSX directory.');
     const method = buffer.readUInt16LE(cursor + 10);
@@ -70,12 +77,16 @@ function readZipEntries(buffer) {
     const localNameLength = buffer.readUInt16LE(localOffset + 26);
     const localExtraLength = buffer.readUInt16LE(localOffset + 28);
     const dataStart = localOffset + 30 + localNameLength + localExtraLength;
-    const compressed = buffer.subarray(dataStart, dataStart + compressedSize);
-    let data;
-    if (method === 0) data = compressed;
-    else if (method === 8) data = inflateRawSync(compressed, { maxOutputLength: MAX_XML_BYTES });
-    else throw new Error('Unsupported XLSX compression method.');
-    entries.set(name, data.toString('utf8'));
+    if (requiredEntries.has(name)) {
+      const compressed = buffer.subarray(dataStart, dataStart + compressedSize);
+      let data;
+      if (method === 0) data = compressed;
+      else if (method === 8) data = inflateRawSync(compressed, { maxOutputLength: MAX_XML_BYTES });
+      else throw new Error('Unsupported XLSX compression method.');
+      totalUncompressedBytes += data.length;
+      if (totalUncompressedBytes > MAX_XML_BYTES) throw new Error('XLSX worksheet data exceeds the 10 MB processing limit.');
+      entries.set(name, data.toString('utf8'));
+    }
     cursor += 46 + nameLength + extraLength + commentLength;
   }
   return entries;
