@@ -847,3 +847,25 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
   - Commit kế tiếp – chỉnh định dạng log của runner.
 - **Trạng thái:** mới bổ sung, chưa xác nhận chạy toàn bộ trên máy local. Cần pull nhánh và chạy `npm run test:backend`; nếu nhóm nào fail, runner sẽ dừng tại nhóm đó để sửa và chạy lại.
 - Không thay đổi API runtime, Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Xác nhận Backend Full Regression – 23/12/2026
+
+- Người dùng xác nhận đã cấu hình biến môi trường kiểm thử Admin cần thiết và chạy hoàn tất lệnh `npm run test:backend` trên Development DB qua Development Guard.
+- **Kết quả: cả 12/12 nhóm kiểm thử Backend Full Regression đều PASS**, không còn nhóm nào chặn runner:
+  1. Catalog
+  2. Auth
+  3. Admin Product
+  4. Admin Inventory
+  5. Admin Order
+  6. Customer Checkout
+  7. Customer Order
+  8. Customer Cart
+  9. Customer Profile
+  10. Admin Customer
+  11. Admin Dashboard
+  12. Coupons
+- Đây là lần xác nhận chạy hồi quy tổng hợp toàn bộ các nhóm backend đã được đăng ký trong `test:backend`; kết quả xác nhận dựa trên thông báo hoàn tất của người dùng.
+- Sự cố trước đó ở Catalog HTTP E2E do thiếu `NNKB_E2E_ADMIN_PASSWORD` trong môi trường tiến trình test, không phải lỗi nghiệp vụ/API. Sau khi cấu hình biến môi trường, người dùng xác nhận toàn bộ các nhóm đều PASS.
+- **Kết luận:** Backend Full Regression đã PASS trên Development DB. Tiếp tục giai đoạn audit tổng thể và rà soát tiêu chí bàn giao; chưa tự động kết luận toàn bộ Giai đoạn 4 hoàn tất chỉ dựa trên test runner.
+- Không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
