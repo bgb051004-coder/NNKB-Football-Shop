@@ -869,3 +869,17 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Sự cố trước đó ở Catalog HTTP E2E do thiếu `NNKB_E2E_ADMIN_PASSWORD` trong môi trường tiến trình test, không phải lỗi nghiệp vụ/API. Sau khi cấu hình biến môi trường, người dùng xác nhận toàn bộ các nhóm đều PASS.
 - **Kết luận:** Backend Full Regression đã PASS trên Development DB. Tiếp tục giai đoạn audit tổng thể và rà soát tiêu chí bàn giao; chưa tự động kết luận toàn bộ Giai đoạn 4 hoàn tất chỉ dựa trên test runner.
 - Không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
+
+
+### Backend Audit tổng thể – Đợt 1: Security và transaction (23/12/2026)
+
+- Rà soát trực tiếp mã nguồn trên nhánh `feature/admin-customer-management`: Express app/server, Auth/Session, CORS, CSRF, authentication/authorization, validation/error middleware và route groups của Auth, Admin, Customer, Cart, Order, Coupon, AI.
+- Xác nhận route Admin được bảo vệ tập trung bằng `authenticate` + `authorize('ADMIN')`; route Customer yêu cầu đúng role; các mutation nghiệp vụ có CSRF protection. Login có rate limit; đăng nhập Admin thu hồi các Admin session cũ trong advisory lock.
+- Rà soát luồng Auth: session regeneration khi login/register, session save trước response, password change thu hồi session khác; account bị LOCKED hoặc không còn ACTIVE sẽ bị từ chối và session bị destroy khi authenticate.
+- Rà soát luồng Checkout/Order: variant được khóa theo thứ tự ID trước khi trừ kho; Coupon được khóa row trước khi kiểm tra usage và tăng usedCount; idempotency key + requestHash chống tạo đơn/tiêu thụ Coupon trùng; Customer/Admin cancellation khóa Order và cập nhật tồn kho, InventoryAdjustment, Coupon usage, Order status/history trong cùng transaction.
+- Rà soát Admin delivery failure: Order được khóa trước khi đếm/tạo DeliveryFailure, ngăn các request đồng thời vượt ngưỡng nghiệp vụ; deliver cập nhật thống kê và trạng thái đơn trong cùng transaction.
+- Rà soát Cart sync dùng Serializable transaction và idempotency snapshot; các thao tác Address khóa Account row để tuần tự hóa thay đổi default address/giới hạn số địa chỉ.
+- Rà soát upload AI: giới hạn file 10 MB, chỉ nhận JPEG/PNG, kiểm tra magic bytes bằng file-type, rate limit/concurrency middleware và deadline 30 giây.
+- **Kết quả đợt 1:** chưa xác nhận lỗi bảo mật nghiêm trọng hoặc lỗi transaction có thể tái hiện từ các phần đã rà soát; chưa sửa runtime code để tránh thay đổi không có căn cứ.
+- **Điểm cần xác minh ở đợt tiếp theo:** xóa tài khoản Customer hiện chặn đơn đang hoạt động, nhưng quan hệ Account → Order trong Prisma dùng `onDelete: Cascade`; vì vậy các đơn lịch sử có thể bị xóa cùng tài khoản. Cần đối chiếu yêu cầu nghiệp vụ/chính sách lưu trữ trước khi kết luận đây là hành vi mong muốn hay cần thay đổi.
+- Tiếp tục audit: Admin Product/Inventory/Catalog, AI service boundary, response data exposure, database indexes/constraints, API Design đối chiếu implementation, production configuration và test gaps. Chưa kết luận hoàn tất Giai đoạn 4; không merge vào `main`.
