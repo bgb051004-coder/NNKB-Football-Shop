@@ -293,6 +293,7 @@ test('Admin rejection restores stock once and records inventory/order history at
     where: { id: product.variants[0].id },
     data: { stockQuantity: 4 },
   });
+  await prisma.coupon.update({ where: { id: coupon.id }, data: { usedCount: 1 } });
   const lifecycleOrder = await prisma.order.create({
     data: {
       customerId: customer.id,
@@ -300,9 +301,11 @@ test('Admin rejection restores stock once and records inventory/order history at
       paymentMethod: 'COD',
       paymentStatus: 'UNPAID',
       subtotal: 1000n,
-      discountAmount: 0n,
+      discountAmount: 100n,
       shippingFee: 0n,
-      totalAmount: 1000n,
+      totalAmount: 900n,
+      couponId: coupon.id,
+      couponCodeSnapshot: `ORDER-${suffix.slice(0, 8).toUpperCase()}`,
       recipientNameSnapshot: 'Order API Customer',
       recipientPhoneSnapshot: '0912345678',
       provinceSnapshot: 'Ha Noi',
@@ -360,6 +363,20 @@ test('Admin rejection restores stock once and records inventory/order history at
     select: { stockQuantity: true },
   });
   assert.equal(variantAfterCancel.stockQuantity, 5);
+  assert.equal(
+    await prisma.inventoryAdjustment.count({
+      where: { orderId: lifecycleOrder.id, sourceType: 'DELIVERY_FAILURE_CANCELLED' },
+    }),
+    1
+  );
+  assert.equal((await prisma.coupon.findUnique({ where: { id: coupon.id } })).usedCount, 0);
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/cancel`, adminSession, {
+    reason: 'Không được hoàn Coupon lần thứ hai.',
+  });
+  assert.equal(result.response.status, 409);
+  assert.equal((await prisma.coupon.findUnique({ where: { id: coupon.id } })).usedCount, 0);
+  assert.equal((await prisma.productVariant.findUnique({ where: { id: product.variants[0].id } })).stockQuantity, 5);
   assert.equal(
     await prisma.inventoryAdjustment.count({
       where: { orderId: lifecycleOrder.id, sourceType: 'DELIVERY_FAILURE_CANCELLED' },
