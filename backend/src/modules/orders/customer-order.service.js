@@ -426,40 +426,28 @@ export async function getCustomerOrderStatusHistory(customerId, orderId) {
 }
 
 async function writeCustomerCancellationEvents(order, customerId, reason) {
-  try {
-    await prisma.auditLog.create({
-      data: {
-        actorAccountId: customerId,
-        actorNameSnapshot: 'Customer',
-        action: 'CUSTOMER_ORDER_CANCELLED',
-        entityType: 'ORDER',
-        entityId: order.id,
-        entityLabelSnapshot: order.orderCode,
-        result: 'SUCCESS',
-        reason,
-        oldData: { status: 'PENDING_CONFIRMATION' },
-        newData: { status: 'CANCELLED' },
-      },
-    });
-  } catch (error) {
-    console.error('Failed to write CUSTOMER_ORDER_CANCELLED audit log.', error);
-  }
-  try {
-    await prisma.notification.create({
-      data: {
-        recipientAccountId: customerId,
-        recipientRole: 'CUSTOMER',
-        type: 'ORDER_CANCELLED',
-        title: 'Đơn hàng đã được hủy',
-        content: `Đơn hàng ${order.orderCode} đã được hủy theo yêu cầu của bạn.`,
-        relatedEntityType: 'ORDER',
-        relatedEntityId: order.id,
-        eventKey: `ORDER_CANCELLED:${order.id}`,
-      },
-    });
-  } catch (error) {
-    console.error('Failed to write ORDER_CANCELLED notification.', error);
-  }
+  await notificationEvents.writeAuditLog({
+    actorAccountId: customerId,
+    actorNameSnapshot: 'Customer',
+    action: 'CUSTOMER_ORDER_CANCELLED',
+    entityType: 'ORDER',
+    entityId: order.id,
+    entityLabelSnapshot: order.orderCode,
+    result: 'SUCCESS',
+    reason,
+    oldData: { status: 'PENDING_CONFIRMATION' },
+    newData: { status: 'CANCELLED' },
+  });
+
+  await notificationEvents.createCustomerNotification({
+    accountId: customerId,
+    type: 'ORDER_CANCELLED',
+    title: 'Đơn hàng đã được hủy',
+    content: `Đơn hàng ${order.orderCode} đã được hủy theo yêu cầu của bạn.`,
+    relatedEntityType: 'ORDER',
+    relatedEntityId: order.id,
+    eventKey: `ORDER_CANCELLED:${order.id}`,
+  });
 }
 
 export async function cancelCustomerOrder(customerId, orderId, reason) {
