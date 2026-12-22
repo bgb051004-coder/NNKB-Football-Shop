@@ -126,9 +126,7 @@ export function createSecurityEventRecorder({
     }
 
     if (!auditResult?.created) {
-      logger.error('Admin login attempt was counted for security alerting but its AuditLog could not be persisted.', {
-        accountId: account.id,
-      });
+      logger.error('Admin login attempt was counted for security alerting but its AuditLog could not be persisted.');
     }
   }
 
