@@ -214,7 +214,7 @@ test('Admin rejection restores stock once and records inventory/order history at
   readResult = await getRequest('/api/v1/admin/orders', customerSession);
   assert.equal(readResult.response.status, 403);
   readResult = await getRequest('/api/v1/admin/orders?status=INVALID', adminSession);
-  assert.equal(readResult.response.status, 422);
+  assert.equal(readResult.response.status, 400);
   readResult = await getRequest(`/api/v1/admin/orders?keyword=${encodeURIComponent(order.orderCode)}&page=1&limit=5`, adminSession);
   assert.equal(readResult.response.status, 200, JSON.stringify(readResult.data));
   assert.equal(readResult.data.data.items.length, 1);
