@@ -38,6 +38,11 @@ const tasks = {
     'src/modules/orders/customer-order.validation.test.js',
     'test/customer-checkout.http.e2e.test.js',
   ],
+  'test:customer-order': [
+    '--test',
+    'src/modules/orders/customer-order.validation.test.js',
+    'test/customer-order.http.e2e.test.js',
+  ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],
