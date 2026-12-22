@@ -251,6 +251,17 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
   assert.equal(result.response.status, 500, JSON.stringify(result.data));
   assert.equal(result.data.success, false);
 
+  // AI Service failure must not take down ordinary shopping APIs.
+  const ordinaryProductsResponse = await fetch(
+    baseUrl + '/api/v1/products?page=1&limit=10',
+    { headers: { Origin: origin } },
+  );
+  assert.equal(
+    ordinaryProductsResponse.status,
+    200,
+    'Public Product API must remain available when AI Service fails.',
+  );
+
   // Invalid image bytes and a missing file are rejected before contacting AI Service.
   const requestsBeforeValidation = aiRequestCount;
   aiMode = 'success';
