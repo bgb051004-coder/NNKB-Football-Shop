@@ -1,6 +1,9 @@
+from pathlib import Path
+
 from dotenv import load_dotenv
 
-load_dotenv()
+AI_SERVICE_ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
+load_dotenv(AI_SERVICE_ENV_PATH)
 
 from fastapi import FastAPI
 
