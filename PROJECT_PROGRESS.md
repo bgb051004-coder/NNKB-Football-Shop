@@ -1335,3 +1335,21 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **Kết quả: 3/3 tests PASS**; trong HTTP E2E, sau khi mô phỏng AI Service lỗi, `GET /api/v1/products?page=1&limit=10` vẫn trả HTTP 200.
 - Log `AI_SERVICE_AUTH_ERROR` là nhánh lỗi được E2E mô phỏng có chủ đích; test xác nhận Backend xử lý lỗi đúng và Public Product API vẫn hoạt động.
 - NFR-AC-11 có thêm regression evidence; không thay đổi runtime API, Prisma Schema/migration hoặc dữ liệu/configuration. Không reset DB, không truy cập Official DB, không merge `main`.
+
+
+### Kiểm toán NFR-AC-07..12 và gia cố Technical Logging – 23/12/2026
+
+- **NFR-AC-07 – Secrets/config:** rà soát `.gitignore` và ví dụ cấu hình. `.env`, `.env.*` bị ignore; chỉ cho phép commit `.env.example` và `backend/.env.development.example`. Ví dụ chỉ chứa placeholder, không chứa giá trị bí mật thực tế. Đây là kiểm tra cấu hình và nội dung tracked files, không thay thế secret scanning toàn bộ lịch sử Git.
+- **NFR-AC-08 – Backend authorization:** có E2E Auth/Admin AuditLog kiểm tra Guest 401, Customer gọi Admin API 403, Admin hợp lệ 200; middleware xác thực session/role chạy ở Backend. CSRF unit test kiểm tra origin, token thiếu/sai và token hợp lệ.
+- **NFR-AC-09 – Transaction integrity:** checkout E2E kiểm tra idempotency và 3 Customer cạnh tranh 2 đơn vị tồn kho (2 thành công, 1 từ chối, tồn kho về 0); các E2E Order/Admin Customer/Product tiếp tục kiểm tra rollback/atomicity trong các nghiệp vụ tương ứng. Cần giữ regression suite xanh để bảo toàn bằng chứng.
+- **NFR-AC-10 – Error response:** error middleware trả envelope lỗi tổng quát cho API; không đưa stack trace hoặc nội dung lỗi nội bộ vào response. Có test cho lỗi server và JSON malformed; Visual Search E2E xác nhận lỗi upstream không trả partial results.
+- **NFR-AC-11:** đã xác nhận ở mục regression trước đó: sau AI Service giả lập lỗi, Public Product API vẫn HTTP 200.
+- **NFR-AC-12 – Technical Logging:** rà soát phát hiện một số nơi log trực tiếp object Error hoặc định danh tài khoản. Đã thay bằng metadata giới hạn `errorName`, `errorCode`, `status` hoặc thông điệp cố định tại:
+  - `backend/src/modules/ai/ai.controller.js`
+  - `backend/src/config/session.js`
+  - `backend/src/server.js`
+  - `backend/src/modules/audit-logs/audit-log.service.js`
+  - `backend/src/modules/notifications/security-events.service.js`
+  Những thay đổi này tránh ghi stack/raw error và accountId vào các log đã rà soát. Các log khác trong notification/image services vốn đã giới hạn trường lỗi; vẫn cần tiếp tục rà soát các log trong scripts và các module còn lại.
+- **Trạng thái:** thay đổi logging đã commit trên `feature/admin-customer-management`; chờ chạy regression local. NFR-AC-07..11 có bằng chứng source/test như mô tả; NFR-AC-12 được gia cố nhưng chưa tuyên bố hoàn tất audit toàn repo.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không truy cập Official DB và không merge `main`.
