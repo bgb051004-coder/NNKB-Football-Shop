@@ -18,7 +18,7 @@ function escapeLikePattern(value) {
   return value.replace(/[\\%_]/g, '\\$&');
 }
 
-function buildAdminProductConditions(query) {
+export function buildAdminProductConditions(query) {
   const conditions = [];
 
   if (query.status) {
