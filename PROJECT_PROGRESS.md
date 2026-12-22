@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 2 và Giai đoạn 3 đã hoàn thành. Giai đoạn 4 – Backend đã triển khai các module nghiệp vụ chính và trước đợt rà soát cuối người dùng xác nhận 15/15 nhóm Backend regression PASS. Đợt hoàn thiện cuối đang bổ sung retry/idempotency cho Notification/AuditLog, cảnh báo vận hành/bảo mật/tồn kho, kiểm thử Admin login đồng thời và 3 Checkout cạnh tranh; các thay đổi mới đang chờ chạy lại trên Development DB. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Chốt nghiệm thu Backend. Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
+- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Giai đoạn 4 – Backend đã triển khai các module nghiệp vụ chính; xác nhận mới nhất: Backend regression 15/15 nhóm PASS, NFR load smoke PASS và Prisma migration status PASS (6/6 migrations, Development DB up to date). Đang thực hiện rà soát cấu hình triển khai/bảo mật và đối chiếu Acceptance Criteria trước khi chốt nghiệm thu Backend. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (regression, NFR smoke và migration status đã PASS; còn cấu hình triển khai và truy vết AC). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -1120,3 +1120,18 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Kết quả này xác nhận regression và NFR smoke test thuộc Backend đã đạt tại môi trường local Development DB. Chưa tuyên bố nghiệm thu toàn bộ Giai đoạn 4 cho đến khi hoàn tất rà soát cuối: xác nhận migration status/schema trên đúng Development DB, kiểm tra cấu hình session cookie/CSRF/CORS và reverse proxy theo môi trường triển khai, rà soát các Acceptance Criteria còn lại và cập nhật ma trận truy vết.
 - Backup/restore vận hành thuộc Giai đoạn 8; kiểm thử tích hợp Frontend–Backend–AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. Frontend thuộc Giai đoạn 5 và không phải điều kiện để chốt riêng Backend Giai đoạn 4.
 - Không thao tác Official DB, không thay đổi schema/migration trong cập nhật tiến độ này, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+
+### Xác nhận Prisma Migration Status và rà soát cấu hình bảo mật – 23/12/2026
+
+- Người dùng chạy `npm run prisma:dev:status` qua Development Guard và nhập chính xác identity `localhost:5433/nnkb_football_shop_dev`; Prisma xác nhận tìm thấy 6 migrations và `Database schema is up to date!`. Shadow database được reset theo thiết kế của lệnh status; không có thao tác lên Official DB.
+- Đã rà soát source trên branch `feature/admin-customer-management`:
+  - Session dùng PostgreSQL store; cookie có `HttpOnly=true`, `SameSite=Lax`, `Secure=true` khi `NODE_ENV=production`, thời hạn 24 giờ.
+  - CORS chỉ phản hồi origin khớp `FRONTEND_URL`, bật credentials; production bắt buộc khai báo FRONTEND_URL hợp lệ.
+  - CSRF yêu cầu Origin hoặc Referer khớp frontend origin, đồng thời so sánh synchronizer token bằng `timingSafeEqual`.
+  - Production startup yêu cầu `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`; development startup nạp riêng `backend/.env.development` và kiểm tra đúng DB/role Development.
+- Điểm cần chốt trước triển khai thật: source `app.js` chưa cấu hình Express `trust proxy`. Nếu TLS kết thúc ở reverse proxy/load balancer, cần xác định topology và số proxy tin cậy để cấu hình chính xác; không tự đặt giá trị `trust proxy` khi chưa biết hạ tầng. Nếu chạy HTTPS trực tiếp tại Node, rủi ro này không áp dụng theo cùng cách.
+- Cần xác nhận Frontend và Backend được triển khai cùng site hay khác site. Cookie hiện dùng `SameSite=Lax`; nếu khác site, cấu hình cookie/CORS/CSRF cần được thiết kế lại đồng bộ (không tự chuyển sang `SameSite=None` khi chưa có HTTPS và topology rõ ràng).
+- `backend/.env.example` được README mô tả là cấu hình cho `backend/.env` production; development phải dùng riêng `backend/.env.development.example`. Vì vậy không đổi template này sang DB Development một cách mù quáng; phải tiếp tục giữ quy tắc không sao chép URL Official DB sang môi trường development.
+- **Trạng thái Giai đoạn 4:** regression 15/15 PASS; NFR load smoke PASS; Prisma migration status PASS (6 migrations). Chưa đánh dấu hoàn thành cho đến khi chốt topology reverse proxy/cookie, hoàn tất truy vết Acceptance Criteria Backend và ghi rõ các tiêu chí thuộc Giai đoạn 5/7/8 được loại khỏi nghiệm thu riêng Giai đoạn 4.
+- Không thay đổi source nghiệp vụ hoặc Prisma Schema/migration trong lần cập nhật này; không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
