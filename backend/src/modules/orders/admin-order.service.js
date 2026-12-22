@@ -15,7 +15,8 @@ const ORDER_SELECT = {
 async function lockOrder(tx, orderId) {
   const rows = await tx.$queryRaw`
     SELECT id, order_code AS "orderCode", customer_id AS "customerId",
-           status::text AS status, payment_status::text AS "paymentStatus"
+           status::text AS status, payment_status::text AS "paymentStatus",
+           total_amount AS "totalAmount"
     FROM orders WHERE id = ${orderId}::uuid FOR UPDATE
   `;
   if (!rows[0]) throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
@@ -179,6 +180,7 @@ export async function cancelAdminOrder(orderId, adminId, reason) {
     action: 'ADMIN_ORDER_CANCELLED_AFTER_DELIVERY_FAILURE',
     oldStatus: 'SHIPPING', newStatus: 'CANCELLED', reason,
     notificationType: 'ORDER_CANCELLED', title: 'Đơn hàng đã bị hủy',
+    content: `Đơn hàng ${result.order.orderCode} đã bị hủy do giao hàng thất bại ba lần. Lý do: ${reason}`,
   });
   return result.order;
 }
