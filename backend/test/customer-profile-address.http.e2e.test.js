@@ -359,9 +359,10 @@ test('customer profile and address APIs enforce ownership, default rules and add
     },
   });
   assert.equal(result.response.status, 201, JSON.stringify(result.data));
+  ids.reRegisteredAccount = result.data?.data?.account?.id;
+  assert.ok(ids.reRegisteredAccount, 'Re-registration should return the new Customer account.');
   assert.equal(result.data.data.account.email, 'profile-' + suffix + '@example.test');
   assert.equal(result.data.data.account.role, 'CUSTOMER');
-  ids.reRegisteredAccount = result.data.data.account.id;
   assert.notEqual(ids.reRegisteredAccount, account.id);
 });
 
