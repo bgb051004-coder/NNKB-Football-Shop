@@ -1,10 +1,25 @@
 
 import multer from 'multer';
 import { AppError } from '../utils/app-error.js';
+import { recordCriticalSystemFailure } from '../modules/notifications/security-events.service.js';
 
-export function errorHandler(error, req, res, next) {
+export async function errorHandler(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
+  }
+
+  const errorStatus = Number(error?.status ?? error?.statusCode ?? 500);
+  if (errorStatus >= 500) {
+    try {
+      await recordCriticalSystemFailure(req, error);
+    } catch (monitoringError) {
+      console.error('Critical failure monitoring could not complete.', {
+        errorName: monitoringError?.name ?? 'Error',
+        errorCode: typeof monitoringError?.code === 'string'
+          ? monitoringError.code
+          : 'UNKNOWN',
+      });
+    }
   }
 
   const requestPath = req.path ?? req.originalUrl?.split('?')[0];
@@ -97,7 +112,11 @@ export function errorHandler(error, req, res, next) {
       },
     });
   }
-  console.error(error);
+  console.error('Unhandled backend error.', {
+    errorName: error?.name ?? 'Error',
+    errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+    status: errorStatus,
+  });
 
   if (isStructuredApiRequest) {
     return res.status(500).json({
