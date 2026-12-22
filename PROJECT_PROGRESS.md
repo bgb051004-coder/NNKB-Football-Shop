@@ -787,3 +787,13 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Fixture Coupon được cleanup theo code duy nhất của test, kể cả khi assertion lỗi trước khi nhận ID.
 - Các cập nhật đã push tuần tự lên `feature/admin-customer-management`; **HTTP E2E chưa được chạy trên máy local/Dev DB, chưa ghi nhận PASS**. Cần pull commit mới nhất và chạy lại `npm run test:coupons`; nếu có lỗi sẽ tiếp tục sửa trên cùng nhánh.
 - Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+#### Sửa assertion chuẩn hóa Coupon code trong HTTP E2E – 23/12/2026
+
+- Người dùng chạy `npm run test:coupons`: 5/5 validation tests PASS; HTTP E2E phát hiện assertion so sánh `coupon.code` với `payload.code` nguyên bản.
+- API đã chuẩn hóa Coupon code thành chữ hoa theo thiết kế; test tạo code có suffix UUID chứa chữ thường nên kỳ vọng ban đầu không phù hợp với hợp đồng API. Đây là lỗi assertion trong test, không phải lỗi xử lý Coupon.
+- Đã sửa HTTP E2E so sánh `coupon.code` với `payload.code.toUpperCase()`; không thay đổi runtime API, DB hoặc schema.
+- Commit sửa: `14df53dbea5da249752e5792cb88ac42221db7dc` (`test(coupons): expect normalized uppercase code`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; chờ người dùng pull và chạy lại `npm run test:coupons`. HTTP E2E chưa được xác nhận PASS sau bản sửa.
+- Không thao tác Official DB, không tạo migration và không merge vào `main`.
