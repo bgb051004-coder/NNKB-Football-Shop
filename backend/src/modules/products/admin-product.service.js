@@ -1035,14 +1035,10 @@ async function performProductCopy(sourceProductId, admin, { writeAuditLog = true
         });
       }
     }
-    if (schedulingErrors.length) {
-      throw new AppError(
-        503,
-        'IMAGE_EMBEDDING_SCHEDULING_FAILED',
-        'Product was copied, but one or more image embedding tasks could not be scheduled.'
-      );
-    }
-    return result;
+    return {
+      ...result,
+      embeddingScheduling: schedulingErrors.length ? 'PARTIAL_FAILURE' : 'SCHEDULED',
+    };
   } catch (error) {
     if (!committed) await cleanupCopiedImageFiles(finalized, stagedKeys);
     throw error;
@@ -1074,6 +1070,7 @@ export async function bulkCopyAdminProducts(productIds, adminId) {
         sourceProductId,
         productId: item.product.id,
         productCode: item.product.productCode,
+        embeddingScheduling: item.embeddingScheduling,
       });
     } catch (error) {
       failed.push({
