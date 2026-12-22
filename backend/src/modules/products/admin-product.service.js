@@ -650,10 +650,10 @@ export async function adjustAdminProductVariantStock(
   return response;
 }
 
-export async function updateAdminProductStatus(productId, status) {
-  return prisma.$transaction(async (tx) => {
+export async function updateAdminProductStatus(productId, status, adminId) {
+  const result = await prisma.$transaction(async (tx) => {
     const lockedProducts = await tx.$queryRaw`
-      SELECT status::text AS status
+      SELECT id, status::text AS status, product_code AS "productCode", name
       FROM products
       WHERE id = ${productId}::uuid
       FOR UPDATE
@@ -663,12 +663,19 @@ export async function updateAdminProductStatus(productId, status) {
       throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
     }
 
-    const currentStatus = lockedProducts[0].status;
-    if (currentStatus === status) {
+    const currentProduct = lockedProducts[0];
+    if (currentProduct.status === status) {
       return {
-        product: { id: productId, status: currentStatus },
+        product: { id: productId, status: currentProduct.status },
+        auditData: null,
       };
     }
+
+    const admin = await tx.account.findFirst({
+      where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' },
+      select: { id: true, fullName: true },
+    });
+    if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
 
     const product = await tx.product.update({
       where: { id: productId },
@@ -676,18 +683,35 @@ export async function updateAdminProductStatus(productId, status) {
       select: { id: true, status: true },
     });
 
-    return { product };
+    return {
+      product,
+      auditData: {
+        actorAccountId: admin.id,
+        actorNameSnapshot: admin.fullName,
+        action: 'ADMIN_PRODUCT_STATUS_UPDATED',
+        entityType: 'PRODUCT',
+        entityId: productId,
+        entityLabelSnapshot: currentProduct.productCode,
+        result: 'SUCCESS',
+        oldData: { status: currentProduct.status },
+        newData: { status },
+      },
+    };
   });
+
+  if (result.auditData) await notificationEvents.writeAuditLog(result.auditData);
+  return { product: result.product };
 }
 
 export async function updateAdminProductVariantStatus(
   productId,
   variantId,
-  status
+  status,
+  adminId
 ) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const lockedProducts = await tx.$queryRaw`
-      SELECT status::text AS status
+      SELECT status::text AS status, product_code AS "productCode"
       FROM products
       WHERE id = ${productId}::uuid
       FOR UPDATE
@@ -698,7 +722,7 @@ export async function updateAdminProductVariantStatus(
     }
 
     const lockedVariants = await tx.$queryRaw`
-      SELECT status::text AS status
+      SELECT status::text AS status, size, stock_quantity AS "stockQuantity"
       FROM product_variants
       WHERE id = ${variantId}::uuid
         AND product_id = ${productId}::uuid
@@ -713,13 +737,16 @@ export async function updateAdminProductVariantStatus(
       );
     }
 
-    const currentStatus = lockedVariants[0].status;
-    if (currentStatus === status) {
-      const variant = await tx.productVariant.findUnique({
-        where: { id: variantId },
-        select: { id: true, status: true, stockQuantity: true },
-      });
-      return { variant };
+    const currentVariant = lockedVariants[0];
+    if (currentVariant.status === status) {
+      return {
+        variant: {
+          id: variantId,
+          status: currentVariant.status,
+          stockQuantity: currentVariant.stockQuantity,
+        },
+        auditData: null,
+      };
     }
 
     if (status === 'ACTIVE' && lockedProducts[0].status === 'INACTIVE') {
@@ -730,14 +757,36 @@ export async function updateAdminProductVariantStatus(
       );
     }
 
+    const admin = await tx.account.findFirst({
+      where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' },
+      select: { id: true, fullName: true },
+    });
+    if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+
     const variant = await tx.productVariant.update({
       where: { id: variantId },
       data: { status },
       select: { id: true, status: true, stockQuantity: true },
     });
 
-    return { variant };
+    return {
+      variant,
+      auditData: {
+        actorAccountId: admin.id,
+        actorNameSnapshot: admin.fullName,
+        action: 'ADMIN_PRODUCT_VARIANT_STATUS_UPDATED',
+        entityType: 'PRODUCT_VARIANT',
+        entityId: variantId,
+        entityLabelSnapshot: `${lockedProducts[0].productCode} – ${currentVariant.size}`,
+        result: 'SUCCESS',
+        oldData: { status: currentVariant.status },
+        newData: { status },
+      },
+    };
   });
+
+  if (result.auditData) await notificationEvents.writeAuditLog(result.auditData);
+  return { variant: result.variant };
 }
 
 
