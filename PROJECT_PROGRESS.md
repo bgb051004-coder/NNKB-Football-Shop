@@ -550,3 +550,11 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Bổ sung hai Customer đồng thời dùng cùng Coupon có `usageLimit = 1`: kỳ vọng một Checkout thành công (201), request còn lại bị từ chối với `COUPON_INVALID`, `usedCount = 1`, chỉ có một Order dùng Coupon và một InventoryAdjustment cho Order thành công.
 - **Trạng thái:** mã kiểm thử đã được commit trên `feature/customer-checkout` tại `97c5b6a`; chưa xác nhận trên máy local của người dùng. Cần pull nhánh này và chạy `npm run test:customer-checkout` trong thư mục `backend` qua Development Guard trước khi đánh dấu PASS.
 - Không thay đổi production logic, Prisma schema hoặc migration; PR #14 vẫn Draft và chưa merge.
+### Xác nhận đồng bộ và kiểm thử Checkout/Customer Order (22/12/2026)
+
+- Local branch và remote `feature/customer-checkout` đã đồng bộ tại commit merge `79bd2e2`; GitHub compare với `main` xác nhận `ahead_by=34`, `behind_by=0`. Không có tracked changes chưa commit ở local; các file untracked cá nhân được giữ nguyên.
+- Người dùng đã chạy `npm run test:customer-checkout`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E). Đã kiểm tra mã E2E trên branch: HTTP E2E bao gồm concurrent requests cùng Customer/Idempotency-Key (200/201, một Order và một lần trừ kho), hai Customer tranh đơn vị tồn kho cuối (201/409), và hai Customer tranh lượt dùng Coupon cuối (201/422, usedCount=1).
+- Người dùng đã chạy `npm run test:customer-order`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E), bao gồm quyền sở hữu, đọc đơn hàng/lịch sử và hủy đơn, hoàn kho đúng một lần.
+- Như vậy các bài kiểm thử concurrency được thực thi bên trong HTTP E2E, dù runner hiển thị một test E2E tổng hợp chứ không tách thành test case riêng.
+- Không có thay đổi Prisma schema/migration trong phạm vi Checkout/Customer Order.
+- PR #14 vẫn Open/Draft, chưa merge. Compare xác nhận không còn commit nào của `main` bị thiếu. GitHub fetch PR mới nhất báo mergeable=true; trạng thái mergeability có thể cập nhật trễ giữa các API.
