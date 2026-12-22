@@ -680,3 +680,14 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã sửa kỳ vọng E2E cho query sai và orderId sai định dạng thành 400; cập nhật API Design tương ứng. Chưa ghi nhận regression PASS cho đến khi chạy lại trên Development DB.
 
 - Sau lần chạy 13/14, rà soát lại assertion còn sót tại `admin-order.http.e2e.test.js`: trường hợp `orderId` sai định dạng vẫn mong 422. Đã sửa thành 400, thống nhất với `validateParams`; commit `22aa922`. Cần chạy lại `npm run test:order-regression` để xác nhận kết quả cuối cùng.
+
+
+#### Xác nhận Order Regression sau khi bổ sung Admin Order List/Detail – 22/12/2026
+
+- Người dùng đã chạy lại `npm run test:order-regression` trên nhánh `test/order-lifecycle-integration` qua Development Guard sau khi đồng bộ các commit sửa kỳ vọng HTTP 400.
+- **Kết quả xác nhận: PASS 14/14 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0; thời gian 4.077 giây.**
+- 11 validation tests PASS, bao gồm Admin Order params/reject/delivery-failure/cancel/list query, Customer Checkout và Customer Order.
+- 3 HTTP E2E PASS: Admin Order (bao gồm list/detail, phân quyền, lọc/phân trang, snapshot và serialization; cùng lifecycle/reject/hoàn kho), Customer Checkout và Customer Order.
+- Đã xác nhận các assertion invalid query và invalid orderId trả HTTP 400 theo `validateQuery`/`validateParams`; không thay đổi middleware dùng chung.
+- **Kết luận:** Admin Order List/Detail đã có kiểm thử HTTP E2E PASS; bộ Order Regression hiện tại đạt 14/14. Đây là kiểm thử tích hợp trên Dev DB, chưa thay thế full backend regression hoặc kiểm thử frontend/system integration.
+- Không thay đổi Prisma schema/migration; không cập nhật `main`, không merge PR #14 hoặc nhánh tích hợp.
