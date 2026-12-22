@@ -4,10 +4,7 @@ const uuidSchema = z.uuid();
 
 export const notificationParamsSchema = z.object({
   notificationId: uuidSchema,
-}).strict().refine((value) => new Set(value.notificationIds).size === value.notificationIds.length, {
-  message: 'Notification IDs must be unique.',
-  path: ['notificationIds'],
-});
+}).strict();
 
 export const notificationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -18,4 +15,7 @@ export const notificationQuerySchema = z.object({
 
 export const bulkDeleteNotificationsSchema = z.object({
   notificationIds: z.array(uuidSchema).min(1).max(100),
-}).strict();
+}).strict().refine((value) => new Set(value.notificationIds).size === value.notificationIds.length, {
+  message: 'Notification IDs must be unique.',
+  path: ['notificationIds'],
+});
