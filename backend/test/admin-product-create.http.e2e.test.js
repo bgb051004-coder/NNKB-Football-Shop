@@ -181,6 +181,13 @@ after(async () => {
       [ids.session]
     );
   }
+  if (!ids.product && ids.category) {
+    const created = await prisma.product.findFirst({
+      where: { name: `Created shirt ${suffix}` },
+      select: { id: true },
+    });
+    ids.product = created?.id ?? null;
+  }
   if (ids.product) {
     const images = await prisma.productImage.findMany({
       where: { productId: ids.product },
