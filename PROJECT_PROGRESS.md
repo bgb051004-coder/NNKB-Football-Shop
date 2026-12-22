@@ -278,7 +278,6 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checkout, ORDER-40, Order lifecycle, Inventory, COD và Coupon đã được phân tích; nội dung được tổng hợp tại requirements.md, yêu cầu chức năng tại functional-requirements.md và tiêu chí nghiệm thu tại acceptance-criteria.md.
 
 ## 7. Các quyết định đã chốt
-
 ### Step 1.2 – Actor, Role và quyền
 - Có 3 Actors: Guest, Customer và Admin.
 - Chỉ có 2 Roles trong database: Admin và Customer.
@@ -557,8 +556,7 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Bổ sung hai Customer đồng thời mua đơn vị hàng cuối của cùng Variant: kỳ vọng một Checkout thành công (201), một request bị từ chối (409), tồn kho bằng 0 và chỉ có một InventoryAdjustment `ORDER_CREATED`.
 - Bổ sung hai Customer đồng thời dùng cùng Coupon có `usageLimit = 1`: kỳ vọng một Checkout thành công (201), request còn lại bị từ chối với `COUPON_INVALID`, `usedCount = 1`, chỉ có một Order dùng Coupon và một InventoryAdjustment cho Order thành công.
 - **Trạng thái:** mã kiểm thử đã được commit trên `feature/customer-checkout` tại `97c5b6a`; chưa xác nhận trên máy local của người dùng. Cần pull nhánh này và chạy `npm run test:customer-checkout` trong thư mục `backend` qua Development Guard trước khi đánh dấu PASS.
-- Không thay đổi production logic, Prisma schema hoặc migration; PR #14 vẫn Draft và chưa merge.
-### Xác nhận đồng bộ và kiểm thử Checkout/Customer Order (22/12/2026)
+- Không thay đổi production logic, Prisma schema hoặc migration; PR #14 vẫn Draft và chưa merge.### Xác nhận đồng bộ và kiểm thử Checkout/Customer Order (22/12/2026)
 
 - Local branch và remote `feature/customer-checkout` đã đồng bộ tại commit merge `79bd2e2`; GitHub compare với `main` xác nhận `ahead_by=34`, `behind_by=0`. Không có tracked changes chưa commit ở local; các file untracked cá nhân được giữ nguyên.
 - Người dùng đã chạy `npm run test:customer-checkout`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E). Đã kiểm tra mã E2E trên branch: HTTP E2E bao gồm concurrent requests cùng Customer/Idempotency-Key (200/201, một Order và một lần trừ kho), hai Customer tranh đơn vị tồn kho cuối (201/409), và hai Customer tranh lượt dùng Coupon cuối (201/422, usedCount=1).
@@ -837,8 +835,7 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - `npm run test:customer-checkout`: **7/7 PASS** – bao gồm Checkout dùng Coupon và idempotency replay không tiêu thụ Coupon lần hai.
 - `npm run test:customer-order`: **7/7 PASS** – bao gồm Customer hủy đơn có Coupon, hoàn lượt sử dụng đúng một lần và chống hủy lặp.
 - `npm run test:admin-order`: **6/6 PASS** – bao gồm Admin hủy đơn sau ba lần giao thất bại, hoàn lượt sử dụng Coupon đúng một lần và chống xử lý lặp.
-- Tổng cộng đợt xác nhận này: **20/20 test PASS**.
-- Các kiểm thử được xác nhận trên môi trường Development theo Development Guard; không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`.
+- Tổng cộng đợt xác nhận này: **20/20 test PASS**.- Các kiểm thử được xác nhận trên môi trường Development theo Development Guard; không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`.
 - Coupon Lifecycle qua Checkout → Customer Cancel → Admin Cancel hiện đã có kiểm thử E2E được người dùng xác nhận PASS.
 
 
@@ -1117,8 +1114,7 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Người dùng đã xác nhận toàn bộ lệnh hồi quy Backend sau đợt hoàn thiện cuối đều PASS: `npm run test:backend`, bao gồm 15/15 nhóm regression.
 - Người dùng chạy `npm run test:nfr-load` trên local Development DB và xác nhận PASS: 1/1 test; 20 người dùng mô phỏng, 10 request đồng thời; public API max 236,6 ms, nhóm 10 request max 81,3 ms, Admin Dashboard max 30,2 ms; tổng thời gian test 1.671,8 ms.
 - Các số liệu trên là **load smoke test cục bộ**, không thay thế kiểm thử tải production hoặc bài kiểm thử sức chịu tải kéo dài.
-- Kết quả này xác nhận regression và NFR smoke test thuộc Backend đã đạt tại môi trường local Development DB. Chưa tuyên bố nghiệm thu toàn bộ Giai đoạn 4 cho đến khi hoàn tất rà soát cuối: xác nhận migration status/schema trên đúng Development DB, kiểm tra cấu hình session cookie/CSRF/CORS và reverse proxy theo môi trường triển khai, rà soát các Acceptance Criteria còn lại và cập nhật ma trận truy vết.
-- Backup/restore vận hành thuộc Giai đoạn 8; kiểm thử tích hợp Frontend–Backend–AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. Frontend thuộc Giai đoạn 5 và không phải điều kiện để chốt riêng Backend Giai đoạn 4.
+- Kết quả này xác nhận regression và NFR smoke test thuộc Backend đã đạt tại môi trường local Development DB. Chưa tuyên bố nghiệm thu toàn bộ Giai đoạn 4 cho đến khi hoàn tất rà soát cuối: xác nhận migration status/schema trên đúng Development DB, kiểm tra cấu hình session cookie/CSRF/CORS và reverse proxy theo môi trường triển khai, rà soát các Acceptance Criteria còn lại và cập nhật ma trận truy vết.- Backup/restore vận hành thuộc Giai đoạn 8; kiểm thử tích hợp Frontend–Backend–AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. Frontend thuộc Giai đoạn 5 và không phải điều kiện để chốt riêng Backend Giai đoạn 4.
 - Không thao tác Official DB, không thay đổi schema/migration trong cập nhật tiến độ này, không xóa dữ liệu/file cục bộ và không merge vào `main`.
 
 
@@ -1353,3 +1349,19 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
   Những thay đổi này tránh ghi stack/raw error và accountId vào các log đã rà soát. Các log khác trong notification/image services vốn đã giới hạn trường lỗi; vẫn cần tiếp tục rà soát các log trong scripts và các module còn lại.
 - **Trạng thái:** thay đổi logging đã commit trên `feature/admin-customer-management`; chờ chạy regression local. NFR-AC-07..11 có bằng chứng source/test như mô tả; NFR-AC-12 được gia cố nhưng chưa tuyên bố hoàn tất audit toàn repo.
 - Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không truy cập Official DB và không merge `main`.
+
+### Xác nhận NFR Load Smoke sau Backend Regression – 23/12/2026
+
+- Người dùng đã chạy `npm run test:nfr-load` trên local Development DB sau đợt thay đổi Technical Logging.
+- **Kết quả: 1/1 test PASS**, không có test thất bại.
+- Số liệu lần chạy:
+  - 20 người dùng mô phỏng đồng thời.
+  - 10 request thông thường đồng thời.
+  - Public API max: **493 ms**.
+  - Nhóm 10 request max: **126,5 ms**.
+  - Admin Dashboard max: **36,8 ms**.
+- Các số đo vẫn thấp hơn ngưỡng NFR-AC-01 (2 giây) và NFR-AC-02 (3 giây) đã nêu trong bộ tiêu chí; NFR-AC-03 ghi nhận các request đồng thời hoàn tất thành công.
+- Kết hợp với lượt xác nhận ngay trước đó: `npm run test:backend` PASS toàn bộ **16/16 nhóm, 143/143 tests**. Như vậy regression Backend và NFR load smoke sau đợt chỉnh sửa logging đều đã PASS.
+- Giới hạn: đây là load smoke cục bộ trên Development DB với tải mô phỏng giới hạn, không phải kiểm thử tải production hoặc kiểm thử tải kéo dài.
+- Chưa kết luận NFR-AC-12 hoàn tất audit toàn repo; vẫn cần rà soát logging ở scripts/modules còn lại, xử lý/đánh giá cảnh báo `client.query()` khi client đang chạy query, và tiếp tục ma trận truy vết Acceptance Criteria/NFR còn mở.
+- Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
