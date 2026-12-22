@@ -13,11 +13,15 @@ import adminProductRoutes from '../products/admin-product.routes.js';
 import adminInventoryRoutes from '../inventory/admin-inventory.routes.js';
 import adminOrderRoutes from '../orders/admin-order.routes.js';
 import adminCustomerRoutes from '../customers/admin-customer.routes.js';
+import { getAdminDashboardController } from './admin-dashboard.controller.js';
+import { adminDashboardQuerySchema } from './admin-dashboard.validation.js';
+import { validateQuery } from '../../middlewares/validate.middleware.js';
 
 const router = express.Router();
 
 router.use(authenticate, authorize('ADMIN'));
 router.get('/profile', getAdminProfile);
+router.get('/dashboard', validateQuery(adminDashboardQuerySchema), getAdminDashboardController);
 router.patch(
   '/profile',
   csrfProtection,
