@@ -806,7 +806,7 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
         entityType: 'PRODUCT',
         entityId: null,
         entityLabelSnapshot: `Bulk delete (${productIds.length})`,
-        result: failed.length === 0 ? 'SUCCESS' : deleted.length === 0 ? 'FAILURE' : 'SUCCESS',
+        result: failed.length > 0 ? 'FAILURE' : 'SUCCESS',
         oldData: {
           requestedProductIds: productIds,
           deleted,
