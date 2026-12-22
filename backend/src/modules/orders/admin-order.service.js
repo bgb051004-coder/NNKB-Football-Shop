@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 
 const ORDER_SELECT = {
   id: true,
@@ -53,22 +54,15 @@ async function writePostCommitEvents(order, admin, { action, oldStatus, newStatu
   }
 
   if (!notificationType) return;
-  try {
-    await prisma.notification.create({
-      data: {
-        recipientAccountId: order.customerId,
-        recipientRole: 'CUSTOMER',
-        type: notificationType,
-        title,
-        content: content ?? `Đơn hàng ${order.orderCode} đã chuyển sang trạng thái ${newStatus}.`,
-        relatedEntityType: 'ORDER',
-        relatedEntityId: order.id,
-        eventKey: `${notificationType}:${order.id}`,
-      },
-    });
-  } catch (error) {
-    console.error(`Failed to write ${notificationType} notification.`, error);
-  }
+  await notificationEvents.createCustomerNotification({
+    accountId: order.customerId,
+    type: notificationType,
+    title,
+    content: content ?? `Đơn hàng ${order.orderCode} đã chuyển sang trạng thái ${newStatus}.`,
+    relatedEntityType: 'ORDER',
+    relatedEntityId: order.id,
+    eventKey: `${notificationType}:${order.id}`,
+  });
 }
 
 async function restoreOrderResources(tx, orderId, sourceType) {
