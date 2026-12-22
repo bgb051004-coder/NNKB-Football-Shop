@@ -623,3 +623,5 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - **Kết quả:** do người dùng xác nhận bộ Order Regression 13/13 PASS sau khi đồng bộ nhánh có thay đổi này, Checkout idempotency concurrency được ghi nhận PASS trong HTTP E2E hiện có (không làm tăng số lượng test case vì mở rộng test hiện hữu).
 - Phạm vi chưa bao phủ: tranh chấp tồn kho giữa nhiều Customer khác nhau và tranh chấp Coupon có usage limit khi nhiều Checkout diễn ra đồng thời. Đây là các kiểm thử tiếp theo; không suy diễn rằng 13/13 đã bao phủ chúng.
 - Không thay đổi schema/migration; không cập nhật `main`, không merge PR #14.
+
+- [ ] Đã bổ sung kiểm thử tranh chấp tồn kho giữa hai Customer khác nhau: hai Checkout đồng thời cùng mua đơn vị hàng cuối của một Variant phải có đúng một Order thành công (201), request còn lại bị từ chối (409), tồn kho về 0 và chỉ ghi một InventoryAdjustment. **Chưa xác nhận PASS**; cần chạy lại `npm run test:order-regression` trên Development DB sau khi pull commit kiểm thử.
