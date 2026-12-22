@@ -558,3 +558,18 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Như vậy các bài kiểm thử concurrency được thực thi bên trong HTTP E2E, dù runner hiển thị một test E2E tổng hợp chứ không tách thành test case riêng.
 - Không có thay đổi Prisma schema/migration trong phạm vi Checkout/Customer Order.
 - PR #14 vẫn Open/Draft, chưa merge. Compare xác nhận không còn commit nào của `main` bị thiếu. GitHub fetch PR mới nhất báo mergeable=true; trạng thái mergeability có thể cập nhật trễ giữa các API.
+
+
+### Triển khai Customer Cart API – 22/12/2026
+
+- Tạo nhánh riêng `feature/customer-cart` từ `feature/customer-checkout`; không thay đổi `main`, không tác động nhánh kiểm thử `test/order-lifecycle-integration` và không merge PR #14.
+- Đã bổ sung Customer Cart module:
+  - `GET /api/v1/cart`: đọc Cart của Customer hiện tại; không trả stock quantity.
+  - `POST /api/v1/cart/items`: thêm Variant hoặc cộng quantity nếu dòng đã tồn tại.
+  - `PATCH /api/v1/cart/items/:cartItemId`: cập nhật quantity, kiểm tra ownership.
+  - `DELETE /api/v1/cart/items/:cartItemId` và `DELETE /api/v1/cart`: xóa dòng hoặc toàn bộ CartItem, giữ Cart.
+  - `POST /api/v1/cart/sync`: merge Guest Cart; gộp Variant trùng, chuẩn hóa thứ tự, SHA-256 requestHash, Idempotency-Key và responseSnapshot; cùng key/hash replay không merge lần hai, cùng key khác hash trả 409.
+- Cart giữ dòng vượt tồn kho và trả `canCheckout`, `warningCode`, `warningMessage`; không từ chối chỉ vì quantity lớn hơn stock. Product/Variant không ACTIVE bị từ chối khi thêm thủ công hoặc được bỏ qua kèm warning khi Guest Cart sync.
+- Các route yêu cầu Session CUSTOMER; mutation có CSRF. Đã thêm Zod validation, structured error handling và Development Guard task `npm run test:customer-cart`.
+- Đã bổ sung 4 validation tests và 1 HTTP E2E bao phủ Guest 401, đọc Cart rỗng, add/update, cảnh báo thiếu tồn kho, sync/replay/idempotency conflict, delete item và clear Cart.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Chưa đánh dấu PASS; cần pull nhánh và chạy `npm run test:customer-cart` qua Development Guard. Chưa thay đổi Prisma schema/migration.
