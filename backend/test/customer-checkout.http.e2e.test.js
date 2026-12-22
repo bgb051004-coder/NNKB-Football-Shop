@@ -97,12 +97,26 @@ test('checkout creates an order once, checks price and deducts inventory', async
     select: { id: true },
   });
   ids.secondAddress = secondAddress.id;
+
+  const thirdCustomer = await prisma.account.create({
+    data: { fullName: 'Checkout third race test', email: 'checkout-third-race-' + suffix + '@example.test', passwordHash: 'unused', role: 'CUSTOMER', status: 'ACTIVE' },
+    select: { id: true },
+  });
+  ids.thirdAccount = thirdCustomer.id;
+  const thirdSession = await makeSession(thirdCustomer.id);
+  const thirdAddress = await prisma.address.create({
+    data: { customerId: thirdCustomer.id, recipientName: 'Checkout third race', recipientPhone: '0912345680', province: 'Ha Noi', ward: 'Ward', detailAddress: 'Third race test address', isDefault: true },
+    select: { id: true },
+  });
+  ids.thirdAddress = thirdAddress.id;
+
   const raceProduct = await prisma.product.create({
-    data: { name: 'Checkout race ' + suffix, categoryId: category.id, teamId: team.id, shirtType: 'HOME', price: 150000, status: 'ACTIVE', variants: { create: { size: 'L', stockQuantity: 1, status: 'ACTIVE' } } },
+    data: { name: 'Checkout race ' + suffix, categoryId: category.id, teamId: team.id, shirtType: 'HOME', price: 150000, status: 'ACTIVE', variants: { create: { size: 'L', stockQuantity: 2, status: 'ACTIVE' } } },
     select: { id: true, variants: { select: { id: true } } },
   });
   ids.raceProduct = raceProduct.id;
   const raceVariantId = raceProduct.variants[0].id;
+  ids.raceVariant = raceVariantId;
   const raceBody = {
     addressId: address.id,
     items: [{ variantId: raceVariantId, quantity: 1, expectedUnitPrice: 150000 }],
@@ -110,19 +124,22 @@ test('checkout creates an order once, checks price and deducts inventory', async
     expectedShippingFee: 30000,
   };
   const secondRaceBody = { ...raceBody, addressId: secondAddress.id };
+  const thirdRaceBody = { ...raceBody, addressId: thirdAddress.id };
   const raceResults = await Promise.all([
     send(session, raceBody, 'checkout-stock-race-a-' + suffix),
     send(secondSession, secondRaceBody, 'checkout-stock-race-b-' + suffix),
+    send(thirdSession, thirdRaceBody, 'checkout-stock-race-c-' + suffix),
   ]);
   assert.deepEqual(
     raceResults.map(({ response }) => response.status).sort((a, b) => a - b),
-    [201, 409],
+    [201, 201, 409],
   );
-  const successfulRace = raceResults.find(({ response }) => response.status === 201);
-  ids.raceOrder = successfulRace.data.data.order.id;
-  assert.equal(await prisma.order.count({ where: { id: ids.raceOrder } }), 1);
+  ids.raceOrders = raceResults
+    .filter(({ response }) => response.status === 201)
+    .map(({ data }) => data.data.order.id);
+  assert.equal(await prisma.order.count({ where: { id: { in: ids.raceOrders } } }), 2);
   assert.equal((await prisma.productVariant.findUnique({ where: { id: raceVariantId } })).stockQuantity, 0);
-  assert.equal(await prisma.inventoryAdjustment.count({ where: { orderId: ids.raceOrder, sourceType: 'ORDER_CREATED' } }), 1);
+  assert.equal(await prisma.inventoryAdjustment.count({ where: { orderId: { in: ids.raceOrders }, sourceType: 'ORDER_CREATED' } }), 2);
 
   // Two different customers compete for the final use of one coupon.
   const coupon = await prisma.coupon.create({
@@ -209,21 +226,24 @@ after(async () => {
     if (server) await new Promise((resolve) => { server.close(resolve); server.closeAllConnections?.(); });
     for (const sid of ids.sessions ?? []) await querySessionStore('DELETE FROM public.user_sessions WHERE sid = $1', [sid]);
     await prisma.$transaction(async (tx) => {
-      for (const orderId of [ids.order, ids.raceOrder, ids.couponOrder, ids.replayOrder].filter(Boolean)) {
+      for (const orderId of [ids.order, ...(ids.raceOrders ?? []), ids.couponOrder, ids.replayOrder].filter(Boolean)) {
         await tx.inventoryAdjustment.deleteMany({ where: { orderId } });
         await tx.notification.deleteMany({ where: { relatedEntityId: orderId } });
         await tx.order.deleteMany({ where: { id: orderId } });
       }
       for (const couponId of [ids.coupon, ids.replayCoupon].filter(Boolean)) await tx.coupon.deleteMany({ where: { id: couponId } });
+      if (ids.raceVariant) {
+        await tx.notification.deleteMany({ where: { relatedEntityId: ids.raceVariant } });
+      }
       for (const productId of [ids.product, ids.raceProduct].filter(Boolean)) {
         await tx.product.deleteMany({ where: { id: productId } });
       }
-      for (const addressId of [ids.address, ids.secondAddress].filter(Boolean)) {
+      for (const addressId of [ids.address, ids.secondAddress, ids.thirdAddress].filter(Boolean)) {
         await tx.address.deleteMany({ where: { id: addressId } });
       }
       if (ids.category) await tx.category.deleteMany({ where: { id: ids.category } });
       if (ids.team) await tx.team.deleteMany({ where: { id: ids.team } });
-      for (const accountId of [ids.account, ids.secondAccount].filter(Boolean)) await tx.account.deleteMany({ where: { id: accountId } });
+      for (const accountId of [ids.account, ids.secondAccount, ids.thirdAccount].filter(Boolean)) await tx.account.deleteMany({ where: { id: accountId } });
       if (previousDailyCount) await tx.businessStatistic.update({ where: { id: previousDailyCount.id }, data: { metricValue: previousDailyCount.metricValue } });
       else if (statisticDate) await tx.businessStatistic.deleteMany({ where: { statisticDate, metricType: 'DAILY_ORDER_COUNT', dimensionType: 'ALL', dimensionKey: 'ALL' } });
       if (previousShipping) await tx.systemConfiguration.update({ where: { configKey: 'shipping_fee' }, data: { configValue: previousShipping.configValue, description: previousShipping.description } });
