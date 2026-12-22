@@ -10,6 +10,7 @@ import publicProductRoutes from '../modules/products/public-product.routes.js';
 import customerOrderRoutes from '../modules/orders/customer-order.routes.js';
 import customerCartRoutes from '../modules/cart/cart.routes.js';
 import customerRoutes from '../modules/customers/customer.routes.js';
+import { publicRouter as publicCouponRoutes, customerRouter as customerCouponRoutes } from '../modules/coupons/coupon.routes.js';
 
 const router = express.Router();
 
@@ -27,6 +28,8 @@ router.get('/ai/health', getAIHealth);
 // Versioned AI API.
 router.use('/v1/ai', aiRoutes);
 router.use('/v1', publicCatalogRoutes);
+router.use('/v1/coupons', publicCouponRoutes);
+router.use('/v1/coupons', customerCouponRoutes);
 router.use('/v1/auth', authRoutes);
 router.use('/v1/admin', adminRoutes);
 router.use('/v1/products', publicProductRoutes);
