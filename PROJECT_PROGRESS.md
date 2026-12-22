@@ -1232,3 +1232,5 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đăng ký HTTP E2E vào task test:ai-visual-search, do đó được chạy cùng npm run test:backend.
 - Trạng thái: mới bổ sung source kiểm thử; CHƯA xác nhận chạy trên Development local. Chưa thay đổi nghiệp vụ API, Prisma Schema/migration hoặc cấu hình môi trường; không reset DB và không truy cập Official DB.
 - Không xóa file/dữ liệu local và không merge vào main.
+
+- **Điều chỉnh sau lượt chạy local đầu tiên:** Development DB không có row `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`; Backend yêu cầu cấu hình này và trả lỗi khi thiếu. E2E fixture nay tạo tạm giá trị kiểm thử `0.5` chỉ khi chưa tồn tại, giữ nguyên row có sẵn và chỉ xóa row do chính test tạo. Đây là fixture dữ liệu trong Development DB, không thay đổi nghiệp vụ hoặc cấu hình môi trường. Đã cập nhật trong commit `3a40d27`; cần chạy lại `npm run test:ai-visual-search` để xác minh.
