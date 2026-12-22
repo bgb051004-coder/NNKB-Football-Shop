@@ -151,7 +151,7 @@ Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh m
 
 ### 10.3. Khóa/mở khóa Customer
 - PATCH /admin/customers/:customerId/status yêu cầu CSRF và body { "status": "LOCKED", "reason": "..." } hoặc { "status": "ACTIVE" } (reason khi unlock tùy chọn, tối đa 500 ký tự).
-- Khi LOCKED, reason bắt buộc. Backend khóa Account row và cập nhật status, thu hồi tất cả Session, tạo AuditLog và đúng một Notification cho Customer trong cùng transaction. Khi ACTIVE, thực hiện tương tự với sự kiện mở khóa. Không tạo Admin Notification; Admin nhận kết quả để hiển thị Toast.
+- Khi LOCKED, reason bắt buộc. Backend khóa Account row, cập nhật status và thu hồi tất cả Session trong transaction. Sau khi transaction commit, ghi AuditLog và đúng một Customer Notification với retry/idempotency. Khi ACTIVE, thực hiện tương tự với sự kiện mở khóa. Lỗi AuditLog/Notification không rollback thay đổi status hoặc Session; không tạo Admin Notification, Admin nhận kết quả để hiển thị Toast.
 - Gửi lại trạng thái hiện tại là thao tác idempotent: không tạo thêm AuditLog/Notification và không thay đổi Session.
 - Chỉ Account role CUSTOMER được thao tác. Không cho Admin sửa hồ sơ, reset mật khẩu hoặc xóa Customer thay Customer.
 - `GET /admin/dashboard` hỗ trợ `period=day|month` (mặc định day), `from` và `to` theo YYYY-MM-DD; phải truyền cả hai hoặc không truyền. Mặc định lấy 7 ngày gần nhất với period day hoặc 6 tháng gần nhất với period month. Giới hạn khoảng ngày 90 ngày hoặc 24 tháng tương ứng.
@@ -683,7 +683,7 @@ Không nhận amount từ Client. Chỉ cho phép Order DELIVERED và paymentSta
 **PATCH /admin/customers/:customerId/status**
 - Request khóa: `{ "status": "LOCKED", "reason": "..." }`; reason bắt buộc.
 - Request mở khóa: `{ "status": "ACTIVE", "reason": "..." }`; reason optional.
-- Khóa/mở khóa thành công thu hồi toàn bộ Session Customer, ghi AuditLog và đúng một Customer Account Notification. Admin nhận Toast/Success Message, không tạo Admin Notification.
+- Khóa/mở khóa thành công cập nhật status và thu hồi toàn bộ Session Customer trong transaction; sau commit ghi AuditLog và đúng một Customer Account Notification. AuditLog/Notification được retry và không rollback nghiệp vụ đã commit. Admin nhận Toast/Success Message, không tạo Admin Notification.
 - Nếu status không đổi, trả thành công nhưng không tạo AuditLog/Notification trùng.
 
 ### 20.9. GET /admin/dashboard
