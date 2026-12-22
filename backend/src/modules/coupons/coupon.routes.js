@@ -1,4 +1,6 @@
 import express from 'express';
+import { authenticate } from '../../middlewares/authenticate.middleware.js';
+import { authorize } from '../../middlewares/authorize.middleware.js';
 import { csrfProtection } from '../../middlewares/csrf.middleware.js';
 import { validateBody, validateParams, validateQuery } from '../../middlewares/validate.middleware.js';
 import {
