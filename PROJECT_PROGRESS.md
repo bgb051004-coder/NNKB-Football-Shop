@@ -1073,3 +1073,18 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Chưa merge vào `main`; không thao tác Official DB hoặc dữ liệu cục bộ.
 
 - Rà soát bổ sung: giới hạn số ZIP entries của XLSX và tổng kích thước XML giải nén, chỉ giải nén worksheet/sharedStrings cần thiết; sanitize control characters khi xuất XML; giữ thứ tự Export theo sort của SQL. Latest code commit: `0d7ce33`. Các test mới vẫn đang chờ chạy ở Development.
+
+### Xác nhận Backend Regression và khởi tạo Frontend Admin – 23/12/2026
+
+- Người dùng xác nhận **tất cả kết quả kiểm thử vừa chạy đều PASS**, sau yêu cầu chạy `npm run test:admin-product` và `npm run test:backend`. Ghi nhận kết quả mới nhất: Admin Product suite PASS và Backend full regression PASS (15/15 nhóm). Kết quả này bao gồm các thay đổi Copy/Bulk Copy và Import/Export đã được đăng ký trong Admin Product test runner.
+- Chuyển sang Frontend vì `frontend/src/App.jsx` trước đó chỉ là trang placeholder, chưa có giao diện quản trị có thể sử dụng.
+- Đã triển khai nền tảng frontend trên cùng nhánh:
+  - `frontend/src/services/api.js`: API client dùng `credentials: include`, xử lý envelope success/error, lấy CSRF token và gửi `X-CSRF-Token` cho login/logout mutation; API base lấy từ `VITE_API_BASE_URL`, mặc định `http://localhost:5000/api`.
+  - `frontend/src/App.jsx`: khôi phục phiên qua `GET /v1/auth/me`, đăng nhập qua CSRF + `POST /v1/auth/login`, chỉ cho phép tài khoản ADMIN vào workspace, đăng xuất qua API; trang quản lý sản phẩm gọi `GET /v1/admin/products`.
+  - Bảng sản phẩm hỗ trợ keyword, status filter, sort field/order, page size 10/15, pagination và trạng thái loading/error/empty.
+  - Bộ chọn ẩn/hiện cột lưu preference bằng localStorage; phím tắt `/` hoặc Ctrl+K tìm kiếm, `?` mở trợ giúp và Esc đóng trợ giúp/menu. Đây là bước triển khai ban đầu cho ADM-AC-33–35, chưa thay thế nghiệm thu đầy đủ theo Acceptance Criteria.
+  - `App.css`, `index.css`, `index.html` được thay từ giao diện Vite placeholder sang Admin workspace responsive, metadata tiếng Việt.
+- Các commit Frontend hiện tại: `d5ff456` (API client), `ecbe235` (App/login/product workspace), `f4354ba` (styles), `0792695` (global CSS), `6595795` (HTML metadata). Latest branch commit: `6595795095c296e28571163f99dccd9983b4f940`.
+- **Trạng thái kiểm thử Frontend: CHƯA CHẠY trong môi trường local**. Cần người dùng pull nhánh rồi chạy `cd frontend; npm run lint; npm run build`. Sau đó kiểm tra tích hợp thật với Backend đang chạy tại `http://localhost:5000` và `FRONTEND_URL=http://localhost:5173` (hoặc cấu hình URL tương ứng).
+- Phạm vi hiện tại chưa có Product detail/create/edit, image management UI, import/export UI, bulk actions hoặc các trang quản trị khác; nút “Thêm sản phẩm” đang disabled có chủ đích, không giả lập chức năng chưa triển khai.
+- Không thêm dependency, không đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
