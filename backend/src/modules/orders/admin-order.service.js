@@ -60,7 +60,7 @@ async function writePostCommitEvents(order, admin, { action, oldStatus, newStatu
         recipientRole: 'CUSTOMER',
         type: notificationType,
         title,
-        content,
+        content: content ?? `Đơn hàng ${order.orderCode} đã chuyển sang trạng thái ${newStatus}.`,
         relatedEntityType: 'ORDER',
         relatedEntityId: order.id,
         eventKey: `${notificationType}:${order.id}`,
