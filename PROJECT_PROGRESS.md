@@ -161,7 +161,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.6 | Xây dựng Public Product API và Admin Product API | Đã triển khai; các kiểm tra thủ công P1 Public Product API đã PASS; Admin Product API đã được triển khai |
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
 | 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
-| 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock trên `feature/admin-customer-management`; chờ HTTP E2E trên Dev DB |
+| 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock; `npm run test:admin-customer` PASS 5/5 trên Dev DB |
 | 4.10 | Admin Dashboard API | Đã triển khai dashboard read API, validation và HTTP E2E; chờ kiểm thử trên Dev DB; cần tích hợp BusinessStatistic writers từ luồng tạo Order/DELIVERED |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
