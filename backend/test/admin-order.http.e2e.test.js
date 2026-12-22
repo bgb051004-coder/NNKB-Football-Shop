@@ -93,6 +93,15 @@ async function request(path, session, body) {
   return { response, data: text ? JSON.parse(text) : null };
 }
 
+
+async function getRequest(path, session) {
+  const headers = { Origin: frontendOrigin };
+  if (session) headers.Cookie = session.cookie;
+  const response = await fetch(`${baseUrl}${path}`, { method: 'GET', headers });
+  const text = await response.text();
+  return { response, data: text ? JSON.parse(text) : null };
+}
+
 test('Admin rejection restores stock once and records inventory/order history atomically', async () => {
   server = app.listen(0, '127.0.0.1');
   await new Promise((resolve, reject) => {
@@ -198,6 +207,40 @@ test('Admin rejection restores stock once and records inventory/order history at
     select: { id: true, orderCode: true },
   });
   ids.orders.push(order.id);
+
+  // Admin Order read APIs: authentication, role guard, filters, snapshots and serialization.
+  let readResult = await getRequest('/api/v1/admin/orders', null);
+  assert.equal(readResult.response.status, 401);
+  readResult = await getRequest('/api/v1/admin/orders', customerSession);
+  assert.equal(readResult.response.status, 403);
+  readResult = await getRequest('/api/v1/admin/orders?status=INVALID', adminSession);
+  assert.equal(readResult.response.status, 422);
+  readResult = await getRequest(`/api/v1/admin/orders?keyword=${encodeURIComponent(order.orderCode)}&page=1&limit=5`, adminSession);
+  assert.equal(readResult.response.status, 200, JSON.stringify(readResult.data));
+  assert.equal(readResult.data.data.items.length, 1);
+  assert.equal(readResult.data.data.items[0].id, order.id);
+  assert.equal(readResult.data.data.items[0].customer.email, `order-api-CUSTOMER-${suffix}@example.test`);
+  assert.equal(readResult.data.data.items[0].totalAmount, '1900');
+  assert.deepEqual(readResult.data.data.pagination, { page: 1, limit: 5, totalItems: 1, totalPages: 1 });
+
+  readResult = await getRequest(`/api/v1/admin/orders/${order.id}`, null);
+  assert.equal(readResult.response.status, 401);
+  readResult = await getRequest(`/api/v1/admin/orders/not-a-uuid`, adminSession);
+  assert.equal(readResult.response.status, 422);
+  readResult = await getRequest(`/api/v1/admin/orders/${randomUUID()}`, adminSession);
+  assert.equal(readResult.response.status, 404);
+  readResult = await getRequest(`/api/v1/admin/orders/${order.id}`, adminSession);
+  assert.equal(readResult.response.status, 200, JSON.stringify(readResult.data));
+  assert.equal(readResult.data.data.order.orderCode, order.orderCode);
+  assert.equal(readResult.data.data.order.customer.id, customer.id);
+  assert.equal(readResult.data.data.order.customer.email, `order-api-CUSTOMER-${suffix}@example.test`);
+  assert.equal(readResult.data.data.order.recipientNameSnapshot, 'Order API Customer');
+  assert.equal(readResult.data.data.order.orderItems[0].productNameSnapshot, 'Order rejection fixture');
+  assert.equal(readResult.data.data.order.orderItems[0].lineTotal, '2000');
+  assert.equal(readResult.data.data.order.codPayment, null);
+  assert.equal(readResult.data.data.order.statusHistories.length, 0);
+  assert.equal(readResult.data.data.order.deliveryFailures.length, 0);
+  assert.equal('passwordHash' in readResult.data.data.order.customer, false);
 
   let result = await request(`/api/v1/admin/orders/${order.id}/reject`, null, {
     reason: 'Không đủ hàng để xử lý đơn.',
