@@ -21,7 +21,9 @@ const tasks = {
   'test:admin-product': [
     '--test',
     'src/modules/products/admin-product.validation.test.js',
+    'src/modules/products/admin-product-image.validation.test.js',
     'test/admin-product.http.e2e.test.js',
+    'test/admin-product-create.http.e2e.test.js',
     'test/admin-product-bulk-delete.http.e2e.test.js',
   ],
   'test:admin-inventory': [
