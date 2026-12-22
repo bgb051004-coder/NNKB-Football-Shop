@@ -1,4 +1,5 @@
 import multer from 'multer';
+import { AppError } from '../utils/app-error.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -6,7 +7,7 @@ const upload = multer({
   fileFilter(req, file, callback) {
     const extension = file.originalname?.split('.').pop()?.toLowerCase();
     if (!['xlsx', 'json', 'xml'].includes(extension)) {
-      callback(new Error('Only XLSX, JSON and XML import files are supported.'));
+      callback(new AppError(400, 'INVALID_IMPORT_FILE_TYPE', 'Only XLSX, JSON and XML import files are supported.'));
       return;
     }
     callback(null, true);
