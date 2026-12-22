@@ -10,6 +10,7 @@ import {
   startNewImageEmbedding,
 } from '../../services/product-image-embedding.runtime.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 import {
   getAdminProductById,
   updateProductMetadataInTransaction,
@@ -584,7 +585,7 @@ export async function createAdminProductWithImages(
       throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
     }
 
-    const productId = await prisma.$transaction(async (tx) => {
+    const createdProduct = await prisma.$transaction(async (tx) => {
       const [category, team, season] = await Promise.all([
         tx.category.findFirst({
           where: { id: data.categoryId, status: 'ACTIVE' },
@@ -671,28 +672,34 @@ export async function createAdminProductWithImages(
       });
       newImageIds.push(...images.map((image) => image.id));
 
-      await tx.auditLog.create({
-        data: {
-          actorAccountId: admin.id,
-          actorNameSnapshot: admin.fullName,
-          action: 'ADMIN_PRODUCT_CREATED',
-          entityType: 'PRODUCT',
-          entityId: product.id,
-          entityLabelSnapshot: product.productCode,
-          result: 'SUCCESS',
-          newData: {
-            productCode: product.productCode,
-            name: data.name,
-            variantCount: product.variants.length,
-            imageCount: images.length,
-          },
-        },
-      });
-
-      return product.id;
+      return {
+        productId: product.id,
+        productCode: product.productCode,
+        name: data.name,
+        variantCount: product.variants.length,
+        imageCount: images.length,
+      };
     });
 
+    const productId = createdProduct.productId;
     committed = true;
+
+    await notificationEvents.writeAuditLog({
+      actorAccountId: admin.id,
+      actorNameSnapshot: admin.fullName,
+      action: 'ADMIN_PRODUCT_CREATED',
+      entityType: 'PRODUCT',
+      entityId: productId,
+      entityLabelSnapshot: createdProduct.productCode,
+      result: 'SUCCESS',
+      newData: {
+        productCode: createdProduct.productCode,
+        name: createdProduct.name,
+        variantCount: createdProduct.variantCount,
+        imageCount: createdProduct.imageCount,
+      },
+    });
+
     const productDetails = await getAdminProductById(productId);
 
     const schedulingErrors = [];
