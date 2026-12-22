@@ -1256,3 +1256,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Sau đó người dùng xác nhận **`npm run test:backend` PASS toàn bộ**, bao gồm nhóm AI Visual Search mới và các nhóm regression còn lại (16/16 nhóm).
 - Không thay đổi Prisma Schema/migration; không yêu cầu reset DB. Không thao tác Official DB, không xóa file local và không merge vào `main`.
 - Việc còn lại trước nghiệm thu Backend: chạy lại NFR load smoke sau thay đổi mới; thiết lập/kiểm tra cấu hình threshold vận hành thực tế cho AI Visual Search (fixture E2E chỉ tạo giá trị tạm khi thiếu, không thay thế cấu hình demo); tiếp tục ma trận truy vết Acceptance Criteria Backend.
+
+### Xác nhận NFR Load Smoke sau AI Visual Search E2E – 23/12/2026
+
+- Người dùng chạy `npm run test:nfr-load` trên local Development DB và xác nhận **1/1 test PASS**.
+- Kịch bản ghi nhận 20 người dùng mô phỏng, 10 request thông thường đồng thời; public API max **363 ms**, nhóm 10 request max **109,7 ms**, Admin Dashboard max **40,8 ms**; tổng thời gian test **2.185,2 ms**.
+- Đây là load smoke test cục bộ với tải mô phỏng giới hạn, không phải chứng nhận tải production hoặc kiểm thử tải kéo dài.
+- Kết quả này bổ sung bằng chứng sau khi thêm AI Visual Search HTTP E2E; Backend regression trước đó cũng đã được người dùng xác nhận PASS toàn bộ 16/16 nhóm.
+- Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+- Việc còn lại: thiết lập/kiểm tra cấu hình threshold vận hành thực tế cho AI Visual Search và hoàn thiện ma trận truy vết Acceptance Criteria Backend.
