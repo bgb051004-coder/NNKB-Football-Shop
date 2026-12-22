@@ -10,14 +10,34 @@ function paginationFor(query, totalItems) {
   };
 }
 
+const CUSTOMER_NOTIFICATION_CATEGORIES = {
+  ORDER: [
+    'ORDER_CREATED',
+    'ORDER_CONFIRMED',
+    'ORDER_REJECTED',
+    'ORDER_CANCELLED',
+    'ORDER_SHIPPED',
+    'ORDER_DELIVERED',
+    'ORDER_PAYMENT_CONFIRMED',
+  ],
+  ACCOUNT: ['ACCOUNT_LOCKED', 'ACCOUNT_UNLOCKED'],
+};
+
 function recipientWhere(accountId, role) {
   return { recipientAccountId: accountId, recipientRole: role };
 }
 
 export async function listNotifications(accountId, role, query) {
+  const categoryTypes = role === 'CUSTOMER'
+    ? CUSTOMER_NOTIFICATION_CATEGORIES[query.type]
+    : null;
   const where = {
     ...recipientWhere(accountId, role),
-    ...(query.type ? { type: query.type } : {}),
+    ...(categoryTypes
+      ? { type: { in: categoryTypes } }
+      : query.type
+        ? { type: query.type }
+        : {}),
     ...(query.isRead === undefined ? {} : { isRead: query.isRead }),
   };
   const [totalItems, items, unreadCount] = await Promise.all([
