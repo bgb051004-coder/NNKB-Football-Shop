@@ -12,6 +12,7 @@ import {
   listAdminProductImages,
   retryAdminProductImageEmbedding,
   updateAdminProductWithImages,
+  createAdminProductWithImages,
 } from './admin-product-images.service.js';
 
 export async function listAdminProductsController(req, res) {
@@ -149,5 +150,20 @@ export async function bulkDeleteAdminProductsController(req, res) {
     success: true,
     data: result,
     message: 'Admin bulk product deletion processed.',
+  });
+}
+
+
+export async function createAdminProductController(req, res) {
+  const result = await createAdminProductWithImages(
+    req.validatedBody,
+    req.validatedProductImages,
+    req.account.id
+  );
+
+  return res.status(201).json({
+    success: true,
+    data: result,
+    message: 'Admin product created successfully.',
   });
 }
