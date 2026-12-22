@@ -1219,3 +1219,16 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
 
 - **Sửa lỗi sau lượt kiểm thử đầu tiên:** test gọi nhầm Prisma delegate `prisma.codPayment`; model `CODPayment` được Prisma Client expose dưới tên `prisma.cODPayment`. Đã sửa tại commit `5a9a967`. `P2003` trong log là lỗi FK có chủ đích từ fixture RESTRICT để kiểm tra rollback; cần xác nhận lại toàn bộ task sau khi pull bản sửa. Trạng thái vẫn là CHỜ kiểm thử local, chưa ghi nhận PASS.
+
+
+### Bổ sung AI Visual Search HTTP E2E – 23/12/2026
+
+- Sau khi Customer Profile tự xóa tài khoản đã PASS 7/7, tiếp tục rà soát AI Visual Search và xác định regression trước mới chứng minh quota/concurrency middleware; chưa có HTTP E2E cho upload ảnh, gọi AI Service và truy vấn pgvector.
+- Bổ sung backend/test/ai-visual-search.http.e2e.test.js:
+  - Khởi tạo AI Service giả lập trong test, xác minh endpoint nội bộ và X-Internal-Service-Key; trả embedding CLIP 512 chiều.
+  - Tạo fixture Product/ProductImage và vector embedding trong Development DB; gửi multipart image qua API HTTP và xác nhận Guest/Customer đều nhận đúng Product match từ pgvector.
+  - Kiểm tra AI Service trả lỗi 503 được Backend xử lý thành lỗi HTTP 500 tổng quát; ảnh sai định dạng và request thiếu file bị từ chối trước khi gọi AI.
+  - Cleanup fixture Account/Product/Category/Team/session; không thay đổi cấu hình threshold hiện có.
+- Đăng ký HTTP E2E vào task test:ai-visual-search, do đó được chạy cùng npm run test:backend.
+- Trạng thái: mới bổ sung source kiểm thử; CHƯA xác nhận chạy trên Development local. Chưa thay đổi nghiệp vụ API, Prisma Schema/migration hoặc cấu hình môi trường; không reset DB và không truy cập Official DB.
+- Không xóa file/dữ liệu local và không merge vào main.
