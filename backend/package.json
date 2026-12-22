@@ -30,6 +30,7 @@
     "test:coupons": "node scripts/run-development-task.js test:coupons",
     "test:notifications": "node scripts/run-development-task.js test:notifications",
     "test:audit-logs": "node scripts/run-development-task.js test:audit-logs",
+    "test:admin-settings": "node scripts/run-development-task.js test:admin-settings",
     "test:backend": "node scripts/run-development-task.js test:backend"
   },
   "dependencies": {
