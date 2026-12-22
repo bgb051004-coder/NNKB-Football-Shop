@@ -1,5 +1,6 @@
 import {
   createCustomerAddress,
+  deleteCustomerAccount,
   deleteCustomerAddress,
   getCustomerProfile,
   listCustomerAddresses,
@@ -34,5 +35,16 @@ export async function updateCustomerAddressController(req, res) {
 
 export async function deleteCustomerAddressController(req, res) {
   await deleteCustomerAddress(req.account.id, req.validatedParams.addressId);
+  return res.status(204).end();
+}
+
+export async function deleteCustomerAccountController(req, res) {
+  await deleteCustomerAccount(req.account.id, req.validatedBody.currentPassword);
+  res.clearCookie('nnkb.sid', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+  });
   return res.status(204).end();
 }
