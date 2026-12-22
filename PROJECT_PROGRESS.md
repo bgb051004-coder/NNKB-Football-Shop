@@ -1327,3 +1327,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Thay đổi chỉ bổ sung regression assertion, không sửa API runtime, không thay Prisma Schema/migration và không thay dữ liệu/configuration.
 - **Trạng thái:** đã commit lên `feature/admin-customer-management`; chờ người dùng pull và chạy `npm run test:ai-visual-search` để xác nhận.
 - Không truy cập Official DB, không xóa file local và không merge vào `main`.
+
+
+### Xác nhận regression NFR-AC-11 sau sự cố AI Service – 23/12/2026
+
+- Người dùng đã pull thay đổi `64b8b1a` và chạy lại `npm run test:ai-visual-search` trên local Development environment.
+- **Kết quả: 3/3 tests PASS**; trong HTTP E2E, sau khi mô phỏng AI Service lỗi, `GET /api/v1/products?page=1&limit=10` vẫn trả HTTP 200.
+- Log `AI_SERVICE_AUTH_ERROR` là nhánh lỗi được E2E mô phỏng có chủ đích; test xác nhận Backend xử lý lỗi đúng và Public Product API vẫn hoạt động.
+- NFR-AC-11 có thêm regression evidence; không thay đổi runtime API, Prisma Schema/migration hoặc dữ liệu/configuration. Không reset DB, không truy cập Official DB, không merge `main`.
