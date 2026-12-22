@@ -213,3 +213,32 @@ test('inventory notification is emitted only when stock crosses into low or empt
   assert.equal(empty.createdCount, 2);
   assert.match(database.calls[2].title, /hết hàng/);
 });
+
+
+test('AuditLog writer exhausts three attempts without throwing or blocking callers', async () => {
+  let attempts = 0;
+  const errors = [];
+  const database = {
+    ...createDatabase(),
+    auditLog: {
+      async create() {
+        attempts += 1;
+        throw Object.assign(new Error('database unavailable'), { code: 'P1001' });
+      },
+    },
+  };
+  const writer = createNotificationEventWriter({
+    database,
+    sleep: async () => {},
+    logger: { error: (...args) => errors.push(args) },
+  });
+
+  const result = await writer.writeAuditLog({
+    action: 'ADMIN_PROFILE_UPDATED',
+    entityType: 'ACCOUNT',
+  });
+
+  assert.deepEqual(result, { created: false, failed: true });
+  assert.equal(attempts, 3);
+  assert.equal(errors.length, 1);
+});
