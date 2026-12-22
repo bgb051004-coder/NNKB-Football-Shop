@@ -601,3 +601,14 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Không thêm migration/schema. Task chỉ dùng Development Guard; không được chạy trực tiếp bằng `node --test` hoặc nhắm vào DB chính thức.
 - **Lệnh kiểm thử:** `npm run test:order-regression` trong thư mục `backend` trên nhánh `test/order-lifecycle-integration`.
 - PR thử nghiệm #15 không còn cần thiết vì đã đồng bộ trực tiếp các file cần thiết vào nhánh tích hợp; PR #15 được đóng, không ảnh hưởng PR #14 hoặc `main`.
+
+
+#### Kết quả Order Regression tích hợp – 22/12/2026
+
+- Người dùng đã chạy `npm run test:order-regression` trên nhánh `test/order-lifecycle-integration` qua Development Guard.
+- **Kết quả: PASS 13/13, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0; thời gian 3.843 giây.**
+- Validation: Admin Order 4/4; Customer Checkout 4/4; Customer Order 2/2.
+- HTTP E2E: Admin Order 1/1; Customer Checkout 1/1; Customer Order 1/1.
+- Các luồng đã xác nhận: checkout tạo đơn và trừ kho; customer API kiểm tra quyền sở hữu và hủy đơn pending hoàn kho nguyên tử; admin reject hoàn kho và ghi inventory/order history nguyên tử.
+- **Giới hạn phạm vi:** bộ hiện tại chỉ có 3 HTTP E2E tổng hợp; các nhánh khác của Admin Order Lifecycle (confirm/ship/delivery failures/cancel/deliver/COD) chưa được chạy trong log 13 test này. Không tuyên bố các nhánh đó đã được xác nhận bởi lần chạy này.
+- Không thay đổi `main`, không merge PR #14.
