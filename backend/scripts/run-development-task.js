@@ -22,6 +22,7 @@ const tasks = {
     '--test',
     'src/modules/products/admin-product.validation.test.js',
     'test/admin-product.http.e2e.test.js',
+    'test/admin-product-bulk-delete.http.e2e.test.js',
   ],
   'test:admin-inventory': [
     '--test',
