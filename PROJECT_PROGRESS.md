@@ -671,3 +671,12 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã cập nhật API Design. Không thay đổi Prisma schema/migration.
 - **Trạng thái kiểm thử:** chưa chạy trên local/Dev DB; chưa đánh dấu PASS. Người dùng cần chạy `npm run test:admin-dashboard` qua Development Guard.
 - **Phụ thuộc thống kê:** Dashboard đọc BusinessStatistic theo hợp đồng đã thiết kế. Các luồng nghiệp vụ tạo Order và chuyển Order sang DELIVERED phải ghi DAILY_ORDER_COUNT/DAILY_REVENUE/DAILY_PRODUCT_SALES trong transaction tương ứng; việc rà soát/tích hợp các writer thống kê là phần tiếp theo, không được giả định số liệu tự sinh chỉ từ việc có Dashboard API.
+
+
+#### Sửa lỗi kiểm thử Admin Dashboard – 22/12/2026
+
+- Người dùng đã chạy `npm run test:admin-dashboard`: 4/5 tests PASS; HTTP E2E fail tại assertion ngày lịch không hợp lệ do test kỳ vọng HTTP 422 trong khi `validateQuery()` của backend đang quy định query validation errors trả HTTP 400 (`BAD_REQUEST`). Đây là khác biệt giữa kỳ vọng test và hợp đồng middleware hiện hành, không phải lỗi truy vấn Dashboard.
+- Đã sửa assertion của HTTP E2E về 400 để thống nhất với `validateQuery()`; không thay đổi hành vi API hoặc middleware dùng chung.
+- Đã cô lập BusinessStatistic fixtures: ngày test được tạo động theo UUID và cleanup chỉ xóa các dòng có `dimensionLabelSnapshot` chứa suffix riêng của test, thay vì xóa toàn bộ thống kê trong một khoảng ngày cố định. Điều này tránh xóa nhầm dữ liệu thống kê khác trong Development DB.
+- Commit sửa: `6935a3c` (`test(admin): align dashboard query validation and isolate fixtures`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; chờ người dùng pull và chạy lại `npm run test:admin-dashboard`. Chưa ghi nhận PASS cho đến khi có kết quả chạy thực tế.
