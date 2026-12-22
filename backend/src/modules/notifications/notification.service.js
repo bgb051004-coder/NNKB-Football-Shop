@@ -80,7 +80,7 @@ export async function getNotificationDetail(accountId, role, notificationId) {
 export async function markNotificationRead(accountId, role, notificationId) {
   const where = { id: notificationId, ...recipientWhere(accountId, role) };
   const result = await prisma.notification.updateMany({
-    where,
+    where: { ...where, isRead: false },
     data: { isRead: true, readAt: new Date() },
   });
   if (result.count === 0) {
