@@ -106,3 +106,45 @@ export const adminProductBulkDeleteSchema = z.object({
       message: 'Product IDs must not contain duplicates.',
     }),
 }).strict();
+
+
+const productVariantCreateSchema = z.object({
+  size: z.string().trim().min(1).max(10),
+  stockQuantity: z.number()
+    .min(0)
+    .max(2_147_483_647)
+    .refine(Number.isInteger, 'Stock quantity must be an integer.'),
+}).strict();
+
+export const adminProductCreateSchema = z.object({
+  name: productNameSchema,
+  description: productDescriptionSchema,
+  categoryId: uuidSchema,
+  teamId: uuidSchema,
+  seasonId: uuidSchema.nullable().optional(),
+  shirtType: z.enum([
+    'HOME',
+    'AWAY',
+    'THIRD',
+    'GOALKEEPER',
+    'TRAINING',
+  ]),
+  price: z.number()
+    .min(0)
+    .max(2_147_483_647)
+    .refine(Number.isInteger, 'Price must be an integer.'),
+  variants: z.array(productVariantCreateSchema)
+    .min(1, 'At least one size variant is required.')
+    .max(20, 'At most 20 size variants are allowed.')
+    .refine((variants) =>
+      new Set(variants.map((variant) => variant.size.toUpperCase())).size === variants.length,
+    { message: 'Variant sizes must be unique.' }),
+}).strict();
+
+export const adminProductCreateImageMetadataSchema = z.array(
+  z.object({
+    clientId: z.string().trim().min(1).max(100),
+    displayOrder: z.number().int().min(0).max(1000).optional(),
+    isPrimary: z.boolean().optional(),
+  }).strict()
+).max(10);
