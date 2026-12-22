@@ -312,3 +312,214 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
     throw error;
   }
 }
+
+
+function serializeMoneyFields(order) {
+  return {
+    ...order,
+    subtotal: order.subtotal.toString(),
+    discountAmount: order.discountAmount.toString(),
+    shippingFee: order.shippingFee.toString(),
+    totalAmount: order.totalAmount.toString(),
+    ...(order.orderItems ? {
+      orderItems: order.orderItems.map((item) => ({
+        ...item,
+        lineTotal: item.lineTotal.toString(),
+      })),
+    } : {}),
+    ...(order.codPayment ? { codPayment: order.codPayment ? {
+      ...order.codPayment, amount: order.codPayment.amount.toString(),
+    } : null } : {}),
+  };
+}
+
+export async function listCustomerOrders(customerId, filters) {
+  const where = {
+    customerId,
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.paymentStatus ? { paymentStatus: filters.paymentStatus } : {}),
+  };
+  const skip = (filters.page - 1) * filters.limit;
+  const [items, totalItems] = await prisma.$transaction([
+    prisma.order.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: filters.limit,
+      select: {
+        id: true, orderCode: true, status: true, paymentMethod: true,
+        paymentStatus: true, subtotal: true, discountAmount: true,
+        shippingFee: true, totalAmount: true, createdAt: true,
+        _count: { select: { orderItems: true } },
+      },
+    }),
+    prisma.order.count({ where }),
+  ]);
+  return {
+    items: items.map((order) => ({
+      ...serializeMoneyFields(order),
+      itemCount: order._count.orderItems,
+      _count: undefined,
+    })),
+    pagination: {
+      page: filters.page,
+      limit: filters.limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / filters.limit),
+    },
+  };
+}
+
+export async function getCustomerOrder(customerId, orderId) {
+  const order = await prisma.order.findFirst({
+    where: { id: orderId, customerId },
+    include: {
+      orderItems: {
+        select: {
+          id: true, productCodeSnapshot: true, productNameSnapshot: true,
+          shirtTypeSnapshot: true, sizeSnapshot: true, unitPrice: true,
+          quantity: true, lineTotal: true,
+        },
+        orderBy: { id: 'asc' },
+      },
+      codPayment: {
+        select: { amount: true, paidAt: true },
+      },
+      deliveryFailures: {
+        select: { reason: true, attemptedAt: true },
+        orderBy: { attemptedAt: 'asc' },
+      },
+    },
+  });
+  if (!order) throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
+  return serializeMoneyFields({
+    ...order,
+    canCancel: order.status === 'PENDING_CONFIRMATION',
+  });
+}
+
+export async function getCustomerOrderStatusHistory(customerId, orderId) {
+  const order = await prisma.order.findFirst({
+    where: { id: orderId, customerId },
+    select: { id: true },
+  });
+  if (!order) throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
+  const histories = await prisma.orderStatusHistory.findMany({
+    where: { orderId },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: {
+      oldStatus: true, newStatus: true, changedByNameSnapshot: true,
+      changedByAccount: { select: { role: true } },
+      reason: true, createdAt: true,
+    },
+  });
+  return histories.map((history) => ({
+    oldStatus: history.oldStatus,
+    newStatus: history.newStatus,
+    changedBy: history.changedByAccount?.role ?? (
+      history.changedByNameSnapshot === 'System' ? 'SYSTEM' : 'CUSTOMER'
+    ),
+    reason: history.reason,
+    createdAt: history.createdAt,
+  }));
+}
+
+async function writeCustomerCancellationEvents(order, customerId, reason) {
+  try {
+    await prisma.auditLog.create({
+      data: {
+        actorAccountId: customerId,
+        actorNameSnapshot: 'Customer',
+        action: 'CUSTOMER_ORDER_CANCELLED',
+        entityType: 'ORDER',
+        entityId: order.id,
+        entityLabelSnapshot: order.orderCode,
+        result: 'SUCCESS',
+        reason,
+        oldData: { status: 'PENDING_CONFIRMATION' },
+        newData: { status: 'CANCELLED' },
+      },
+    });
+  } catch (error) {
+    console.error('Failed to write CUSTOMER_ORDER_CANCELLED audit log.', error);
+  }
+  try {
+    await prisma.notification.create({
+      data: {
+        recipientAccountId: customerId,
+        recipientRole: 'CUSTOMER',
+        type: 'ORDER_CANCELLED',
+        title: 'Đơn hàng đã được hủy',
+        content: `Đơn hàng ${order.orderCode} đã được hủy theo yêu cầu của bạn.`,
+        relatedEntityType: 'ORDER',
+        relatedEntityId: order.id,
+        eventKey: `ORDER_CANCELLED:${order.id}`,
+      },
+    });
+  } catch (error) {
+    console.error('Failed to write ORDER_CANCELLED notification.', error);
+  }
+}
+
+export async function cancelCustomerOrder(customerId, orderId, reason) {
+  const result = await prisma.$transaction(async (tx) => {
+    const lockedOrders = await tx.$queryRaw`
+      SELECT id, order_code AS "orderCode", status::text AS status
+      FROM orders
+      WHERE id = ${orderId}::uuid AND customer_id = ${customerId}::uuid
+      FOR UPDATE
+    `;
+    const order = lockedOrders[0];
+    if (!order) throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
+    if (order.status !== 'PENDING_CONFIRMATION') {
+      throw new AppError(409, 'ORDER_STATUS_INVALID', 'Only orders awaiting confirmation can be cancelled.');
+    }
+
+    const items = await tx.orderItem.findMany({
+      where: { orderId },
+      select: { variantId: true, quantity: true },
+      orderBy: [{ variantId: 'asc' }, { id: 'asc' }],
+    });
+    if (!items.length) throw new AppError(409, 'ORDER_ITEMS_MISSING', 'Order has no items to restore.');
+    const quantities = new Map();
+    for (const item of items) quantities.set(item.variantId, (quantities.get(item.variantId) ?? 0) + item.quantity);
+
+    for (const [variantId, quantity] of [...quantities.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      const rows = await tx.$queryRaw`
+        SELECT id, stock_quantity AS "stockQuantity"
+        FROM product_variants WHERE id = ${variantId}::uuid FOR UPDATE
+      `;
+      const variant = rows[0];
+      if (!variant) throw new AppError(409, 'ORDER_VARIANT_MISSING', 'An order variant no longer exists.');
+      const quantityAfter = variant.stockQuantity + quantity;
+      await tx.productVariant.update({ where: { id: variantId }, data: { stockQuantity: quantityAfter } });
+      await tx.inventoryAdjustment.create({
+        data: {
+          variantId, orderId, sourceType: 'ORDER_CANCELLED',
+          quantityBefore: variant.stockQuantity, quantityAfter,
+        },
+      });
+    }
+
+    const coupon = await tx.order.findUnique({ where: { id: orderId }, select: { couponId: true } });
+    if (coupon?.couponId) {
+      const changed = await tx.coupon.updateMany({
+        where: { id: coupon.couponId, usedCount: { gt: 0 } },
+        data: { usedCount: { decrement: 1 } },
+      });
+      if (changed.count !== 1) throw new AppError(409, 'COUPON_USAGE_INCONSISTENT', 'Coupon usage could not be restored safely.');
+    }
+
+    await tx.order.update({ where: { id: orderId }, data: { status: 'CANCELLED' } });
+    await tx.orderStatusHistory.create({
+      data: {
+        orderId, oldStatus: 'PENDING_CONFIRMATION', newStatus: 'CANCELLED',
+        changedByAccountId: customerId, changedByNameSnapshot: 'Customer', reason,
+      },
+    });
+    return { id: order.id, orderCode: order.orderCode };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+
+  await writeCustomerCancellationEvents(result, customerId, reason);
+  return result;
+}
