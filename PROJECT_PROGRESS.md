@@ -1135,3 +1135,19 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - `backend/.env.example` được README mô tả là cấu hình cho `backend/.env` production; development phải dùng riêng `backend/.env.development.example`. Vì vậy không đổi template này sang DB Development một cách mù quáng; phải tiếp tục giữ quy tắc không sao chép URL Official DB sang môi trường development.
 - **Trạng thái Giai đoạn 4:** regression 15/15 PASS; NFR load smoke PASS; Prisma migration status PASS (6 migrations). Chưa đánh dấu hoàn thành cho đến khi chốt topology reverse proxy/cookie, hoàn tất truy vết Acceptance Criteria Backend và ghi rõ các tiêu chí thuộc Giai đoạn 5/7/8 được loại khỏi nghiệm thu riêng Giai đoạn 4.
 - Không thay đổi source nghiệp vụ hoặc Prisma Schema/migration trong lần cập nhật này; không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+
+### Đồng bộ README và xác nhận phạm vi demo local – 23/12/2026
+
+- Làm rõ môi trường demo của nhóm là chạy local trên cùng máy: Frontend `localhost:5173`, Backend `localhost:5000`, AI Service `localhost:8000`, PostgreSQL/pgvector qua Docker tại cổng host `5433`. Không cần hosting/tên miền công khai cho buổi demo trên máy nhóm.
+- Rà soát source cấu hình:
+  - Session cookie: `HttpOnly=true`, `SameSite=Lax`, `Secure` phụ thuộc `NODE_ENV`; vì demo dùng HTTP local và không chạy production mode nên cookie `Secure=false`.
+  - CORS chỉ cho phép origin khớp `FRONTEND_URL`, bật credentials; mặc định development origin là `http://localhost:5173`.
+  - CSRF vẫn được áp dụng cho request thay đổi dữ liệu; không tắt CSRF khi demo.
+  - Backend lắng nghe cổng `PORT`, mặc định 5000; AI Service theo hướng dẫn README chạy cổng 8000.
+  - Không cần `trust proxy` khi truy cập trực tiếp localhost, không qua reverse proxy/TLS termination.
+- Cập nhật mục 8 README để thay nội dung trạng thái Backend/Auth cũ đã lỗi thời bằng danh sách phân hệ hiện có, kết quả regression 15/15, NFR load smoke, migration status và phạm vi nghiệm thu còn lại.
+- Đã đọc `docs/acceptance-criteria.md`: có tiêu chí Admin, Customer, Inventory, AI Visual Search và NFR; cần phân loại Backend API so với UI/Frontend, tích hợp toàn hệ thống và vận hành backup/restore. Không đánh dấu các tiêu chí UI hoặc Stage 7/8 là thiếu sót của riêng Backend Giai đoạn 4.
+- Commit README: `ea38251ef4d9195cc06b814f674e4226071417b8` (`docs(readme): refresh backend and local demo status`).
+- Chưa thay đổi source nghiệp vụ, schema/migration hoặc dữ liệu; không truy cập Official DB; không merge vào `main`.
+- Công việc tiếp theo: lập ma trận truy vết tiêu chí Backend Giai đoạn 4 từ Acceptance Criteria đến module/API/test evidence; xác minh từng tiêu chí còn thiếu thay vì suy luận hoàn thành chỉ từ tổng số test suite.
