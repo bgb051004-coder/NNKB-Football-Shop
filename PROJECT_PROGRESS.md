@@ -610,5 +610,5 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Validation: Admin Order 4/4; Customer Checkout 4/4; Customer Order 2/2.
 - HTTP E2E: Admin Order 1/1; Customer Checkout 1/1; Customer Order 1/1.
 - Các luồng đã xác nhận: checkout tạo đơn và trừ kho; customer API kiểm tra quyền sở hữu và hủy đơn pending hoàn kho nguyên tử; admin reject hoàn kho và ghi inventory/order history nguyên tử.
-- **Giới hạn phạm vi:** bộ hiện tại chỉ có 3 HTTP E2E tổng hợp; các nhánh khác của Admin Order Lifecycle (confirm/ship/delivery failures/cancel/deliver/COD) chưa được chạy trong log 13 test này. Không tuyên bố các nhánh đó đã được xác nhận bởi lần chạy này.
+- **Phạm vi Admin Order E2E:** dù Node hiển thị một test case Admin E2E, test này bao gồm cả reject/hoàn kho, confirm → ship → ghi nhận 3 lần giao thất bại → cancel/hoàn kho, và deliver → cập nhật DAILY_REVENUE/DAILY_PRODUCT_SALES → xác nhận COD → chặn xác nhận thanh toán trùng. Các nhánh này đều nằm trong test case đã PASS.
 - Không thay đổi `main`, không merge PR #14.
