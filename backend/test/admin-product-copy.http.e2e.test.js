@@ -22,7 +22,7 @@ const [
 ]);
 
 const suffix = randomUUID();
-const ids = { account: null, category: null, team: null, products: [], sessions: [] };
+const ids = { account: null, customer: null, category: null, team: null, products: [], sessions: [] };
 let server;
 let baseUrl;
 let adminSession;
@@ -55,13 +55,13 @@ async function createSession(accountId) {
   };
 }
 
-async function post(path, body) {
+async function post(path, body, session = adminSession) {
   const response = await fetch(`${baseUrl}${path}`, {
     method: 'POST',
     headers: {
       Origin: process.env.FRONTEND_URL || 'http://localhost:5173',
-      Cookie: adminSession.cookie,
-      'X-CSRF-Token': adminSession.csrfToken,
+      ...(session ? { Cookie: session.cookie } : {}),
+      ...(session ? { 'X-CSRF-Token': session.csrfToken } : {}),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
@@ -90,6 +90,18 @@ test('Admin Product copy duplicates metadata, variants and independent image fil
   });
   ids.account = admin.id;
   adminSession = await createSession(admin.id);
+  const customer = await prisma.account.create({
+    data: {
+      fullName: 'Product Copy Customer',
+      email: `product-copy-customer-${suffix}@example.test`,
+      passwordHash: 'not-used-by-this-test',
+      role: 'CUSTOMER',
+      status: 'ACTIVE',
+    },
+    select: { id: true },
+  });
+  ids.customer = customer.id;
+  const customerSession = await createSession(customer.id);
 
   const category = await prisma.category.create({
     data: {
@@ -146,7 +158,21 @@ test('Admin Product copy duplicates metadata, variants and independent image fil
     select: { id: true, imageUrl: true },
   });
 
-  const single = await post(`/api/v1/admin/products/${product.id}/copy`, {});
+  const copyPath = `/api/v1/admin/products/${product.id}/copy`;
+  const guestCopy = await post(copyPath, {}, null);
+  assert.equal(guestCopy.response.status, 401);
+  const customerCopy = await post(copyPath, {}, customerSession);
+  assert.equal(customerCopy.response.status, 403);
+  const noCsrfCopy = await fetch(`${baseUrl}${copyPath}`, {
+    method: 'POST',
+    headers: {
+      Origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+      Cookie: adminSession.cookie,
+    },
+  });
+  assert.equal(noCsrfCopy.status, 403);
+
+  const single = await post(copyPath, {});
   assert.equal(single.response.status, 201, JSON.stringify(single.data));
   const copiedProduct = single.data.data.product;
   ids.products.push(copiedProduct.id);
