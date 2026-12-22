@@ -541,3 +541,52 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Đã chạy `npm run test:customer-order` qua Development Guard trên Dev DB: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests (4 checkout validation + 2 customer order validation) và 1 HTTP E2E cho ownership/read/cancel, hoàn kho và chống hoàn lặp.
 - Đã chạy `npm run test:customer-checkout` qua Development Guard: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests (4 checkout validation + 2 customer order validation) và 1 HTTP E2E checkout tạo Order, kiểm tra giá và trừ tồn kho.
 - Đây là kết quả test thực tế do người dùng xác nhận; chưa bao gồm kiểm thử stress concurrency hoặc toàn bộ biến thể Coupon/Cart conditional delete.
+
+### Cập nhật Admin Order Lifecycle – triển khai bước đầu (22/12/2026)
+
+- Đã tạo nhánh riêng `feature/admin-order-lifecycle` từ `main` (base commit `5d98602`); không đưa thay đổi của Customer Checkout PR #14 vào nhánh này.
+- Trước khi triển khai, người dùng chạy lại `npm run test:admin-order` trên Development DB: **4/4 PASS**, xác nhận Admin Reject không bị hồi quy sau các thay đổi Customer Order/Checkout.
+- Đã mở rộng Admin Order API:
+  - `POST /admin/orders/:orderId/confirm`: PENDING_CONFIRMATION → CONFIRMED.
+  - `POST /admin/orders/:orderId/ship`: CONFIRMED → SHIPPING.
+  - `POST /admin/orders/:orderId/delivery-failures`: chỉ ghi nhận khi SHIPPING, khóa Order và giới hạn tối đa 3 lần; lần thứ ba không tự hủy.
+  - `POST /admin/orders/:orderId/cancel`: chỉ hủy SHIPPING khi có đúng 3 DeliveryFailure; hoàn stock, InventoryAdjustment và Coupon.usedCount trong cùng transaction.
+  - `POST /admin/orders/:orderId/deliver`: SHIPPING → DELIVERED; cập nhật DAILY_REVENUE và DAILY_PRODUCT_SALES cùng transaction.
+  - `POST /admin/orders/:orderId/confirm-payment`: chỉ xác nhận COD khi DELIVERED + UNPAID; amount lấy từ Order.totalAmount và Admin lấy từ Session.
+- Các thay đổi trạng thái đều khóa Order bằng `SELECT ... FOR UPDATE`, ghi OrderStatusHistory nguyên tử; AuditLog/Customer Notification được ghi sau transaction để lỗi thông báo không rollback nghiệp vụ.
+- Đã bổ sung validation cho DeliveryFailure/Cancel và mở rộng HTTP E2E để kiểm tra confirm → ship → 3 lần giao thất bại → cancel/hoàn kho, deliver/thống kê và COD payment/idempotency.
+- **Trạng thái hiện tại:** code đã được commit trên nhánh feature; chưa chạy kiểm thử sau triển khai. Cần chạy `npm run test:admin-order` trên Development DB trước khi kết luận PASS. Chưa thay đổi Prisma schema hoặc tạo migration.
+
+
+#### Sửa lỗi sau lần chạy kiểm thử đầu tiên (22/12/2026)
+
+- Người dùng chạy `npm run test:admin-order`: validation 4/4 PASS, HTTP E2E FAIL tại bước xác nhận giao hàng.
+- Nguyên nhân 1: truy vấn khóa Order bằng raw SQL chưa lấy `total_amount`, trong khi bước DELIVERED dùng giá trị này để cộng `DAILY_REVENUE`; dẫn tới `BigInt(undefined)`.
+- Nguyên nhân 2: Notification yêu cầu trường `content`, nhưng nhánh hủy sau 3 lần giao thất bại chưa truyền nội dung.
+- Đã sửa `lockOrder` lấy thêm `total_amount`; bổ sung nội dung Notification cho hủy đơn và giữ lý do trong thông báo khi có.
+- **Trạng thái:** đã commit sửa lỗi `e61ab28`; cần đồng bộ và chạy lại `npm run test:admin-order`. Chưa kết luận E2E PASS.
+
+
+#### Sửa lỗi Notification khi giao hàng thành công (22/12/2026)
+
+- Người dùng chạy lại `npm run test:admin-order`: **5/5 tests PASS**, 0 FAIL. Tuy nhiên log vẫn ghi nhận PrismaClientValidationError khi tạo Notification `ORDER_DELIVERED` vì thiếu trường bắt buộc `content`; lỗi post-commit được bắt và log nên không làm test thất bại.
+- Nguyên nhân: luồng `deliverAdminOrder` gọi `writePostCommitEvents` mà chưa truyền nội dung thông báo; hàm ghi event trước đó không có fallback dùng chung.
+- Đã cập nhật `writePostCommitEvents` để tự tạo nội dung mặc định từ OrderCode và trạng thái mới nếu caller không truyền `content`. Các luồng đã có nội dung riêng tiếp tục giữ nguyên nội dung đó.
+- Commit sửa lỗi: `611d7b5` (`fix(orders): provide content for delivery notification`).
+- **Trạng thái:** cần pull commit mới và chạy lại `npm run test:admin-order`; chỉ xác nhận hoàn tất khi test PASS và không còn log lỗi Notification. Không thay đổi schema/migration; chưa merge vào `main`.
+
+
+#### Xác nhận Admin Order Lifecycle sau sửa lỗi Notification (22/12/2026)
+
+- Người dùng đã pull các commit sửa lỗi và chạy lại `npm run test:admin-order` trên Development DB.
+- **Kết quả cuối cùng: 5/5 tests PASS, 0 FAIL, 0 skipped; không còn log lỗi Notification.** Bốn validation tests và một HTTP E2E tổng hợp đều thành công.
+- HTTP E2E xác nhận Admin Reject/hoàn kho và Coupon; Confirm → Ship → ghi nhận tối đa ba lần giao thất bại → Cancel/hoàn kho; Deliver/cập nhật DAILY_REVENUE và DAILY_PRODUCT_SALES; xác nhận COD sau DELIVERED và từ chối xác nhận thanh toán lần hai.
+- Commit sửa fallback Notification là `611d7b5`; cập nhật tiến độ này ghi nhận kết quả xác nhận sau sửa lỗi.
+- **Trạng thái:** Admin Order Lifecycle đã PASS bộ kiểm thử hiện có trên Development DB. Nhánh vẫn là `feature/admin-order-lifecycle`; chưa merge vào `main`. Chưa có thay đổi schema/migration.
+
+### Kiểm thử tích hợp Order – chuẩn bị
+
+- Tạo nhánh kiểm thử tạm `test/order-lifecycle-integration` từ `feature/customer-checkout`, giữ nguyên PR #14 Draft và hai nhánh tính năng gốc.
+- Đồng bộ các file Admin Order Lifecycle đã kiểm thử từ `feature/admin-order-lifecycle` vào nhánh tích hợp để chạy Customer Checkout, Customer Order và Admin Order trên cùng một codebase.
+- Đây là nhánh kiểm thử, không phải nhánh phát hành; không thay đổi `main` và không merge PR #14.
+- **Trạng thái:** đang chuẩn bị tác vụ regression có Development Guard; chưa chạy trên Development DB.
