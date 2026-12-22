@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 
 function normalizeKeyword(value) {
   return value
@@ -543,13 +544,18 @@ export async function adjustAdminProductVariantStock(
   stockQuantity,
   adminId
 ) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const lockedVariants = await tx.$queryRaw`
-      SELECT stock_quantity AS "stockQuantity"
-      FROM product_variants
-      WHERE id = ${variantId}::uuid
-        AND product_id = ${productId}::uuid
-      FOR UPDATE
+      SELECT
+        v.stock_quantity AS "stockQuantity",
+        v.size,
+        p.product_code AS "productCode",
+        p.name AS "productName"
+      FROM product_variants v
+      JOIN products p ON p.id = v.product_id
+      WHERE v.id = ${variantId}::uuid
+        AND v.product_id = ${productId}::uuid
+      FOR UPDATE OF v
     `;
 
     if (lockedVariants.length === 0) {
@@ -560,11 +566,12 @@ export async function adjustAdminProductVariantStock(
       );
     }
 
-    const quantityBefore = lockedVariants[0].stockQuantity;
+    const variant = lockedVariants[0];
+    const quantityBefore = variant.stockQuantity;
     const quantityChange = stockQuantity - quantityBefore;
 
     if (quantityChange === 0) {
-      return { variantId, stockQuantity, quantityChange };
+      return { variantId, stockQuantity, quantityChange, stockEvent: null };
     }
 
     await tx.productVariant.update({
@@ -572,7 +579,7 @@ export async function adjustAdminProductVariantStock(
       data: { stockQuantity },
     });
 
-    await tx.inventoryAdjustment.create({
+    const adjustment = await tx.inventoryAdjustment.create({
       data: {
         variantId,
         adminId,
@@ -581,10 +588,43 @@ export async function adjustAdminProductVariantStock(
         quantityBefore,
         quantityAfter: stockQuantity,
       },
+      select: { id: true },
     });
 
-    return { variantId, stockQuantity, quantityChange };
+    return {
+      variantId,
+      stockQuantity,
+      quantityChange,
+      stockEvent: {
+        adjustmentId: adjustment.id,
+        productId,
+        productCode: variant.productCode,
+        productName: variant.productName,
+        size: variant.size,
+        quantityBefore,
+        quantityAfter: stockQuantity,
+      },
+    };
   });
+
+  if (result.stockEvent) {
+    const configuration = await prisma.systemConfiguration.findUnique({
+      where: { configKey: 'low_stock_threshold' },
+      select: { configValue: true },
+    });
+    const configuredThreshold = Number(configuration?.configValue ?? 5);
+    const threshold = Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0
+      ? configuredThreshold
+      : 5;
+
+    await notificationEvents.notifyInventoryThresholdCrossing({
+      ...result.stockEvent,
+      threshold,
+    });
+  }
+
+  const { stockEvent, ...response } = result;
+  return response;
 }
 
 export async function updateAdminProductStatus(productId, status) {
