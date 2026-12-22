@@ -24,14 +24,15 @@ function bucketKey(date, period) {
 
 function buildBuckets(from, to, period) {
   const buckets = [];
-  let cursor = new Date(from);
+  let cursor = period === 'month'
+    ? new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), 1))
+    : new Date(from);
   while (cursor <= to) {
     const key = bucketKey(cursor, period);
     if (buckets[buckets.length - 1] !== key) buckets.push(key);
-    cursor = shiftDate(cursor, period === 'month' ? 32 : 1);
-    if (period === 'month') {
-      cursor = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth(), 1));
-    }
+    cursor = period === 'month'
+      ? new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 1))
+      : shiftDate(cursor, 1);
   }
   return buckets;
 }
