@@ -1318,3 +1318,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **Giới hạn bằng chứng:** NFR load smoke là kiểm thử cục bộ trên Development DB, không phải kiểm thử tải production hoặc tải kéo dài. NFR-AC-01..03 có số đo định lượng; NFR-AC-04..06 có bằng chứng E2E/source, nhưng chưa phải kiểm thử tải chuyên sâu cho mọi kịch bản.
 - Tiếp tục audit các tiêu chí Backend còn lại: bảo mật/cấu hình/logging (NFR-AC-07..12), kiến trúc/khả năng kiểm thử và hướng dẫn triển khai (NFR-AC-18..19, 21..22). NFR giao diện 13..17 thuộc kiểm thử Frontend; hướng dẫn backup/restore NFR-AC-20 thuộc vận hành Giai đoạn 8.
 - Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu; không truy cập Official DB và không merge vào `main`.
+
+
+### Bổ sung kiểm chứng NFR-AC-11 – AI Service lỗi không ảnh hưởng mua sắm – 23/12/2026
+
+- Rà soát AI Visual Search HTTP E2E cho thấy test đã mô phỏng AI Service trả HTTP 503 và xác nhận Backend trả lỗi tổng quát, nhưng chưa kiểm tra API mua sắm thông thường ngay sau tình huống đó.
+- Bổ sung vào `backend/test/ai-visual-search.http.e2e.test.js`: sau khi AI Service giả lập lỗi, test gọi `GET /api/v1/products?page=1&limit=10` và yêu cầu HTTP 200.
+- Thay đổi chỉ bổ sung regression assertion, không sửa API runtime, không thay Prisma Schema/migration và không thay dữ liệu/configuration.
+- **Trạng thái:** đã commit lên `feature/admin-customer-management`; chờ người dùng pull và chạy `npm run test:ai-visual-search` để xác nhận.
+- Không truy cập Official DB, không xóa file local và không merge vào `main`.
