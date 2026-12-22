@@ -73,6 +73,11 @@ const tasks = {
     'src/modules/notifications/notification.validation.test.js',
     'test/notification.http.e2e.test.js',
   ],
+  'test:audit-logs': [
+    '--test',
+    'src/modules/audit-logs/audit-log.validation.test.js',
+    'test/admin-audit-log.http.e2e.test.js',
+  ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],
@@ -92,6 +97,7 @@ const regressionTaskNames = [
   'test:admin-dashboard',
   'test:coupons',
   'test:notifications',
+  'test:audit-logs',
 ];
 
 const taskName = process.argv[2];
