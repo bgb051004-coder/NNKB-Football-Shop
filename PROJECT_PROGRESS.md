@@ -955,3 +955,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Commit sửa lỗi: `b2f1589599581228da599813ed41912fb2540a68` (`fix(settings): execute advisory lock without deserializing void`).
 - **Trạng thái:** đã sửa trên `feature/admin-customer-management`; cần người dùng pull và chạy lại `npm run test:admin-settings`. Chưa xác nhận HTTP E2E PASS và chưa chạy full regression 15 nhóm.
 - Không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
+
+### Điều chỉnh validation Admin Settings – 23/12/2026
+
+- Sau khi sửa advisory lock, người dùng chạy lại `npm run test:admin-settings`: phần GET/PATCH và audit đã đi qua; test dừng ở trường hợp `lowStockThreshold: 1.5`, API trả 400 trong khi hợp đồng test yêu cầu 422.
+- Nguyên nhân: Zod `.int()` phát sinh issue `invalid_type`, và middleware validation phân loại `invalid_type` là request malformed (400). Giá trị số thập phân là giá trị có kiểu number hợp lệ nhưng không thỏa quy tắc nghiệp vụ số nguyên, do đó cần 422.
+- Đã thay `.int()` bằng custom integer refinement sau các kiểm tra min/max, giữ nguyên giới hạn số và để fractional values được phân loại thành 422. Không thay đổi middleware dùng chung, tránh ảnh hưởng hợp đồng validation các module khác.
+- Các commit liên quan: `3c62766`, `e34c0a7`, `fab74c3` (commit mới nhất chứa thứ tự schema chain đã chỉnh đúng).
+- **Trạng thái:** cần pull và chạy lại `npm run test:admin-settings`; chưa xác nhận PASS. Nếu PASS, chạy full regression 15 nhóm.
+- Không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
