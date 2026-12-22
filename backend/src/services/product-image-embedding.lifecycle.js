@@ -14,6 +14,7 @@ export function createProductImageEmbeddingLifecycle({
   aiClient,
   storage,
   logger = console,
+  onFailure = async () => {},
 }) {
   const activeJobs = new Map();
 
@@ -144,8 +145,9 @@ export function createProductImageEmbeddingLifecycle({
         completed = await repository.completeNewImage(job, embedding);
       }
     } catch (error) {
+      let failurePersisted = false;
       try {
-        await repository.failJob(job, getSafeFailureMessage(error));
+        failurePersisted = await repository.failJob(job, getSafeFailureMessage(error));
       } catch (persistError) {
         logger.error('Could not persist product image embedding failure.', {
           productImageId: job.productImageId,
@@ -154,6 +156,21 @@ export function createProductImageEmbeddingLifecycle({
         });
         await cleanupPromotedImageIfUnreferenced(promotedKey);
         return;
+      }
+
+      if (failurePersisted) {
+        try {
+          await onFailure({
+            job,
+            errorCode: getSafeFailureMessage(error),
+          });
+        } catch (notificationError) {
+          logger.error('Could not schedule Admin embedding-failure notification.', {
+            productImageId: job.productImageId,
+            historyId: job.historyId,
+            errorName: notificationError?.name ?? 'Error',
+          });
+        }
       }
 
       await cleanupPromotedImageIfUnreferenced(promotedKey);
