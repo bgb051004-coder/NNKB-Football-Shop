@@ -619,3 +619,13 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Hai lỗi E2E liên tiếp đã được xử lý: tạo Address thiếu nested relation `customer.connect`; truy vấn Order dùng sai field `addressId` thay vì `sourceAddressId`.
 - **Kết luận:** Customer Profile/Address API đã vượt qua bộ kiểm thử hiện có trên Development DB. Customer Cart suite trước đó cũng đã PASS 5/5 trên nhánh nền. Không phát sinh thay đổi Prisma schema hoặc migration.
 - Nhánh `feature/customer-profile-address` vẫn độc lập; không merge vào `main`. PR #14 (Customer Checkout/Order) vẫn Draft/Open và không bị thay đổi.
+
+### Triển khai Customer tự yêu cầu xóa tài khoản – 22/12/2026
+
+- Bổ sung `DELETE /api/v1/customers/me`; yêu cầu Session CUSTOMER, CSRF và body `{ currentPassword }`.
+- Backend khóa Account bằng `SELECT ... FOR UPDATE`, xác minh mật khẩu hiện tại bằng bcrypt trong transaction; nếu còn Order `PENDING_CONFIRMATION`, `CONFIRMED` hoặc `SHIPPING`, trả 409 `CUSTOMER_HAS_ACTIVE_ORDERS`.
+- Khi đủ điều kiện, xóa toàn bộ Session của Customer và Account trong cùng transaction. Các dữ liệu phụ thuộc được xử lý theo FK CASCADE/SET NULL hiện có; BusinessStatistic không gắn FK Account và không bị xóa. Response 204 và clear cookie Session.
+- Đã bổ sung Zod schema, controller, route, validation test và mở rộng HTTP E2E để kiểm tra chặn active order, sai mật khẩu, xóa thành công và thu hồi Session.
+- Đã cập nhật hợp đồng trong `docs/design/api-design.md`.
+- **Trạng thái kiểm thử:** mã đã được cập nhật vào Development Guard task `npm run test:customer-profile`; người dùng chưa chạy lại sau phần bổ sung. Kỳ vọng 6 validation tests + 1 HTTP E2E = **7/7 PASS**. Chỉ ghi nhận hoàn thành sau khi có kết quả thực tế.
+- Không thay đổi Prisma schema hoặc migration. Không merge nhánh vào `main`.
