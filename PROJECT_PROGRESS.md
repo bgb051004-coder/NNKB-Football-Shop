@@ -413,7 +413,8 @@ Chi tiết từng chức năng và phím tắt được quản lý tại functio
 - [x] Hoàn thành Admin Product Stock/Status và merge PR #11 vào `main`.
 - [x] Hoàn thành Admin Inventory Read APIs; `npm run test:admin-inventory` – 4/4 tests PASS trên Dev DB; chờ PR review/merge.
 - [ ] Kiểm thử hai request đăng nhập Admin thực sự đồng thời và hoàn tất kiểm thử tích hợp/bảo mật/concurrency toàn hệ thống.
-- [ ] Bổ sung và chạy kiểm thử Order concurrency: từ chối đồng thời không hoàn kho hai lần; xác nhận Order đồng thời chỉ chuyển trạng thái một lần; Customer hủy đồng thời chỉ hoàn kho một lần; xác nhận COD đồng thời chỉ tạo một bản ghi thanh toán.
+- [x] Kiểm thử Order concurrency trên Development DB: Admin reject đồng thời không hoàn kho hai lần; Admin confirm chỉ ghi một lần chuyển trạng thái; Customer cancel chỉ hoàn kho một lần; xác nhận COD chỉ tạo một bản ghi thanh toán. `npm run test:order-regression` PASS 13/13.
+- [ ] Kiểm thử Checkout concurrency: hai request cùng Customer/Idempotency-Key/payload gửi đồng thời phải trả về cùng một Order, chỉ trừ tồn kho và ghi InventoryAdjustment một lần.
 ## 11. Kết quả rà soát cuối Giai đoạn 1
 - Đã đối chiếu chéo `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
 - Đã sửa các diễn đạt chưa đồng bộ về Request đặt hàng, kiểm tra giá/phí vận chuyển tại thời điểm Backend tiếp nhận và điều chỉnh tồn kho.
