@@ -113,18 +113,25 @@ export function createNotificationEventWriter({
     eventKey,
   }) {
     let admins;
-    try {
-      admins = await database.account.findMany({
-        where: { role: 'ADMIN', status: 'ACTIVE' },
-        select: { id: true },
-      });
-    } catch (error) {
-      logger.error('Active Admin recipients could not be loaded for notification.', {
-        type,
-        eventKey,
-        ...safeErrorMetadata(error),
-      });
-      return { createdCount: 0, failed: true };
+    for (let attempt = 1; attempt <= MAX_NOTIFICATION_ATTEMPTS; attempt += 1) {
+      try {
+        admins = await database.account.findMany({
+          where: { role: 'ADMIN', status: 'ACTIVE' },
+          select: { id: true },
+        });
+        break;
+      } catch (error) {
+        if (attempt === MAX_NOTIFICATION_ATTEMPTS) {
+          logger.error('Active Admin recipients could not be loaded after retries.', {
+            type,
+            eventKey,
+            attempt,
+            ...safeErrorMetadata(error),
+          });
+          return { createdCount: 0, failed: true };
+        }
+        await sleep(RETRY_DELAYS_MS[attempt - 1]);
+      }
     }
 
     const results = await Promise.all(admins.map((admin) => writeNotification({
