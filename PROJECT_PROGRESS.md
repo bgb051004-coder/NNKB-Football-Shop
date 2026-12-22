@@ -1375,3 +1375,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Cần xác nhận tại máy phát triển bằng `$env:NODE_OPTIONS="--trace-deprecation"; npm run test:admin-product`, sau đó chạy `npm run test:backend`. Kỳ vọng 36/36 Admin Product và toàn bộ backend regression PASS, không còn cảnh báo này.
 - Chưa chạy migration/reset; không truy cập Official DB; không merge vào `main`.
 
+## Xác nhận Backend Regression sau workaround pg adapter – 23/12/2026
+
+- Người dùng đã cập nhật nhánh và chạy lại `npm run test:backend`.
+- Kết quả: **16/16 nhóm, 143/143 tests PASS**, không có test fail/cancel/skip.
+- Nhóm Admin Product: **36/36 PASS**; bài HTTP E2E bulk delete hoàn tất thành công.
+- Trong output `test:backend` được gửi, không thấy `DeprecationWarning: Calling client.query()` xuất hiện tại nhóm Admin Product hoặc các nhóm khác.
+- Đây là bằng chứng regression sau thay đổi; để khẳng định cảnh báo đã được loại bỏ trong điều kiện truy vết deprecation, vẫn nên chạy riêng `$env:NODE_OPTIONS="--trace-deprecation"; npm run test:admin-product` và kiểm tra output.
+- Các log `AI_SERVICE_AUTH_ERROR`, `P2003`, lỗi embedding và notification persistence thuộc các nhánh lỗi được test có chủ đích; không làm thay đổi kết quả PASS.
+- Không chạy migration/reset; không thao tác Official DB; không merge vào `main`.
+
