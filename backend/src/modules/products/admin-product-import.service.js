@@ -185,8 +185,8 @@ export async function exportAdminProducts(query) {
       },
     },
   });
-  return buildProductExportRecords(ids.map((item) => {
-    const product = products.find((candidate) => candidate.id === item.id);
-    return product;
-  }).filter(Boolean));
+  const productsById = new Map(products.map((product) => [product.id, product]));
+  return buildProductExportRecords(ids
+    .map((item) => productsById.get(item.id))
+    .filter(Boolean));
 }
