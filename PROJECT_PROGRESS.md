@@ -523,3 +523,12 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Các thay đổi trạng thái đều khóa Order bằng `SELECT ... FOR UPDATE`, ghi OrderStatusHistory nguyên tử; AuditLog/Customer Notification được ghi sau transaction để lỗi thông báo không rollback nghiệp vụ.
 - Đã bổ sung validation cho DeliveryFailure/Cancel và mở rộng HTTP E2E để kiểm tra confirm → ship → 3 lần giao thất bại → cancel/hoàn kho, deliver/thống kê và COD payment/idempotency.
 - **Trạng thái hiện tại:** code đã được commit trên nhánh feature; chưa chạy kiểm thử sau triển khai. Cần chạy `npm run test:admin-order` trên Development DB trước khi kết luận PASS. Chưa thay đổi Prisma schema hoặc tạo migration.
+
+
+#### Sửa lỗi sau lần chạy kiểm thử đầu tiên (22/12/2026)
+
+- Người dùng chạy `npm run test:admin-order`: validation 4/4 PASS, HTTP E2E FAIL tại bước xác nhận giao hàng.
+- Nguyên nhân 1: truy vấn khóa Order bằng raw SQL chưa lấy `total_amount`, trong khi bước DELIVERED dùng giá trị này để cộng `DAILY_REVENUE`; dẫn tới `BigInt(undefined)`.
+- Nguyên nhân 2: Notification yêu cầu trường `content`, nhưng nhánh hủy sau 3 lần giao thất bại chưa truyền nội dung.
+- Đã sửa `lockOrder` lấy thêm `total_amount`; bổ sung nội dung Notification cho hủy đơn và giữ lý do trong thông báo khi có.
+- **Trạng thái:** đã commit sửa lỗi `e61ab28`; cần đồng bộ và chạy lại `npm run test:admin-order`. Chưa kết luận E2E PASS.
