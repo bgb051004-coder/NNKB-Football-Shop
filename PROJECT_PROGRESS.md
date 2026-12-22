@@ -1234,3 +1234,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Không xóa file/dữ liệu local và không merge vào main.
 
 - **Điều chỉnh sau lượt chạy local đầu tiên:** Development DB không có row `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`; Backend yêu cầu cấu hình này và trả lỗi khi thiếu. E2E fixture nay tạo tạm giá trị kiểm thử `0.5` chỉ khi chưa tồn tại, giữ nguyên row có sẵn và chỉ xóa row do chính test tạo. Đây là fixture dữ liệu trong Development DB, không thay đổi nghiệp vụ hoặc cấu hình môi trường. Đã cập nhật trong commit `3a40d27`; cần chạy lại `npm run test:ai-visual-search` để xác minh.
+
+
+### Sửa fixture AI Visual Search HTTP E2E – 23/12/2026
+
+- Người dùng chạy `npm run test:ai-visual-search`: hai unit tests rate limit/concurrency PASS; HTTP E2E dừng ở INSERT vector với PostgreSQL error `23502` do câu SQL thô không truyền cột `id` bắt buộc của `product_image_embeddings`.
+- Đối chiếu Prisma Schema và integration test P3.3.2 xác nhận bảng yêu cầu UUID `id` và `updated_at`; Prisma `@default(uuid())` không tự áp dụng cho SQL thô.
+- Đã sửa fixture HTTP E2E để truyền `randomUUID()` vào `id`, đồng thời đặt `updated_at = NOW()`, theo đúng mẫu INSERT của integration test hiện có. Không sửa API runtime, schema/migration hoặc dữ liệu ngoài fixture.
+- Commit sửa: `0f4a496ab70df98a61a5920e381059ed73f63985` (`test(ai): provide required embedding UUID in visual search E2E`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; chưa xác nhận chạy lại. Sau khi pull, chạy `npm run test:ai-visual-search`; nếu PASS tiếp tục `npm run test:backend` và `npm run test:nfr-load`.
+- Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
