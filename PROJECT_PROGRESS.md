@@ -6,7 +6,7 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 2 và Giai đoạn 3 đã hoàn thành. Giai đoạn 4 – Backend đang triển khai; Auth, Catalog APIs, Public/Admin Product APIs và P3.4 Admin Product Image API đã có mã nguồn. Catalog HTTP E2E đã PASS 17/17 tests; Auth HTTP E2E đã PASS 9/9 tests và được merge qua PR #10. P3.4 đã hoàn tất kiểm tra schema/migration, Prisma Client, Dev DB integration, unit/integration tests và HTTP E2E. Các module Backend còn lại và kiểm thử tổng thể vẫn đang thực hiện.
+- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 2 và Giai đoạn 3 đã hoàn thành. Giai đoạn 4 – Backend đang triển khai; Auth, Catalog, Product/Image, Inventory, Customer Cart/Checkout/Order/Profile/Address và Admin Customer Management đã có mã nguồn ở các nhánh tính năng; kiểm thử từng module và tích hợp tổng thể tiếp tục được thực hiện. Catalog HTTP E2E đã PASS 17/17 tests; Auth HTTP E2E đã PASS 9/9 tests và được merge qua PR #10. P3.4 đã hoàn tất kiểm tra schema/migration, Prisma Client, Dev DB integration, unit/integration tests và HTTP E2E. Các module Backend còn lại và kiểm thử tổng thể vẫn đang thực hiện.
 - **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend. Các mốc gần nhất đã hoàn thành gồm P3.4 Admin Product Image API, Catalog HTTP E2E và Auth HTTP E2E. Giai đoạn 5 – Frontend chưa bắt đầu.
 
 ## 2. Công nghệ đã thống nhất
@@ -161,6 +161,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.6 | Xây dựng Public Product API và Admin Product API | Đã triển khai; các kiểm tra thủ công P1 Public Product API đã PASS; Admin Product API đã được triển khai |
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
 | 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
+| 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock trên `feature/admin-customer-management`; chờ HTTP E2E trên Dev DB |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
