@@ -1007,3 +1007,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Bổ sung unit validation cho metadata và multipart image, HTTP E2E tạo Product có 2 size, stock ban đầu, ảnh chính, ProductCode sinh tự động và AuditLog. Đã đăng ký vào `test:admin-product`.
 - **Chưa có kết quả chạy test sau các thay đổi này**. Cần chạy `npm run test:admin-product` trước; chỉ khi PASS mới chạy lại `npm run test:backend`.
 - Kết hợp với Bulk Delete ở mục trước, hai API mới hiện đang chờ xác nhận kiểm thử trên Development DB. Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge `main`.
+
+
+### Sửa fixture Admin Product Bulk Delete E2E – 23/12/2026
+
+- Lần chạy đầu `npm run test:admin-product`: 16/17 PASS, 1 FAIL tại bước chuẩn bị fixture InventoryAdjustment trong `admin-product-bulk-delete.http.e2e.test.js`.
+- Nguyên nhân: fixture tạo InventoryAdjustment với `quantityBefore = quantityAfter = 0`, vi phạm CHECK constraint `chk_inventory_adjustments_quantities_different`. Đây là lỗi dữ liệu test, không phải lỗi endpoint bulk-delete.
+- Đã sửa fixture: cập nhật Variant tồn kho lên 1, sau đó tạo MANUAL adjustment từ 0 lên 1. Giữ nguyên mục đích kiểm thử Product có lịch sử điều chỉnh tồn kho phải bị bảo vệ khi bulk-delete.
+- Commit sửa test: `da6326a`. **Chưa có kết quả chạy lại**, cần pull và chạy lại `npm run test:admin-product`.
