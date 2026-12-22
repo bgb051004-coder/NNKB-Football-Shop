@@ -1,7 +1,10 @@
+import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
 import { parseProductImportFile } from './product-data-format.js';
 import { adminProductImportRecordSchema } from './admin-product-import.validation.js';
+import { buildAdminProductConditions } from './admin-product.service.js';
+import { buildProductExportRecords } from './product-data-format.js';
 
 function validationMessage(error) {
   if (error instanceof AppError) return error.message;
@@ -136,4 +139,54 @@ export async function importAdminProducts(file, adminId) {
       }, null, 2),
     } : null,
   };
+}
+
+
+export async function exportAdminProducts(query) {
+  const where = buildAdminProductConditions(query);
+  const sortColumns = {
+    name: Prisma.raw('p.name'),
+    productCode: Prisma.raw('p.product_code'),
+    price: Prisma.raw('p.price'),
+    createdAt: Prisma.raw('p.created_at'),
+    updatedAt: Prisma.raw('p.updated_at'),
+  };
+  const order = Prisma.raw(query.sortOrder.toUpperCase());
+  const ids = await prisma.$queryRaw`
+    SELECT p.id
+    FROM products p
+    WHERE ${where}
+    ORDER BY ${sortColumns[query.sortBy]} ${order}, p.id ASC
+    LIMIT 5001
+  `;
+  if (ids.length > 5000) {
+    throw new AppError(422, 'EXPORT_RESULT_TOO_LARGE', 'Export is limited to 5,000 products per file. Narrow the filters and retry.');
+  }
+  if (ids.length === 0) return [];
+  const products = await prisma.product.findMany({
+    where: { id: { in: ids.map((item) => item.id) } },
+    select: {
+      productCode: true,
+      name: true,
+      description: true,
+      categoryId: true,
+      teamId: true,
+      seasonId: true,
+      shirtType: true,
+      price: true,
+      status: true,
+      category: { select: { name: true } },
+      team: { select: { name: true } },
+      season: { select: { name: true } },
+      variants: {
+        select: { size: true, stockQuantity: true, status: true },
+        orderBy: [{ size: 'asc' }, { id: 'asc' }],
+      },
+    },
+  });
+  const byId = new Map(products.map((product) => [product.productCode, product]));
+  return buildProductExportRecords(ids.map((item) => {
+    const product = products.find((candidate) => candidate.id === item.id);
+    return product;
+  }).filter(Boolean));
 }
