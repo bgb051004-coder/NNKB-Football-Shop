@@ -676,3 +676,156 @@ export async function updateAdminProductVariantStatus(
     return { variant };
   });
 }
+
+
+export async function bulkDeleteAdminProducts(productIds, adminId) {
+  const admin = await prisma.account.findFirst({
+    where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' },
+    select: { id: true, fullName: true },
+  });
+  if (!admin) {
+    throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+  }
+
+  const deleted = [];
+  const failed = [];
+
+  for (const productId of productIds) {
+    try {
+      const deletion = await prisma.$transaction(async (tx) => {
+        const locked = await tx.$queryRaw`
+          SELECT id FROM products WHERE id = ${productId}::uuid FOR UPDATE
+        `;
+        if (locked.length === 0) {
+          throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+        }
+
+        const product = await tx.product.findUnique({
+          where: { id: productId },
+          select: {
+            id: true,
+            productCode: true,
+            name: true,
+            variants: {
+              select: {
+                id: true,
+                inventoryAdjustments: { select: { id: true }, take: 1 },
+              },
+            },
+            orderItems: { select: { id: true }, take: 1 },
+            images: {
+              select: {
+                id: true,
+                imageUrl: true,
+                pendingImageUrl: true,
+              },
+            },
+          },
+        });
+
+        if (product.orderItems.length > 0) {
+          throw new AppError(
+            409,
+            'PRODUCT_HAS_ORDER_HISTORY',
+            'Product cannot be hard-deleted because it has OrderItem history.'
+          );
+        }
+        if (product.variants.some((variant) => variant.inventoryAdjustments.length > 0)) {
+          throw new AppError(
+            409,
+            'PRODUCT_HAS_INVENTORY_HISTORY',
+            'Product cannot be hard-deleted because one or more variants have inventory adjustments.'
+          );
+        }
+
+        await tx.cartItem.deleteMany({
+          where: { variant: { productId } },
+        });
+        await tx.product.delete({ where: { id: productId } });
+
+        return {
+          productId,
+          productCode: product.productCode,
+          name: product.name,
+          images: product.images,
+        };
+      });
+
+      deleted.push({
+        productId: deletion.productId,
+        productCode: deletion.productCode,
+      });
+
+      if (deletion.images.length > 0) {
+        try {
+          const { cleanupDeletedProductImages } = await import(
+            '../../services/product-image-embedding.runtime.js'
+          );
+          await cleanupDeletedProductImages(
+            deletion.images.map((image) => ({
+              productImageId: image.id,
+              imageUrl: image.imageUrl,
+              pendingImageUrl: image.pendingImageUrl,
+            }))
+          );
+        } catch (error) {
+          console.error('Deleted Product image storage cleanup failed.', {
+            productId,
+            errorName: error?.name ?? 'Error',
+          });
+        }
+      }
+    } catch (error) {
+      failed.push({
+        productId,
+        errorCode: error?.code ?? 'UNEXPECTED_ERROR',
+        message: error?.statusCode
+          ? error.message
+          : 'Product could not be deleted due to a server-side error.',
+      });
+    }
+  }
+
+  try {
+    await prisma.auditLog.create({
+      data: {
+        actorAccountId: admin.id,
+        actorNameSnapshot: admin.fullName,
+        action: 'ADMIN_PRODUCTS_BULK_DELETED',
+        entityType: 'PRODUCT',
+        entityId: null,
+        entityLabelSnapshot: `Bulk delete (${productIds.length})`,
+        result: failed.length === 0 ? 'SUCCESS' : deleted.length === 0 ? 'FAILURE' : 'SUCCESS',
+        oldData: {
+          requestedProductIds: productIds,
+          deleted,
+          failed,
+        },
+        newData: {
+          requestedCount: productIds.length,
+          deletedCount: deleted.length,
+          failedCount: failed.length,
+        },
+      },
+    });
+  } catch (error) {
+    console.error('Failed to write Admin bulk Product deletion AuditLog.', {
+      errorName: error?.name ?? 'Error',
+    });
+    throw new AppError(
+      500,
+      'AUDIT_LOG_WRITE_FAILED',
+      'Product deletion was processed, but its AuditLog could not be recorded.'
+    );
+  }
+
+  return {
+    deleted,
+    failed,
+    summary: {
+      requestedCount: productIds.length,
+      deletedCount: deleted.length,
+      failedCount: failed.length,
+    },
+  };
+}
