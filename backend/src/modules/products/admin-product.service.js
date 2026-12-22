@@ -838,38 +838,25 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
     }
   }
 
-  try {
-    await prisma.auditLog.create({
-      data: {
-        actorAccountId: admin.id,
-        actorNameSnapshot: admin.fullName,
-        action: 'ADMIN_PRODUCTS_BULK_DELETED',
-        entityType: 'PRODUCT',
-        entityId: null,
-        entityLabelSnapshot: `Bulk delete (${productIds.length})`,
-        result: failed.length > 0 ? 'FAILURE' : 'SUCCESS',
-        oldData: {
-          requestedProductIds: productIds,
-          deleted,
-          failed,
-        },
-        newData: {
-          requestedCount: productIds.length,
-          deletedCount: deleted.length,
-          failedCount: failed.length,
-        },
-      },
-    });
-  } catch (error) {
-    console.error('Failed to write Admin bulk Product deletion AuditLog.', {
-      errorName: error?.name ?? 'Error',
-    });
-    throw new AppError(
-      500,
-      'AUDIT_LOG_WRITE_FAILED',
-      'Product deletion was processed, but its AuditLog could not be recorded.'
-    );
-  }
+  await notificationEvents.writeAuditLog({
+    actorAccountId: admin.id,
+    actorNameSnapshot: admin.fullName,
+    action: 'ADMIN_PRODUCTS_BULK_DELETED',
+    entityType: 'PRODUCT',
+    entityId: null,
+    entityLabelSnapshot: `Bulk delete (${productIds.length})`,
+    result: failed.length > 0 ? 'FAILURE' : 'SUCCESS',
+    oldData: {
+      requestedProductIds: productIds,
+      deleted,
+      failed,
+    },
+    newData: {
+      requestedCount: productIds.length,
+      deletedCount: deleted.length,
+      failedCount: failed.length,
+    },
+  });
 
   return {
     deleted,
@@ -1042,29 +1029,28 @@ async function performProductCopy(sourceProductId, admin, { writeAuditLog = true
     const result = await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM products WHERE id = ${sourceProductId}::uuid FOR UPDATE`;
       const copied = await createCopiedProduct(tx, sourceProductId, copiedImages);
-      if (writeAuditLog) {
-        await tx.auditLog.create({
-          data: {
-            actorAccountId: admin.id,
-            actorNameSnapshot: admin.fullName,
-            action: 'ADMIN_PRODUCT_COPIED',
-            entityType: 'PRODUCT',
-            entityId: copied.product.id,
-            entityLabelSnapshot: copied.product.name,
-            result: 'SUCCESS',
-            oldData: { sourceProductId },
-            newData: {
-              productCode: copied.product.productCode,
-              status: copied.product.status,
-              variantCount: copied.product.variants.length,
-              imageCount: copied.product.images.length,
-            },
-          },
-        });
-      }
       return copied;
     });
     committed = true;
+
+    if (writeAuditLog) {
+      await notificationEvents.writeAuditLog({
+        actorAccountId: admin.id,
+        actorNameSnapshot: admin.fullName,
+        action: 'ADMIN_PRODUCT_COPIED',
+        entityType: 'PRODUCT',
+        entityId: result.product.id,
+        entityLabelSnapshot: result.product.name,
+        result: 'SUCCESS',
+        oldData: { sourceProductId },
+        newData: {
+          productCode: result.product.productCode,
+          status: result.product.status,
+          variantCount: result.product.variants.length,
+          imageCount: result.product.images.length,
+        },
+      });
+    }
 
     const { startNewImageEmbedding } = await import(
       '../../services/product-image-embedding.runtime.js'
@@ -1130,21 +1116,19 @@ export async function bulkCopyAdminProducts(productIds, adminId) {
     }
   }
 
-  await prisma.auditLog.create({
-    data: {
-      actorAccountId: admin.id,
-      actorNameSnapshot: admin.fullName,
-      action: 'ADMIN_PRODUCTS_BULK_COPIED',
-      entityType: 'PRODUCT',
-      entityLabelSnapshot: `Bulk copy (${productIds.length})`,
-      result: failed.length ? 'FAILURE' : 'SUCCESS',
-      oldData: { requestedProductIds: productIds, failed },
-      newData: {
-        copied,
-        requestedCount: productIds.length,
-        copiedCount: copied.length,
-        failedCount: failed.length,
-      },
+  await notificationEvents.writeAuditLog({
+    actorAccountId: admin.id,
+    actorNameSnapshot: admin.fullName,
+    action: 'ADMIN_PRODUCTS_BULK_COPIED',
+    entityType: 'PRODUCT',
+    entityLabelSnapshot: `Bulk copy (${productIds.length})`,
+    result: failed.length ? 'FAILURE' : 'SUCCESS',
+    oldData: { requestedProductIds: productIds, failed },
+    newData: {
+      copied,
+      requestedCount: productIds.length,
+      copiedCount: copied.length,
+      failedCount: failed.length,
     },
   });
 
