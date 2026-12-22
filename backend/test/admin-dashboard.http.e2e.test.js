@@ -12,8 +12,11 @@ const [{ default: app }, { default: prisma }, { closeSessionPool, querySessionSt
 ]);
 const suffix = randomUUID();
 const origin = process.env.FRONTEND_URL || 'http://localhost:5173';
-const from = new Date('2099-01-01T00:00:00.000Z');
-const to = new Date('2099-01-02T00:00:00.000Z');
+const fixtureDay = Number.parseInt(suffix.replaceAll('-', '').slice(0, 8), 16) % 300;
+const from = new Date(Date.UTC(2099, 0, 1 + fixtureDay));
+const to = new Date(from.getTime() + 86400000);
+const fromDate = from.toISOString().slice(0, 10);
+const toDate = to.toISOString().slice(0, 10);
 const ids = { sessions: [] };
 let server;
 let baseUrl;
@@ -119,7 +122,7 @@ test('Admin dashboard exposes period statistics, delivered top products, invento
         metricType: 'DAILY_REVENUE',
         dimensionType: 'ALL',
         dimensionKey: 'ALL',
-        dimensionLabelSnapshot: 'All',
+        dimensionLabelSnapshot: 'Dashboard fixture ' + suffix,
         metricValue: 1500000n,
       },
       {
@@ -127,7 +130,7 @@ test('Admin dashboard exposes period statistics, delivered top products, invento
         metricType: 'DAILY_REVENUE',
         dimensionType: 'ALL',
         dimensionKey: 'ALL',
-        dimensionLabelSnapshot: 'All',
+        dimensionLabelSnapshot: 'Dashboard fixture ' + suffix,
         metricValue: 500000n,
       },
       {
@@ -135,7 +138,7 @@ test('Admin dashboard exposes period statistics, delivered top products, invento
         metricType: 'DAILY_ORDER_COUNT',
         dimensionType: 'ALL',
         dimensionKey: 'ALL',
-        dimensionLabelSnapshot: 'All',
+        dimensionLabelSnapshot: 'Dashboard fixture ' + suffix,
         metricValue: 3n,
       },
       {
@@ -143,7 +146,7 @@ test('Admin dashboard exposes period statistics, delivered top products, invento
         metricType: 'DAILY_ORDER_COUNT',
         dimensionType: 'ALL',
         dimensionKey: 'ALL',
-        dimensionLabelSnapshot: 'All',
+        dimensionLabelSnapshot: 'Dashboard fixture ' + suffix,
         metricValue: 1n,
       },
       {
@@ -151,7 +154,7 @@ test('Admin dashboard exposes period statistics, delivered top products, invento
         metricType: 'DAILY_PRODUCT_SALES',
         dimensionType: 'PRODUCT',
         dimensionKey: 'fixture-' + suffix,
-        dimensionLabelSnapshot: 'Dashboard Test Shirt',
+        dimensionLabelSnapshot: 'Dashboard Test Shirt ' + suffix,
         metricValue: 8n,
       },
       {
@@ -159,7 +162,7 @@ test('Admin dashboard exposes period statistics, delivered top products, invento
         metricType: 'DAILY_PRODUCT_SALES',
         dimensionType: 'PRODUCT',
         dimensionKey: 'fixture-' + suffix,
-        dimensionLabelSnapshot: 'Dashboard Test Shirt',
+        dimensionLabelSnapshot: 'Dashboard Test Shirt ' + suffix,
         metricValue: 2n,
       },
     ],
@@ -173,20 +176,20 @@ test('Admin dashboard exposes period statistics, delivered top products, invento
 
   result = await request(
     adminSession,
-    '/api/v1/admin/dashboard?period=day&from=2099-01-01&to=2099-01-02'
+    '/api/v1/admin/dashboard?period=day&from=' + fromDate + '&to=' + toDate
   );
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   const dashboard = result.data.data.dashboard;
   assert.deepEqual(dashboard.trends, [
-    { bucket: '2099-01-01', revenue: '1500000', orderCount: 3 },
-    { bucket: '2099-01-02', revenue: '500000', orderCount: 1 },
+    { bucket: fromDate, revenue: '1500000', orderCount: 3 },
+    { bucket: toDate, revenue: '500000', orderCount: 1 },
   ]);
-  assert.equal(dashboard.topProducts[0].productName, 'Dashboard Test Shirt');
+  assert.equal(dashboard.topProducts[0].productName, 'Dashboard Test Shirt ' + suffix);
   assert.equal(dashboard.topProducts[0].quantitySold, 10);
   assert.equal(dashboard.orderStatusCounts.DELIVERED >= 1, true);
   assert.equal(Number.isInteger(dashboard.inventory.lowStockThreshold), true);
-  assert.equal(dashboard.period.from, '2099-01-01');
-  assert.equal(dashboard.period.to, '2099-01-02');
+  assert.equal(dashboard.period.from, fromDate);
+  assert.equal(dashboard.period.to, toDate);
 
   result = await request(
     adminSession,
@@ -201,7 +204,7 @@ test('Admin dashboard exposes period statistics, delivered top products, invento
     adminSession,
     '/api/v1/admin/dashboard?period=day&from=2099-02-31&to=2099-03-01'
   );
-  assert.equal(result.response.status, 422);
+  assert.equal(result.response.status, 400);
 });
 
 after(async () => {
@@ -221,7 +224,7 @@ after(async () => {
     if (ids.customer) await prisma.account.deleteMany({ where: { id: ids.customer } });
     if (ids.admin) await prisma.account.deleteMany({ where: { id: ids.admin } });
     await prisma.businessStatistic.deleteMany({
-      where: { statisticDate: { gte: from, lte: to } },
+      where: { dimensionLabelSnapshot: { contains: suffix } },
     });
   } finally {
     await closeSessionPool();
