@@ -23,6 +23,7 @@ const tasks = {
     'src/modules/products/admin-product.validation.test.js',
     'src/modules/products/admin-product-import.validation.test.js',
     'src/modules/products/admin-product-image.validation.test.js',
+    'src/services/product-image-embedding.lifecycle.test.js',
     'test/admin-product.http.e2e.test.js',
     'test/admin-product-create.http.e2e.test.js',
     'test/admin-product-bulk-delete.http.e2e.test.js',
