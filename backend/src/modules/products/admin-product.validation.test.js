@@ -6,6 +6,7 @@ import {
   adminProductStatusSchema,
   adminProductStockSchema,
   adminProductVariantParamsSchema,
+  adminProductBulkDeleteSchema,
 } from './admin-product.validation.js';
 
 const productId = 'c71b1d83-60f2-4c0f-a0de-46e7a1a1d1b3';
@@ -58,4 +59,21 @@ test('status validation allows only ACTIVE or INACTIVE and rejects extra fields'
     }).success,
     false
   );
+});
+
+
+test('bulk delete validation requires unique UUID Product IDs', () => {
+  assert.equal(adminProductBulkDeleteSchema.safeParse({ productIds: [productId] }).success, true);
+  assert.equal(
+    adminProductBulkDeleteSchema.safeParse({ productIds: [productId, variantId] }).success,
+    true
+  );
+  for (const input of [
+    { productIds: [] },
+    { productIds: [productId, productId] },
+    { productIds: ['invalid'] },
+    { productIds: [productId], adminId: variantId },
+  ]) {
+    assert.equal(adminProductBulkDeleteSchema.safeParse(input).success, false);
+  }
 });
