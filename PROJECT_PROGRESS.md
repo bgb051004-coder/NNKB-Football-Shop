@@ -1040,3 +1040,17 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **Chưa có validation/HTTP E2E tests mới và chưa chạy runtime test.** Cần bổ sung kiểm thử source không tồn tại, metadata/variant copy, stock 0, trạng thái INACTIVE, CSRF/authorization, duplicate IDs, partial success và AuditLog.
 - **Giới hạn cần hoàn thiện:** bản copy hiện tại chưa sao chép ProductImage. Không tái sử dụng trực tiếp URL file nguồn vì có thể khiến thao tác xóa sản phẩm nguồn xóa nhầm ảnh đang được sản phẩm copy tham chiếu. Cần bổ sung cơ chế nhân bản file vật lý an toàn và tạo ProductImage/embedding lifecycle trước khi coi Copy hoàn tất.
 - Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Hoàn thiện Admin Product Copy/Bulk Copy – nhân bản ảnh và bổ sung E2E (23/12/2026)
+
+- Nâng cấp `copyAdminProduct` và `bulkCopyAdminProducts`: đọc từng ảnh hiện tại của Product nguồn bằng storage key đã validate; tạo file mới với UUID mới trong `storage/products`; không dùng chung URL/file với Product nguồn.
+- Transaction khóa Product nguồn, đọc lại metadata/Variant/ProductImage và xác nhận danh sách ảnh không đổi so với snapshot dùng để chuẩn bị file. Nếu Product/ảnh nguồn đã bị xóa hoặc thay đổi trong lúc chuẩn bị, transaction bị từ chối và file ảnh bản sao được dọn.
+- Tạo ProductImage mới cho Product copy với URL độc lập, giữ isPrimary/displayOrder; embeddingStatus bắt đầu PENDING và mỗi ảnh được đăng ký qua `startNewImageEmbedding` sau commit. Không copy pending replacement URL; chỉ nhân bản ảnh đang là ảnh hiện hành.
+- Nếu tác vụ embedding không được đăng ký, Product đã commit vẫn được báo là đã copy; trường `embeddingScheduling` trả `PARTIAL_FAILURE` để tránh báo nhầm bản copy thất bại và tạo bản trùng khi người dùng retry. Bulk Copy vẫn xử lý từng Product riêng và tổng hợp AuditLog.
+- Bổ sung validation test Bulk Copy: 1–100 UUID duy nhất, từ chối danh sách rỗng, trùng ID, UUID lỗi, field thừa và quá 100 phần tử.
+- Bổ sung `backend/test/admin-product-copy.http.e2e.test.js`: kiểm tra Admin/Customer/Guest, CSRF, metadata và Variant copy, ProductCode mới, trạng thái INACTIVE, stock 0, ProductImage URL/file độc lập và nội dung file giống nguồn, embedding PENDING, AuditLog, Bulk Copy partial success và duplicate ID.
+- Đăng ký E2E mới trong task `test:admin-product`.
+- Các commit phần hoàn thiện Copy/Bulk Copy: `9c7b7ae`, `3e57178`, `17123d5`, `23b17ce`, `4eee52d`, `1de11e1`.
+- **Trạng thái kiểm thử:** chưa thể chạy Node/Prisma trên Development DB từ phiên làm việc này. Các test mới chỉ được thêm vào source, chưa được xác nhận PASS. Sau khi pull nhánh, bắt buộc chạy `npm run test:admin-product`; nếu PASS mới chạy `npm run test:backend`.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
