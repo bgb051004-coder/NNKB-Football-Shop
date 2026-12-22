@@ -105,7 +105,7 @@ test('Coupon public, customer validation and admin management APIs enforce acces
   assert.equal(result.response.status, 201, JSON.stringify(result.data));
   const coupon = result.data.data.coupon;
   ids.coupon = coupon.id;
-  assert.equal(coupon.code, payload.code);
+  assert.equal(coupon.code, payload.code.toUpperCase());
   assert.equal(coupon.usedCount, 0);
   assert.equal(coupon.discountValue, '10');
 
