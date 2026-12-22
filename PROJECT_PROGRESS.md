@@ -1304,3 +1304,17 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Như vậy AI Visual Search đã có bằng chứng kiểm thử trên cấu hình Development thực tế `0.25`; không chỉ dựa vào threshold fixture tạm của test.
 - Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu cấu hình; không reset DB, không truy cập Official DB và không merge vào `main`.
 - Tiếp tục Stage 4: truy vết Acceptance Criteria Backend theo module/API/test evidence, rà soát các NFR còn lại và xác minh lại Prisma migration status trước khi chốt nghiệm thu.
+
+
+### Truy vết NFR Backend – hiệu năng, giao dịch và AI – 23/12/2026
+
+- Đã đối chiếu `docs/acceptance-criteria.md` mục 7 với test và source Backend trên branch hiện tại; ghi nhận bằng chứng cho nhóm NFR-AC-01..06:
+  - **NFR-AC-01:** `test:nfr-load` mô phỏng 20 request Product đồng thời; lần chạy local được người dùng xác nhận public API max 363 ms, dưới ngưỡng 2 giây.
+  - **NFR-AC-02:** cùng bài smoke gọi Admin Dashboard; lần chạy local ghi nhận 40,8 ms, dưới ngưỡng 3 giây.
+  - **NFR-AC-03:** smoke test xác nhận 20 request đồng thời và 10 request thông thường đồng thời đều trả HTTP 200; nhóm 10 request có max 109,7 ms.
+  - **NFR-AC-04:** `customer-checkout.http.e2e.test.js` tạo 3 Customer gửi 3 request đặt hàng đồng thời cho Variant chỉ còn 2 đơn vị; kết quả 2 đơn thành công/1 request bị từ chối, tồn kho về 0, có đúng 2 InventoryAdjustment. Đây là bằng chứng chống oversell và tồn kho âm.
+  - **NFR-AC-05:** Visual Search concurrency middleware giới hạn tối đa 2 request đang xử lý; unit test tương ứng PASS trong `test:ai-visual-search`. Các request mua sắm thông thường được kiểm tra riêng trong NFR load smoke.
+  - **NFR-AC-06:** Backend Visual Search có deadline 30 giây, AbortController hủy request khi hết hạn/ngắt kết nối; AI embedding HTTP client cũng có timeout 30 giây. HTTP E2E và rate-limit/concurrency tests PASS; timeout thực tế 30 giây chưa được mô phỏng chờ đủ 30 giây trong lượt test hiện tại.
+- **Giới hạn bằng chứng:** NFR load smoke là kiểm thử cục bộ trên Development DB, không phải kiểm thử tải production hoặc tải kéo dài. NFR-AC-01..03 có số đo định lượng; NFR-AC-04..06 có bằng chứng E2E/source, nhưng chưa phải kiểm thử tải chuyên sâu cho mọi kịch bản.
+- Tiếp tục audit các tiêu chí Backend còn lại: bảo mật/cấu hình/logging (NFR-AC-07..12), kiến trúc/khả năng kiểm thử và hướng dẫn triển khai (NFR-AC-18..19, 21..22). NFR giao diện 13..17 thuộc kiểm thử Frontend; hướng dẫn backup/restore NFR-AC-20 thuộc vận hành Giai đoạn 8.
+- Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu; không truy cập Official DB và không merge vào `main`.
