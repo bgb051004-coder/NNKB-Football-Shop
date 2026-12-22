@@ -50,12 +50,13 @@ export function createSecurityEventRecorder({
     title,
     content,
     relatedEntityId = null,
+    relatedEntityType = 'SECURITY_EVENT',
   }) {
     return notificationWriter.createAdminNotification({
       type: 'SECURITY',
       title,
       content,
-      relatedEntityType: relatedEntityId ? 'ACCOUNT' : 'SECURITY_EVENT',
+      relatedEntityType,
       relatedEntityId,
       eventKey,
     });
@@ -102,8 +103,9 @@ export function createSecurityEventRecorder({
       const alertResult = await createSecurityAlert({
         eventKey: `SECURITY_ADMIN_LOGIN_FAILURE:${account.id}:${windowState.incidentId}`,
         title: 'Cảnh báo đăng nhập Admin',
-        content: 'Phát hiện ít nhất 5 lần đăng nhập Admin thất bại liên tiếp trong 10 phút.',
-        relatedEntityId: account.id,
+        content: 'Mức độ: Cảnh báo. Phát hiện ít nhất 5 lần đăng nhập Admin thất bại liên tiếp trong 10 phút.',
+        relatedEntityId: auditResult.auditLog?.id ?? null,
+        relatedEntityType: 'AUDIT_LOG',
       });
       windowState.alerted = !alertResult?.failed;
     }
@@ -116,7 +118,7 @@ export function createSecurityEventRecorder({
   }
 
   async function recordForbiddenAccessAttempt(request, account = null) {
-    await notificationWriter.writeAuditLog({
+    const auditResult = await notificationWriter.writeAuditLog({
       actorAccountId: account?.id ?? null,
       actorNameSnapshot: account?.fullName ?? 'Guest',
       action: 'SECURITY_ACCESS_DENIED',
@@ -141,7 +143,9 @@ export function createSecurityEventRecorder({
       const alertResult = await createSecurityAlert({
         eventKey: `SECURITY_FORBIDDEN_ACCESS:${forbiddenAccessWindow.incidentId}`,
         title: 'Cảnh báo truy cập trái quyền',
-        content: 'Phát hiện ít nhất 5 lần truy cập bị từ chối trong 10 phút.',
+        content: 'Mức độ: Cảnh báo. Phát hiện ít nhất 5 lần truy cập bị từ chối trong 10 phút.',
+        relatedEntityId: auditResult.auditLog?.id ?? null,
+        relatedEntityType: 'AUDIT_LOG',
       });
       forbiddenAccessWindow.alerted = !alertResult?.failed;
     }
