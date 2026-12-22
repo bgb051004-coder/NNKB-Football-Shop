@@ -1215,10 +1215,10 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
   - Xác nhận BusinessStatistic tổng hợp vẫn tồn tại; thao tác xóa thành công không tạo AuditLog hoặc Notification Admin.
   - Session cũ không thể gọi API sau khi xóa; Guest có thể đăng ký lại bằng email cũ và nhận Account ID mới.
 - File kiểm thử đã được cập nhật trên branch `feature/admin-customer-management`; task `test:customer-profile` hiện đã được đăng ký trong `test:backend`, nên full regression sẽ thực thi các kiểm tra mới.
-- **Trạng thái xác minh:** CHƯA CHẠY trên Development local. Cần chạy `npm run test:customer-profile` trước; chỉ sau khi PASS mới chạy lại `npm run test:backend`. Không chạy migration/reset và không thay đổi Prisma Schema.
+- **Trạng thái xác minh:** Người dùng đã chạy `npm run test:customer-profile` trên Development local và xác nhận **7/7 PASS**. Log P2003 là lỗi FK RESTRICT có chủ đích; test tổng thể thành công. Chưa chạy lại full regression sau phần bổ sung AI Visual Search E2E mới nhất.
 - Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
 
-- **Sửa lỗi sau lượt kiểm thử đầu tiên:** test gọi nhầm Prisma delegate `prisma.codPayment`; model `CODPayment` được Prisma Client expose dưới tên `prisma.cODPayment`. Đã sửa tại commit `5a9a967`. `P2003` trong log là lỗi FK có chủ đích từ fixture RESTRICT để kiểm tra rollback; cần xác nhận lại toàn bộ task sau khi pull bản sửa. Trạng thái vẫn là CHỜ kiểm thử local, chưa ghi nhận PASS.
+- **Sửa lỗi sau lượt kiểm thử đầu tiên:** test gọi nhầm Prisma delegate `prisma.codPayment`; model `CODPayment` được Prisma Client expose dưới tên `prisma.cODPayment`. Đã sửa tại commit `5a9a967`. Sau khi pull đến `3c26776`, người dùng xác nhận `npm run test:customer-profile` PASS 7/7; P2003 là lỗi FK có chủ đích và test đã xác nhận rollback thành công.
 
 
 ### Bổ sung AI Visual Search HTTP E2E – 23/12/2026
