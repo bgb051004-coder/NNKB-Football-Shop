@@ -1274,3 +1274,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Admin Settings `GET/PATCH /admin/settings` đã tồn tại, nhưng chỉ quản lý `shippingFee` và `lowStockThreshold`; chưa cung cấp API chỉnh AI threshold. API Design mục 20.10 hiện mô tả đúng hai field này.
 - E2E test chỉ tạo tạm threshold 0.5 khi DB test không có key, bảo toàn cấu hình có sẵn và chỉ xóa fixture do test tạo. Đây không phải bằng chứng cấu hình Development DB thực tế đang thiếu.
 - Đính chính trạng thái: không cần triển khai lại threshold service hoặc mặc định threshold. Việc còn lại trước khi kết luận runtime config là xác minh key/value hiện đang có trong Development DB bằng `npm run check-config` (script `backend/check-config.mjs`). Mở rộng Admin Settings để chỉnh threshold là tính năng mới, không phải lỗi thiếu cơ chế AI Visual Search hiện tại.
+
+### Khôi phục công cụ provision AI Visual Search threshold – 23/12/2026
+
+- Người dùng chạy `node check-config.mjs` và xác nhận Development DB thiếu `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`; runtime config chưa được provision trong DB hiện tại.
+- Bổ sung `backend/scripts/ensure-visual-search-threshold.js` và npm script `config:visual-search:ensure`.
+- Script chỉ chấp nhận đúng Development DB identity `localhost:5433/nnkb_football_shop_dev`, yêu cầu nhập xác nhận chính xác trước khi thao tác; không chạy migration/reset.
+- Nếu key chưa tồn tại, script tạo cấu hình với giá trị đã thống nhất trước đây `0.25`; nếu key đã tồn tại, giữ nguyên giá trị, không ghi đè.
+- Không thay đổi Prisma schema/migration; không truy cập Official DB; không merge vào main.
+- Chờ người dùng pull branch và chạy script provision, sau đó xác minh bằng `node check-config.mjs`.
