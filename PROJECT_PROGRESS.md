@@ -1056,3 +1056,19 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Không thay đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
 
 - **Cập nhật sau rà soát source:** response Product Copy đã include `embeddingStatus` của ảnh; E2E không giả định worker embedding bất đồng bộ luôn dừng ở PENDING mà chấp nhận các trạng thái hợp lệ trong lifecycle. Commits bổ sung: `e9ba919`, `468ca68`. Latest branch commit tại thời điểm ghi nhận: `468ca68`.
+
+
+### Admin Product Import/Export – triển khai Backend (23/12/2026)
+
+- Thêm `POST /api/v1/admin/products/import` với multipart field `file`; hỗ trợ XLSX/JSON/XML, giới hạn upload 10 MB và 5.000 bản ghi.
+- Parser JSON nhận mảng hoặc object `{ products: [] }`; XML nhận `<products><product>…</product></products>` và từ chối DTD/ENTITY; XLSX đọc worksheet đầu tiên theo cấu trúc sheet1/sharedStrings, có giới hạn giải nén và kiểm tra đường dẫn entry ZIP.
+- Mỗi bản ghi validate độc lập và tạo trong transaction riêng. Category/Team/Season phải ACTIVE; ProductCode luôn do Database sinh, trạng thái Product/Variant ACTIVE, mọi stock khởi tạo bằng 0 dù file có gửi stock/status cũ. Không tạo InventoryAdjustment cho tồn kho 0. Có AuditLog cho từng Product tạo thành công.
+- Import response gồm tổng số bản ghi, thành công/thất bại, lý do theo từng row và nội dung JSON để Frontend tải tệp các bản ghi lỗi rồi chỉnh sửa/import lại.
+- Thêm `GET /api/v1/admin/products/export` hỗ trợ keyword/status/category/team/season/shirtType và sortBy/sortOrder; format XLSX/JSON/XML (mặc định XLSX), giới hạn 5.000 Product/file.
+- Export XLSX sử dụng streaming ZIP/XML writer được tái sử dụng từ module AuditLog; JSON có dạng `{ products: [] }`; XML có nested variants. Dữ liệu Export không chứa ảnh; Import cũng không tạo ảnh, cần bổ sung ảnh qua API Product sau khi nhập.
+- Không thêm package, không đổi Prisma Schema/migration, không tạo ImportHistory; các API kế thừa Admin authentication, Import yêu cầu CSRF.
+- Bổ sung unit tests cho schema, JSON/XML/XLSX parser và XLSX round-trip; bổ sung HTTP E2E cho authorization/CSRF, import partial success, ProductCode mới, stock 0 và export 3 định dạng. Đăng ký trong `test:admin-product`.
+- Cập nhật API Design mô tả hợp đồng Import/Export và giới hạn.
+- **Trạng thái kiểm thử:** code và test mới đã được push lên branch nhưng chưa chạy trên Development DB. Kết quả PASS trước đó của user không bao gồm các thay đổi Import/Export này. Sau khi pull, chạy `npm run test:admin-product`, rồi `npm run test:backend`; kiểm tra thêm `npm run test:audit-logs` nếu muốn khoanh vùng regression của XLSX writer.
+- Chưa merge vào `main`; không thao tác Official DB hoặc dữ liệu cục bộ.
+
