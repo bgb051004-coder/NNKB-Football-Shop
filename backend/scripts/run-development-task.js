@@ -105,7 +105,7 @@ if (
       : [taskName];
 
     for (const currentTaskName of taskNames) {
-      console.log(`\\n=== Running ${currentTaskName} ===\\n`);
+      console.log(`\n=== Running ${currentTaskName} ===\n`);
       const result = spawnSync(
         process.execPath,
         tasks[currentTaskName],
