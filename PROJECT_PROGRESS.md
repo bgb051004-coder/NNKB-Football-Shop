@@ -1151,3 +1151,27 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Commit README: `ea38251ef4d9195cc06b814f674e4226071417b8` (`docs(readme): refresh backend and local demo status`).
 - Chưa thay đổi source nghiệp vụ, schema/migration hoặc dữ liệu; không truy cập Official DB; không merge vào `main`.
 - Công việc tiếp theo: lập ma trận truy vết tiêu chí Backend Giai đoạn 4 từ Acceptance Criteria đến module/API/test evidence; xác minh từng tiêu chí còn thiếu thay vì suy luận hoàn thành chỉ từ tổng số test suite.
+
+
+### Hoàn thiện AI Visual Search – giới hạn lượt theo Customer và IP – 23/12/2026
+
+- Đối chiếu `AI-AC-12` với source phát hiện trước thay đổi: Visual Search đã có IP rate limit 5 request/phút và concurrency limit 2, nhưng route chưa nạp Session/Customer nên chưa áp dụng quota độc lập theo tài khoản Customer.
+- Đã triển khai trên nhánh `feature/admin-customer-management`:
+  - Thêm `optional-authenticate.middleware.js`: Guest không có Session tiếp tục truy cập public endpoint; request có Session được xác thực qua middleware hiện hành và nạp `req.account`, đồng thời vẫn áp dụng quy tắc tài khoản bị khóa/Session không hợp lệ.
+  - Giữ IP limiter 5 request/phút cho mọi caller.
+  - Thêm Customer account limiter 5 request/phút, key theo account ID; chỉ áp dụng cho role CUSTOMER. Admin/Guest không bị áp quota account.
+  - Gắn thứ tự middleware: IP limiter → optional authentication → Customer account limiter → concurrency limiter → upload/validation/controller. Như vậy IP quota được kiểm tra trước khi truy vấn Account.
+  - Bổ sung unit test cho quota độc lập theo Customer (một Customer bị 429 ở request thứ 6, Customer khác vẫn có quota riêng, Guest/Admin không chịu account quota) và giới hạn concurrency tối đa 2, giải phóng slot idempotent trên finish/close.
+  - Đăng ký task `test:ai-visual-search` và đưa vào `test:backend` (dự kiến tăng từ 15 lên 16 nhóm regression sau khi chạy xác nhận).
+  - Cập nhật API Design mô tả IP quota và account quota độc lập.
+- Các commit triển khai:
+  - `2e76620471e5abca411d4b6e04e13d1d682b101b` optional authentication middleware.
+  - `e2dcd360d4021e6edf121a7a2dec3d05a6b88b99` account rate limiter.
+  - `fb7e1fb74f907213cbf1b9319cd7ce67727a370c` route middleware order.
+  - `a04b928667c8f37af907c7ce2cd7b95008472833` regression task registration.
+  - `4f9ea815fd7718182d254449c1c2b9b3b6c81703` Customer quota unit test.
+  - `4c92f89f9001bc9166ab9d07e0fd423b7de6cabe` npm script.
+  - `8c9aea77ac374e20b8919ff8dbcce5e6bc96d6ed` concurrency unit test.
+  - `6d4aeb978adf049baffe5525c9f0420bddc6ae58` API Design.
+- **Trạng thái xác minh:** code và test đã được thêm nhưng chưa chạy trong môi trường local của người dùng. Chưa ghi nhận PASS cho task mới hoặc regression tổng thể sau thay đổi.
+- Không thay đổi Prisma Schema/migration, không thao tác dữ liệu Database, không truy cập Official DB và không merge vào `main`.
