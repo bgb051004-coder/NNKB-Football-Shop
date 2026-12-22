@@ -230,6 +230,7 @@ test('Auth HTTP E2E: Customer lifecycle, password/session revocation, locked acc
   assert.ok(adminAccount, 'Provision the development Admin account before running this test.');
   originalAdminFullName = adminAccount.fullName;
 
+  const adminLoginAuditStartedAt = new Date();
   const firstAdminLogin = await adminA.login(ADMIN_EMAIL, ADMIN_PASSWORD);
   assert.equal(firstAdminLogin.response.status, 200, JSON.stringify(firstAdminLogin.data));
   await assertAuthenticated(adminA, 'ADMIN');
@@ -286,6 +287,16 @@ test('Auth HTTP E2E: Customer lifecycle, password/session revocation, locked acc
     [adminAccount.id]
   );
   assert.equal(storedAdminSessions.rows[0].count, 1);
+
+  const adminLoginAuditEntries = await prisma.auditLog.findMany({
+    where: {
+      actorAccountId: adminAccount.id,
+      action: { in: ['ADMIN_LOGIN_SUCCEEDED', 'ADMIN_LOGIN_FAILED'] },
+      createdAt: { gte: adminLoginAuditStartedAt },
+    },
+    select: { id: true },
+  });
+  auditLogIds.push(...adminLoginAuditEntries.map((entry) => entry.id));
 
   await assertUnauthenticated(adminB);
 
