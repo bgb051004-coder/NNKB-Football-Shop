@@ -174,7 +174,8 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
 
   const vectorString = '[' + queryVector.join(',') + ']';
   await prisma.$executeRawUnsafe(
-    'INSERT INTO product_image_embeddings (product_image_id, embedding, model_name) VALUES ($1::uuid, $2::vector, $3)',
+    'INSERT INTO product_image_embeddings (id, product_image_id, embedding, model_name, updated_at) VALUES ($1::uuid, $2::uuid, $3::vector, $4, NOW())',
+    randomUUID(),
     productImage.id,
     vectorString,
     'openai/clip-vit-base-patch32',
