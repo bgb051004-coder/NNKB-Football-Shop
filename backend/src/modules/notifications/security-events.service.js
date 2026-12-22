@@ -4,6 +4,7 @@ import { notificationEvents } from './notification-events.service.js';
 const SECURITY_WINDOW_MS = 10 * 60 * 1000;
 const loginFailureWindows = new Map();
 let forbiddenAccessWindow = { attempts: [], incidentId: null };
+const criticalFailureWindows = new Map();
 
 function requestMetadata(request) {
   return {
@@ -102,4 +103,49 @@ export async function recordForbiddenAccessAttempt(request, account = null) {
       content: 'Phát hiện ít nhất 5 lần truy cập bị từ chối trong 10 phút.',
     });
   }
+}
+
+
+function criticalFunctionForRequest(request) {
+  const path = request?.originalUrl?.split('?')[0] ?? request?.path ?? '';
+  if (path.startsWith('/api/v1/orders')) return 'CHECKOUT';
+  if (path.startsWith('/api/v1/admin/orders')) return 'ADMIN_ORDER';
+  if (
+    path.includes('/stock')
+    || path.startsWith('/api/v1/admin/inventory')
+  ) return 'INVENTORY';
+  return null;
+}
+
+export async function recordCriticalSystemFailure(request, error) {
+  const functionKey = criticalFunctionForRequest(request);
+  const status = Number(error?.status ?? error?.statusCode ?? 500);
+  if (!functionKey || status < 500) return;
+
+  const errorCode = typeof error?.code === 'string'
+    && /^[A-Z0-9_]{1,80}$/.test(error.code)
+    ? error.code
+    : 'INTERNAL_SERVER_ERROR';
+  const key = `${functionKey}:${errorCode}`;
+  const now = Date.now();
+  const current = criticalFailureWindows.get(key) ?? {
+    attempts: [],
+    incidentId: randomUUID(),
+  };
+  current.attempts = current.attempts.filter(
+    (timestamp) => now - timestamp <= 5 * 60 * 1000
+  );
+  if (current.attempts.length === 0) current.incidentId = randomUUID();
+  current.attempts.push(now);
+  criticalFailureWindows.set(key, current);
+
+  if (current.attempts.length < 3) return;
+
+  await notificationEvents.createAdminNotification({
+    type: 'SYSTEM',
+    title: 'Cảnh báo lỗi chức năng quan trọng',
+    content: `Chức năng ${functionKey} ghi nhận ít nhất 3 lỗi kỹ thuật cùng loại trong 5 phút. Mã lỗi: ${errorCode}.`,
+    relatedEntityType: 'SYSTEM',
+    eventKey: `SYSTEM_FAILURE:${key}:${current.incidentId}`,
+  });
 }
