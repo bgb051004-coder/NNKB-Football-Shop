@@ -12,6 +12,7 @@ import { updateAdminProfileSchema } from './admin.validation.js';
 import adminProductRoutes from '../products/admin-product.routes.js';
 import adminInventoryRoutes from '../inventory/admin-inventory.routes.js';
 import adminOrderRoutes from '../orders/admin-order.routes.js';
+import adminCustomerRoutes from '../customers/admin-customer.routes.js';
 
 const router = express.Router();
 
@@ -27,5 +28,6 @@ router.use('/', catalogRoutes);
 router.use('/products', adminProductRoutes);
 router.use('/inventory', adminInventoryRoutes);
 router.use('/orders', adminOrderRoutes);
+router.use('/customers', adminCustomerRoutes);
 
 export default router;
