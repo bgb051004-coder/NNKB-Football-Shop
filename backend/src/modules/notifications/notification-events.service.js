@@ -1,0 +1,122 @@
+import prisma from '../../config/prisma.js';
+
+const MAX_NOTIFICATION_ATTEMPTS = 3;
+const RETRY_DELAYS_MS = [100, 300];
+
+function isDuplicateEvent(error) {
+  return error?.code === 'P2002';
+}
+
+function safeErrorMetadata(error) {
+  return {
+    errorName: typeof error?.name === 'string' ? error.name : 'Error',
+    errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+  };
+}
+
+export function createNotificationEventWriter({
+  database,
+  logger = console,
+  sleep = (milliseconds) => new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  }),
+} = {}) {
+  if (!database?.notification || !database?.account) {
+    throw new TypeError('Notification event writer requires notification and account models.');
+  }
+
+  async function writeNotification(data) {
+    for (let attempt = 1; attempt <= MAX_NOTIFICATION_ATTEMPTS; attempt += 1) {
+      try {
+        const notification = await database.notification.create({ data });
+        return { created: true, duplicate: false, notification };
+      } catch (error) {
+        if (isDuplicateEvent(error)) {
+          return { created: false, duplicate: true, notification: null };
+        }
+
+        if (attempt === MAX_NOTIFICATION_ATTEMPTS) {
+          logger.error('Notification event could not be persisted after retries.', {
+            type: data.type,
+            eventKey: data.eventKey,
+            attempt,
+            ...safeErrorMetadata(error),
+          });
+          return { created: false, duplicate: false, notification: null };
+        }
+
+        await sleep(RETRY_DELAYS_MS[attempt - 1]);
+      }
+    }
+
+    return { created: false, duplicate: false, notification: null };
+  }
+
+  async function createCustomerNotification({
+    accountId,
+    type,
+    title,
+    content,
+    relatedEntityType = null,
+    relatedEntityId = null,
+    eventKey,
+  }) {
+    return writeNotification({
+      recipientAccountId: accountId,
+      recipientRole: 'CUSTOMER',
+      type,
+      title,
+      content,
+      relatedEntityType,
+      relatedEntityId,
+      eventKey,
+    });
+  }
+
+  async function createAdminNotification({
+    type,
+    title,
+    content,
+    relatedEntityType = null,
+    relatedEntityId = null,
+    eventKey,
+  }) {
+    let admins;
+    try {
+      admins = await database.account.findMany({
+        where: { role: 'ADMIN', status: 'ACTIVE' },
+        select: { id: true },
+      });
+    } catch (error) {
+      logger.error('Active Admin recipients could not be loaded for notification.', {
+        type,
+        eventKey,
+        ...safeErrorMetadata(error),
+      });
+      return { createdCount: 0, failed: true };
+    }
+
+    const results = await Promise.all(admins.map((admin) => writeNotification({
+      recipientAccountId: admin.id,
+      recipientRole: 'ADMIN',
+      type,
+      title,
+      content,
+      relatedEntityType,
+      relatedEntityId,
+      eventKey,
+    })));
+
+    return {
+      createdCount: results.filter((result) => result.created).length,
+      duplicateCount: results.filter((result) => result.duplicate).length,
+      failed: results.some((result) => !result.created && !result.duplicate),
+    };
+  }
+
+  return { createCustomerNotification, createAdminNotification };
+}
+
+export const notificationEvents = createNotificationEventWriter({
+  database: prisma,
+});
