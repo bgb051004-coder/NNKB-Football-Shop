@@ -256,6 +256,7 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
         });
         stockEvents.push({
           adjustmentId: adjustment.id,
+          variantId: variant.id,
           productId: variant.productId,
           productCode: variant.productCode,
           productName: variant.productName,
