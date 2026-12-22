@@ -1,5 +1,6 @@
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 
 function profileResponse(account) {
   if (!account) {
@@ -33,7 +34,7 @@ export async function getAdminProfile(accountId) {
 }
 
 export async function updateAdminProfile(accountId, fullName) {
-  return prisma.$transaction(async (transaction) => {
+  const result = await prisma.$transaction(async (transaction) => {
     const currentAccount = await transaction.account.findFirst({
       where: {
         id: accountId,
@@ -53,7 +54,7 @@ export async function updateAdminProfile(accountId, fullName) {
     }
 
     if (currentAccount.fullName === fullName) {
-      return profileResponse(currentAccount);
+      return { profile: profileResponse(currentAccount), auditData: null };
     }
 
     const updatedAccount = await transaction.account.update({
@@ -67,8 +68,9 @@ export async function updateAdminProfile(accountId, fullName) {
       },
     });
 
-    await transaction.auditLog.create({
-      data: {
+    return {
+      profile: profileResponse(updatedAccount),
+      auditData: {
         actorAccountId: accountId,
         actorNameSnapshot: currentAccount.fullName,
         action: 'ADMIN_PROFILE_UPDATED',
@@ -79,8 +81,12 @@ export async function updateAdminProfile(accountId, fullName) {
         oldData: { fullName: currentAccount.fullName },
         newData: { fullName: updatedAccount.fullName },
       },
-    });
-
-    return profileResponse(updatedAccount);
+    };
   });
+
+  if (result.auditData) {
+    await notificationEvents.writeAuditLog(result.auditData);
+  }
+
+  return result.profile;
 }
