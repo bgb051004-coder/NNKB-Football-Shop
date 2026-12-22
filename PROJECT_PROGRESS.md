@@ -933,3 +933,16 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **Trạng thái kiểm thử:** đã thêm hai nhóm vào runner nhưng chưa thực thi trên Development DB trong môi trường làm việc hiện tại. Không tuyên bố các test mới PASS cho đến khi chạy thành công tại máy người dùng. Bộ `test:backend` sẽ tăng từ 12 lên 14 nhóm sau cập nhật này.
 - **Không thay đổi Prisma Schema/migration, không thêm thư viện Excel, không thao tác Official DB và không merge vào `main`.**
 - Việc còn lại: chạy 2 nhóm test mới và full regression; xử lý lỗi phát sinh; tiếp tục đối chiếu System Configuration (shipping fee/low-stock threshold) và NFR load/performance trước khi chốt Giai đoạn 4.
+
+
+### Backend Audit tổng thể – Đợt 5: Admin System Settings (23/12/2026)
+
+- Đối chiếu API Design mục 9/20.10 và Data Model mục 8.1: Admin Settings gồm `shipping_fee` và `low_stock_threshold`; giá trị không âm; có thể PATCH một hoặc cả hai; shipping fee chỉ áp dụng Order mới; low-stock threshold áp dụng phân loại tồn kho từ thời điểm thay đổi.
+- Triển khai `GET/PATCH /api/v1/admin/settings` qua module `backend/src/modules/system-config/admin-settings.*`, bảo vệ bằng Admin authentication/authorization và CSRF cho PATCH.
+- GET đọc hai SystemConfiguration keys; lowStockThreshold mặc định 5 theo Data Model. Không tự đặt một giá trị shippingFee không có trong yêu cầu: nếu key chưa được cấu hình, response trả `shippingFee: null` để Admin có thể thiết lập qua PATCH; Checkout hiện tại vẫn từ chối tạo Order khi shipping_fee thiếu/sai cấu hình.
+- PATCH nhận một hoặc cả hai field; kiểm tra số nguyên không âm và giới hạn kiểu an toàn; dùng transaction + advisory transaction lock theo configKey để tuần tự hóa cập nhật; lưu updatedByAdminId; tạo một AuditLog tổng hợp trong cùng transaction khi có thay đổi; không cập nhật/audit nếu gửi lại cùng giá trị.
+- Bổ sung validation test và HTTP E2E: authorization, GET defaults, update cả hai keys, idempotent update không tạo AuditLog trùng, CSRF và validation. Test có snapshot/restore SystemConfiguration trước/sau để không để lại thay đổi môi trường Development.
+- Đăng ký `test:admin-settings` trong `test:backend`. Bộ runner hiện dự kiến có 15 nhóm (12 nhóm trước đó + Notification + AuditLog + Admin Settings).
+- **Trạng thái kiểm thử:** chưa thực thi các nhóm mới trên Development DB trong môi trường này; các test chỉ được xem là đã viết, chưa được xác nhận PASS. Người dùng cần pull nhánh và chạy các lệnh test riêng cùng full regression để xác nhận.
+- **Không thay đổi Prisma Schema/migration, không thêm dependency, không thao tác Official DB và không merge vào `main`.**
+- Việc còn lại sau kiểm thử: rà soát NFR load/performance và hoàn thiện ma trận Acceptance Criteria; xử lý các lỗi test/runtime phát sinh trước khi chốt Giai đoạn 4.
