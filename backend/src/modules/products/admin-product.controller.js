@@ -49,7 +49,8 @@ export async function updateAdminProductController(req, res) {
       )
     : await updateAdminProduct(
         req.validatedParams.productId,
-        req.validatedBody
+        req.validatedBody,
+        req.account.id
       );
 
   return res.status(200).json({
