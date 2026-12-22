@@ -22,6 +22,7 @@ import {
   adminProductImageParamsSchema,
   adminProductImagesQuerySchema,
   validateAdminProductPatchRequest,
+  validateAdminProductCreateRequest,
 } from './admin-product-image.validation.js';
 
 import {
@@ -34,10 +35,19 @@ import {
   listAdminProductImagesController,
   getAdminProductImageHistoryController,
   retryAdminProductImageEmbeddingController,
+  createAdminProductController,
   bulkDeleteAdminProductsController,
 } from './admin-product.controller.js';
 
 const router = express.Router();
+
+router.post(
+  '/',
+  csrfProtection,
+  uploadProductImages,
+  validateAdminProductCreateRequest,
+  createAdminProductController
+);
 
 router.post(
   '/bulk-delete',
