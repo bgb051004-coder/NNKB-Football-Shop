@@ -202,11 +202,21 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
   assert.equal(result.data.data.history[0].changedByName, 'System');
   assert.equal('changedByAccountId' in result.data.data.history[0], false);
 
-  result = await request(session, '/api/v1/orders/' + order.id + '/cancel', {
-    method: 'POST',
-    body: { reason: 'Customer changed their mind.' },
-  });
-  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  const concurrentCancelResults = await Promise.all([
+    request(session, '/api/v1/orders/' + order.id + '/cancel', {
+      method: 'POST',
+      body: { reason: 'Customer changed their mind.' },
+    }),
+    request(session, '/api/v1/orders/' + order.id + '/cancel', {
+      method: 'POST',
+      body: { reason: 'Duplicate concurrent cancellation.' },
+    }),
+  ]);
+  assert.deepEqual(
+    concurrentCancelResults.map(({ response }) => response.status).sort((a, b) => a - b),
+    [200, 409]
+  );
+  result = concurrentCancelResults.find(({ response }) => response.status === 200);
   assert.equal(result.data.data.order.id, order.id);
   assert.equal((await prisma.order.findUnique({ where: { id: order.id } })).status, 'CANCELLED');
   assert.equal((await prisma.productVariant.findUnique({ where: { id: ids.variant } })).stockQuantity, 7);
