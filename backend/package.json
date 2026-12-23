@@ -34,7 +34,8 @@
     "test:nfr-load": "node scripts/run-development-task.js test:nfr-load",
     "test:backend": "node scripts/run-development-task.js test:backend",
     "test:ai-visual-search": "node scripts/run-development-task.js test:ai-visual-search",
-    "config:visual-search:ensure": "node scripts/ensure-visual-search-threshold.js"
+    "config:visual-search:ensure": "node scripts/ensure-visual-search-threshold.js",
+    "seed:admin-demo": "node scripts/run-development-task.js seed:admin-demo"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
