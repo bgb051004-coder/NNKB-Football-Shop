@@ -1934,3 +1934,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Mở rộng API export bằng query `format=xlsx|json|xml`; mặc định XLSX để tương thích ngược.
 - Backend stream JSON/XML từ cùng snapshot và bộ lọc AuditLog; XML escape nội dung, object fields được serialize JSON; giữ audit event export và giới hạn đồng thời hiện có.
 - E2E regression XLSX hiện có được giữ nguyên; cần bổ sung/chạy kiểm thử HTTP JSON/XML tại local cùng `npm run test:admin-audit-log` và `npm run test:backend`, sau đó lint/build frontend.
+
+
+### Admin Products – Đánh dấu tên sản phẩm được sao chép (23/12/2026)
+
+- Khi sao chép một sản phẩm hoặc sao chép hàng loạt, tên bản sao được tạo với hậu tố `_COPY` ở cuối để dễ phân biệt với sản phẩm gốc.
+- Giữ nguyên trạng thái mặc định INACTIVE, tồn kho 0, biến thể, metadata và cơ chế nhân bản ảnh độc lập; chỉ thay đổi tên của bản sao.
+- Bảo đảm hậu tố `_COPY` vẫn được giữ nếu tên gốc đạt giới hạn 200 ký tự bằng cách giới hạn phần tên trước hậu tố.
+- Cập nhật HTTP E2E assertion cho tên sản phẩm sau khi copy. Chưa chạy kiểm thử tại máy local; cần pull và chạy `npm run test:admin-product-copy` (nếu script được khai báo) hoặc runner tương ứng, sau đó `npm run test:backend`.
