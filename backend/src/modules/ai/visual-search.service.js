@@ -28,9 +28,6 @@ export async function searchProductsByImage(
     throw new Error('Invalid query embedding.');
   }
 
-  const threshold = await getVisualSearchThreshold();
-
-  
   const remainingTime = deadlineAt - Date.now();
   const availableDbTime = remainingTime - DB_TIMEOUT_MARGIN;
 
@@ -44,12 +41,11 @@ export async function searchProductsByImage(
   );
 
   const transactionTimeout = availableDbTime - transactionMaxWait;
-
-
   const vectorString = `[${queryEmbedding.join(',')}]`;
 
   const products = await prisma.$transaction(
     async (tx) => {
+      // Bound the configuration lookup and vector query by the same deadline.
       await tx.$queryRaw`
         SELECT set_config(
           'statement_timeout',
@@ -57,6 +53,8 @@ export async function searchProductsByImage(
           true
         )
       `;
+
+      const threshold = await getVisualSearchThreshold(tx);
 
       return tx.$queryRaw`
         WITH matched_images AS (
