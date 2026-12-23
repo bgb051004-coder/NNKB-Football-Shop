@@ -925,15 +925,15 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 
 
 /* 12SPORT product detail */
-.product-detail-shell{background:#0b0b0b;color:#f4f4f4;min-height:calc(100vh - 76px);padding:28px clamp(20px,6vw,90px) 80px}
+.product-detail-shell{background:#0b0b0b;color:#f4f4f4;min-height:calc(100vh - 80px);padding:24px clamp(20px,6vw,90px) 80px;scroll-margin-top:80px}
 .product-detail-breadcrumb{align-items:center;color:#686868;display:flex;flex-wrap:wrap;font-size:9px;font-weight:800;gap:11px;letter-spacing:.13em;margin:0 auto 30px;max-width:1440px}
 .product-detail-breadcrumb a,.product-detail-back a{color:#999;text-decoration:none;transition:color .2s}
 .product-detail-breadcrumb a:hover,.product-detail-back a:hover{color:var(--sport-red)}
 .product-detail-breadcrumb strong{color:#eee}
-.product-detail-grid{display:grid;gap:clamp(32px,6vw,90px);grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);margin:0 auto;max-width:1440px}
+.product-detail-grid{align-items:center;display:grid;gap:clamp(32px,5vw,72px);grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);margin:0 auto;max-width:1440px}
 .product-gallery{min-width:0}
-.product-gallery-main{align-items:center;background:radial-gradient(ellipse at 50% 45%,#292929 0%,#151515 52%,#101010 100%);display:flex;justify-content:center;min-height:520px;overflow:hidden;position:relative}
-.product-gallery-main>img{height:100%;max-height:690px;object-fit:contain;width:100%}
+.product-gallery-main{align-items:center;background:radial-gradient(ellipse at 50% 45%,#292929 0%,#151515 52%,#101010 100%);display:flex;height:clamp(440px,calc(100vh - 260px),680px);justify-content:center;min-height:0;overflow:hidden;position:relative}
+.product-gallery-main>img{height:100%;max-height:100%;object-fit:contain;width:100%}
 .product-gallery-mark{bottom:18px;color:#777;font-size:8px;font-weight:900;letter-spacing:.18em;position:absolute;right:20px}
 .product-gallery-placeholder{align-items:center;color:#fff;display:flex;flex-direction:column;gap:8px;letter-spacing:.12em}
 .product-gallery-placeholder strong{font-size:clamp(38px,6vw,70px);font-weight:900;letter-spacing:-.08em}
@@ -985,6 +985,6 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .product-detail-state strong{color:#fff;font-size:18px;font-weight:900}
 .product-detail-state p{color:#999;font-size:12px}
 .product-detail-state a{color:var(--sport-red);font-size:10px;font-weight:900;letter-spacing:.12em;text-decoration:none}
-@media(max-width:900px){.product-detail-grid{gap:30px;grid-template-columns:minmax(0,1fr) minmax(290px,.9fr)}.product-gallery-main{min-height:430px}.product-detail-info h1{font-size:clamp(28px,5vw,42px)}}
-@media(max-width:700px){.product-detail-shell{padding:20px 18px 55px}.product-detail-breadcrumb{font-size:8px;margin-bottom:20px}.product-detail-grid{grid-template-columns:1fr;gap:24px}.product-gallery-main{min-height:0;aspect-ratio:4/4.6}.product-gallery-thumbs button{flex-basis:70px;height:82px}.product-detail-info{padding:5px 0}.product-detail-code{margin-top:22px}.product-detail-info h1{font-size:clamp(30px,9vw,44px)}.product-detail-rule{margin:20px 0}.product-size-block{margin-top:22px}.product-buy-row{grid-template-columns:110px minmax(0,1fr)}.product-add-button{font-size:9px;padding:10px 8px}.product-related{margin-top:65px}.product-related .shop-heading{align-items:flex-start}.product-detail-footnote{gap:9px}}
+@media(max-width:900px){.product-detail-grid{gap:30px;grid-template-columns:minmax(0,1fr) minmax(290px,.9fr)}.product-gallery-main{height:clamp(400px,calc(100vh - 250px),560px)}.product-detail-info h1{font-size:clamp(28px,5vw,42px)}}
+@media(max-width:700px){.product-detail-shell{padding:20px 18px 55px}.product-gallery-main{height:auto}.product-detail-breadcrumb{font-size:8px;margin-bottom:20px}.product-detail-grid{grid-template-columns:1fr;gap:24px}.product-gallery-main{min-height:0;aspect-ratio:4/4.6}.product-gallery-thumbs button{flex-basis:70px;height:82px}.product-detail-info{padding:5px 0}.product-detail-code{margin-top:22px}.product-detail-info h1{font-size:clamp(30px,9vw,44px)}.product-detail-rule{margin:20px 0}.product-size-block{margin-top:22px}.product-buy-row{grid-template-columns:110px minmax(0,1fr)}.product-add-button{font-size:9px;padding:10px 8px}.product-related{margin-top:65px}.product-related .shop-heading{align-items:flex-start}.product-detail-footnote{gap:9px}}
 @media(max-width:390px){.product-buy-row{grid-template-columns:1fr}.product-quantity{max-width:130px}.product-related .shop-heading>a{font-size:8px}}
