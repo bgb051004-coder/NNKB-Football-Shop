@@ -2041,3 +2041,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Điều chỉnh assertion của test upload ảnh đầu tiên: tại thời điểm đọc lại bản ghi, `embeddingStatus` có thể là `PENDING` hoặc `PROCESSING` vì worker embedding được kích hoạt bất đồng bộ ngay sau khi upload.
 - Test vẫn bắt buộc xác nhận chỉ có một ảnh, ảnh đó là current primary (`isPrimary=true`), không có cờ pending-primary (`pendingIsPrimary=null`); không nới lỏng invariant ảnh chính hoặc thay đổi logic Backend.
 - Lượt chạy trước đạt 36/37; chưa có kết quả chạy lại sau điều chỉnh này. Cần chạy lại `npm run test:admin-product` trên Development DB.
+
+
+### 2026-12-24 – Xác nhận kiểm thử sửa lỗi upload ảnh đầu tiên
+
+- Người dùng xác nhận chạy `npm run test:admin-product` trên Development DB thành công: **37/37 tests PASS**.
+- HTTP E2E xác nhận sản phẩm chưa có ảnh có thể PATCH upload ảnh đầu tiên; ảnh được lưu làm current primary (`isPrimary=true`), `pendingIsPrimary=null`. Trạng thái embedding chấp nhận `PENDING` hoặc `PROCESSING` do worker chạy bất đồng bộ.
+- PR #17 được kiểm tra trên GitHub: nhánh đích `feature/frontend-foundation`, không có conflict (`mergeable=true`, `mergeable_state=clean`). Không có check-run CI được báo cáo cho commit HEAD; kết quả 37/37 là kiểm thử local do người dùng xác nhận.
+- Phạm vi PR chỉ gồm Backend image service, HTTP E2E và tài liệu tiến độ; không thay đổi schema, migration hoặc `main`. Chưa merge PR.
