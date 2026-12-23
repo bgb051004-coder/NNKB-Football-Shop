@@ -988,3 +988,36 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 @media(max-width:900px){.product-detail-grid{gap:30px;grid-template-columns:minmax(0,1fr) minmax(290px,.9fr)}.product-gallery-main{height:clamp(400px,calc(100vh - 250px),560px)}.product-detail-info h1{font-size:clamp(28px,5vw,42px)}}
 @media(max-width:700px){.product-detail-shell{padding:20px 18px 55px}.product-gallery-main{height:auto}.product-detail-breadcrumb{font-size:8px;margin-bottom:20px}.product-detail-grid{grid-template-columns:1fr;gap:24px}.product-gallery-main{min-height:0;aspect-ratio:4/4.6}.product-gallery-thumbs button{flex-basis:70px;height:82px}.product-detail-info{padding:5px 0}.product-detail-code{margin-top:22px}.product-detail-info h1{font-size:clamp(30px,9vw,44px)}.product-detail-rule{margin:20px 0}.product-size-block{margin-top:22px}.product-buy-row{grid-template-columns:110px minmax(0,1fr)}.product-add-button{font-size:9px;padding:10px 8px}.product-related{margin-top:65px}.product-related .shop-heading{align-items:flex-start}.product-detail-footnote{gap:9px}}
 @media(max-width:390px){.product-buy-row{grid-template-columns:1fr}.product-quantity{max-width:130px}.product-related .shop-heading>a{font-size:8px}}
+
+
+/* Customer AI Visual Search */
+.visual-search-wrap{background:#0c0c0c;border-bottom:1px solid #292929;padding:42px clamp(20px,6vw,90px) 48px}
+.visual-search-panel{display:grid;gap:36px;grid-template-columns:minmax(0,1fr) minmax(280px,.78fr);margin:0 auto;max-width:1440px}
+.visual-search-copy .section-kicker{color:#e53935}
+.visual-search-copy h2{color:#fff;font-family:'Manrope',sans-serif;font-size:clamp(28px,4vw,48px);font-weight:900;letter-spacing:-.07em;line-height:1.02;margin:13px 0}
+.visual-search-copy h2 em{color:var(--sport-red);font-style:normal}
+.visual-search-copy p{color:#999;font-size:11px;line-height:1.8;margin:0 0 15px;max-width:480px}
+.visual-search-copy>small{color:#666;font-size:8px;font-weight:800;letter-spacing:.12em}
+.visual-search-form{align-self:center;min-width:0}
+.visual-search-input{display:none}
+.visual-search-upload{align-items:center;background:#141414;border:1px dashed #555;color:#fff;display:flex;flex-direction:column;gap:9px;justify-content:center;min-height:150px;padding:22px;text-align:center;width:100%}
+.visual-search-upload:hover{border-color:var(--sport-red)}
+.visual-search-upload-icon{align-items:center;border:1px solid #555;border-radius:50%;color:var(--sport-red);display:flex;font-size:24px;height:40px;justify-content:center;width:40px}
+.visual-search-upload strong{font-size:10px;letter-spacing:.1em}
+.visual-search-upload small{color:#888;font-size:9px;line-height:1.6}
+.visual-search-preview{align-items:center;background:#151515;border:1px solid #333;display:flex;gap:14px;min-height:150px;padding:12px}
+.visual-search-preview img{height:124px;object-fit:contain;width:110px}
+.visual-search-preview>div{display:flex;flex:1;flex-direction:column;gap:8px;min-width:0}
+.visual-search-preview strong{color:#eee;font-size:10px;overflow-wrap:anywhere}
+.visual-search-preview span{color:#888;font-size:9px}
+.visual-search-preview button{align-self:flex-start;background:none;border:0;color:#ed7773;font-size:8px;font-weight:900;padding:3px 0}
+.visual-search-submit{background:var(--sport-red);border:1px solid var(--sport-red);color:#fff;font-size:9px;font-weight:900;letter-spacing:.1em;margin-top:12px;min-height:43px;padding:10px 15px;width:100%}
+.visual-search-submit:disabled{cursor:not-allowed;opacity:.45}
+.visual-search-error{background:#281514;border:1px solid #6c2826;color:#f0b5b1;font-size:9px;margin:10px 0 0;padding:10px}
+.visual-search-status{align-items:center;color:#aaa;display:flex;font-size:10px;gap:12px;justify-content:center;margin:24px auto 0;max-width:1440px}
+.visual-search-spinner{animation:visual-spin .8s linear infinite;border:2px solid #444;border-radius:50%;border-top-color:var(--sport-red);height:18px;width:18px}
+@keyframes visual-spin{to{transform:rotate(360deg)}}
+.visual-search-results{margin:38px auto 0;max-width:1440px}
+.visual-search-results .shop-heading{margin-bottom:20px}
+.visual-search-results .shop-product-visual{align-items:center;display:flex;justify-content:center}
+@media(max-width:700px){.visual-search-wrap{padding:32px 18px}.visual-search-panel{gap:22px;grid-template-columns:1fr}.visual-search-copy h2{font-size:34px}.visual-search-upload{min-height:135px}.visual-search-status{align-items:flex-start;font-size:9px;line-height:1.6}}
