@@ -1457,3 +1457,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Kiểm tra `error.middleware.js`: các log không in raw error object/message; tuy nhiên `errorCode` của monitoring failure và unhandled error mới chỉ kiểm tra kiểu string, chưa giới hạn định dạng.
 - Đã bổ sung allowlist `[A-Z0-9_]{1,80}` cho cả hai nhánh; giá trị không hợp lệ chuyển thành `UNKNOWN`. AppError response vẫn giữ nguyên hợp đồng API, không thay đổi status/code/message trả cho client.
 - `server.js` đã được kiểm tra: shutdown logs chỉ ghi errorName/errorCode, không ghi raw error object/message. Tiếp tục audit các script test/seed và module nghiệp vụ còn lại trước khi kết luận NFR-AC-12.
+
+### Sửa sai lệch Product Image errorCode trong log – 23/12/2026
+
+- Sau khi xác nhận local HEAD và origin cùng ở commit `d567a99`, truy vết trực tiếp `product-image-embedding.lifecycle.js` cho thấy callback Admin Notification đã dùng mã lỗi thuần, nhưng nhánh `logger.warn('Product image embedding failed.')` vẫn gọi nhầm `getSafeFailureMessage(error)`.
+- Sửa log warning dùng `getSafeFailureCode(error)`; câu mô tả cố định tiếp tục chỉ dùng cho `EmbeddingHistory.errorMessage`.
+- Bổ sung assertion trong lifecycle test để xác nhận log metadata chứa mã `AI_SERVICE_UNAVAILABLE` thuần, không chứa chuỗi mô tả đã format.
+- Đây là lỗi còn sót trong một callsite, không phải do local branch chưa pull. NFR-AC-12 vẫn mở cho đến khi audit toàn bộ callsites/scripts và người dùng chạy test xác nhận.
+- Chỉ thay đổi logging và test; không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
