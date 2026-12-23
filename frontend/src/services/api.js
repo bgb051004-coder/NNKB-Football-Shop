@@ -75,3 +75,12 @@ export async function listAdminProducts(params, { signal } = {}) {
   });
   return request(`/v1/admin/products?${query.toString()}`, { signal });
 }
+
+
+export async function getAdminDashboard(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request(`/v1/admin/dashboard?${query.toString()}`, { signal });
+}

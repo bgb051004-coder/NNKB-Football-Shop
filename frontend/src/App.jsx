@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { getCurrentAccount, listAdminProducts, login, logout } from './services/api';
+import { getAdminDashboard, getCurrentAccount, listAdminProducts, login, logout } from './services/api';
 import './App.css';
 
 const DEFAULT_COLUMNS = [
@@ -151,7 +151,8 @@ function ProductWorkspace({ account, onLogout }) {
       <aside className="sidebar">
         <div className="sidebar-brand"><span className="admin-wordmark">12SPORT <b>CONTROL</b><small>FOOTBALL COMMERCE</small></span></div>
         <div className="sidebar-caption">WORKSPACE</div>
-        <Link className="sidebar-link active" to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
+        <Link className={`sidebar-link ${window.location.pathname === '/admin' ? 'active' : ''}`} to="/admin"><span aria-hidden="true">▤</span> Tổng quan</Link>
+        <Link className={`sidebar-link ${window.location.pathname.startsWith('/admin/products') ? 'active' : ''}`} to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
         <div className="sidebar-foot">
           <div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div>
           <div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div>
@@ -224,6 +225,105 @@ function ProductWorkspace({ account, onLogout }) {
           <div className="shortcut-row"><span>Đóng bảng đang mở</span><kbd>Esc</kbd></div>
         </section>
       </div>}
+    </div>
+  );
+}
+
+
+function formatCompactNumber(value) {
+  return new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value || 0));
+}
+function AdminDashboardWorkspace({ account, onLogout }) {
+  const [period, setPeriod] = useState('day');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [dashboard, setDashboard] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true); setError('');
+    getAdminDashboard({ period }, { signal: controller.signal })
+      .then((data) => setDashboard(data.dashboard))
+      .catch((loadError) => { if (loadError.name !== 'AbortError') setError(loadError.message); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [period, refreshKey]);
+  const trends = dashboard?.trends || [];
+  const maxRevenue = Math.max(1, ...trends.map((item) => Number(item.revenue || 0)));
+  const totalRevenue = trends.reduce((sum, item) => sum + Number(item.revenue || 0), 0);
+  const totalOrders = trends.reduce((sum, item) => sum + Number(item.orderCount || 0), 0);
+  const statusLabels = {
+    PENDING_CONFIRMATION: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận',
+    REJECTED: 'Bị từ chối', CANCELLED: 'Đã hủy',
+    SHIPPING: 'Đang giao', DELIVERED: 'Đã giao',
+  };
+  const statusCounts = dashboard?.orderStatusCounts || {};
+  const statusTotal = Object.values(statusCounts).reduce((sum, value) => sum + Number(value || 0), 0);
+  return (
+    <div className="admin-shell">
+      <aside className="sidebar">
+        <div className="sidebar-brand"><span className="admin-wordmark">12SPORT <b>CONTROL</b><small>FOOTBALL COMMERCE</small></span></div>
+        <div className="sidebar-caption">WORKSPACE</div>
+        <Link className="sidebar-link active" to="/admin"><span aria-hidden="true">▤</span> Tổng quan</Link>
+        <Link className="sidebar-link" to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
+        <div className="sidebar-foot">
+          <div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div>
+          <div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div>
+        </div>
+      </aside>
+      <main className="workspace">
+        <header className="topbar">
+          <div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Tổng quan</strong></div>
+          <div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div>
+        </header>
+        <section className="page-content dashboard-content">
+          <div className="page-heading">
+            <div><p className="eyebrow">OVERVIEW / BUSINESS PERFORMANCE</p><h1>Tổng quan</h1><p className="muted">Theo dõi hoạt động kinh doanh và tình trạng vận hành cửa hàng.</p></div>
+            <div className="heading-actions">
+              <select className="form-select dashboard-period" value={period} onChange={(event) => setPeriod(event.target.value)} aria-label="Khoảng thời gian">
+                <option value="day">7 ngày gần nhất</option><option value="month">6 tháng gần nhất</option>
+              </select>
+              <button className="btn btn-outline-secondary admin-refresh" type="button" onClick={() => setRefreshKey((value) => value + 1)}><span aria-hidden="true">↻</span> Làm mới</button>
+            </div>
+          </div>
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
+          {loading && !dashboard && <div className="dashboard-loading">Đang tải dữ liệu tổng quan…</div>}
+          {dashboard && <>
+            <div className="dashboard-kpis">
+              <article className="dashboard-kpi"><span>DOANH THU GHI NHẬN</span><strong>{formatCompactNumber(totalRevenue)} <small>₫</small></strong><p>Tổng theo thống kê trong kỳ</p></article>
+              <article className="dashboard-kpi"><span>ĐƠN HÀNG</span><strong>{totalOrders.toLocaleString('vi-VN')}</strong><p>Số đơn theo thống kê trong kỳ</p></article>
+              <article className="dashboard-kpi"><span>BIẾN THỂ ĐANG KINH DOANH</span><strong>{dashboard.inventory.activeVariantCount.toLocaleString('vi-VN')}</strong><p>Thuộc các sản phẩm đang bán</p></article>
+              <article className="dashboard-kpi dashboard-kpi-alert"><span>CẢNH BÁO TỒN KHO</span><strong>{(dashboard.inventory.lowStockVariantCount + dashboard.inventory.outOfStockVariantCount).toLocaleString('vi-VN')}</strong><p>{dashboard.inventory.outOfStockVariantCount} hết hàng · {dashboard.inventory.lowStockVariantCount} sắp hết</p></article>
+            </div>
+            <div className="dashboard-main-grid">
+              <section className="dashboard-panel revenue-panel">
+                <div className="dashboard-panel-heading"><div><span className="dashboard-overline">BUSINESS TREND</span><h2>Doanh thu & đơn hàng</h2></div><span className="dashboard-period-label">{dashboard.period.from} — {dashboard.period.to}</span></div>
+                {trends.length > 0 ? <div className="revenue-chart" role="img" aria-label="Biểu đồ doanh thu theo từng kỳ">
+                  {trends.map((item) => <div className="revenue-column" key={item.bucket}><div className="revenue-bar-wrap"><div className="revenue-bar" style={{ height: Math.max(3, Number(item.revenue) / maxRevenue * 100) + '%' }} title={formatPrice(item.revenue)} /></div><strong>{formatCompactNumber(item.revenue)}</strong><span>{item.bucket.slice(5)}</span><small>{item.orderCount} đơn</small></div>)}
+                </div> : <div className="dashboard-empty">Chưa có dữ liệu thống kê trong khoảng thời gian này.</div>}
+                <div className="chart-legend"><span><i className="legend-dot"/> Doanh thu</span><span>Đơn hàng được hiển thị theo từng kỳ</span></div>
+              </section>
+              <section className="dashboard-panel inventory-panel">
+                <div className="dashboard-panel-heading"><div><span className="dashboard-overline">STOCK HEALTH</span><h2>Tình trạng kho</h2></div></div>
+                <div className="inventory-stat"><span>Biến thể đang hoạt động</span><strong>{dashboard.inventory.activeVariantCount}</strong></div>
+                <div className="inventory-stat is-warning"><span>Sắp hết hàng <small>(≤ {dashboard.inventory.lowStockThreshold})</small></span><strong>{dashboard.inventory.lowStockVariantCount}</strong></div>
+                <div className="inventory-stat is-danger"><span>Hết hàng</span><strong>{dashboard.inventory.outOfStockVariantCount}</strong></div>
+                <Link className="dashboard-text-link" to="/admin/products">Đi tới quản lý sản phẩm <span>↗</span></Link>
+              </section>
+            </div>
+            <div className="dashboard-bottom-grid">
+              <section className="dashboard-panel">
+                <div className="dashboard-panel-heading"><div><span className="dashboard-overline">BEST SELLERS</span><h2>Sản phẩm bán chạy</h2></div></div>
+                {dashboard.topProducts.length ? <div className="dashboard-ranked-list">{dashboard.topProducts.map((item, index) => <div className="ranked-product" key={item.productId}><span className="rank-number">{String(index + 1).padStart(2, '0')}</span><strong>{item.productName}</strong><b>{Number(item.quantitySold).toLocaleString('vi-VN')} <small>đã bán</small></b></div>)}</div> : <div className="dashboard-empty">Chưa có dữ liệu sản phẩm bán chạy trong kỳ.</div>}
+              </section>
+              <section className="dashboard-panel">
+                <div className="dashboard-panel-heading"><div><span className="dashboard-overline">ORDER PIPELINE</span><h2>Trạng thái đơn hàng</h2></div><strong className="order-total">{statusTotal.toLocaleString('vi-VN')} <small>đơn</small></strong></div>
+                <div className="order-status-list">{Object.entries(statusLabels).map(([key, label]) => <div className="order-status-row" key={key}><span>{label}</span><div className="order-status-track"><i style={{ width: (statusTotal ? Number(statusCounts[key] || 0) / statusTotal * 100 : 0) + '%' }}/></div><strong>{Number(statusCounts[key] || 0).toLocaleString('vi-VN')}</strong></div>)}</div>
+              </section>
+            </div>
+          </>}
+        </section>
+      </main>
     </div>
   );
 }
@@ -309,11 +409,12 @@ function RoutedLoginPage({ adminOnly = false }) {
   if (checkingSession) return <SessionLoading />;
   return <LoginPage onLogin={handleLogin} busy={busy} error={error} adminOnly={adminOnly} />;
 }
+function AdminDashboardRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminDashboardWorkspace account={account} onLogout={handleLogout} />; }
 function AdminWorkspaceRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <ProductWorkspace account={account} onLogout={handleLogout} />; }
 function AppRoutes() { return <Routes>
   <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
   <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route element={<CustomerLayout />}><Route path="account" element={<CustomerAccountPage />} /></Route></Route>
-  <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route path="products" element={<AdminWorkspaceRoute />} /></Route></Route>
+  <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} /></Route></Route>
   <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>; }
 function App() { return <BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter>; }

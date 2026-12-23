@@ -1718,3 +1718,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Giữ nguyên logic lấy danh sách sản phẩm, tìm kiếm, lọc trạng thái, sắp xếp, phân trang, tùy chỉnh cột, phím tắt, Auth/session, CSRF và role guard. Không thêm dữ liệu giả, không hiển thị nút tạo sản phẩm chưa có xử lý.
 - Không thay đổi Backend, API contract, Database hoặc nhánh `main`.
 - Chưa xác nhận lint/build hoặc kiểm thử giao diện trên trình duyệt local; cần chạy `npm run lint` và `npm run build` trong `frontend` sau khi pull.
+
+
+### Admin Dashboard kết nối API thật – 23/12/2026
+
+- Bổ sung hàm Frontend `getAdminDashboard` gọi `GET /api/v1/admin/dashboard` qua request client hiện có, giữ cookie session và xử lý lỗi thống nhất.
+- Bổ sung trang Tổng quan Admin: chọn 7 ngày / 6 tháng; KPI doanh thu và đơn theo thống kê, biến thể hoạt động, cảnh báo tồn kho; biểu đồ doanh thu; top sản phẩm; phân bổ trạng thái đơn.
+- Dữ liệu lấy trực tiếp từ `admin-dashboard.service.js`; không tạo số liệu giả. Có trạng thái tải, lỗi và làm mới.
+- Thêm điều hướng Tổng quan và Sản phẩm trong sidebar; route Dashboard nằm trong `RequireAuth roles=['ADMIN']`.
+- Giữ nguyên API và logic Product Workspace; không sửa Backend/Database.
+- Chưa chạy lint/build hoặc browser E2E tại máy local. Cần xác minh sau khi pull.
