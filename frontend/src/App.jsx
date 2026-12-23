@@ -1493,6 +1493,7 @@ function AdminAuditLogsWorkspace({ account, onLogout }) {
   const [selected, setSelected] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportFormat, setExportFormat] = useState('xlsx');
   const [exportError, setExportError] = useState('');
 
   const loadLogs = useCallback(async (signal) => {
