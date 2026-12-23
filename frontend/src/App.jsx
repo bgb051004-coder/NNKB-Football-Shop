@@ -2096,8 +2096,12 @@ function ProductDetailPage() {
     setCartMessage('');
     if (!selectedVariant) { setError('Sản phẩm hiện chưa có kích cỡ khả dụng.'); return; }
     if (checkingSession) return;
-    if (!account || account.role !== 'CUSTOMER') {
+    if (!account) {
       navigate('/login', { state: { from: location } });
+      return;
+    }
+    if (account.role !== 'CUSTOMER') {
+      setError('Giỏ hàng chỉ dành cho tài khoản khách hàng. Hãy đăng nhập bằng tài khoản khách hàng để tiếp tục.');
       return;
     }
     setAdding(true); setError('');
