@@ -83,11 +83,10 @@
 
 ## 5. Kết luận nghiệm thu Backend tại thời điểm cập nhật
 
-**Chưa đóng Giai đoạn 4.** Full regression mới nhất do người dùng xác nhận ngày 23/12/2026 đạt **16/16 nhóm, 147/147 tests PASS**. Hai test deadline Visual Search mới và hai negative assertions trong Admin Order đều đã được chạy trong regression thành công.
+**Chưa đóng Giai đoạn 4.** Full regression mới nhất do người dùng xác nhận ngày 23/12/2026 đạt **16/16 nhóm, 147/147 tests PASS**. Hai test deadline Visual Search mới, hai negative assertions trong Admin Order và P3.4 image lifecycle tests trong Admin Product suite đều đã được chạy thành công. Checkpoint Development DB mới nhất cũng PASS: 6 migrations, schema up to date.
 
-Các điểm còn lại trước khi chốt Backend:
-1. Chạy secret scan trên toàn Git history cho NFR-AC-07.
-2. Rà soát P3.4 image lifecycle tests và Dev DB migration status lại ở checkpoint nghiệm thu cuối bằng Development Guard; tuyệt đối không dùng Official DB.
+Điểm còn lại trước khi chốt Backend:
+1. Chạy secret scan trên toàn Git history cho NFR-AC-07. Rà soát 5 env templates hiện tại chưa thay thế được full history scan.
 
 Không tính các mục UI/browser vào Giai đoạn 4: chúng thuộc Giai đoạn 5/7. Backup/restore và Backup notification vận hành thuộc Giai đoạn 8.
 
@@ -95,3 +94,11 @@ Không tính các mục UI/browser vào Giai đoạn 4: chúng thuộc Giai đo�
 ### Cập nhật bằng chứng regression 147/147 (23/12/2026)
 
 Người dùng đã xác nhận `npm run test:backend` PASS toàn bộ: 16/16 nhóm, 147/147 tests, 0 failed. AI Visual Search 6/6 (bao gồm hai deadline unit tests), Admin Order 6/6 (bao gồm hai negative assertions mới), các nhóm còn lại đều PASS theo output regression. Các log lỗi xuất hiện trong một số E2E là tình huống được mô phỏng và không làm test thất bại. NFR-AC-06 được nâng lên PASS cho bằng chứng Backend unit/regression; chưa tuyên bố có wall-clock 30-second E2E. NFR-AC-07 vẫn OPEN cho tới khi có full Git history secret scan.
+
+
+### Checkpoint Development DB và P3.4 (23/12/2026)
+
+- `npm run prisma:dev:status`: Prisma nhận diện 6 migrations và trả về `Database schema is up to date!` trên `localhost:5433/nnkb_football_shop_dev`; shadow database đúng là `nnkb_football_shop_dev_shadow` và được reset theo cơ chế Prisma.
+- P3.4 image lifecycle tests thuộc Admin Product suite; kết quả full regression do người dùng cung cấp: Admin Product **36/36 PASS**.
+- Giữ Prisma 7.10.1; không nâng cấp lên Prisma 8.0.0-rc.46 trong checkpoint nghiệm thu.
+- NFR-AC-07 vẫn OPEN cho tới khi hoàn thành secret scan toàn bộ Git history.
