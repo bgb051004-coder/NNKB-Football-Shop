@@ -2076,6 +2076,7 @@ function ProductDetailPage() {
     getPublicProductById(productId, { signal: controller.signal }).then(async (result) => {
       const current = result.product || result;
       setProduct(current);
+      setActiveImage(Math.max(0, (current.images || []).findIndex((image) => image.isPrimary)));
       const variants = current.variants || [];
       setSelectedVariant(variants[0]?.id || '');
       const relatedFilter = current.team?.id ? { teamId: current.team.id } : (current.category?.id ? { categoryId: current.category.id } : {});
