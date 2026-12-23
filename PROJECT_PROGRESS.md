@@ -2131,3 +2131,13 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Sau khi bổ sung script và npm script `evaluate:visual-search:fixtures`, phát hiện thiếu entry tương ứng trong map `tasks` của `backend/scripts/run-development-task.js`; vì vậy npm gọi đúng tên nhưng runner trả `Unknown or invalid development task` trước khi chạy evaluator.
 - Đăng ký `evaluate:visual-search:fixtures` trỏ tới `scripts/evaluate-visual-search-fixtures.js`. Không thay đổi logic evaluator, production search, dữ liệu hoặc cấu hình.
 - Chưa chạy xác minh trên máy local của người dùng; sau khi pull cần chạy lại lệnh fixture evaluator, bảo đảm AI Service và Development DB đang hoạt động.
+
+### 2026-12-24 – AI Visual Search: thêm gate nhận diện loại ảnh
+
+- Tích hợp zero-shot CLIP phân biệt ảnh áo bóng đá với ảnh không phải áo bóng đá ngay trong AI Service; tái sử dụng model đang chạy, không tải model mới và không thay embedding 512 chiều.
+- Backend kiểm tra jersey margin trước khi truy vấn PostgreSQL; margin dưới 0.05 trả kết quả rỗng, tránh đưa ảnh phong cảnh/đồ vật vào catalog search. API response công khai giữ nguyên cấu trúc.
+- Bổ sung kiểm thử helper phân loại và HTTP E2E xác nhận ảnh không đạt gate bị từ chối trước bước truy vấn catalog; evaluator fixture in margin và trạng thái ACCEPT/REJECT theo cùng ngưỡng.
+- Ngưỡng 0.05 là ngưỡng provisional theo bộ fixture hiện có (áo bóng đá thấp nhất khoảng 0.073; ảnh unrelated hiện có khoảng -0.015), không phải xác suất đã hiệu chuẩn. Cần kiểm thử thêm ảnh unrelated đa dạng trên GPU trước khi coi gate đã ổn định.
+- Gate này chỉ xử lý ảnh không phải áo bóng đá. Áo bóng đá hợp lệ nhưng không có sản phẩm tương ứng trong catalog vẫn cần bộ dữ liệu ground-truth có productCode và điểm truy hồi thực tế để hiệu chuẩn ngưỡng từ chối catalog; không tự ý tăng CLIP threshold vì phân phối positive/hard-negative đang chồng lấn.
+- Chưa chạy được test trong môi trường local của người dùng trong phiên này; cần pull nhánh và chạy `npm run test:ai-visual-search`, sau đó `npm run evaluate:visual-search:fixtures` để xác nhận AI Service/GPU và Development DB.
+
