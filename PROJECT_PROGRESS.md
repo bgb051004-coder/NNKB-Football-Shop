@@ -507,3 +507,54 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - **Trạng thái kiểm thử:** người dùng đã chạy `npm run test:admin-order` trên Dev DB và xác nhận **4/4 tests PASS** (3 validation unit tests + 1 HTTP E2E). E2E xác nhận response `totalAmount` được serialize thành chuỗi thập phân để tương thích Prisma BigInt. Chưa có schema/migration mới.
 - **Quy tắc tồn kho đã đối chiếu với API Design:** stock được trừ ngay trong transaction tạo Order; vì vậy Order ở trạng thái `PENDING_CONFIRMATION` đã giữ phần tồn kho tương ứng. Reject chỉ hoàn đúng số lượng đã trừ và hoàn Coupon.usedCount đúng một lần. Fixture E2E của reject biểu diễn tồn kho sau khi Order được tạo.
 - **Phạm vi còn lại:** tạo Order từ Cart (trừ kho và tăng Coupon.usedCount trong transaction), Customer Order APIs, Admin confirm/ship/deliver, DeliveryFailure và hủy sau 3 lần giao thất bại. Các phần này chưa được đánh dấu hoàn thành.
+
+### Cập nhật Checkout – Customer tạo Order từ Cart (21/12/2026)
+
+- Đã mở branch stacked `feature/customer-checkout` dựa trên `feature/admin-order-stock-lifecycle`; giữ PR #13 độc lập, chưa merge.
+- Đã triển khai `POST /api/v1/orders` cho Customer đã đăng nhập, có authenticate + CUSTOMER authorization + CSRF và header `Idempotency-Key`.
+- Request được validate theo API Design: Address, danh sách Variant/quantity/expectedUnitPrice, CartItem snapshot tùy chọn, Coupon tối đa một mã và expectedShippingFee. Variant trùng, quantity/giá/phí không hợp lệ và CartItem snapshot thiếu cặp field bị từ chối.
+- Service chuẩn hóa payload và SHA-256 requestHash; cùng Customer/key/hash trả Order đã tạo, key/hash khác trả 409. UNIQUE trong Prisma schema là lớp bảo vệ request đồng thời; P2002 được xử lý bằng cách đọc lại Order đã tạo.
+- Trong transaction, Backend kiểm tra Address ownership, phí vận chuyển từ SystemConfiguration `shipping_fee`, khóa Variant theo ID ổn định, kiểm tra Product/Variant ACTIVE, giá hiện hành và tồn kho; kiểm tra Coupon ACTIVE/thời hạn/minimum/usage limit, tính discount và tổng tiền ở Backend.
+- Transaction tạo Order/OrderItem cùng snapshot giao hàng/sản phẩm/giá, trừ stock, ghi InventoryAdjustment `ORDER_CREATED`, tăng Coupon.usedCount, tạo OrderStatusHistory đầu tiên, tăng DAILY_ORDER_COUNT và chỉ xóa CartItem nếu id + updatedAt vẫn khớp. Mọi lỗi nghiệp vụ rollback toàn bộ.
+- Response tiền BigInt được serialize thành chuỗi thập phân. Customer Notification được ghi sau commit và không làm rollback Order nếu event phụ thất bại.
+- Đã thêm validation unit tests, HTTP E2E test và Development Guard task `npm run test:customer-checkout`. E2E dự kiến kiểm tra price mismatch không tạo Order, tạo Order thành công, idempotent replay không tạo/trừ kho lần hai và cleanup fixture.
+- **Trạng thái kiểm thử:** người dùng đã chạy `npm run test:customer-checkout` trên Dev DB qua Development Guard và xác nhận **5/5 tests PASS** (4 validation unit tests + 1 HTTP E2E). E2E xác nhận price mismatch, tạo Order thành công, idempotent replay và trừ tồn kho/ghi InventoryAdjustment đúng một lần. Không có test fail/skip; chưa có schema/migration mới.
+- **Kết quả chạy Dev DB:** các luồng checkout trong HTTP E2E đã chạy thành công, bao gồm raw query khóa Variant, cấu hình phí vận chuyển, kiểm tra giá, tạo Order, trừ kho và idempotent replay. Các tình huống Coupon đa dạng, tranh chấp concurrency mở rộng và CartItem conditional delete vẫn cần được bổ sung kiểm thử chuyên sâu; không xem 5/5 hiện tại là kiểm thử toàn diện.
+
+### Cập nhật Customer Order APIs – đọc đơn hàng và hủy đơn (22/12/2026)
+
+- Đã đồng bộ local `main` tới merge commit PR #13 (`5d98602`), cập nhật `feature/customer-checkout` tới `0da6711` và merge `main` vào nhánh checkout bằng merge commit local `92ad657`.
+- Đã bổ sung các endpoint Customer:
+  - `GET /api/v1/orders`: danh sách đơn hàng của Customer hiện tại, phân trang và lọc theo trạng thái đơn/trạng thái thanh toán.
+  - `GET /api/v1/orders/:orderId`: chi tiết đơn hàng theo quyền sở hữu, gồm snapshot OrderItem, COD payment, DeliveryFailure và cờ `canCancel`.
+  - `GET /api/v1/orders/:orderId/status-history`: lịch sử trạng thái, không trả `changedByAccountId`.
+  - `POST /api/v1/orders/:orderId/cancel`: chỉ hủy đơn `PENDING_CONFIRMATION`; khóa Order và Variant, hoàn tồn kho, ghi InventoryAdjustment `ORDER_CANCELLED`, hoàn Coupon.usedCount nếu có, cập nhật trạng thái và lịch sử trong cùng transaction. AuditLog/Notification chạy sau commit.
+- Các route dùng Session authentication, role CUSTOMER; các thao tác POST có CSRF. Query, orderId và lý do hủy được validate bằng Zod.
+- Đã thêm validation tests và HTTP E2E cho phân quyền, quyền sở hữu, snapshot, lịch sử, hủy đơn và chống hoàn kho lặp; đăng ký Development Guard task `npm run test:customer-order`.
+- Đã chỉnh serialization tiền BigInt sang chuỗi, tránh trả `changedByAccountId` và chặn overflow số lượng tồn kho khi hoàn.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Cần người dùng cập nhật nhánh checkout và chạy `npm run test:customer-order`; chỉ đánh dấu PASS sau khi nhận kết quả thực tế.
+- Không thay đổi Prisma schema hoặc tạo migration trong phần Customer Order APIs này. PR #14 tiếp tục ở trạng thái Draft.
+
+#### Kết quả kiểm thử Customer Order APIs (22/12/2026)
+
+- Người dùng đã cập nhật local branch bằng `git pull --no-rebase origin feature/customer-checkout`; Git merge thành công, không có conflict.
+- Đã chạy `npm run test:customer-order` qua Development Guard trên Dev DB: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests (4 checkout validation + 2 customer order validation) và 1 HTTP E2E cho ownership/read/cancel, hoàn kho và chống hoàn lặp.
+- Đã chạy `npm run test:customer-checkout` qua Development Guard: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests (4 checkout validation + 2 customer order validation) và 1 HTTP E2E checkout tạo Order, kiểm tra giá và trừ tồn kho.
+- Đây là kết quả test thực tế do người dùng xác nhận; chưa bao gồm kiểm thử stress concurrency hoặc toàn bộ biến thể Coupon/Cart conditional delete.
+
+
+### Bổ sung kiểm thử Checkout concurrency vào nhánh Customer Checkout (22/12/2026)
+
+- Đã đưa các tình huống kiểm thử concurrency từ nhánh tích hợp vào HTTP E2E của nhánh `feature/customer-checkout`, để PR #14 có thể được kiểm chứng độc lập mà không phụ thuộc nhánh Admin Order Lifecycle.
+- Bổ sung hai Customer đồng thời mua đơn vị hàng cuối của cùng Variant: kỳ vọng một Checkout thành công (201), một request bị từ chối (409), tồn kho bằng 0 và chỉ có một InventoryAdjustment `ORDER_CREATED`.
+- Bổ sung hai Customer đồng thời dùng cùng Coupon có `usageLimit = 1`: kỳ vọng một Checkout thành công (201), request còn lại bị từ chối với `COUPON_INVALID`, `usedCount = 1`, chỉ có một Order dùng Coupon và một InventoryAdjustment cho Order thành công.
+- **Trạng thái:** mã kiểm thử đã được commit trên `feature/customer-checkout` tại `97c5b6a`; chưa xác nhận trên máy local của người dùng. Cần pull nhánh này và chạy `npm run test:customer-checkout` trong thư mục `backend` qua Development Guard trước khi đánh dấu PASS.
+- Không thay đổi production logic, Prisma schema hoặc migration; PR #14 vẫn Draft và chưa merge.
+### Xác nhận đồng bộ và kiểm thử Checkout/Customer Order (22/12/2026)
+
+- Local branch và remote `feature/customer-checkout` đã đồng bộ tại commit merge `79bd2e2`; GitHub compare với `main` xác nhận `ahead_by=34`, `behind_by=0`. Không có tracked changes chưa commit ở local; các file untracked cá nhân được giữ nguyên.
+- Người dùng đã chạy `npm run test:customer-checkout`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E). Đã kiểm tra mã E2E trên branch: HTTP E2E bao gồm concurrent requests cùng Customer/Idempotency-Key (200/201, một Order và một lần trừ kho), hai Customer tranh đơn vị tồn kho cuối (201/409), và hai Customer tranh lượt dùng Coupon cuối (201/422, usedCount=1).
+- Người dùng đã chạy `npm run test:customer-order`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E), bao gồm quyền sở hữu, đọc đơn hàng/lịch sử và hủy đơn, hoàn kho đúng một lần.
+- Như vậy các bài kiểm thử concurrency được thực thi bên trong HTTP E2E, dù runner hiển thị một test E2E tổng hợp chứ không tách thành test case riêng.
+- Không có thay đổi Prisma schema/migration trong phạm vi Checkout/Customer Order.
+- PR #14 vẫn Open/Draft, chưa merge. Compare xác nhận không còn commit nào của `main` bị thiếu. GitHub fetch PR mới nhất báo mergeable=true; trạng thái mergeability có thể cập nhật trễ giữa các API.
