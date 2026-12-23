@@ -1837,3 +1837,14 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Chỉ hiển thị thao tác phù hợp với trạng thái đơn; Backend tiếp tục xác thực và thực hiện transaction/hoàn kho/Coupon/thống kê/notification theo nghiệp vụ hiện có.
 - Sử dụng AdminSidebar và AdminRefreshButton dùng chung; không sửa Backend, API contract, Database, migration hoặc quyền ADMIN.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+
+
+### Admin Customers – Quản lý khách hàng (23/12/2026)
+
+- Bổ sung màn hình \`/admin/customers\` và mục Khách hàng trong AdminSidebar dùng chung.
+- Danh sách kết nối \`GET /api/v1/admin/customers\`: tìm kiếm tên/email/số điện thoại, lọc ACTIVE/LOCKED, sắp xếp mới nhất/cũ nhất và phân trang 10.
+- Hồ sơ kết nối \`GET /api/v1/admin/customers/:customerId\`: thông tin liên hệ, ngày tham gia, địa chỉ giao hàng (địa chỉ mặc định trước), tổng đơn, phân bổ trạng thái đơn và doanh thu/số đơn DELIVERED.
+- Lịch sử đơn kết nối \`GET /api/v1/admin/customers/:customerId/orders\`, hỗ trợ lọc trạng thái đơn/thanh toán và phân trang; hiển thị mã đơn, ngày đặt, số sản phẩm và tổng tiền.
+- Tích hợp khóa/mở khóa qua \`PATCH /api/v1/admin/customers/:customerId/status\` với CSRF/session. Khóa bắt buộc lý do (tối đa 500 ký tự); Backend thu hồi Session, ghi AuditLog và phát đúng một Customer Notification theo nghiệp vụ hiện có. Mở khóa không yêu cầu lý do.
+- Không cung cấp chỉnh sửa hồ sơ, đặt lại mật khẩu hoặc xóa khách hàng; giữ nguyên Backend, API contract, Database, migration và quyền ADMIN.
+- Dùng AdminSidebar và AdminRefreshButton dùng chung. Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.

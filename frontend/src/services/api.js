@@ -140,6 +140,20 @@ export async function performAdminOrderAction(orderId, action, body) {
   });
 }
 
+
+export async function listAdminCustomers(params = {}, { signal } = {}) {
+ const q=new URLSearchParams();Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')q.set(k,String(v));});
+ return request('/v1/admin/customers?'+q.toString(),{signal});
+}
+export async function getAdminCustomer(id){return request('/v1/admin/customers/'+id);}
+export async function listAdminCustomerOrders(id,params={}, {signal}={}) {
+ const q=new URLSearchParams();Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')q.set(k,String(v));});
+ return request('/v1/admin/customers/'+id+'/orders?'+q.toString(),{signal});
+}
+export async function updateAdminCustomerStatus(id,status,reason){
+ return request('/v1/admin/customers/'+id+'/status',{method:'PATCH',csrf:true,body:JSON.stringify({status,...(reason?{reason}:{})})});
+}
+
 export async function getAdminDashboard(params = {}, { signal } = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
