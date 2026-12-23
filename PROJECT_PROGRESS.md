@@ -1542,3 +1542,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Các thao tác vừa thực hiện là source/test/documentation commits trên feature branch. Chưa có xác nhận chạy local sau toàn bộ đợt chỉnh sửa; NFR-AC-12 chưa được đóng.
 - Tiếp tục cần: kiểm tra diff/tính nhất quán cuối, cập nhật branch tại máy phát triển và chạy các nhóm test liên quan cùng full regression; sau đó mới lập kết luận nghiệm thu NFR-AC-12.
 - Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Giảm dữ liệu định danh trong output cấp Admin – 23/12/2026
+
+- Rà soát NFR-AC-12 ở script provisioning: output thành công trước đây in email và UUID của Admin vừa tạo. Đây là thông tin định danh không cần thiết cho xác nhận thao tác.
+- Đã đổi thông báo thành công chỉ xác nhận role, trạng thái và Database identity; không in email hoặc Account ID. Thông tin này vẫn có thể được kiểm tra qua luồng đăng nhập/tra cứu Admin có phân quyền.
+- Các lỗi provisioning do ứng dụng chủ động tạo vẫn trả hướng dẫn cụ thể; lỗi ngoài dự kiến chỉ hiển thị mã lỗi đã lọc.
+- NFR-AC-12 tiếp tục chờ xác nhận test local sau toàn bộ đợt hardening.
