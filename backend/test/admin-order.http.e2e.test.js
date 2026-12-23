@@ -339,6 +339,13 @@ test('Admin rejection restores stock once and records inventory/order history at
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.data.status, 'SHIPPING');
 
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/cancel`, adminSession, {
+    reason: 'Chưa đủ ba lần giao thất bại.',
+  });
+  assert.equal(result.response.status, 409);
+  assert.equal(result.data.error.code, 'DELIVERY_FAILURE_COUNT_INVALID');
+  assert.equal((await prisma.order.findUnique({ where: { id: lifecycleOrder.id }, select: { status: true } })).status, 'SHIPPING');
+
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/delivery-failures`, adminSession, {
       reason: `Giao thất bại lần ${attempt}`,
