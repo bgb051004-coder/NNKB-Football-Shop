@@ -777,3 +777,36 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .settings-actions .btn-primary{background:var(--admin-red);border-color:var(--admin-red);border-radius:3px;font-size:10px;font-weight:800;padding:11px 18px;white-space:nowrap}
 .admin-shell .settings-success{background:#14251b;border-color:#285338;color:#a4d8b2}
 @media(max-width:600px){.admin-shell .settings-actions{align-items:stretch;flex-direction:column}.admin-shell .settings-actions .btn{width:100%}}
+
+/* Expanded Admin product management */
+.admin-shell .product-editor-dialog{max-height:calc(100vh - 36px);overflow:auto;width:min(820px,calc(100vw - 28px))}
+.admin-shell .product-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.admin-shell .product-editor-wide{grid-column:1/-1}
+.admin-shell .product-editor-dialog label{color:#bbb;display:block;font-size:10px;font-weight:800;margin:13px 0 7px}
+.admin-shell .product-editor-dialog .form-control,.admin-shell .product-editor-dialog .form-select{background:#101010;border:1px solid #393939;border-radius:3px;color:#eee;font-size:11px;padding:10px}
+.admin-shell .product-editor-dialog .form-control:focus,.admin-shell .product-editor-dialog .form-select:focus{border-color:var(--admin-red);box-shadow:0 0 0 .2rem #e5393525}
+.admin-shell .product-editor-section{border-top:1px solid var(--admin-line);margin-top:22px;padding-top:18px}
+.admin-shell .product-editor-section h3{color:#eee;font-size:12px;font-weight:900;margin:0}
+.admin-shell .product-editor-section-heading{align-items:center;display:flex;justify-content:space-between;gap:12px}
+.admin-shell .product-editor-note{color:#777;font-size:10px;line-height:1.65;margin:9px 0}
+.admin-shell .product-variant-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:9px}
+.admin-shell .product-variant-chips{display:flex;flex-wrap:wrap;gap:7px}
+.admin-shell .product-variant-chips span{background:#101010;border:1px solid #333;color:#bbb;font-size:9px;padding:7px 9px}
+.admin-shell .product-file-label{align-items:center;cursor:pointer;display:inline-flex;font-size:9px;margin:0!important}
+.admin-shell .product-image-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.admin-shell .product-image-editor-card{background:#101010;border:1px solid #303030;display:grid;gap:7px;grid-template-columns:64px minmax(0,1fr);padding:9px}
+.admin-shell .product-image-editor-card.is-removed{opacity:.4}
+.admin-shell .product-image-editor-card>img,.admin-shell .product-image-file-icon{background:#1c1c1c;height:64px;object-fit:cover;width:64px}
+.admin-shell .product-image-file-icon{align-items:center;color:#777;display:flex;font-size:10px;font-weight:900;justify-content:center}
+.admin-shell .product-image-editor-card>div:nth-child(2){align-self:center;display:flex;flex-direction:column;min-width:0}
+.admin-shell .product-image-editor-card strong{color:#ddd;font-size:9px;overflow-wrap:anywhere}
+.admin-shell .product-image-editor-card small{color:#777;font-size:8px;margin-top:4px}
+.admin-shell .product-image-editor-card>label{align-items:center;color:#aaa;display:flex;font-size:9px;gap:6px;grid-column:1/-1;margin:0}
+.admin-shell .product-image-editor-card input{accent-color:var(--admin-red)}
+.admin-shell .product-image-editor-card>.btn{font-size:9px;grid-column:1/-1;justify-self:start}
+.admin-shell .product-bulk-toolbar{align-items:center;background:#1b1b1b;border-bottom:1px solid #333;display:flex;flex-wrap:wrap;gap:8px;padding:11px 14px}
+.admin-shell .product-bulk-toolbar strong{color:#eee;font-size:10px;margin-right:auto}
+.admin-shell .product-bulk-toolbar .btn{font-size:9px}
+.admin-shell .product-row-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;min-width:190px}
+.admin-shell .product-row-actions .btn{font-size:9px;white-space:nowrap}
+@media(max-width:700px){.admin-shell .product-editor-grid,.admin-shell .product-image-editor-grid{grid-template-columns:1fr}.admin-shell .product-editor-wide{grid-column:auto}.admin-shell .product-variant-row{grid-template-columns:1fr 1fr auto}.admin-shell .product-row-actions{justify-content:flex-start;min-width:0}.admin-shell .page-heading .heading-actions{flex-wrap:wrap}}

@@ -574,7 +574,7 @@ function ProductWorkspace({ account, onLogout }) {
                 <thead><tr><th><input type="checkbox" aria-label="Chọn tất cả sản phẩm trên trang" checked={result.items.length > 0 && result.items.every((item) => selectedIds.includes(item.id))} onChange={(event) => setSelectedIds((current) => event.target.checked ? Array.from(new Set([...current, ...result.items.map((item) => item.id)])) : current.filter((id) => !result.items.some((item) => item.id === id)))} /></th>{visibleColumns.map((column) => <th key={column.key}>{column.label}</th>)}<th className="text-end">THAO TÁC</th></tr></thead>
                 <tbody>
                   {loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length + 2} className="empty-state">Đang tải dữ liệu sản phẩm…</td></tr>}
-                  {!loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length} className="empty-state">Không tìm thấy sản phẩm phù hợp.</td></tr>}
+                  {!loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length + 2} className="empty-state">Không tìm thấy sản phẩm phù hợp.</td></tr>}
                   {result.items.map((product) => <tr key={product.id}>
                     <td><input type="checkbox" aria-label={'Chọn ' + product.name} checked={selectedIds.includes(product.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, product.id] : current.filter((id) => id !== product.id))} /></td>
                     {visibleColumns.map((column) => <td key={column.key}>{renderCell(product, column.key)}</td>)}
