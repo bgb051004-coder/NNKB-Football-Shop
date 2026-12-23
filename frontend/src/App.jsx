@@ -952,7 +952,7 @@ function AdminInventoryWorkspace({ account, onLogout }) {
 
   const stockPagination = stockResult.pagination;
   const historyPagination = historyResult.pagination;
-  const threshold = stockResult.lowStockThreshold ?? 5;
+  const threshold = 5;
   const sourceLabels = {
     MANUAL: 'Điều chỉnh thủ công',
     ORDER_CREATED: 'Tạo đơn hàng',
@@ -975,7 +975,7 @@ function AdminInventoryWorkspace({ account, onLogout }) {
           {view === 'stock' ? <>
             <div className="summary-strip inventory-summary">
               <div><span>TỔNG BIẾN THỂ</span><strong>{stockPagination.totalItems.toLocaleString('vi-VN')}</strong><small>Theo điều kiện lọc hiện tại</small></div>
-              <div><span>NGƯỠNG SẮP HẾT</span><strong>{threshold}</strong><small>Số lượng tồn tối đa để cảnh báo</small></div>
+              <div><span>NGƯỠNG SẮP HẾT</span><strong>{threshold}</strong><small>Bộ lọc gồm tồn kho từ 1 đến 4</small></div>
               <div><span>ĐANG HIỂN THỊ</span><strong>{stockResult.items.length}</strong><small>Biến thể trên trang này</small></div>
             </div>
             <section className="table-panel">
@@ -991,7 +991,7 @@ function AdminInventoryWorkspace({ account, onLogout }) {
               <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>SẢN PHẨM</th><th>MÃ</th><th>KÍCH CỠ</th><th>TỒN KHO</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th className="text-end">THAO TÁC</th></tr></thead><tbody>
                 {loading && stockResult.items.length === 0 && <tr><td colSpan="7" className="empty-state">Đang tải dữ liệu tồn kho…</td></tr>}
                 {!loading && stockResult.items.length === 0 && <tr><td colSpan="7" className="empty-state">Không tìm thấy biến thể phù hợp.</td></tr>}
-                {stockResult.items.map((item) => <tr key={item.id}><td><span className="product-name">{item.product.name}</span></td><td><span className="code-text">{item.product.productCode}</span></td><td>{item.size}</td><td><strong className={item.stockQuantity === 0 ? 'inventory-quantity is-empty' : item.stockQuantity <= threshold ? 'inventory-quantity is-low' : 'inventory-quantity'}>{item.stockQuantity.toLocaleString('vi-VN')}</strong></td><td><span className={'status-pill ' + (item.status === 'ACTIVE' ? 'is-active' : 'is-inactive')}>{item.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}</span></td><td>{formatDate(item.updatedAt)}</td><td><div className="catalog-row-actions"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openStockEditor(item)}>Điều chỉnh</button></div></td></tr>)}
+                {stockResult.items.map((item) => <tr key={item.id}><td><span className="product-name">{item.product.name}</span></td><td><span className="code-text">{item.product.productCode}</span></td><td>{item.size}</td><td><strong className={item.stockQuantity === 0 ? 'inventory-quantity is-empty' : item.stockQuantity < threshold ? 'inventory-quantity is-low' : 'inventory-quantity'}>{item.stockQuantity.toLocaleString('vi-VN')}</strong></td><td><span className={'status-pill ' + (item.status === 'ACTIVE' ? 'is-active' : 'is-inactive')}>{item.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}</span></td><td>{formatDate(item.updatedAt)}</td><td><div className="catalog-row-actions"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openStockEditor(item)}>Điều chỉnh</button></div></td></tr>)}
               </tbody></table></div>
               <footer className="table-footer"><span>Hiển thị {stockResult.items.length} / {stockPagination.totalItems} biến thể</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Trước</button><span className="page-number">{page}</span><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page >= stockPagination.totalPages || loading} onClick={() => setPage((value) => value + 1)}>Sau</button></div></footer>
             </section>
@@ -1463,7 +1463,8 @@ function AdminCouponsWorkspace({ account, onLogout }) {
             <div><label htmlFor="coupon-end">Kết thúc</label><input id="coupon-end" className="form-control" type="datetime-local" required value={draft.endAt} onChange={(e) => updateDraft('endAt', e.target.value)} /></div>
             <div><label htmlFor="coupon-limit">Giới hạn lượt dùng</label><input id="coupon-limit" className="form-control" type="number" min="1" step="1" value={draft.usageLimit} onChange={(e) => updateDraft('usageLimit', e.target.value)} placeholder="Để trống = không giới hạn" /></div>
           </div>
-          {editingId && <p className="coupon-edit-note">Không thể đổi mã giảm giá sau khi tạo. Trạng thái được quản lý riêng tại danh sách.</p>}
+          <small className="product-editor-note">Các trường số tiền nhập theo bội số 1.000 VND; mức giảm phần trăm nhập số nguyên.</small>
+           {editingId && <p className="coupon-edit-note">Không thể đổi mã giảm giá sau khi tạo. Trạng thái được quản lý riêng tại danh sách.</p>}
           {formError && <div className="alert alert-danger mt-3" role="alert">{formError}</div>}
           <div className="catalog-dialog-actions"><button className="btn btn-outline-secondary" type="button" disabled={saving} onClick={() => setDialogOpen(false)}>Hủy</button><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Đang lưu…' : editingId ? 'Lưu thay đổi' : 'Tạo mã'}</button></div>
         </form>
