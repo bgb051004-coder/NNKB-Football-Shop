@@ -11,10 +11,12 @@ const [
   { default: app },
   { default: prisma },
   { closeSessionPool, querySessionStore },
+  { visualSearchRateLimit },
 ] = await Promise.all([
   import('../src/app.js'),
   import('../src/config/prisma.js'),
   import('../src/config/session.js'),
+  import('../src/middlewares/visual-search-rate-limit.middleware.js'),
 ]);
 
 const suffix = randomUUID();
@@ -275,6 +277,11 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
     200,
     'Public Product API must remain available when AI Service fails.',
   );
+
+  // Reset only this test server's IP quota so validation assertions reach the
+  // upload/validation middleware instead of being masked by the five-request limit.
+  // Production rate-limit settings and the independent Customer quota are unchanged.
+  visualSearchRateLimit.resetKey('127.0.0.1');
 
   // Invalid image bytes and a missing file are rejected before contacting AI Service.
   const requestsBeforeValidation = aiRequestCount;
