@@ -620,12 +620,21 @@ function ProductWorkspace({ account, onLogout }) {
         <section className="page-content">
           <div className="page-heading">
             <div><p className="eyebrow">CATALOG / INVENTORY</p><h1>Quản lý sản phẩm</h1><p className="muted">Quản lý danh mục áo đấu, thông tin bán hàng và trạng thái kinh doanh.</p></div>
-            <div className="heading-actions">
-              <AdminRefreshButton loading={loading || operationBusy} onRefresh={handleRefresh} />
-              <button className="btn btn-primary catalog-create" type="button" onClick={() => { setEditorProductId(null); setEditorOpen(true); }}>＋ Thêm sản phẩm</button>
-              <select className="form-select form-select-sm" aria-label="Định dạng xuất sản phẩm" value={exportFormat} onChange={(event) => setExportFormat(event.target.value)} disabled={operationBusy}><option value="xlsx">Excel (.xlsx)</option><option value="json">JSON (.json)</option><option value="xml">XML (.xml)</option></select><button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={handleExportProducts}>↓ Xuất {exportFormat.toUpperCase()}</button>
-              <button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={() => importInputRef.current?.click()}>↑ Nhập</button>
-              <input ref={importInputRef} type="file" accept=".xlsx,.json,.xml" hidden onChange={handleImportProducts} />
+            <div className="heading-actions product-heading-actions">
+              <div className="product-heading-primary">
+                <AdminRefreshButton loading={loading || operationBusy} onRefresh={handleRefresh} />
+                <button className="btn btn-primary catalog-create" type="button" onClick={() => { setEditorProductId(null); setEditorOpen(true); }}>＋ Thêm sản phẩm</button>
+              </div>
+              <div className="product-heading-tools" aria-label="Công cụ nhập xuất dữ liệu">
+                <span className="product-heading-tools-label">DỮ LIỆU</span>
+                <div className="product-heading-tool-group">
+                  <select className="form-select form-select-sm" aria-label="Định dạng xuất sản phẩm" value={exportFormat} onChange={(event) => setExportFormat(event.target.value)} disabled={operationBusy}><option value="xlsx">Excel (.xlsx)</option><option value="json">JSON (.json)</option><option value="xml">XML (.xml)</option></select>
+                  <button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={handleExportProducts}>↓ Xuất file</button>
+                </div>
+                <span className="product-heading-tools-divider" aria-hidden="true" />
+                <button className="btn btn-sm btn-outline-secondary product-import-button" type="button" disabled={operationBusy} onClick={() => importInputRef.current?.click()}>↑ Nhập dữ liệu</button>
+                <input ref={importInputRef} type="file" accept=".xlsx,.json,.xml" hidden onChange={handleImportProducts} />
+              </div>
             </div>
           </div>
           <div className="summary-strip">

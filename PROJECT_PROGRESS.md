@@ -1909,3 +1909,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Dùng API/CSRF/session và quyền ADMIN hiện có; không thay đổi Backend, API contract, Database hoặc migration.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
+
+
+### Admin Products – Tổ chức lại khu vực heading actions (23/12/2026)
+
+- Sắp xếp lại cụm thao tác đầu trang Quản lý sản phẩm theo hai cấp: thao tác chính (Làm mới, Thêm sản phẩm) và công cụ dữ liệu (chọn định dạng, Xuất file, Nhập dữ liệu).
+- Gom nhóm nhập/xuất trong một vùng công cụ riêng, thêm nhãn phân khu và phân cấp nút để thao tác chính nổi bật hơn.
+- Tối ưu responsive: tự xuống dòng ở màn hình trung bình, chuyển công cụ nhập/xuất thành bố cục dọc trên mobile và tránh tràn ở màn hình hẹp.
+- Chỉ thay đổi markup và CSS của khu vực heading actions; giữ nguyên handler, state, API, định dạng XLSX/JSON/XML và luồng import hiện tại.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần pull và xác minh hiển thị trên desktop/mobile.

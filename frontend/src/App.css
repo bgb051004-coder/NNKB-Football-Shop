@@ -826,3 +826,21 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .product-embedding-history section small,.admin-shell .product-embedding-history>small{color:#777;font-size:9px}
 .admin-shell .product-embedding-history section p{color:#ff8e87;font-size:9px;margin:0;white-space:pre-wrap}
 @media(max-width:600px){.admin-shell .product-variant-manage-row{grid-template-columns:42px minmax(65px,1fr) auto}.admin-shell .product-variant-manage-row .btn:last-child{grid-column:2/-1;justify-self:start}}
+
+
+/* Admin product heading actions — clear hierarchy and responsive data tools */
+.admin-shell .product-heading-actions{align-items:flex-end;display:flex;flex:0 1 auto;flex-direction:column;gap:11px;min-width:0}
+.admin-shell .product-heading-primary{align-items:center;display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end}
+.admin-shell .product-heading-primary .catalog-create{min-height:38px;padding:10px 16px}
+.admin-shell .product-heading-tools{align-items:center;background:#141414;border:1px solid #303030;border-radius:4px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:7px 8px}
+.admin-shell .product-heading-tools-label{color:#777;font-size:8px;font-weight:900;letter-spacing:.16em;padding:0 5px}
+.admin-shell .product-heading-tool-group{align-items:center;display:flex;gap:6px}
+.admin-shell .product-heading-tools .form-select{background-color:#0d0d0d;border:1px solid #383838;border-radius:3px;color:#ccc;font-size:9px;min-height:32px;min-width:132px;padding:6px 27px 6px 9px}
+.admin-shell .product-heading-tools .btn{align-items:center;border-color:#3a3a3a;border-radius:3px;color:#c8c8c8;display:inline-flex;font-size:9px;font-weight:800;justify-content:center;min-height:32px;padding:7px 11px;white-space:nowrap}
+.admin-shell .product-heading-tools .btn:hover:not(:disabled){background:#242424;border-color:#555;color:#fff}
+.admin-shell .product-heading-tools .btn:disabled{opacity:.45}
+.admin-shell .product-heading-tools-divider{background:#303030;height:20px;width:1px}
+.admin-shell .product-heading-tools .product-import-button{border-color:#51403a;color:#e4b0a7}
+@media(max-width:980px){.admin-shell .product-heading-actions{align-items:flex-start;width:100%}.admin-shell .product-heading-primary,.admin-shell .product-heading-tools{justify-content:flex-start}}
+@media(max-width:700px){.admin-shell .product-heading-actions{align-items:stretch}.admin-shell .product-heading-primary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.admin-shell .product-heading-primary>*{width:100%;min-width:0}.admin-shell .product-heading-primary .admin-refresh{flex:1 1 auto;min-width:0;width:100%}.admin-shell .product-heading-tools{align-items:stretch;display:grid;grid-template-columns:1fr;justify-content:stretch;width:100%}.admin-shell .product-heading-tools-label{padding:2px 1px}.admin-shell .product-heading-tool-group{display:grid;grid-template-columns:minmax(0,1fr) auto}.admin-shell .product-heading-tools .form-select{min-width:0;width:100%}.admin-shell .product-heading-tools-divider{display:none}.admin-shell .product-heading-tools .product-import-button{width:100%}}
+@media(max-width:390px){.admin-shell .product-heading-primary{grid-template-columns:1fr}.admin-shell .product-heading-tool-group{grid-template-columns:1fr}.admin-shell .product-heading-tools .btn{width:100%}}
