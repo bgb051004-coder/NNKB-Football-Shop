@@ -1665,3 +1665,15 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **Chưa xác nhận lint/build sau thay đổi.** Cần chạy `npm run lint` và `npm run build` tại máy phát triển trước khi đánh dấu F5.1 hoàn thành.
 - Dependency `react-router-dom@7.18.8` đã được cài tại working tree local. Package manifest được cập nhật trong thay đổi F5.1; lockfile local do npm tạo phải được giữ nguyên và đưa vào đồng bộ tại máy phát triển.
 - Không truy cập Database, không chạy migration/reset, không thay đổi Backend hoặc AI Service trong F5.1.
+
+
+### Cập nhật thiết kế giao diện Frontend – 23/12/2026
+
+- Đã triển khai đợt thiết kế lại giao diện trên branch `feature/frontend-foundation`, không thay đổi `main` và không sửa hợp đồng API/luồng xác thực.
+- Định hướng thị giác: **Football Editorial / NNKB Football Culture**; bảng màu xanh đen – xanh neon – nền giấy sáng, typography đậm, bố cục tạp chí thể thao và responsive.
+- Đã thiết kế lại trang chủ: announcement bar, navigation, hero, collection cards, brand manifesto, lợi ích dịch vụ và footer.
+- Đã thiết kế lại màn hình Customer/Admin Login, Customer Account; cập nhật title/theme metadata.
+- Giữ nguyên ProductWorkspace, API client, Router, session restore và role guards.
+- Commit: `352a3ae51cee49636e2d8346a23b9deafbd9b097` – `feat(frontend): redesign NNKB storefront experience`.
+- **Chưa xác nhận lint/build hoặc kiểm thử trình duyệt local**; cần chạy `npm run lint` và `npm run build` trong thư mục `frontend` trước khi nghiệm thu.
+- Lưu ý: các thẻ collection hiện là lối dẫn đến đăng nhập; chưa hiển thị sản phẩm thật vì Public Product Listing API chưa được tích hợp vào màn hình này.
