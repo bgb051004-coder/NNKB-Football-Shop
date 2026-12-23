@@ -2057,3 +2057,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Bổ sung `npm run evaluate:visual-search` (read-only), yêu cầu xác nhận chính xác Development DB; đọc embedding hợp lệ, dùng từng ảnh sản phẩm làm query, loại trừ đúng ảnh query khỏi candidates và xếp hạng sản phẩm bằng MAX cosine similarity theo cùng quy tắc của API.
 - Báo cáo Top-1/3/5, MRR và khả năng sản phẩm đúng vượt ngưỡng cấu hình khi có ít nhất hai ảnh hợp lệ cho cùng sản phẩm; với sản phẩm chỉ có một ảnh, báo NOT_EVALUABLE và vẫn hiển thị top candidate để kiểm tra nhầm lẫn. Không sửa dữ liệu, embedding hoặc system configuration.
 - Kết quả hiện tại có thể chưa tính được accuracy nếu mỗi sản phẩm chỉ có một ảnh. Cần tối thiểu hai ảnh khác góc cho mỗi sản phẩm trong tập đánh giá; sau đó vẫn cần kiểm thử thêm ảnh người dùng tải lên thực tế. Chưa chạy được script trên Development DB của người dùng trong phiên này.
+
+
+### 2026-12-24 – AI Visual Search: ưu tiên phân biệt màu áo và giới hạn kết quả
+
+- Xác định nguyên nhân trả về gần như toàn bộ catalog: Backend chỉ lọc theo CLIP cosine threshold; threshold Development đang là 0.250 trong khi các sản phẩm khác nhau trong dữ liệu thử nghiệm vẫn đạt khoảng 0.59–0.85.
+- Bổ sung đặc trưng màu HSV dạng histogram 19 bins (16 nhóm màu sắc và 3 nhóm trung tính đen/xám/trắng), trích xuất từ vùng trung tâm ảnh bằng Sharp; dùng làm tín hiệu rerank kết hợp CLIP (70% CLIP, 30% màu).
+- Mỗi ảnh truy vấn so khớp tối đa 60 ảnh catalog có embedding hợp lệ; gộp điểm tốt nhất theo Product, loại các kết quả cách quá 0.16 so với điểm tốt nhất và chỉ trả tối đa 3 Product. Nếu file catalog không đọc được, candidate đó fallback về CLIP score; không làm hỏng toàn bộ request.
+- Frontend/API response shape không đổi; ảnh truy vấn chỉ được xử lý trong bộ nhớ, không lưu. Không đổi model, threshold cấu hình, schema hoặc migration.
+- Bổ sung unit tests cho khả năng phân biệt đỏ/xanh và đen/trắng; đăng ký vào runner `npm run test:ai-visual-search`. Chưa chạy test/build trên máy local; cần kiểm tra với Development DB và ảnh chụp thực tế trước khi đánh giá mức chính xác 70–80%.
