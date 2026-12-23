@@ -1268,7 +1268,7 @@ function AdminSettingsWorkspace({ account, onLogout }) {
     setLoading(true);
     setError('');
     try {
-      const data = await getAdminSettings();
+      const data = await getAdminSettings({ signal });
       if (signal?.aborted) return;
       setSettings(data.settings);
       setDraft({
