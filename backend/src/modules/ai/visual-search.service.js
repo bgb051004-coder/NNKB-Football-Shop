@@ -18,7 +18,8 @@ const DB_TIMEOUT_MARGIN = 1000;
  */
 export async function searchProductsByImage(
   queryEmbedding,
-  deadlineAt
+  deadlineAt,
+  database = prisma
 ) {
   if (
     !Array.isArray(queryEmbedding) ||
@@ -43,7 +44,7 @@ export async function searchProductsByImage(
   const transactionTimeout = availableDbTime - transactionMaxWait;
   const vectorString = `[${queryEmbedding.join(',')}]`;
 
-  const products = await prisma.$transaction(
+  const products = await database.$transaction(
     async (tx) => {
       // Bound the configuration lookup and vector query by the same deadline.
       await tx.$queryRaw`
