@@ -1631,3 +1631,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Các log `AI_SERVICE_AUTH_ERROR`, `P2003` và `AI_REQUEST_ABORTED` là log từ các tình huống lỗi được test mô phỏng; toàn bộ test vẫn PASS.
 - NFR-AC-06 có thể chuyển sang PASS cho bằng chứng Backend test/unit transaction hiện có; chưa có wall-clock E2E chứng minh toàn bộ request bị giới hạn đúng 30 giây nếu tiêu chí yêu cầu kiểm tra ở mức đó.
 - NFR-AC-07 vẫn OPEN: cần full Git history secret scan. Các checkpoint P3.4 và Development DB migration status vẫn cần rà soát cuối trước khi đóng Giai đoạn 4.
+
+
+### Checkpoint Development Database cuối Giai đoạn 4 (23/12/2026)
+
+- Người dùng chạy `npm run prisma:dev:status` và xác nhận Prisma nhận diện **6 migrations**; kết quả cuối: **Database schema is up to date!**
+- Development DB được xác nhận đúng identity `localhost:5433/nnkb_football_shop_dev`; shadow DB `localhost:5433/nnkb_football_shop_dev_shadow` được reset theo cơ chế kiểm tra migration của Prisma.
+- Không có thao tác reset Development DB hoặc Official DB. Giữ Prisma/Prisma Client 7.10.1; thông báo Prisma 8.0.0-rc.46 chỉ là bản cập nhật tùy chọn, không nâng cấp trong giai đoạn nghiệm thu.
+- P3.4 image lifecycle có các test thuộc Admin Product suite; full regression vừa xác nhận Admin Product 36/36 PASS.
+- Việc còn mở để kết luận Giai đoạn 4: NFR-AC-07 – quét secret trên toàn bộ Git history. Không tuyên bố PASS chỉ dựa trên rà soát env templates.
