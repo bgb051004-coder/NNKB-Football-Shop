@@ -161,3 +161,23 @@ export async function getAdminDashboard(params = {}, { signal } = {}) {
   });
   return request(`/v1/admin/dashboard?${query.toString()}`, { signal });
 }
+
+export async function listAdminCoupons(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request('/v1/admin/coupons?' + query.toString(), { signal });
+}
+export async function getAdminCoupon(id) {
+  return request('/v1/admin/coupons/' + id);
+}
+export async function createAdminCoupon(body) {
+  return request('/v1/admin/coupons', { method: 'POST', csrf: true, body: JSON.stringify(body) });
+}
+export async function updateAdminCoupon(id, body) {
+  return request('/v1/admin/coupons/' + id, { method: 'PATCH', csrf: true, body: JSON.stringify(body) });
+}
+export async function updateAdminCouponStatus(id, status) {
+  return request('/v1/admin/coupons/' + id + '/status', { method: 'PATCH', csrf: true, body: JSON.stringify({ status }) });
+}

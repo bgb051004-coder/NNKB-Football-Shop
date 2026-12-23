@@ -1848,3 +1848,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Tích hợp khóa/mở khóa qua \`PATCH /api/v1/admin/customers/:customerId/status\` với CSRF/session. Khóa bắt buộc lý do (tối đa 500 ký tự); Backend thu hồi Session, ghi AuditLog và phát đúng một Customer Notification theo nghiệp vụ hiện có. Mở khóa không yêu cầu lý do.
 - Không cung cấp chỉnh sửa hồ sơ, đặt lại mật khẩu hoặc xóa khách hàng; giữ nguyên Backend, API contract, Database, migration và quyền ADMIN.
 - Dùng AdminSidebar và AdminRefreshButton dùng chung. Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+
+### Admin Coupons – Quản lý mã giảm giá (23/12/2026)
+
+- Bổ sung màn hình `/admin/coupons` và mục Mã giảm giá trong AdminSidebar dùng chung.
+- Kết nối các endpoint Admin Coupon hiện có: danh sách có tìm kiếm theo mã, lọc trạng thái/loại giảm, sắp xếp theo hạn dùng hoặc ngày tạo, phân trang; xem chi tiết; tạo mới; chỉnh sửa; bật/tắt trạng thái.
+- Form tạo/sửa hỗ trợ mã, mô tả, loại giảm (phần trăm/số tiền), giá trị giảm, đơn tối thiểu, mức giảm tối đa, thời gian hiệu lực và giới hạn lượt dùng. Mã được chuẩn hóa chữ hoa; khi sửa không cho đổi code theo đúng API contract.
+- Frontend kiểm tra dữ liệu cơ bản trước khi gửi; Backend vẫn là nguồn xác thực cuối cùng đối với mã trùng, ngày hiệu lực, phần trăm tối đa, giới hạn lượt dùng so với usedCount và điều kiện kích hoạt lại.
+- Các thao tác ghi sử dụng CSRF/session hiện tại; tái sử dụng AdminSidebar, AdminRefreshButton, bảng, phân trang và dialog chung. Không thay đổi Backend, API contract, Database, migration hoặc quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+

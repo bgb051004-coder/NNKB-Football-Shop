@@ -702,3 +702,29 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .customer-orders-heading{align-items:center;display:flex;justify-content:space-between}.admin-shell .customer-orders-heading>span{color:#888;font-size:10px}.admin-shell .customer-order-filters{display:flex;gap:8px;margin:10px 0}.admin-shell .customer-order-filters .form-select{background:#101010;border:1px solid #393939;color:#ddd;font-size:10px;max-width:210px}.admin-shell .customer-orders-table{border:1px solid #303030}.admin-shell .customer-order-pagination{align-items:center;display:flex;justify-content:space-between;padding-top:10px}.admin-shell .customer-order-pagination>span{color:#888;font-size:9px}.admin-shell .customer-order-pagination>div{display:flex;gap:6px}
 .admin-shell .customer-action-overlay{z-index:1060}.admin-shell .customer-action-dialog{max-width:480px}.admin-shell .customer-action-dialog .dialog-heading h2{color:#fff;font-size:16px;font-weight:800}.admin-shell .customer-action-dialog label{color:#bbb;display:block;font-size:10px;font-weight:800;margin:12px 0 7px}.admin-shell .customer-action-dialog .form-control{background:#101010;border:1px solid #393939;border-radius:3px;color:#eee;font-size:11px}
 @media(max-width:760px){.admin-shell .customer-dialog{padding:16px}.admin-shell .customer-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell .customer-order-counts>div{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell .customer-order-filters{flex-direction:column}.admin-shell .customer-order-filters .form-select{max-width:none}}
+
+/* Admin coupon management */
+.admin-shell .coupon-summary{margin-top:0}
+.admin-shell .coupon-toolbar{align-items:center;flex-wrap:wrap}
+.admin-shell .coupon-toolbar .search-wrap{flex:1 1 230px;max-width:360px}
+.admin-shell .coupon-toolbar .filter-select{max-width:180px}
+.admin-shell .coupon-subline{color:#777;display:block;font-size:9px;margin-top:5px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-shell .coupon-discount{color:#fff;font-size:14px;font-weight:900}
+.admin-shell .coupon-row-actions{display:flex;justify-content:flex-end;gap:5px;white-space:nowrap}
+.admin-shell .coupon-row-actions .btn{border-color:#3a3a3a;color:#bbb;font-size:9px}
+.admin-shell .coupon-row-actions .btn:hover{background:#292929;color:#fff}
+.admin-shell .coupon-row-actions .btn-outline-danger{border-color:#703b3b;color:#ff7772}
+.admin-shell .coupon-row-actions .btn-outline-success{border-color:#376348;color:#79c99a}
+.admin-shell .coupon-dialog{width:min(650px,calc(100vw - 30px));max-height:calc(100vh - 40px);overflow:auto}
+.admin-shell .coupon-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.admin-shell .coupon-dialog .form-select{background:#101010;border:1px solid #393939;border-radius:3px;color:#eee;font-size:12px;padding:11px}
+.admin-shell .coupon-dialog .form-select:focus{border-color:var(--admin-red);box-shadow:0 0 0 .2rem #e5393525}
+.admin-shell .coupon-dialog .form-control:disabled{opacity:.45}
+.admin-shell .coupon-edit-note{color:#888;font-size:10px;margin:14px 0 0}
+.admin-shell .coupon-detail-dialog{width:min(560px,calc(100vw - 30px))}
+.admin-shell .coupon-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-shell .coupon-detail-grid section{background:#101010;border:1px solid #303030;display:flex;flex-direction:column;gap:7px;padding:13px}
+.admin-shell .coupon-detail-grid section span{color:#777;font-size:9px;font-weight:800;letter-spacing:.08em}
+.admin-shell .coupon-detail-grid section strong{color:#eee;font-size:12px;overflow-wrap:anywhere}
+.admin-shell .coupon-detail-grid .coupon-detail-description{grid-column:1/-1}
+@media(max-width:640px){.admin-shell .coupon-toolbar{align-items:stretch}.admin-shell .coupon-toolbar .search-wrap{max-width:none}.admin-shell .coupon-row-actions{justify-content:flex-start;flex-wrap:wrap}.admin-shell .coupon-form-grid,.admin-shell .coupon-detail-grid{grid-template-columns:1fr}.admin-shell .coupon-detail-grid .coupon-detail-description{grid-column:auto}}
