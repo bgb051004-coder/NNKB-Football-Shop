@@ -314,6 +314,7 @@ function AdminCatalogWorkspace({ account, onLogout }) {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
+  const refreshLockRef = useRef(false);
   const [result, setResult] = useState({ items: [], pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 0 } });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -330,10 +331,22 @@ function AdminCatalogWorkspace({ account, onLogout }) {
       listAdminCatalog(entity, { page, limit: 10, keyword, status }, { signal: controller.signal })
         .then(setResult)
         .catch((loadError) => { if (loadError.name !== 'AbortError') setError(loadError.message); })
-        .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setLoading(false);
+            refreshLockRef.current = false;
+          }
+        });
     }, 220);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [entity, page, keyword, status, refreshKey]);
+
+  function handleRefresh() {
+    if (refreshLockRef.current || loading) return;
+    refreshLockRef.current = true;
+    setLoading(true);
+    setRefreshKey((value) => value + 1);
+  }
 
   function openCreate() {
     setEditing({ id: null });
@@ -385,7 +398,7 @@ function AdminCatalogWorkspace({ account, onLogout }) {
       <main className="workspace">
         <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>{title}</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
         <section className="page-content">
-          <div className="page-heading"><div><p className="eyebrow">CATALOG MANAGEMENT</p><h1>{title}</h1><p className="muted">Quản lý dữ liệu nền được sử dụng khi tạo và phân loại sản phẩm.</p></div><div className="heading-actions"><button className="btn btn-outline-secondary admin-refresh" type="button" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading}>{loading ? 'Đang tải…' : '↻ Làm mới'}</button><button className="btn btn-primary catalog-create" type="button" onClick={openCreate}>＋ Thêm mới</button></div></div>
+          <div className="page-heading"><div><p className="eyebrow">CATALOG MANAGEMENT</p><h1>{title}</h1><p className="muted">Quản lý dữ liệu nền được sử dụng khi tạo và phân loại sản phẩm.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={handleRefresh} /><button className="btn btn-primary catalog-create" type="button" onClick={openCreate}>＋ Thêm mới</button></div></div>
           <div className="catalog-tabs" role="tablist" aria-label="Loại dữ liệu">
             <button type="button" className={isCategory ? 'active' : ''} onClick={() => { setEntity('categories'); setPage(1); }}>Danh mục áo</button>
             <button type="button" className={!isCategory ? 'active' : ''} onClick={() => { setEntity('teams'); setPage(1); }}>Đội bóng</button>

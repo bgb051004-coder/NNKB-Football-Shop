@@ -1782,3 +1782,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Có trạng thái loading, lỗi API, danh sách rỗng, trạng thái lưu và hộp thoại tạo/sửa; không sử dụng dữ liệu giả.
 - Chưa triển khai Season trong lát cắt này; sẽ bổ sung sau khi rà soát riêng hợp đồng Season API.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+
+
+### Chuẩn hóa nút làm mới Admin thành phần dùng chung (23/12/2026)
+
+- Sửa màn hình Danh mục/Đội bóng để dùng đúng component `AdminRefreshButton` dùng chung, giống Tổng quan và Sản phẩm; loại bỏ nút làm mới tự viết riêng tại trang Catalog.
+- Catalog áp dụng khóa đồng bộ trong lúc request đang chạy, bật trạng thái loading ngay khi nhấn, bỏ qua click lặp và chỉ mở khóa sau khi request hoàn tất.
+- Quy ước cho các màn hình Admin mới: bắt buộc dùng `<AdminRefreshButton loading={loading} onRefresh={handleRefresh} />`; không tạo nút refresh riêng. Component dùng chung quản lý trạng thái khóa/disabled/nhãn/icon; trang chỉ cung cấp callback làm mới dữ liệu.
+- Đã kiểm tra cấu trúc nguồn và các call-site trên branch; chưa chạy lint/build hoặc browser QA trên máy local.
