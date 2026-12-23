@@ -177,9 +177,12 @@ test('security event logs constrain untrusted error names and codes', async () =
     await recorder.recordAdminLoginAttempt({ account, success: false });
   }
 
-  assert.ok(logged.length >= 6);
-  assert.ok(logged.every((entry) => entry[1].errorName === 'Error'));
-  assert.ok(logged.every((entry) => entry[1].errorCode === 'UNKNOWN'));
+  const metadataLogs = logged.filter(
+    (entry) => entry[1] && typeof entry[1] === 'object'
+  );
+  assert.equal(metadataLogs.length, 6);
+  assert.ok(metadataLogs.every((entry) => entry[1].errorName === 'Error'));
+  assert.ok(metadataLogs.every((entry) => entry[1].errorCode === 'UNKNOWN'));
   assert.equal(JSON.stringify(logged).includes('secret'), false);
   assert.equal(JSON.stringify(logged).includes('private connection detail'), false);
 });
