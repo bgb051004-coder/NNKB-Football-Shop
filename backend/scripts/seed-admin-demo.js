@@ -59,7 +59,7 @@ async function main() {
     order: ['findUnique', 'create'],
     inventoryAdjustment: ['create'],
     cODPayment: ['create'],
-    businessStatistic: ['upsert'],
+    businessStatistic: ['findUnique', 'create'],
   };
   for (const [delegateName, methods] of Object.entries(requiredDelegates)) {
     const delegate = prisma[delegateName];
@@ -255,7 +255,12 @@ async function main() {
         },
       });
 
-      const before = variant.stockQuantity;
+      const currentVariant = await tx.productVariant.findUnique({
+        where: { id: variant.id },
+        select: { stockQuantity: true },
+      });
+      if (!currentVariant) throw new Error(`Không tìm thấy biến thể cho đơn DEMO ${spec.key}`);
+      const before = currentVariant.stockQuantity;
       const afterOrder = before - spec.quantity;
       if (afterOrder < 0) throw new Error(`Tồn kho không đủ cho đơn DEMO ${spec.key}`);
       await tx.productVariant.update({
@@ -348,7 +353,7 @@ async function main() {
       },
     ];
     for (const row of statisticRows) {
-      await tx.businessStatistic.upsert({
+      const existing = await tx.businessStatistic.findUnique({
         where: {
           statisticDate_metricType_dimensionType_dimensionKey: {
             statisticDate: row.statisticDate,
@@ -357,12 +362,12 @@ async function main() {
             dimensionKey: row.dimensionKey,
           },
         },
-        update: {
-          dimensionLabelSnapshot: row.dimensionLabelSnapshot,
-          metricValue: row.metricValue,
-        },
-        create: row,
+        select: { id: true },
       });
+      // Never overwrite real dashboard statistics with sample values.
+      if (!existing) {
+        await tx.businessStatistic.create({ data: row });
+      }
     }
 
     return {
