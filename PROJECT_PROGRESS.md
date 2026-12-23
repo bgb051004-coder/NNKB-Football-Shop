@@ -1826,3 +1826,14 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Khắc phục lỗi runtime `ReferenceError: formatCompactNumber is not defined` khiến `AdminDashboardWorkspace` crash và giao diện quản trị có thể trắng/đen.
 - Chỉ thay đổi frontend helper và tiến độ; không thay đổi Backend/API/Database.
 - Cần pull commit, chạy lint/build và tải lại trang để xác minh trên local.
+
+
+### Admin Orders – Quản lý đơn hàng (23/12/2026)
+
+- Bổ sung màn hình \`/admin/orders\` và mục Đơn hàng trong sidebar dùng chung.
+- Danh sách kết nối \`GET /api/v1/admin/orders\`: tìm kiếm mã đơn/tên/email/số điện thoại khách hàng; lọc trạng thái đơn, trạng thái thanh toán, khoảng ngày; sắp xếp và phân trang.
+- Chi tiết kết nối \`GET /api/v1/admin/orders/:orderId\`, hiển thị người nhận, khách hàng, snapshot sản phẩm/kích cỡ/số lượng/giá, tổng tiền/giảm giá/vận chuyển, lịch sử trạng thái và các lần giao thất bại.
+- Tích hợp các mutation hiện có với CSRF/session: xác nhận, từ chối (bắt buộc lý do), bàn giao vận chuyển, xác nhận giao thành công, ghi nhận giao thất bại (bắt buộc lý do), hủy sau đủ ba lần giao thất bại (bắt buộc lý do), xác nhận thu COD sau khi giao thành công.
+- Chỉ hiển thị thao tác phù hợp với trạng thái đơn; Backend tiếp tục xác thực và thực hiện transaction/hoàn kho/Coupon/thống kê/notification theo nghiệp vụ hiện có.
+- Sử dụng AdminSidebar và AdminRefreshButton dùng chung; không sửa Backend, API contract, Database, migration hoặc quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.

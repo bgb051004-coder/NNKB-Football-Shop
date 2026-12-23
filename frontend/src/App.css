@@ -643,3 +643,51 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .inventory-dialog-hint{color:#777;font-size:10px;margin:10px 0 0}
 @media(max-width:760px){.admin-shell .inventory-toolbar .search-wrap{max-width:none;flex-basis:100%}.admin-shell .inventory-history-toolbar{align-items:stretch}.admin-shell .inventory-date-filter{justify-content:space-between}.admin-shell .inventory-date-filter .form-control{flex:1}}
 @media(max-width:640px){.admin-shell .inventory-toolbar .filter-select{flex:1 1 145px;max-width:none}.admin-shell .inventory-history-toolbar .filter-select{max-width:none}.admin-shell .inventory-dialog{padding:18px}}
+
+
+/* Admin order management */
+.admin-shell .orders-summary{margin-top:0}
+.admin-shell .orders-toolbar{align-items:center;flex-wrap:wrap}
+.admin-shell .orders-toolbar .search-wrap{flex:1 1 290px;max-width:440px}
+.admin-shell .orders-toolbar .filter-select{max-width:190px}
+.admin-shell .orders-date-filter{align-items:center;color:#888;display:flex;font-size:9px;gap:7px}
+.admin-shell .orders-date-filter .form-control{background:#101010;border:1px solid #393939;border-radius:3px;color:#ddd;font-size:10px;min-width:132px;padding:8px}
+.admin-shell .order-subline{color:#777;display:block;font-size:9px;margin-top:4px}
+.admin-shell .order-money{color:#eee;font-size:11px;white-space:nowrap}
+.admin-shell .order-detail-button{border-color:#444;color:#ddd;font-size:9px}
+.admin-shell .status-pill.is-warning{background:#302719;color:#efc16f}
+.admin-shell .order-overlay{align-items:flex-start;overflow:auto;padding:24px 12px;z-index:1050}
+.admin-shell .order-dialog{background:#171717;border:1px solid #383838;border-radius:5px;color:#eee;margin:auto;max-height:calc(100vh - 48px);overflow:auto;padding:23px;width:min(820px,calc(100vw - 24px))}
+.admin-shell .order-dialog .dialog-heading{align-items:center;border-bottom:1px solid #303030;margin-bottom:17px;padding-bottom:14px}
+.admin-shell .order-dialog .dialog-heading h2{color:#fff;font-size:19px;font-weight:900;margin:0}
+.admin-shell .order-detail-badges{align-items:center;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:17px}
+.admin-shell .order-detail-date{color:#777;font-size:10px;margin-left:auto}
+.admin-shell .order-detail-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}
+.admin-shell .order-detail-grid section{background:#101010;border:1px solid #303030;display:flex;flex-direction:column;gap:6px;min-width:0;padding:13px}
+.admin-shell .order-detail-grid h3,.admin-shell .order-history h3{color:#888;font-size:9px;font-weight:900;letter-spacing:.12em;margin:0 0 6px}
+.admin-shell .order-detail-grid strong{color:#eee;font-size:12px}
+.admin-shell .order-detail-grid span{color:#999;font-size:10px;overflow-wrap:anywhere}
+.admin-shell .order-detail-table-wrap{border:1px solid #303030;overflow:auto}
+.admin-shell .order-detail-table-wrap .product-table{min-width:500px}
+.admin-shell .order-totals{margin:14px 0 18px auto;max-width:340px}
+.admin-shell .order-totals>div{align-items:center;display:flex;justify-content:space-between;padding:6px 0}
+.admin-shell .order-totals span{color:#999;font-size:10px}
+.admin-shell .order-totals strong{color:#ddd;font-size:11px}
+.admin-shell .order-totals .order-grand-total{border-top:1px solid #444;margin-top:5px;padding-top:12px}
+.admin-shell .order-totals .order-grand-total span{color:#fff;font-weight:800}
+.admin-shell .order-totals .order-grand-total strong{color:#ff7772;font-size:16px}
+.admin-shell .order-payment-note{color:#79c99a;font-size:10px}
+.admin-shell .order-history{border-top:1px solid #303030;margin-top:17px;padding-top:15px}
+.admin-shell .order-history-row{display:grid;gap:8px;grid-template-columns:135px 140px minmax(0,1fr);padding:8px 0}
+.admin-shell .order-history-row>span{color:#777;font-size:9px}
+.admin-shell .order-history-row>strong{color:#ddd;font-size:10px}
+.admin-shell .order-history-row>small{color:#888;font-size:9px;overflow-wrap:anywhere}
+.admin-shell .order-actions{border-top:1px solid #303030;display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:17px}
+.admin-shell .order-actions .btn{border-radius:3px;font-size:10px;font-weight:800}
+.admin-shell .order-actions .btn-primary,.admin-shell .order-action-dialog .btn-primary{background:var(--admin-red);border-color:var(--admin-red)}
+.admin-shell .order-action-overlay{z-index:1060}
+.admin-shell .order-action-dialog{max-width:480px}
+.admin-shell .order-action-dialog .dialog-heading h2{color:#fff;font-size:16px;font-weight:800}
+.admin-shell .order-action-dialog label{color:#bbb;display:block;font-size:10px;font-weight:800;margin:12px 0 7px}
+.admin-shell .order-action-dialog .form-control{background:#101010;border:1px solid #393939;border-radius:3px;color:#eee;font-size:11px}
+@media(max-width:760px){.admin-shell .orders-toolbar .search-wrap{max-width:none;flex-basis:100%}.admin-shell .order-dialog{padding:16px}.admin-shell .order-detail-grid{grid-template-columns:1fr}.admin-shell .order-history-row{grid-template-columns:1fr;gap:3px}.admin-shell .order-detail-date{margin-left:0}}

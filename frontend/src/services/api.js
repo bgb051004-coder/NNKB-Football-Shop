@@ -123,6 +123,23 @@ export async function adjustAdminVariantStock(productId, variantId, stockQuantit
   });
 }
 
+
+export async function listAdminOrders(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key,value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key,String(value));
+  });
+  return request('/v1/admin/orders?' + query.toString(), { signal });
+}
+export async function getAdminOrder(orderId) {
+  return request('/v1/admin/orders/' + orderId);
+}
+export async function performAdminOrderAction(orderId, action, body) {
+  return request('/v1/admin/orders/' + orderId + '/' + action, {
+    method: 'POST', csrf: true, ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+}
+
 export async function getAdminDashboard(params = {}, { signal } = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
