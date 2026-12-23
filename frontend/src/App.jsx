@@ -2056,6 +2056,22 @@ function ShopPage() {
 }
 
 
+function sortProductVariants(variants) {
+  const sizeOrder = ['S', 'M', 'L', 'XL'];
+  return [...variants].sort((a, b) => {
+    const sizeA = String(a.size || '').trim().toUpperCase();
+    const sizeB = String(b.size || '').trim().toUpperCase();
+    const indexA = sizeOrder.indexOf(sizeA);
+    const indexB = sizeOrder.indexOf(sizeB);
+    if (indexA !== -1 || indexB !== -1) {
+      if (indexA === -1) return 1;
+      if (indexB === -1) return -1;
+      return indexA - indexB;
+    }
+    return sizeA.localeCompare(sizeB, 'vi');
+  });
+}
+
 function ProductDetailPage() {
   const { productId } = useParams();
   const { account, checkingSession } = useAuth();
@@ -2077,7 +2093,7 @@ function ProductDetailPage() {
       const current = result.product || result;
       setProduct(current);
       setActiveImage(Math.max(0, (current.images || []).findIndex((image) => image.isPrimary)));
-      const variants = current.variants || [];
+      const variants = sortProductVariants(current.variants || []);
       setSelectedVariant(variants[0]?.id || '');
       const relatedFilter = current.team?.id ? { teamId: current.team.id } : (current.category?.id ? { categoryId: current.category.id } : {});
       if (Object.keys(relatedFilter).length) {
@@ -2121,7 +2137,7 @@ function ProductDetailPage() {
   const images = product.images?.length ? product.images : (product.primaryImage ? [product.primaryImage] : []);
   const selectedImage = images[activeImage] || images[0];
   const imageUrl = selectedImage?.imageUrl ? resolveApiAssetUrl(selectedImage.imageUrl) : '';
-  const variants = product.variants || [];
+  const variants = sortProductVariants(product.variants || []);
   const relatedProducts = related;
   return <main className="product-detail-shell">
     <div className="product-detail-breadcrumb"><Link to="/">TRANG CHỦ</Link><span>/</span><Link to="/shop">CỬA HÀNG</Link><span>/</span><strong>{product.productCode}</strong></div>
