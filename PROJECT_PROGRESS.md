@@ -1436,3 +1436,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đã rà soát lại các điểm log quan trọng đã biết trong Backend: error middleware chỉ ghi metadata an toàn; AI Visual Search chỉ ghi tên lỗi/mã lỗi/status; session pool và shutdown chỉ ghi tên lỗi/mã lỗi; notification/security event writer chỉ ghi metadata giới hạn. Product image lifecycle vẫn ghi storage key cùng mã/tên lỗi để điều tra cleanup; cần đánh giá thêm storage key có được xem là dữ liệu nội bộ cần che trong môi trường triển khai hay không.
 - **Trạng thái NFR-AC-12: đang xử lý, chưa đóng.** Đã xử lý ba điểm lộ raw error trong script chẩn đoán; vẫn cần hoàn tất rà soát toàn bộ scripts/modules và kiểm tra các log có thể chứa dữ liệu cá nhân hoặc bí mật, sau đó chạy regression tại máy phát triển.
 - Các thay đổi chỉ liên quan logging/diagnostic output; không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không chạy migration/reset, không truy cập Official DB, không xóa file local và không merge vào `main`.
+### Tiếp tục audit NFR-AC-12 – chuẩn hóa Product Image failure metadata và production startup – 23/12/2026
+
+- Truy vết luồng Product Image Embedding từ lifecycle service đến Admin Notification và phát hiện trường errorCode đang nhận chuỗi thông báo đã format (Embedding processing failed (CODE).) thay vì mã lỗi thuần. Dù nội dung đã được giới hạn an toàn, cách đặt tên này làm sai hợp đồng metadata và khiến thông báo Admin ghi “Mã lỗi” kèm cả câu mô tả.
+- Đã tách rõ hai giá trị:
+  - getSafeFailureCode(error) chỉ trả mã theo allowlist hình dạng [A-Z0-9_]{1,80}, fallback EMBEDDING_PROCESSING_FAILED.
+  - getSafeFailureMessage(error) dùng câu thông báo cố định để lưu trạng thái thất bại trong EmbeddingHistory.
+  - Callback notification và log warning nhận mã lỗi thuần, không nhận câu mô tả.
+- Rà soát backend/scripts/run-production.js: phát hiện catch startup in trực tiếp error.message, có thể làm lộ chi tiết cấu hình/kết nối từ lỗi khởi động. Đã thay bằng thông điệp cố định cùng errorName và errorCode đã giới hạn; không in raw message hoặc stack.
+- **Trạng thái NFR-AC-12:** đã xử lý thêm hai điểm logging/diagnostic. Chưa đóng tiêu chí vì cần tiếp tục audit toàn bộ callsites, đặc biệt các log chứa storage key, request/account metadata và lỗi được chuyển tiếp từ dependency.
+- Các thay đổi không sửa nghiệp vụ, schema/migration hoặc dữ liệu DB. Chưa chạy migration/reset, không thao tác Official DB và không merge vào main.
