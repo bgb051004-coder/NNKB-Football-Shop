@@ -6,7 +6,7 @@ The current fixture directory layout predates the negative-query evaluation. The
 |---|---|---|
 | `positive/productA/query.jpg` | Positive | Query whose matching catalog reference is product A |
 | `positive/productB/query.jpg` | Positive | Query whose matching catalog reference is product B |
-| `positive/productA/reference.jpg`, `positive/productB/reference.jpg`, `positive/productC/reference.jpg` | Catalog references | Available products used as the candidate catalog |
+| `positive/productA/reference.jpg`, `positive/productB/reference.jpg`, `positive/productC/reference.jpg` | Catalog references | Reference image for a control product; product C is deliberately excluded from the A/B target catalog |
 | `positive/productC/query.jpg` | Hard-negative | A jersey query that is not a positive match for the A/B target set |
 | `positive/hard-negative/negative_01.jpg` through `negative_04.jpg` | Hard-negative | Jerseys absent from the target catalog |
 | `positive/unrelated/unrelated_01.jpg` | Unrelated | Non-jersey image that should not match the catalog |
