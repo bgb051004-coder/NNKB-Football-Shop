@@ -262,14 +262,14 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
     if (!primaryImageId && (existingImages.length - removeImageIds.length === 0)) setPrimaryImageId(next[0].clientId);
   }
   function toggleRemoveImage(image) {
-    setRemoveImageIds((current) => {
-      const next = current.includes(image.id) ? current.filter((id) => id !== image.id) : [...current, image.id];
-      if (next.includes(image.id) && primaryImageId === image.id) {
-        const replacement = existingImages.find((item) => item.id !== image.id && !next.includes(item.id));
-        setPrimaryImageId(replacement?.id || newFiles[0]?.clientId || '');
-      }
-      return next;
-    });
+    const removing = !removeImageIds.includes(image.id);
+    const next = removing ? [...removeImageIds, image.id] : removeImageIds.filter((id) => id !== image.id);
+    setRemoveImageIds(next);
+    if (removing && primaryImageId === image.id) {
+      const replacement = existingImages.find((item) => item.id !== image.id && !next.includes(item.id));
+      setPrimaryImageId(replacement?.id || newFiles[0]?.clientId || '');
+    }
+    if (!removing && !primaryImageId) setPrimaryImageId(image.id);
   }
   function removeNewFile(clientId) {
     setNewFiles((current) => current.filter((item) => item.clientId !== clientId));

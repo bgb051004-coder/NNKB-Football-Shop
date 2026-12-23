@@ -810,3 +810,19 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .product-row-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;min-width:190px}
 .admin-shell .product-row-actions .btn{font-size:9px;white-space:nowrap}
 @media(max-width:700px){.admin-shell .product-editor-grid,.admin-shell .product-image-editor-grid{grid-template-columns:1fr}.admin-shell .product-editor-wide{grid-column:auto}.admin-shell .product-variant-row{grid-template-columns:1fr 1fr auto}.admin-shell .product-row-actions{justify-content:flex-start;min-width:0}.admin-shell .page-heading .heading-actions{flex-wrap:wrap}}
+
+.admin-shell .product-variant-management{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.admin-shell .product-variant-manage-row{align-items:center;display:grid;gap:7px;grid-template-columns:54px minmax(80px,1fr) auto auto}
+.admin-shell .product-variant-manage-row>strong{color:#eee;font-size:11px}
+.admin-shell .product-variant-manage-row .form-control{background:#101010;border:1px solid #393939;color:#eee;font-size:10px;padding:7px}
+.admin-shell .product-variant-manage-row .btn{font-size:9px}
+.admin-shell .product-image-card-actions{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.admin-shell .product-image-card-actions .btn{font-size:8px;padding:4px 7px}
+.admin-shell .product-embedding-history{background:#101010;border:1px solid #333;margin-top:12px;padding:12px}
+.admin-shell .product-embedding-history>div{align-items:center;display:flex;justify-content:space-between}
+.admin-shell .product-embedding-history>div>strong{color:#aaa;font-size:9px;letter-spacing:.07em}
+.admin-shell .product-embedding-history section{border-top:1px solid #292929;display:flex;flex-direction:column;gap:5px;padding:9px 0}
+.admin-shell .product-embedding-history section span{color:#ddd;font-size:10px;font-weight:800}
+.admin-shell .product-embedding-history section small,.admin-shell .product-embedding-history>small{color:#777;font-size:9px}
+.admin-shell .product-embedding-history section p{color:#ff8e87;font-size:9px;margin:0;white-space:pre-wrap}
+@media(max-width:600px){.admin-shell .product-variant-manage-row{grid-template-columns:42px minmax(65px,1fr) auto}.admin-shell .product-variant-manage-row .btn:last-child{grid-column:2/-1;justify-self:start}}
