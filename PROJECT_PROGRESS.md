@@ -1958,3 +1958,8 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Dữ liệu dự kiến gồm 3 Category, 3 Team, 3 Season, 5 sản phẩm, biến thể nhiều mức tồn kho, 3 khách hàng/địa chỉ và 7 đơn hàng bao phủ đủ 6 trạng thái (có 2 đơn DELIVERED: một gần đây, một khoảng 2 tháng trước). Đơn có OrderItem, OrderStatusHistory, InventoryAdjustment và CODPayment phù hợp trạng thái.
 - Bổ sung BusinessStatistic cho doanh thu gần đây, doanh thu lịch sử và sản phẩm bán chạy để Dashboard hiển thị số liệu theo cơ chế thống kê hiện có.
 - Đã thêm mã nguồn seed và đăng ký script/task trên nhánh `feature/admin-demo-data`. Chưa chạy được seed trên Development DB của máy người dùng; cần kiểm thử thực tế sau khi pull. Không thay đổi schema hoặc migration.
+
+### 2026-12-24 – Sửa delegate CODPayment trong seed dữ liệu DEMO
+- Đối chiếu `schema.prisma` xác nhận model tên `CODPayment`; Prisma Client tạo delegate `cODPayment` (hạ chữ cái đầu, giữ nguyên các chữ hoa tiếp theo).
+- Sửa preflight delegate và lệnh tạo COD payment trong `backend/scripts/seed-admin-demo.js` từ `codPayment` thành `cODPayment`.
+- Chưa xác nhận seed thành công trên máy phát triển; cần chạy lại `npm run seed:admin-demo` sau khi pull commit.
