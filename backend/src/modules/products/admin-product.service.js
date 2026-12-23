@@ -1090,9 +1090,11 @@ async function createCopiedProduct(tx, sourceProductId, copiedImages) {
     );
   }
 
+  const copiedName = `${source.name.slice(0, 200 - '_COPY'.length)}_COPY`;
+
   const product = await tx.product.create({
     data: {
-      name: source.name,
+      name: copiedName,
       description: source.description,
       categoryId: source.categoryId,
       teamId: source.teamId,
