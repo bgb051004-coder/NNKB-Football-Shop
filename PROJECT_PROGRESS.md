@@ -1412,3 +1412,14 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
   - `README.md`: hướng dẫn tạo `ai-service/.env` và dùng cùng một giá trị local giữa `INTERNAL_SERVICE_KEY` của AI Service và `AI_SERVICE_INTERNAL_KEY` của Backend; nêu rõ HTTP 503 khi thiếu khóa và HTTP 401 khi khóa không khớp.
 - **Trạng thái:** NFR-AC-18/19/21 có bằng chứng tài liệu/source/test nêu trên. NFR-AC-22 đã được gia cố về tài liệu và cách nạp cấu hình nhưng cần người dùng pull và xác minh khởi động AI Service + gọi embedding thực tế trước khi đóng tiêu chí. NFR-AC-12 technical logging vẫn còn mở, chờ audit toàn repo.
 - Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB và không merge vào `main`.
+
+
+### Xác nhận NFR-AC-22 – kiểm thử embedding thực tế qua Backend – 23/12/2026
+
+- Người dùng đã pull commit `9962531`, tạo `ai-service/.env` từ `.env.example` nếu chưa tồn tại và xác minh an toàn rằng `AI_SERVICE_INTERNAL_KEY` trong `backend/.env.development` trùng chính xác với `INTERNAL_SERVICE_KEY` trong `ai-service/.env`; không hiển thị giá trị bí mật trong output.
+- AI Service được khởi động từ thư mục gốc bằng Uvicorn; log xác nhận model `openai/clip-vit-base-patch32` tải thành công trên CUDA và application startup hoàn tất. `GET /api/health` trả `success=True`, `status=healthy`.
+- Backend được khởi động trên cổng 5000; `GET /api/ai/health` trả `success=True`, thông báo Backend kết nối AI Service thành công.
+- Kiểm thử tích hợp embedding thật: người dùng gửi ảnh `ai-service/test_image.jpg` tới `POST /api/v1/ai/visual-search` qua Backend. API trả HTTP 200, `success=true`, `No matching products found.`, `products=[]`. Điều này chứng minh ảnh đã đi qua luồng upload/validation, Backend gọi AI Service bằng internal key, AI Service tạo embedding CLIP hợp lệ và Backend hoàn tất truy vấn vector; danh sách rỗng chỉ cho biết chưa có sản phẩm phù hợp trong dữ liệu hiện tại, không phải lỗi.
+- **Kết luận:** NFR-AC-22 đã có bằng chứng local cho cấu hình khóa, khởi động AI Service, health check hai chiều và yêu cầu embedding thực tế. Đóng phần xác minh cấu hình/khả năng giao tiếp Backend–AI Service của NFR-AC-22.
+- Giới hạn: lần gọi này chưa chứng minh chất lượng tìm kiếm/độ chính xác semantic vì không có sản phẩm tương đồng trong dữ liệu; tiêu chí chất lượng AI cần được đánh giá riêng bằng bộ fixture/đánh giá đã có.
+- Không thay đổi source runtime, Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không truy cập Official DB và không merge vào `main`.
