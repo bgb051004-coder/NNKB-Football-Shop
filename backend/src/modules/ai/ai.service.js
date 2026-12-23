@@ -1,5 +1,6 @@
 
 import axios from 'axios';
+import { AppError } from '../../utils/app-error.js';
 
 import {
   getVisualSearchSimilarityThreshold,
@@ -16,9 +17,11 @@ export async function checkAIService() {
     );
 
     return response.data;
-  } catch (error) {
-    throw new Error(
-      `Cannot connect to AI Service: ${error.message}`
+  } catch {
+    throw new AppError(
+      503,
+      'AI_SERVICE_UNAVAILABLE',
+      'AI Service is unavailable.'
     );
   }
 }
