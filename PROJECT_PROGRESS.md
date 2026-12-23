@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Backend Full Regression baseline trước patch deadline AI: 16/16 nhóm, 145/145 tests PASS; NFR load smoke PASS; Development DB có 6/6 migrations và schema up to date theo lần xác nhận gần nhất. Đã bổ sung ma trận truy vết AC ↔ API/test evidence và thêm 2 test cho deadline AI Visual Search; hai test mới cùng full regression đang chờ người dùng chạy local. Các mục OPEN/PARTIAL còn lại được liệt kê trong `docs/backend-acceptance-traceability.md`. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (baseline regression 145/145 PASS; 2 test deadline AI mới đang chờ xác nhận local; tiếp tục xử lý NFR-AC-07 và checkpoint migration). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
+- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Backend Full Regression mới nhất do người dùng xác nhận ngày 23/12/2026: 16/16 nhóm, 147/147 tests PASS (bao gồm 2 test deadline AI Visual Search); NFR load smoke PASS; Development DB có 6/6 migrations và schema up to date theo lần xác nhận gần nhất. Đã bổ sung ma trận truy vết AC ↔ API/test evidence. Các mục OPEN/PARTIAL còn lại được liệt kê trong `docs/backend-acceptance-traceability.md`. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (Full Regression mới nhất 16/16 nhóm, 147/147 tests PASS; tiếp tục xử lý NFR-AC-07 và checkpoint migration). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -149,7 +149,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 4 – Phát triển Backend
 
-**Trạng thái:** Các module Backend nghiệp vụ chính đã triển khai; Full Regression 16/16 nhóm, 145/145 tests PASS theo kết quả người dùng xác nhận ngày 23/12/2026. Đang xử lý các mục OPEN/PARTIAL của ma trận `docs/backend-acceptance-traceability.md`; không dùng trạng thái Frontend để đánh giá Giai đoạn 4.
+**Trạng thái:** Các module Backend nghiệp vụ chính đã triển khai; Full Regression mới nhất 16/16 nhóm, 147/147 tests PASS theo kết quả người dùng xác nhận ngày 23/12/2026. Đang xử lý các mục OPEN/PARTIAL của ma trận `docs/backend-acceptance-traceability.md`; không dùng trạng thái Frontend để đánh giá Giai đoạn 4.
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
@@ -1620,3 +1620,14 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đã sửa `searchProductsByImage(queryEmbedding, deadlineAt, database = prisma)` để inject database client; production vẫn dùng Prisma singleton mặc định, test dùng database stub độc lập, không mock global Prisma.
 - Viết lại 2 unit tests để xác nhận threshold lookup và vector query chạy trong cùng transaction, transaction options có giới hạn, và deadline hết thì không mở transaction. Không thay đổi HTTP contract hay cấu hình DB.
 - Đã đăng ký test mới trong runner; chờ người dùng pull và chạy lại `npm run test:ai-visual-search`; sau đó mới chạy Admin Order và full backend regression.
+
+
+### Xác nhận Full Backend Regression sau sửa deadline AI (23/12/2026)
+
+- Người dùng đã chạy `npm run test:backend` trên nhánh `feature/admin-customer-management` và cung cấp output đầy đủ.
+- Kết quả: **16/16 nhóm, 147/147 tests PASS, 0 failed**. AI Visual Search 6/6, Catalog 17/17, Auth 9/9, Admin Product 36/36, Admin Inventory 4/4, Admin Order 6/6, Customer Checkout 7/7, Customer Order 7/7, Customer Cart 5/5, Customer Profile 7/7, Admin Customer 5/5, Admin Dashboard 5/5, Coupons 6/6, Notifications 20/20, Audit Logs 4/4 và Admin Settings 3/3.
+- Hai unit tests deadline Visual Search đã PASS: threshold được đọc bên trong transaction có giới hạn thời gian; deadline đã hết thì không mở transaction.
+- Hai negative assertions mới trong Admin Order E2E cũng đã chạy trong suite 6/6: chặn cancel khi chưa đủ delivery failures và chặn xác nhận COD khi Order còn SHIPPING.
+- Các log `AI_SERVICE_AUTH_ERROR`, `P2003` và `AI_REQUEST_ABORTED` là log từ các tình huống lỗi được test mô phỏng; toàn bộ test vẫn PASS.
+- NFR-AC-06 có thể chuyển sang PASS cho bằng chứng Backend test/unit transaction hiện có; chưa có wall-clock E2E chứng minh toàn bộ request bị giới hạn đúng 30 giây nếu tiêu chí yêu cầu kiểm tra ở mức đó.
+- NFR-AC-07 vẫn OPEN: cần full Git history secret scan. Các checkpoint P3.4 và Development DB migration status vẫn cần rà soát cuối trước khi đóng Giai đoạn 4.
