@@ -154,3 +154,32 @@ test('critical function alerts trigger after three matching 5xx failures within 
     state.adminNotifications[1].eventKey
   );
 });
+
+
+test('security event logs constrain untrusted error names and codes', async () => {
+  const logged = [];
+  const dependencyError = Object.assign(new Error('private connection detail'), {
+    name: 'DatabaseError\\npassword=secret',
+    code: 'P1001\\nDATABASE_URL=postgres://user:secret@internal/db',
+  });
+  const recorder = createSecurityEventRecorder({
+    notificationWriter: {
+      async writeAuditLog() { throw dependencyError; },
+      async createAdminNotification() { throw dependencyError; },
+    },
+    logger: { error: (...args) => logged.push(args) },
+    now: () => 10_000,
+    createId: () => 'incident-safe',
+  });
+
+  const account = { id: 'admin-safe', fullName: 'Admin', role: 'ADMIN' };
+  for (let index = 0; index < 5; index += 1) {
+    await recorder.recordAdminLoginAttempt({ account, success: false });
+  }
+
+  assert.ok(logged.length >= 6);
+  assert.ok(logged.every((entry) => entry[1].errorName === 'Error'));
+  assert.ok(logged.every((entry) => entry[1].errorCode === 'UNKNOWN'));
+  assert.equal(JSON.stringify(logged).includes('secret'), false);
+  assert.equal(JSON.stringify(logged).includes('private connection detail'), false);
+});
