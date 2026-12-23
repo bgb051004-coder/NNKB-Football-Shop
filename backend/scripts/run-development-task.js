@@ -20,6 +20,9 @@ const tasks = {
   'diagnose:visual-search': [
     'scripts/diagnose-visual-search.js',
   ],
+  'evaluate:visual-search': [
+    'scripts/evaluate-visual-search-db.js',
+  ],
   'test:ai-visual-search': [
     '--test',
     'src/modules/ai/ai.controller.test.js',
