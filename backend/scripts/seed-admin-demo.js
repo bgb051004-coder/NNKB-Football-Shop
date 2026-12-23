@@ -5,8 +5,6 @@ import { normalizeCatalogName } from '../src/modules/catalog/name-normalization.
 
 const DEMO = 'DEMO';
 const SHIPPING_FEE = 30000n;
-const STATISTIC_METRICS = ['DAILY_REVENUE', 'DAILY_ORDER_COUNT', 'DAILY_PRODUCT_SALES'];
-
 function dayOffset(days) {
   const date = new Date();
   date.setUTCHours(0, 0, 0, 0);
@@ -114,7 +112,7 @@ async function main() {
           data: {
             productId: products[i].id,
             size,
-            stockQuantity: size === 'M' ? [2, 4, 8, 15, 25][i] : 12,
+            stockQuantity: size === 'M' ? [10, 4, 8, 15, 25][i] : 12,
             status: 'ACTIVE',
           },
         });
@@ -286,20 +284,19 @@ async function main() {
       createdOrders += 1;
     }
 
-    const recentDates = [dayOffset(-2), dayOffset(-1)];
     const deliveredRecent = orderSpecs.find((item) => item.key === 'delivered-recent');
     const deliveredHistory = orderSpecs.find((item) => item.key === 'delivered-history');
     const recentRevenue = BigInt(products[0].price) * BigInt(deliveredRecent.quantity) + SHIPPING_FEE;
     const historyRevenue = BigInt(products[0].price) * BigInt(deliveredHistory.quantity) + SHIPPING_FEE;
     const statisticRows = [
-      ...recentDates.map((date, index) => ({
-        statisticDate: date,
+      {
+        statisticDate: dayOffset(-1),
         metricType: 'DAILY_REVENUE',
         dimensionType: 'ALL',
         dimensionKey: 'ALL',
         dimensionLabelSnapshot: 'Tổng doanh thu',
-        metricValue: index === 0 ? recentRevenue : 0n,
-      })),
+        metricValue: recentRevenue,
+      },
       {
         statisticDate: dayOffset(-65),
         metricType: 'DAILY_REVENUE',
