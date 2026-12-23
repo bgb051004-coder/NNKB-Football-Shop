@@ -1,5 +1,11 @@
 import { AppError } from '../utils/app-error.js';
 
+function getSafeErrorName(error) {
+  return typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+    ? error.name
+    : 'Error';
+}
+
 function getSafeFailureCode(error) {
   return typeof error?.code === 'string'
     && /^[A-Z0-9_]{1,80}$/.test(error.code)
@@ -35,7 +41,7 @@ export function createProductImageEmbeddingLifecycle({
 
     for (const { storageKey, error } of errors) {
       logger.error('Product image file cleanup failed.', {
-        errorName: error?.name ?? 'Error',
+        errorName: getSafeErrorName(error),
       });
     }
 
@@ -56,7 +62,7 @@ export function createProductImageEmbeddingLifecycle({
       }
     } catch (error) {
       logger.error('Could not verify promoted product image references.', {
-        errorName: error?.name ?? 'Error',
+        errorName: getSafeErrorName(error),
       });
     }
   }
@@ -75,7 +81,7 @@ export function createProductImageEmbeddingLifecycle({
       logger.error('Product image embedding worker failed.', {
         productImageId: job.productImageId,
         historyId: job.historyId,
-        errorName: error?.name ?? 'Error',
+        errorName: getSafeErrorName(error),
       });
     });
 
@@ -101,7 +107,7 @@ export function createProductImageEmbeddingLifecycle({
         logger.error('Could not persist Product image scheduling failure.', {
           productImageId: job.productImageId,
           historyId: job.historyId,
-          errorName: persistError?.name ?? 'Error',
+          errorName: getSafeErrorName(persistError),
         });
       }
 
@@ -152,7 +158,7 @@ export function createProductImageEmbeddingLifecycle({
         logger.error('Could not persist product image embedding failure.', {
           productImageId: job.productImageId,
           historyId: job.historyId,
-          errorName: persistError?.name ?? 'Error',
+          errorName: getSafeErrorName(persistError),
         });
         await cleanupPromotedImageIfUnreferenced(promotedKey);
         return;
@@ -168,7 +174,7 @@ export function createProductImageEmbeddingLifecycle({
           logger.error('Could not schedule Admin embedding-failure notification.', {
             productImageId: job.productImageId,
             historyId: job.historyId,
-            errorName: notificationError?.name ?? 'Error',
+            errorName: getSafeErrorName(notificationError),
           });
         }
       }
@@ -244,7 +250,7 @@ export function createProductImageEmbeddingLifecycle({
         await storage.deleteStagedImage(stagingKey);
       } catch (cleanupError) {
         logger.error('Staged product image cleanup failed.', {
-          errorName: cleanupError?.name ?? 'Error',
+          errorName: getSafeErrorName(cleanupError),
         });
       }
       throw error;
