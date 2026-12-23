@@ -58,7 +58,7 @@ async function main() {
     address: ['findFirst', 'create'],
     order: ['findUnique', 'create'],
     inventoryAdjustment: ['create'],
-    codPayment: ['create'],
+    cODPayment: ['create'],
     businessStatistic: ['upsert'],
   };
   for (const [delegateName, methods] of Object.entries(requiredDelegates)) {
@@ -289,7 +289,7 @@ async function main() {
       }
 
       if (spec.status === 'DELIVERED') {
-        await tx.codPayment.create({
+        await tx.cODPayment.create({
           data: {
             orderId: order.id,
             amount: totalAmount,
