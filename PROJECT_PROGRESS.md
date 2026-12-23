@@ -1992,3 +1992,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Chuyển thẻ sản phẩm ở Shop và sản phẩm liên quan thành liên kết tới trang chi tiết; bổ sung sản phẩm liên quan theo đội bóng hoặc danh mục khi có dữ liệu tham chiếu.
 - Bổ sung trạng thái tải/lỗi/không tìm thấy, phản hồi thêm giỏ thành công/thất bại và CSS responsive desktop/mobile theo nhận diện 12SPORT.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần pull nhánh, kiểm tra với Development DB và xác minh luồng thêm giỏ bằng tài khoản CUSTOMER.
+
+
+### 2026-12-24 – Frontend: chuẩn hóa thứ tự kích cỡ sản phẩm
+
+- Chuẩn hóa thứ tự hiển thị và lựa chọn mặc định ở trang chi tiết sản phẩm theo S → M → L → XL, không phụ thuộc thứ tự Variant Backend trả về.
+- Các kích cỡ khác (nếu có) được đưa xuống sau nhóm kích cỡ chuẩn và sắp xếp theo tên; không thay đổi dữ liệu Variant, tồn kho hoặc API.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần pull nhánh và kiểm tra trực quan trang chi tiết sản phẩm.
