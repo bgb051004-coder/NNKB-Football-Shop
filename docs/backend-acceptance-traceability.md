@@ -54,7 +54,7 @@
 | NFR-AC-04 | 3 Customer cạnh tranh tồn kho 2: đúng 2 checkout thành công, 1 thất bại; không oversell; kiểm tra adjustment/transaction. | **PASS – HTTP E2E** |
 | NFR-AC-05 | AI Visual Search giới hạn tối đa 2 request đang xử lý; test concurrency và slot release. | **PASS – test** |
 | NFR-AC-06 | Đã chuyển việc đọc threshold vào cùng Prisma transaction với vector search; transaction maxWait/timeout và PostgreSQL statement_timeout được tính từ thời gian deadline còn lại. Đã thêm 2 unit tests kiểm tra threshold lookup nằm trong transaction có giới hạn và không mở transaction khi deadline đã hết. | **PARTIAL – chờ người dùng chạy test mới**. Kết quả 145/145 trước thay đổi không bao gồm 2 test vừa thêm; chưa tuyên bố fix đã PASS. |
-| NFR-AC-07 | File mẫu và ignore rules không thay thế được kiểm tra toàn bộ Git history. Chưa có bằng chứng secret scan toàn lịch sử repository. | **OPEN – security audit** |
+| NFR-AC-07 | Đã rà soát 5 env template đang được track trên branch: chỉ có placeholder; `.gitignore` loại `.env`, `.env.*` và chỉ mở lại các file mẫu. Chưa chạy secret scanner trên toàn bộ Git history và chưa có bằng chứng scan mọi blob/commit cũ. | **OPEN – cần full Git history secret scan** |
 | NFR-AC-08 | Auth, role middleware, Admin/Customer/Guest authorization và CSRF Origin/Referer/token có test. | **PASS – Backend tests** |
 | NFR-AC-09 | Checkout idempotency, stock race, coupon race, Order reject/restore transaction và DB constraints có test. | **PASS – test theo luồng đã liệt kê** |
 | NFR-AC-10 | Error envelope, generic AI Health 503 và sanitized error/log metadata có regression test. | **PASS – Backend tests** |
