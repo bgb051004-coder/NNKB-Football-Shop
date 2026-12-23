@@ -1950,3 +1950,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Giữ nguyên trạng thái mặc định INACTIVE, tồn kho 0, biến thể, metadata và cơ chế nhân bản ảnh độc lập; chỉ thay đổi tên của bản sao.
 - Bảo đảm hậu tố `_COPY` vẫn được giữ nếu tên gốc đạt giới hạn 200 ký tự bằng cách giới hạn phần tên trước hậu tố.
 - Cập nhật HTTP E2E assertion cho tên sản phẩm sau khi copy. Chưa chạy kiểm thử tại máy local; cần pull và chạy `npm run test:admin-product-copy` (nếu script được khai báo) hoặc runner tương ứng, sau đó `npm run test:backend`.
+
+### Giai đoạn 5 – Chuẩn bị dữ liệu DEMO cho trang quản trị (23/12/2026)
+
+- Bổ sung lệnh `npm run seed:admin-demo`, chạy thông qua `run-development-task.js` để nạp và xác thực cấu hình Development DB trước khi khởi tạo Prisma. Script chỉ chạy với định danh `localhost:5433/nnkb_football_shop_dev`; không chạy trên database chính.
+- Seed có thể chạy lại: dùng các mã sản phẩm, email khách hàng, tên danh mục/đội bóng và khóa idempotency có tiền tố DEMO; không xóa dữ liệu người dùng và không tạo trùng đơn khi chạy lại.
+- Dữ liệu dự kiến gồm 3 Category, 3 Team, 3 Season, 5 sản phẩm, biến thể nhiều mức tồn kho, 3 khách hàng/địa chỉ và 7 đơn hàng bao phủ đủ 6 trạng thái (có 2 đơn DELIVERED: một gần đây, một khoảng 2 tháng trước). Đơn có OrderItem, OrderStatusHistory, InventoryAdjustment và CODPayment phù hợp trạng thái.
+- Bổ sung BusinessStatistic cho doanh thu gần đây, doanh thu lịch sử và sản phẩm bán chạy để Dashboard hiển thị số liệu theo cơ chế thống kê hiện có.
+- Đã thêm mã nguồn seed và đăng ký script/task trên nhánh `feature/admin-demo-data`. Chưa chạy được seed trên Development DB của máy người dùng; cần kiểm thử thực tế sau khi pull. Không thay đổi schema hoặc migration.
