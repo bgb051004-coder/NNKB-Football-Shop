@@ -2124,3 +2124,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Script yêu cầu xác nhận chính xác Development DB, xác minh database/user sau kết nối và chỉ thực hiện truy vấn đọc; không lưu ảnh fixture, không tạo embedding DB, không thay đổi sản phẩm hoặc cấu hình.
 - Do fixture A/B chưa có mapping ground-truth đã xác minh tới productCode trong catalog Development, kết quả positive chỉ là candidate diagnostics, không tự tính accuracy. Candidate được trả về cho hard-negative/unrelated cũng cần người dùng kiểm tra trước khi kết luận false positive.
 - Chưa chạy script trên máy local/GPU/Development DB của người dùng; cần pull nhánh và chạy `npm run evaluate:visual-search:fixtures` khi AI Service và PostgreSQL Development đang hoạt động.
+
+
+### 2026-12-24 – AI Visual Search: đăng ký task đánh giá fixture vào development runner
+
+- Sau khi bổ sung script và npm script `evaluate:visual-search:fixtures`, phát hiện thiếu entry tương ứng trong map `tasks` của `backend/scripts/run-development-task.js`; vì vậy npm gọi đúng tên nhưng runner trả `Unknown or invalid development task` trước khi chạy evaluator.
+- Đăng ký `evaluate:visual-search:fixtures` trỏ tới `scripts/evaluate-visual-search-fixtures.js`. Không thay đổi logic evaluator, production search, dữ liệu hoặc cấu hình.
+- Chưa chạy xác minh trên máy local của người dùng; sau khi pull cần chạy lại lệnh fixture evaluator, bảo đảm AI Service và Development DB đang hoạt động.
