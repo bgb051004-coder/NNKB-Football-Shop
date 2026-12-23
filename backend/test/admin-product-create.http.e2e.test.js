@@ -20,7 +20,7 @@ const [
 ]);
 
 const suffix = randomUUID();
-const ids = { account: null, category: null, team: null, product: null, session: null };
+const ids = { account: null, category: null, team: null, product: null, emptyImageProduct: null, session: null };
 let server;
 let baseUrl;
 let adminSession;
@@ -57,9 +57,9 @@ async function createSession(accountId) {
   };
 }
 
-async function createMultipartRequest(path, form, session) {
+async function createMultipartRequest(path, form, session, method = 'POST') {
   const response = await fetch(`${baseUrl}${path}`, {
-    method: 'POST',
+    method,
     headers: {
       Origin: process.env.FRONTEND_URL || 'http://localhost:5173',
       Cookie: session.cookie,
@@ -154,6 +154,57 @@ test('Admin Product create stores product, variants, initial stock history and p
   assert.equal(result.data.data.images[0].embeddingStatus, 'PENDING');
   ids.product = result.data.data.product.id;
 
+  const imageLessProduct = await prisma.product.create({
+    data: {
+      name: `Image-less shirt ${suffix}`,
+      categoryId: category.id,
+      teamId: team.id,
+      shirtType: 'HOME',
+      price: 275000,
+      status: 'ACTIVE',
+    },
+    select: { id: true },
+  });
+  ids.emptyImageProduct = imageLessProduct.id;
+
+  const firstImageForm = new FormData();
+  firstImageForm.set('imageMetadata', JSON.stringify([
+    { clientId: 'first-image', displayOrder: 0 },
+  ]));
+  firstImageForm.set('primaryImageId', 'first-image');
+  firstImageForm.append(
+    'images',
+    new Blob([uploadedImageBuffer], { type: 'image/jpeg' }),
+    'first-image.jpg'
+  );
+
+  const firstImageResult = await createMultipartRequest(
+    `/api/v1/admin/products/${ids.emptyImageProduct}`,
+    firstImageForm,
+    adminSession,
+    'PATCH'
+  );
+  assert.equal(
+    firstImageResult.response.status,
+    200,
+    JSON.stringify(firstImageResult.data)
+  );
+  const firstImageRows = await prisma.productImage.findMany({
+    where: { productId: ids.emptyImageProduct },
+    select: {
+      id: true,
+      isPrimary: true,
+      pendingIsPrimary: true,
+      embeddingStatus: true,
+    },
+  });
+  assert.equal(firstImageRows.length, 1);
+  assert.equal(
+    firstImageRows[0].isPrimary || firstImageRows[0].pendingIsPrimary === true,
+    true,
+    'The first uploaded image must become primary immediately or remain pending primary until embedding succeeds.'
+  );
+
   const adjustments = await prisma.inventoryAdjustment.findMany({
     where: { variant: { productId: ids.product } },
   });
@@ -188,9 +239,9 @@ after(async () => {
     });
     ids.product = created?.id ?? null;
   }
-  if (ids.product) {
+  for (const productId of [ids.product, ids.emptyImageProduct].filter(Boolean)) {
     const images = await prisma.productImage.findMany({
-      where: { productId: ids.product },
+      where: { productId },
       select: { id: true, imageUrl: true, pendingImageUrl: true },
     });
     if (images.length) {
@@ -201,10 +252,10 @@ after(async () => {
       })));
     }
     await prisma.inventoryAdjustment.deleteMany({
-      where: { variant: { productId: ids.product } },
+      where: { variant: { productId } },
     });
-    await prisma.auditLog.deleteMany({ where: { entityId: ids.product } });
-    await prisma.product.deleteMany({ where: { id: ids.product } });
+    await prisma.auditLog.deleteMany({ where: { entityId: productId } });
+    await prisma.product.deleteMany({ where: { id: productId } });
   }
   if (ids.category) await prisma.category.deleteMany({ where: { id: ids.category } });
   if (ids.team) await prisma.team.deleteMany({ where: { id: ids.team } });
