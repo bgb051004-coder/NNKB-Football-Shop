@@ -23,7 +23,10 @@ try {
 
   console.table(rows);
 } catch (error) {
-  console.error(error);
+  console.error('Could not inspect Visual Search data.', {
+    errorName: error?.name ?? 'Error',
+    errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+  });
   process.exitCode = 1;
 } finally {
   await prisma.$disconnect();
