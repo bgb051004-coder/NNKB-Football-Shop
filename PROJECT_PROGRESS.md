@@ -1560,3 +1560,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **NFR-AC-12: code audit đã xử lý các phát hiện hiện có, nhưng chưa được nghiệm thu/đóng** cho đến khi local regression xác nhận toàn bộ source/test mới. NFR-AC-10 cũng cần xác nhận nhóm AI health test.
 - Lệnh xác nhận sau khi pull: `npm run test:ai-visual-search`, `npm run test:notifications`, rồi `npm run test:backend`. Kỳ vọng 16 nhóm và 145 test nếu không có test khác được thêm/bỏ; cần căn cứ output thực tế để kết luận.
 - Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Sửa assertion kiểm thử Security Event logging – 23/12/2026
+
+- Người dùng chạy `npm run test:notifications`: 19/20 test PASS; test mới `security event logs constrain untrusted error names and codes` FAIL tại assertion đọc `entry[1].errorName`.
+- Đối chiếu trực tiếp service và test cho thấy đây là lỗi của test: Security Event recorder có thêm log cảnh báo cố định khi AuditLog không được persist; log này chỉ có message, không cần metadata object. Test cũ áp dụng assertion metadata cho mọi log entry nên truy cập nhầm `undefined`, trong khi hai nhánh dependency error đã được xử lý bằng metadata an toàn.
+- Đã sửa test lọc các log entry thực sự có metadata object, xác nhận đúng 6 entry metadata từ 5 lỗi AuditLog và 1 lỗi notification writer đều có `errorName=Error`, `errorCode=UNKNOWN`; vẫn kiểm tra toàn bộ log không chứa secret hoặc private error message.
+- Commit: `02ff2a81fd1f76f06f0f2ab30e57cba46317ff25` (`test(notifications): handle safe logs without metadata`).
+- Chưa có kết quả chạy lại trên máy local. Cần pull feature branch và chạy lại `npm run test:notifications`; nếu PASS thì tiếp tục `npm run test:ai-visual-search` và `npm run test:backend`. NFR-AC-12 và NFR-AC-10 vẫn chưa đóng cho đến khi regression xác nhận.
+- Chỉ sửa assertion test và tài liệu tiến độ; không thay đổi runtime nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
