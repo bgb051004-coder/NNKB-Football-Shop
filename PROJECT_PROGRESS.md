@@ -1999,3 +1999,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Chuẩn hóa thứ tự hiển thị và lựa chọn mặc định ở trang chi tiết sản phẩm theo S → M → L → XL, không phụ thuộc thứ tự Variant Backend trả về.
 - Các kích cỡ khác (nếu có) được đưa xuống sau nhóm kích cỡ chuẩn và sắp xếp theo tên; không thay đổi dữ liệu Variant, tồn kho hoặc API.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần pull nhánh và kiểm tra trực quan trang chi tiết sản phẩm.
+
+
+### 2026-12-24 – Frontend: sửa vị trí cuộn và khung hiển thị Product Detail
+
+- Bổ sung xử lý cuộn về đầu trang mỗi khi pathname thay đổi, tránh giữ lại scroll position của Shop khi điều hướng sang trang chi tiết khiến phần đầu ảnh và thông tin bị khuất dưới Header sticky.
+- Căn giữa hai cột ảnh/thông tin; điều chỉnh chiều cao vùng ảnh theo viewport desktop/tablet để ảnh sản phẩm nằm gọn trong khung nhìn, vẫn giữ object-fit: contain để không cắt ảnh.
+- Trên mobile, vùng ảnh tiếp tục co giãn theo tỷ lệ nội dung, không khóa chiều cao desktop.
+- Không thay đổi API, dữ liệu sản phẩm, chọn kích cỡ hoặc luồng giỏ hàng. Chưa chạy lint/build/browser QA tại máy local; cần pull và kiểm tra điều hướng từ Shop ở desktop/mobile.
