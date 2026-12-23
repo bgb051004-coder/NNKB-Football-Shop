@@ -25,8 +25,8 @@ PRODUCTS = ("productA", "productB", "productC")
 POSITIVE_PRODUCTS = ("productA", "productB")
 EXPECTED_IMAGE_PATHS = {
     *(f"positive/{product}/{kind}.jpg" for product in PRODUCTS for kind in ("query", "reference")),
-    *(f"positive/hard-negative/negative_{index:02}.jpg" for index in range(1, 5)),
-    "positive/unrelated/unrelated_01.jpg",
+    *(f"positive/out-of-catalog/negative_{index:02}.jpg" for index in range(1, 5)),
+    "positive/not-jersey/unrelated_01.jpg",
 }
 
 
@@ -91,16 +91,16 @@ def build_comparisons(embeddings):
             rows.append(
                 (
                     f"positive/{query_product}/query.jpg",
-                    f"positive/hard-negative/negative_{index:02}.jpg",
-                    "hard-negative",
+                    f"positive/out-of-catalog/negative_{index:02}.jpg",
+                    "out-of-catalog",
                 )
             )
 
         rows.append(
             (
                 f"positive/{query_product}/query.jpg",
-                "positive/unrelated/unrelated_01.jpg",
-                "unrelated",
+                "positive/not-jersey/unrelated_01.jpg",
+                "not-jersey",
             )
         )
 
@@ -122,12 +122,12 @@ def build_query_level_scores(embeddings):
         (f"positive/{product}/query.jpg", "positive")
         for product in POSITIVE_PRODUCTS
     ]
-    queries.append(("positive/productC/query.jpg", "hard-negative"))
+    queries.append(("positive/productC/query.jpg", "out-of-catalog"))
     queries.extend(
-        (f"positive/hard-negative/negative_{index:02}.jpg", "hard-negative")
+        (f"positive/out-of-catalog/negative_{index:02}.jpg", "out-of-catalog")
         for index in range(1, 5)
     )
-    queries.append(("positive/unrelated/unrelated_01.jpg", "unrelated"))
+    queries.append(("positive/not-jersey/unrelated_01.jpg", "not-jersey"))
 
     results = []
     for query_path, label in queries:
@@ -207,12 +207,12 @@ def evaluate_zero_shot_relevance():
     rows = []
     labels = {
         **{f"positive/{product}/query.jpg": "positive" for product in POSITIVE_PRODUCTS},
-        "positive/productC/query.jpg": "hard-negative",
+        "positive/productC/query.jpg": "out-of-catalog",
         **{
-            f"positive/hard-negative/negative_{index:02}.jpg": "hard-negative"
+            f"positive/out-of-catalog/negative_{index:02}.jpg": "out-of-catalog"
             for index in range(1, 5)
         },
-        "positive/unrelated/unrelated_01.jpg": "unrelated",
+        "positive/not-jersey/unrelated_01.jpg": "not-jersey",
     }
 
     for relative_path, label in labels.items():
@@ -306,8 +306,8 @@ def main():
     print("\nSimilarity summary")
     describe_scores("same product", rows)
     describe_scores("different product", rows)
-    describe_scores("hard-negative", rows)
-    describe_scores("unrelated", rows)
+    describe_scores("out-of-catalog", rows)
+    describe_scores("not-jersey", rows)
 
     positive_scores = [row[3] for row in rows if row[2] == "same product"]
     negative_rows = [row for row in rows if row[2] != "same product"]
