@@ -19,6 +19,17 @@ if (!process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET is not configured.');
 }
 
+function getSafeErrorMetadata(error) {
+  return {
+    errorName: typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+      ? error.name
+      : 'Error',
+    errorCode: typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code)
+      ? error.code
+      : 'UNKNOWN',
+  };
+}
+
 const sessionPool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
@@ -30,8 +41,7 @@ const adminLoginLockPool = new Pool({
 
 sessionPool.on('error', (error) => {
   console.error('Session PostgreSQL pool error.', {
-    errorName: error?.name ?? 'Error',
-    errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+    ...getSafeErrorMetadata(error),
   });
 });
 
