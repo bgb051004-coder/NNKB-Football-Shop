@@ -99,7 +99,7 @@ async function main() {
     console.log(`Model: ${MODEL_NAME}`);
     console.log(`Configured CLIP threshold: ${configuration.configValue.toFixed(3)}`);
     console.log('Evaluation path: fixture upload -> AI Service embedding -> production searchProductsByImage().');
-    console.log('Ranking includes the production CLIP/HSV reranker, 60-image cap, score-gap filter and top-3 limit.');
+    console.log('Production path: CLIP jersey-type gate (margin >= 0.05), then CLIP/HSV catalog ranking, 60-image cap, score-gap filter and top-3 limit.');
     console.log('No fixture image is inserted into storage or the database.');
     console.log('');
 
@@ -127,12 +127,16 @@ async function main() {
         throw new Error(`AI Service returned an unexpected embedding for ${fixture.path}.`);
       }
 
-      const products = await searchProductsByImage(
-        embeddingResult.embedding,
-        Date.now() + REQUEST_DEADLINE_MS,
-        prisma,
-        { queryImageBuffer: imageBuffer },
-      );
+      const jerseyMargin = embeddingResult.jerseyMargin;
+      const isJersey = Number.isFinite(jerseyMargin) && jerseyMargin >= 0.05;
+      const products = isJersey
+        ? await searchProductsByImage(
+          embeddingResult.embedding,
+          Date.now() + REQUEST_DEADLINE_MS,
+          prisma,
+          { queryImageBuffer: imageBuffer },
+        )
+        : [];
 
       const bucket = fixture.label === 'POSITIVE_CONTROL'
         ? 'positive'
@@ -144,6 +148,7 @@ async function main() {
 
       const status = products.length > 0 ? 'CANDIDATES_RETURNED' : 'NO_CANDIDATES';
       console.log(`${status} | ${fixture.label} | ${fixture.path}`);
+      console.log(`  Jersey margin: ${jerseyMargin.toFixed(6)} | gate: ${isJersey ? 'ACCEPT' : 'REJECT'} (>= 0.050000)`);
       console.log(`  API products: ${products.length}`);
       console.log(`  Top results: ${describeCandidates(products)}`);
     }
@@ -154,6 +159,7 @@ async function main() {
     console.log(`Out-of-catalog jerseys with candidates: ${summary.hardNegative.withCandidates}/${summary.hardNegative.total}`);
     console.log(`Unrelated images with candidates: ${summary.unrelated.withCandidates}/${summary.unrelated.total}`);
     console.log('');
+    console.log('Jersey gate is a provisional type classifier, not a catalog-match confidence score or calibrated probability.');
     console.log('Interpretation: candidate presence is an API retrieval outcome, not proof of a correct match.');
     console.log('Positive controls have no verified product-code mapping to this Development catalog.');
     console.log('Out-of-catalog and unrelated candidate counts are rejection diagnostics; manually inspect returned products before changing thresholds.');
