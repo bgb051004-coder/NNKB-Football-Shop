@@ -142,7 +142,7 @@ def build_query_level_scores(embeddings):
 def report_query_rejection(scores):
     positive = [row for row in scores if row[1] == "positive"]
     negative = [row for row in scores if row[1] != "positive"]
-    print("\\nQuery-level maximum similarity against catalog references")
+    print("\nQuery-level maximum similarity against catalog references")
     print("Query | Label | Best catalog product | Maximum cosine")
     for query, label, score, product in scores:
         print(f"{query} | {label} | {product} | {score:.6f}")
@@ -155,7 +155,7 @@ def report_query_rejection(scores):
     negative_maximum = max(row[2] for row in negative)
     print(f"Positive-query minimum maximum-score: {positive_minimum:.6f}")
     print(f"Negative-query maximum maximum-score: {negative_maximum:.6f}")
-    print("\\nQuery-level absolute-threshold sweep")
+    print("\nQuery-level absolute-threshold sweep")
     print("threshold | TP | FP | FN | TN | recall | false-positive-rate")
     for threshold in (0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80):
         tp = sum(row[2] >= threshold for row in positive)
