@@ -1474,3 +1474,10 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đã chuẩn hóa output lỗi của ba script: thông điệp cố định, chỉ ghi `errorName` và `errorCode` qua allowlist `[A-Z0-9_]{1,80}`; cleanup failure của fixture cũng không in raw message.
 - Các thay đổi chưa được người dùng chạy kiểm thử; NFR-AC-12 tiếp tục mở. Cần kiểm tra tiếp các script provisioning/diagnostic, các log chứa storage key hoặc định danh và các error message được đưa ra health response.
 - Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Giảm metadata nội bộ trong Product Image cleanup logs – 23/12/2026
+
+- Tiếp tục rà soát Product Image lifecycle: hai log cleanup/reference-check còn ghi trực tiếp `storageKey`, tức đường dẫn nội bộ trong vùng lưu trữ ảnh.
+- Đã bỏ storage key khỏi hai log; giữ thông điệp cố định và `errorName` để chẩn đoán loại lỗi mà không phát tán internal storage path.
+- NFR-AC-12 vẫn mở cho đến khi người dùng cập nhật branch và chạy regression sau các thay đổi logging mới, đồng thời hoàn tất rà soát các script/entrypoint còn lại.
