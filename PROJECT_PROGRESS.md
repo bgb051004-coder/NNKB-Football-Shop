@@ -163,12 +163,12 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
 | 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock; `npm run test:admin-customer` PASS 5/5 trên Dev DB |
 | 4.10 | Admin Dashboard API | Read API và tích hợp Checkout/Order Lifecycle writers đã PASS kiểm thử hồi quy trên Dev DB: Dashboard 5/5, Checkout 7/7, Admin Order 4/4 |
-| 4.11 | Customer Cart, Checkout, Order Lifecycle, Inventory, COD và Coupon | Đã triển khai; các nhóm regression trước đợt chỉnh sửa cuối đã PASS; bổ sung kiểm thử 3 Checkout cạnh tranh đang chờ chạy lại |
-| 4.12 | Customer Account, Profile, Address và Admin Customer Management | Đã triển khai; Auth/Customer Profile/Admin Customer regression trước đợt chỉnh sửa cuối đã PASS; bổ sung kiểm thử Admin login đồng thời và tách hậu transaction đang chờ chạy lại |
-| 4.13 | Admin/Customer Notification APIs và event producers | API CRUD/list/filter/read/delete đã triển khai; bổ sung event retry, Admin operational/security alerts, overdue-order scheduler và Customer category filters; chờ test mới |
-| 4.14 | AuditLog API, immutable history và XLSX export | Đã triển khai; bổ sung retry writer và tách AuditLog khỏi transaction nghiệp vụ; chờ test hồi quy mới |
-| 4.15 | Admin Settings, shipping fee và low-stock threshold | Đã triển khai; cập nhật AuditLog theo post-commit; chờ test hồi quy mới |
-| 4.16 | Product Create/Update/Status/Stock, Bulk Delete/Copy, Import/Export | Đã triển khai; bổ sung AuditLog post-commit và cảnh báo tồn kho; chờ test:admin-product và full regression sau thay đổi |
+| 4.11 | Customer Cart, Checkout, Order Lifecycle, Inventory, COD và Coupon | Đã triển khai; Checkout E2E xác nhận idempotency, 3 Customer cạnh tranh tồn kho giới hạn, coupon tranh lượt cuối và replay không tiêu thụ lượt trùng; Checkout 7/7, Order 7/7, Cart 5/5 PASS trong Full Regression |
+| 4.12 | Customer Account, Profile, Address và Admin Customer Management | Đã triển khai; Auth 9/9 (bao gồm hai Admin login đồng thời, chỉ một session còn hiệu lực), Customer Profile 7/7 và Admin Customer 5/5 PASS trong Full Regression |
+| 4.13 | Admin/Customer Notification APIs và event producers | API CRUD/list/filter/read/delete, event retry/idempotency, Admin operational/security alerts và overdue-order scheduler đã được kiểm thử; Notifications 20/20 PASS trong Full Regression |
+| 4.14 | AuditLog API, immutable history và XLSX export | Đã triển khai; retry writer, immutable history, lọc/phân trang và XLSX export; Audit Logs 4/4 PASS trong Full Regression |
+| 4.15 | Admin Settings, shipping fee và low-stock threshold | Đã triển khai; AuditLog post-commit và cập nhật shipping fee/low-stock threshold; Admin Settings 3/3 PASS trong Full Regression |
+| 4.16 | Product Create/Update/Status/Stock, Bulk Delete/Copy, Import/Export | Đã triển khai; AuditLog post-commit, cảnh báo tồn kho, bulk delete/copy và Import/Export XLSX/JSON/XML; Admin Product 36/36 PASS trong Full Regression |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
@@ -199,8 +199,8 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 **Phạm vi chưa hoàn thành:**
 - Các luồng Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog, đăng nhập Admin thứ hai thu hồi Session trước và hai request đăng nhập Admin thực sự đồng thời đã được kiểm tra trong Auth HTTP E2E. Hai request concurrent đều trả đăng nhập thành công, sau đó xác nhận đúng một session còn hiệu lực và session còn lại bị thu hồi.
-- Kiểm thử Auth còn cần bổ sung: hai request đăng nhập Admin thực sự đồng thời; các kiểm thử tích hợp/bảo mật/concurrency ở phạm vi toàn hệ thống vẫn chưa hoàn thành.
-- Các API đọc tồn kho và API Admin điều chỉnh stock/trạng thái Product/Variant đã triển khai; phần trừ/hoàn kho tích hợp trong transaction tạo/hủy/từ chối Order vẫn chờ Order module. Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và các phần AuditLog chưa hoàn thiện; chưa có kiểm thử tích hợp, bảo mật và concurrency toàn hệ thống.
+- Kiểm thử hai request đăng nhập Admin thực sự đồng thời đã được xác nhận trong Auth HTTP E2E. Các kiểm thử tích hợp/bảo mật/concurrency xuyên toàn bộ Frontend–Backend–AI vẫn thuộc Giai đoạn 7; không phải khoảng trống của riêng Backend Giai đoạn 4.
+- Các module Inventory, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog đã được triển khai và có HTTP E2E/validation coverage trong Full Regression 145/145. Kiểm thử chuyên sâu xuyên Frontend–Backend–AI và kiểm thử bảo mật/concurrency toàn hệ thống được tiếp tục ở Giai đoạn 7.
 - Giai đoạn 5 – Frontend đã khởi động độc lập; phần Admin Login/Product Workspace được theo dõi ở Giai đoạn 5 và không làm thay đổi phạm vi nghiệm thu Backend Giai đoạn 4. Giai đoạn 6 có một phần nền tảng AI (CLIP, embedding và lifecycle) được triển khai song song trong Giai đoạn 4; chất lượng threshold và kiểm thử AI tổng thể vẫn cần tiếp tục.
 - Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
