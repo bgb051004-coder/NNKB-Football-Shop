@@ -2093,3 +2093,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Thêm README giải thích nhãn fixture hiện tại. Các thư mục cũ vẫn giữ nguyên đường dẫn để không phá script/fixture đang dùng.
 - Chưa đặt ngưỡng mới trong Backend vì evaluator chưa được chạy trên GPU/fixture ở máy phát triển. Tự chọn ngưỡng khi chưa có phân phối positive/negative có nguy cơ từ chối nhầm áo hợp lệ hoặc tiếp tục nhận ảnh sai.
 - Nhánh triển khai: `fix/visual-search-negative-fixture-evaluation`, tạo từ HEAD của PR #19; chưa merge vào nhánh nền hoặc `main`.
+
+### 2026-12-24 – AI Visual Search: zero-shot relevance diagnostics
+
+- Thêm hàm so sánh ảnh với text prompt bằng chính CLIP đang được load; không tải model mới, không huấn luyện và không đổi embedding 512 chiều dùng trong DB.
+- Evaluator hiện báo điểm cosine cao nhất cho nhóm mô tả áo bóng đá và nhóm ảnh không phải áo bóng đá, cùng margin theo từng fixture.
+- Giữ riêng hai mục tiêu: lọc ảnh không phải áo bóng đá và từ chối áo bóng đá không có trong catalog. Hard-negative jersey vẫn được kỳ vọng vượt qua bước nhận diện loại ảnh; bước catalog mới quyết định có sản phẩm phù hợp hay không.
+- Chỉ là chẩn đoán offline, chưa thay đổi API production hoặc ngưỡng tìm kiếm. Điểm CLIP text cosine không phải xác suất và cần được đánh giá trên kết quả GPU trước khi bật gate.
+- Nhánh: `fix/visual-search-negative-fixture-evaluation`.
