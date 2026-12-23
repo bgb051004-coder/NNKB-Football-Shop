@@ -176,7 +176,7 @@ async function main() {
       const apiRank = getRank(apiEligibleProducts, query.productId);
       evaluatedQueries.push({ rank, apiRank });
       console.log(
-        `${rank === 1 ? 'TOP1' : rank <= 5 ? 'TOP5' : 'MISS'} | ${label} | `
+        `${rank === 1 ? 'TOP1' : rank !== null && rank <= 5 ? 'TOP5' : 'MISS'} | ${label} | `
         + `same-product-rank=${rank ?? 'not returned'} | API-rank-at-threshold=${apiRank ?? 'not returned'}`
       );
       console.log(`  Top candidates: ${topCandidates || 'none'}`);
