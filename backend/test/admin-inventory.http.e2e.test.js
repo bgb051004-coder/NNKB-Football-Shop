@@ -126,7 +126,10 @@ test('Admin Inventory read APIs enforce access and return filtered inventory and
   ids.teams.push(team.id);
 
   const low = await createFixture('Low stock', 2);
+  const lowOne = await createFixture('Low stock one', 1);
+  const lowFour = await createFixture('Low stock four', 4);
   const zeroInactive = await createFixture('Zero inactive', 0, 'INACTIVE', 'INACTIVE');
+  const boundaryFive = await createFixture('Boundary five', 5);
   const healthy = await createFixture('Healthy stock', 20);
 
   const config = await prisma.systemConfiguration.findUnique({
@@ -159,7 +162,16 @@ test('Admin Inventory read APIs enforce access and return filtered inventory and
 
   result = await request(`/api/v1/admin/inventory?lowStock=true&keyword=${encodeURIComponent(suffix)}`, adminSession);
   assert.equal(result.response.status, 200);
-  assert.ok(result.data.data.items.some((item) => item.id === zeroInactive.variant.id));
+  assert.deepEqual(
+    result.data.data.items.map((item) => item.stockQuantity).sort((a, b) => a - b),
+    [1, 2, 4],
+    'Low-stock filter must include only quantities greater than 0 and less than 5.'
+  );
+  assert.ok(result.data.data.items.some((item) => item.id === lowOne.variant.id));
+  assert.ok(result.data.data.items.some((item) => item.id === low.variant.id));
+  assert.ok(result.data.data.items.some((item) => item.id === lowFour.variant.id));
+  assert.ok(!result.data.data.items.some((item) => item.id === zeroInactive.variant.id));
+  assert.ok(!result.data.data.items.some((item) => item.id === boundaryFive.variant.id));
   assert.ok(!result.data.data.items.some((item) => item.id === healthy.variant.id));
 
   result = await request(`/api/v1/admin/inventory?outOfStock=true&keyword=${encodeURIComponent(suffix)}`, adminSession);
