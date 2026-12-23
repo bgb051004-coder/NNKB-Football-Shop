@@ -1736,3 +1736,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Giữ nguyên API `GET /api/v1/admin/dashboard`, bộ lọc kỳ thống kê và cơ chế hủy request cũ bằng AbortController; sau khi request kết thúc hoặc lỗi, nút tự hoạt động lại.
 - Chỉ thay đổi trải nghiệm tương tác và CSS Frontend; không sửa Backend, API contract hoặc Database.
 - Chưa chạy lint/build hoặc kiểm thử trình duyệt local; cần xác minh tại máy phát triển sau khi pull.
+
+
+### Đồng bộ nút Làm mới giữa Admin Dashboard và Sản phẩm – 23/12/2026
+
+- Chuẩn hóa nút Làm mới trên trang Tổng quan dùng cùng markup, class CSS và hành vi với nút trên trang Sản phẩm.
+- Cả hai trang cùng có chiều rộng tối thiểu, icon xoay khi tải, nhãn “Đang làm mới…”, trạng thái disabled và `aria-busy` trong thời gian request.
+- Không thay đổi bộ lọc, API, logic tải dữ liệu hoặc các chức năng khác của hai trang.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.

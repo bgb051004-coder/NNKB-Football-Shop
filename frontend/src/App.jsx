@@ -283,7 +283,7 @@ function AdminDashboardWorkspace({ account, onLogout }) {
               <select className="form-select dashboard-period" value={period} onChange={(event) => setPeriod(event.target.value)} aria-label="Khoảng thời gian">
                 <option value="day">7 ngày gần nhất</option><option value="month">6 tháng gần nhất</option>
               </select>
-              <button className="btn btn-outline-secondary admin-refresh" type="button" onClick={() => setRefreshKey((value) => value + 1)}><span aria-hidden="true">↻</span> Làm mới</button>
+              <button className={`btn btn-outline-secondary admin-refresh${loading ? " is-refreshing" : ""}`} type="button" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading} aria-busy={loading}><span className="admin-refresh-icon" aria-hidden="true">↻</span>{loading ? "Đang làm mới…" : "Làm mới"}</button>
             </div>
           </div>
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
