@@ -77,6 +77,18 @@ export async function listPublicProducts(params = {}, { signal } = {}) {
   return request('/v1/products?' + query.toString(), { signal });
 }
 
+export async function getPublicProductById(productId, { signal } = {}) {
+  return request('/v1/products/' + encodeURIComponent(productId), { signal });
+}
+
+export async function addCustomerCartItem(variantId, quantity) {
+  return request('/v1/cart/items', {
+    method: 'POST',
+    csrf: true,
+    body: JSON.stringify({ variantId, quantity }),
+  });
+}
+
 export async function listPublicCatalog(entity, { signal } = {}) {
   const allowed = new Set(['categories', 'teams', 'seasons']);
   if (!allowed.has(entity)) throw new Error('Danh mục không hợp lệ.');
