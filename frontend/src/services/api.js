@@ -181,3 +181,28 @@ export async function updateAdminCoupon(id, body) {
 export async function updateAdminCouponStatus(id, status) {
   return request('/v1/admin/coupons/' + id + '/status', { method: 'PATCH', csrf: true, body: JSON.stringify({ status }) });
 }
+
+export async function listAdminAuditLogs(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request('/v1/admin/audit-logs?' + query.toString(), { signal });
+}
+export async function getAdminAuditLog(id) {
+  return request('/v1/admin/audit-logs/' + id);
+}
+export async function exportAdminAuditLogs(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  const response = await fetch(API_BASE_URL + '/v1/admin/audit-logs/export?' + query.toString(), { credentials: 'include' });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new Error(payload?.error?.message || 'Không thể xuất nhật ký hoạt động.');
+  }
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="([^"]+)"/i);
+  return { blob: await response.blob(), filename: match?.[1] || 'admin-audit-log.xlsx' };
+}

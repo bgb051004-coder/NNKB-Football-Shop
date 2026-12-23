@@ -1858,3 +1858,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Các thao tác ghi sử dụng CSRF/session hiện tại; tái sử dụng AdminSidebar, AdminRefreshButton, bảng, phân trang và dialog chung. Không thay đổi Backend, API contract, Database, migration hoặc quyền ADMIN.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
+### Admin Audit Log – Nhật ký hoạt động (23/12/2026)
+
+- Bổ sung màn hình `/admin/audit-logs` và mục Nhật ký hoạt động trong AdminSidebar dùng chung.
+- Kết nối API Admin AuditLog: danh sách phân trang (10/15 bản ghi), lọc theo mã hành động, loại đối tượng, kết quả, từ khóa sản phẩm và khoảng ngày; xem chi tiết bản ghi bất biến.
+- Chi tiết hiển thị người thực hiện, thời gian, đối tượng, kết quả, lý do, dữ liệu cũ/mới và metadata; dữ liệu JSON được trình bày dạng chỉ đọc.
+- Tích hợp xuất XLSX theo đúng bộ lọc đang áp dụng; tải trực tiếp stream từ Backend, Backend tiếp tục ghi nhận sự kiện xuất và ngăn nhiều export đồng thời trên cùng Session.
+- Tìm kiếm tên/mã sản phẩm và nhãn sản phẩm do Backend hỗ trợ; không gửi yêu cầu sửa/xóa AuditLog. Các request đọc giữ session hiện tại; không thay đổi Backend, API contract, Database, migration hoặc phân quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+
