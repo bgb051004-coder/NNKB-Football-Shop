@@ -1694,3 +1694,9 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Chuyển ticker thông điệp thương hiệu sang cấu trúc hai nhóm nội dung giống nhau để tạo vòng chạy liên tục, không bị khoảng trống khi lặp.
 - Căn đều khoảng cách giữa thông điệp và ký hiệu; tạm dừng khi rê chuột, đồng thời tôn trọng thiết lập `prefers-reduced-motion` của thiết bị.
 - Chỉ thay đổi giao diện Frontend; không ảnh hưởng API, Auth hoặc Backend.
+
+
+### Điều chỉnh ticker – chuyển động liên tục (23/12/2026)
+
+- Sửa ticker để luôn chạy marquee vô hạn với tốc độ tuyến tính; bỏ cơ chế dừng khi hover và bỏ CSS tắt animation theo `prefers-reduced-motion`, tránh trường hợp ticker đứng yên do con trỏ hoặc thiết lập hệ điều hành.
+- Dùng `translate3d` và giữ hai nhóm nội dung lặp cùng cấu trúc để vòng lặp liền mạch.
