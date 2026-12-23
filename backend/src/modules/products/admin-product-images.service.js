@@ -420,16 +420,19 @@ export async function updateAdminProductWithImages(
       }
 
       const currentPrimaryImages = existingImages.filter((image) => image.isPrimary);
-      if (currentPrimaryImages.length !== 1) {
+      const isFirstImageUpload = existingImages.length === 0
+        && currentPrimaryImages.length === 0
+        && Boolean(primaryUpload);
+      if (currentPrimaryImages.length !== 1 && !isFirstImageUpload) {
         throw new AppError(
           409,
           'PRODUCT_PRIMARY_IMAGE_INVALID',
           'The Product must have exactly one current primary image.'
         );
       }
-      const currentPrimaryId = currentPrimaryImages[0].id;
-      const removesCurrentPrimary =
-        mutation.removeImageIds.includes(currentPrimaryId);
+      const currentPrimaryId = currentPrimaryImages[0]?.id ?? null;
+      const removesCurrentPrimary = currentPrimaryId !== null
+        && mutation.removeImageIds.includes(currentPrimaryId);
       if (
         removesCurrentPrimary
         && (!primaryExisting || primaryUpload)
