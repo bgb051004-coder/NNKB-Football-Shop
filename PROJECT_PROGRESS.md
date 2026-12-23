@@ -2034,3 +2034,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 
 
 - Sau lượt chạy kiểm thử đầu tiên, điều chỉnh payload của HTTP E2E PATCH theo đúng hợp đồng `imageMetadata` của API cập nhật ảnh (chỉ `clientId`, không gửi `displayOrder`; trường này chỉ thuộc API tạo sản phẩm). Không thay đổi API production.
+
+
+### 2026-12-24 – HTTP E2E: chấp nhận trạng thái embedding bất đồng bộ
+
+- Điều chỉnh assertion của test upload ảnh đầu tiên: tại thời điểm đọc lại bản ghi, `embeddingStatus` có thể là `PENDING` hoặc `PROCESSING` vì worker embedding được kích hoạt bất đồng bộ ngay sau khi upload.
+- Test vẫn bắt buộc xác nhận chỉ có một ảnh, ảnh đó là current primary (`isPrimary=true`), không có cờ pending-primary (`pendingIsPrimary=null`); không nới lỏng invariant ảnh chính hoặc thay đổi logic Backend.
+- Lượt chạy trước đạt 36/37; chưa có kết quả chạy lại sau điều chỉnh này. Cần chạy lại `npm run test:admin-product` trên Development DB.
