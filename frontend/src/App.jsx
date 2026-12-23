@@ -44,7 +44,7 @@ function LoginPage({ onLogin, busy, error, adminOnly = true }) {
   return (
     <main className="auth-page">
       <section className="auth-visual">
-        <Link className="auth-brand" to="/"><span className="brand-mark">N</span><span>NNKB <small>FOOTBALL SHOP</small></span></Link>
+        <Link className="auth-brand" to="/"><span className="brand-mark">N</span><span>12SPORT <small>FOOTBALL APPAREL</small></span></Link>
         <div className="auth-visual-copy"><span className="auth-kicker">THE BEAUTIFUL GAME, WORN WITH PRIDE</span><h2>Mặc màu áo.<br/>Sống trọn đam mê.</h2><p>Không chỉ là một chiếc áo. Đó là câu chuyện của đội bóng bạn yêu.</p></div>
         <div className="auth-visual-foot"><span>EST. 2026</span><span>MADE FOR FOOTBALL FANS</span></div>
       </section>
@@ -63,7 +63,7 @@ function LoginPage({ onLogin, busy, error, adminOnly = true }) {
             <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'} <span>→</span></button>
           </form>
           {!adminOnly && <p className="auth-switch">Bạn chưa có tài khoản? <span>Đăng ký sẽ được bổ sung.</span></p>}
-          <p className="auth-legal">Bằng việc tiếp tục, bạn đồng ý với các điều khoản sử dụng của NNKB.</p>
+          <p className="auth-legal">Bằng việc tiếp tục, bạn đồng ý với các điều khoản sử dụng của 12SPORT.</p>
         </div>
       </section>
     </main>
@@ -149,7 +149,7 @@ function ProductWorkspace({ account, onLogout }) {
   return (
     <div className="admin-shell">
       <aside className="sidebar">
-        <div className="sidebar-brand"><span className="brand-mark small">N</span><span>NNKB <b>ADMIN</b></span></div>
+        <div className="sidebar-brand"><span className="brand-mark small">N</span><span>12SPORT <b>ADMIN</b></span></div>
         <div className="sidebar-caption">QUẢN LÝ CỬA HÀNG</div>
         <button className="sidebar-link active" type="button"><span>▦</span> Sản phẩm</button>
         <div className="sidebar-foot">
@@ -262,7 +262,7 @@ function PublicLayout() {
 function CustomerLayout() {
   const { account, signOut } = useAuth(); const navigate = useNavigate();
   async function handleLogout() { await signOut(); navigate('/', { replace: true }); }
-  return <div className="customer-layout"><header className="customer-header"><Link className="public-brand" to="/">NNKB <span>FOOTBALL APPAREL</span></Link><div className="customer-account"><span>{account.fullName || account.email}</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={handleLogout}>Đăng xuất</button></div></header><main className="customer-content"><Outlet /></main></div>;
+  return <div className="customer-layout"><header className="customer-header"><Link className="public-brand" to="/">12SPORT <span>FOOTBALL APPAREL</span></Link><div className="customer-account"><span>{account.fullName || account.email}</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={handleLogout}>Đăng xuất</button></div></header><main className="customer-content"><Outlet /></main></div>;
 }
 function PublicHomePage() {
   return <div className="storefront">
