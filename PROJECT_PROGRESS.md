@@ -2007,3 +2007,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Căn giữa hai cột ảnh/thông tin; điều chỉnh chiều cao vùng ảnh theo viewport desktop/tablet để ảnh sản phẩm nằm gọn trong khung nhìn, vẫn giữ object-fit: contain để không cắt ảnh.
 - Trên mobile, vùng ảnh tiếp tục co giãn theo tỷ lệ nội dung, không khóa chiều cao desktop.
 - Không thay đổi API, dữ liệu sản phẩm, chọn kích cỡ hoặc luồng giỏ hàng. Chưa chạy lint/build/browser QA tại máy local; cần pull và kiểm tra điều hướng từ Shop ở desktop/mobile.
+
+### 2026-12-24 – Giai đoạn 5 Frontend: giao diện AI Visual Search cho khách hàng
+
+- Bổ sung khu vực tìm kiếm sản phẩm bằng hình ảnh ngay trên Shop, dùng đúng POST /v1/ai/visual-search với multipart field image; Frontend chỉ gọi Backend, không gọi AI Service trực tiếp.
+- Hỗ trợ chọn ảnh JPG/JPEG/PNG tối đa 10 MB, xem trước, xóa/thay ảnh và chụp ảnh qua camera trên thiết bị hỗ trợ; chỉ gửi request khi người dùng nhấn nút Tìm kiếm.
+- Hiển thị trạng thái đang xử lý, lỗi định dạng/dung lượng, lỗi giới hạn lượt hoặc AI timeout; giữ ảnh đầu vào khi request thất bại và không tự động retry.
+- Hiển thị các sản phẩm Backend trả về dưới dạng Product Cards, không hiển thị similarity score; nhấn card mở trang chi tiết. Kết quả mới thay thế kết quả cũ; không có kết quả thì hiển thị trạng thái rỗng.
+- Không lưu ảnh hoặc lịch sử tìm kiếm; không thay đổi Backend, AI Service, Database hay API contract. Chưa chạy lint/build/browser QA tại máy local; cần kiểm tra upload/camera, giới hạn 10 MB, Guest/Customer và các trạng thái API sau khi pull.
