@@ -1,12 +1,14 @@
 import { AppError } from '../utils/app-error.js';
 
-function getSafeFailureMessage(error) {
-  const code = typeof error?.code === 'string'
+function getSafeFailureCode(error) {
+  return typeof error?.code === 'string'
     && /^[A-Z0-9_]{1,80}$/.test(error.code)
     ? error.code
     : 'EMBEDDING_PROCESSING_FAILED';
+}
 
-  return `Embedding processing failed (${code}).`;
+function getSafeFailureMessage(error) {
+  return `Embedding processing failed (${getSafeFailureCode(error)}).`;
 }
 
 export function createProductImageEmbeddingLifecycle({
@@ -162,7 +164,7 @@ export function createProductImageEmbeddingLifecycle({
         try {
           await onFailure({
             job,
-            errorCode: getSafeFailureMessage(error),
+            errorCode: getSafeFailureCode(error),
           });
         } catch (notificationError) {
           logger.error('Could not schedule Admin embedding-failure notification.', {
