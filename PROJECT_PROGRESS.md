@@ -1818,3 +1818,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Tab Lịch sử điều chỉnh kết nối `GET /api/v1/admin/inventory/adjustments`, lọc theo nguồn biến động và khoảng ngày; hiển thị số lượng trước/sau, chênh lệch, sản phẩm, kích cỡ và mã đơn liên quan.
 - Các tab dùng chung AdminSidebar và AdminRefreshButton; giữ nguyên Backend, API contract, Database, migration và phân quyền ADMIN.
 - Chưa chạy lint/build hoặc browser QA trên máy local; cần xác minh sau khi pull.
+
+
+### Fix Admin Dashboard – Thiếu helper định dạng doanh thu (23/12/2026)
+
+- Bổ sung `formatCompactNumber()` dùng `Intl.NumberFormat` với locale `vi-VN` và compact notation; dùng chung cho KPI doanh thu và biểu đồ doanh thu.
+- Khắc phục lỗi runtime `ReferenceError: formatCompactNumber is not defined` khiến `AdminDashboardWorkspace` crash và giao diện quản trị có thể trắng/đen.
+- Chỉ thay đổi frontend helper và tiến độ; không thay đổi Backend/API/Database.
+- Cần pull commit, chạy lint/build và tải lại trang để xác minh trên local.
