@@ -110,6 +110,78 @@ def build_comparisons(embeddings):
     ]
 
 
+
+def build_query_level_scores(embeddings):
+    """Return each query's best CLIP similarity against the three catalog references."""
+    references = {
+        product: embeddings[f"positive/{product}/reference.jpg"]
+        for product in PRODUCTS
+    }
+    queries = [
+        (f"positive/{product}/query.jpg", "positive")
+        for product in POSITIVE_PRODUCTS
+    ]
+    queries.append(("positive/productC/query.jpg", "hard-negative"))
+    queries.extend(
+        (f"positive/hard-negative/negative_{index:02}.jpg", "hard-negative")
+        for index in range(1, 5)
+    )
+    queries.append(("positive/unrelated/unrelated_01.jpg", "unrelated"))
+
+    results = []
+    for query_path, label in queries:
+        similarities = {
+            product: cosine_similarity(embeddings[query_path], reference)
+            for product, reference in references.items()
+        }
+        best_product = max(similarities, key=similarities.get)
+        results.append((query_path, label, similarities[best_product], best_product))
+    return results
+
+
+def report_query_rejection(scores):
+    positive = [row for row in scores if row[1] == "positive"]
+    negative = [row for row in scores if row[1] != "positive"]
+    print("\\nQuery-level maximum similarity against catalog references")
+    print("Query | Label | Best catalog product | Maximum cosine")
+    for query, label, score, product in scores:
+        print(f"{query} | {label} | {product} | {score:.6f}")
+
+    if not positive or not negative:
+        print("Query-level rejection metrics unavailable.")
+        return
+
+    positive_minimum = min(row[2] for row in positive)
+    negative_maximum = max(row[2] for row in negative)
+    print(f"Positive-query minimum maximum-score: {positive_minimum:.6f}")
+    print(f"Negative-query maximum maximum-score: {negative_maximum:.6f}")
+    print("\\nQuery-level absolute-threshold sweep")
+    print("threshold | TP | FP | FN | TN | recall | false-positive-rate")
+    for threshold in (0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80):
+        tp = sum(row[2] >= threshold for row in positive)
+        fn = len(positive) - tp
+        fp = sum(row[2] >= threshold for row in negative)
+        tn = len(negative) - fp
+        print(
+            f"{threshold:.2f} | {tp} | {fp} | {fn} | {tn} | "
+            f"{tp / len(positive):.3f} | {fp / len(negative):.3f}"
+        )
+
+    if negative_maximum < positive_minimum:
+        print(
+            "Observed separation: yes. Diagnostic midpoint threshold="
+            f"{(negative_maximum + positive_minimum) / 2:.6f}."
+        )
+    else:
+        print(
+            "Observed separation: no. A single absolute CLIP threshold cannot "
+            "accept every positive and reject every negative in this fixture set."
+        )
+    print(
+        "Diagnostic only: do not promote a threshold from this small fixture set "
+        "without validating real customer photos and API-level color reranking."
+    )
+
 def describe_scores(label, rows):
     scores = [row[3] for row in rows if row[2] == label]
     if not scores:
@@ -153,7 +225,9 @@ def main():
             torch.cuda.empty_cache()
 
     rows = build_comparisons(embeddings)
+    query_level_scores = build_query_level_scores(embeddings)
     print(f"Total comparisons: {len(rows)}")
+    report_query_rejection(query_level_scores)
     print("\nQuery image | Candidate image | Relation | Cosine similarity")
     for query, candidate, relation, score in rows:
         print(f"{query} | {candidate} | {relation} | {score:.6f}")
