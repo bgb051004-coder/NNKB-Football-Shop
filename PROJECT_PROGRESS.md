@@ -1,4 +1,10 @@
 # TIẾN ĐỘ DỰ ÁN – NNKB FOOTBALL SHOP
+### Frontend – Khắc phục lỗi khởi tạo AuthProvider (23/12/2026)
+
+- Sửa named import bị thiếu `getCurrentAccount` trong `frontend/src/App.jsx`. Hàm đã được export sẵn từ `frontend/src/services/api.js` và dùng endpoint `GET /v1/auth/me`; lỗi chỉ nằm ở import phía Frontend.
+- Không thay đổi logic xác thực, session, CSRF, API contract, Backend hoặc Database.
+- Đã đối chiếu import với export nguồn; chưa chạy lint/build hoặc browser QA tại máy local.
+
 
 ## 1. Thông tin dự án
 
