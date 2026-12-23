@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Backend Full Regression mới nhất do người dùng xác nhận ngày 23/12/2026: 16/16 nhóm, 147/147 tests PASS (bao gồm 2 test deadline AI Visual Search); NFR load smoke PASS; Development DB có 6/6 migrations và schema up to date theo lần xác nhận gần nhất. Đã bổ sung ma trận truy vết AC ↔ API/test evidence. Các mục OPEN/PARTIAL còn lại được liệt kê trong `docs/backend-acceptance-traceability.md`. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (Full Regression mới nhất 16/16 nhóm, 147/147 tests PASS; tiếp tục xử lý NFR-AC-07 và checkpoint migration). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
+- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Backend Full Regression ngày 23/12/2026: 16/16 nhóm, 147/147 tests PASS; Development DB: 6 migrations, schema up to date; Gitleaks 8.30.1 quét 823 commits với `--all` và báo `no leaks found`. NFR-AC-07 đã có bằng chứng scan lịch sử Git PASS. Giai đoạn 4 đã đạt các checkpoint Backend đã liệt kê; các giới hạn/deferred thuộc Giai đoạn 5/7/8 vẫn được giữ riêng trong `docs/backend-acceptance-traceability.md`.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Các checkpoint Backend cuối đã đạt: Full Regression 147/147, Development DB up to date và Git history secret scan không phát hiện leak. Chuyển sang bước tổng kết/nghiệm thu Giai đoạn 4; Giai đoạn 5 – Frontend tiếp tục độc lập và chưa xem là hoàn thành.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -1640,3 +1640,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Không có thao tác reset Development DB hoặc Official DB. Giữ Prisma/Prisma Client 7.10.1; thông báo Prisma 8.0.0-rc.46 chỉ là bản cập nhật tùy chọn, không nâng cấp trong giai đoạn nghiệm thu.
 - P3.4 image lifecycle có các test thuộc Admin Product suite; full regression vừa xác nhận Admin Product 36/36 PASS.
 - Việc còn mở để kết luận Giai đoạn 4: NFR-AC-07 – quét secret trên toàn bộ Git history. Không tuyên bố PASS chỉ dựa trên rà soát env templates.
+
+
+### Secret scan toàn bộ Git history – NFR-AC-07 (23/12/2026)
+
+- Người dùng cài Gitleaks **8.30.1** qua WinGet và chạy trực tiếp executable do PowerShell chưa nhận PATH alias.
+- Lệnh quét: `gitleaks git --log-opts="--all" --redact --report-format json --report-path "$env:TEMP\nnkb-gitleaks-report.json" .` (thực tế report path do người dùng chạy là `$env:TEMP\nnbk-gitleaks-report.json`? Kiểm tra lại: tên chính xác là `nnkb-gitleaks-report.json`).
+- Kết quả người dùng cung cấp: **823 commits scanned**, khoảng **2.59 MB** được quét, **`no leaks found`**.
+- **NFR-AC-07: PASS – Gitleaks Git history scan** trong phạm vi refs có sẵn tại thời điểm chạy (`--all`). Báo cáo JSON nằm trong thư mục TEMP cục bộ, không đưa vào repository.
+- Giới hạn: đây là kết quả theo bộ quy tắc Gitleaks và refs local có sẵn; không phải chứng nhận an toàn tuyệt đối hay xác minh các refs chưa được fetch.
