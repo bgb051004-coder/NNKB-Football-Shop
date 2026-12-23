@@ -2022,3 +2022,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Báo cáo trạng thái embedding, model name, ảnh primary, timestamp, cosine stored-vs-fresh; không cập nhật/xóa vector, không chạy migration, không thay đổi cấu hình.
 - Mở rộng `ai-service/evaluate_visual_search.py` với threshold sweep (TP/FP/FN/TN, precision, recall, false-positive-rate) cho bộ fixture hiện có; chỉ mang tính chẩn đoán, không tự chọn hoặc phê duyệt threshold vì fixture còn nhỏ và đang có overlap.
 - Chưa chạy được diagnostic trên Development DB của người dùng trong phiên này. Sau khi pull, cần chạy diagnostic để xác định dữ liệu embedding có khớp file ảnh gốc trước khi quyết định thay model hoặc preprocessing.
+
+
+### 2026-12-24 – Sửa lỗi thêm ảnh đầu tiên cho sản phẩm chưa có ảnh
+
+- Xác định DEMO-005 chưa có bản ghi nào trong `product_images`; luồng cập nhật ảnh đang yêu cầu đúng một ảnh chính hiện tại nên từ chối upload đầu tiên với `PRODUCT_PRIMARY_IMAGE_INVALID`.
+- Điều chỉnh Backend cho phép ngoại lệ có kiểm soát khi sản phẩm chưa có ảnh và request đồng thời chỉ định ảnh upload làm ảnh chính; ảnh mới vẫn đi theo trạng thái pending-primary và chỉ được promote sau khi embedding thành công.
+- Giữ nguyên kiểm tra nghiêm ngặt với sản phẩm đã có ảnh, không cho phép tiếp tục nếu dữ liệu có nhiều ảnh chính hoặc thiếu ảnh chính bất thường.
+- Bổ sung HTTP E2E cho trường hợp tạo sản phẩm không có ảnh rồi PATCH upload ảnh đầu tiên; test được đưa vào runner `npm run test:admin-product` hiện có.
+- Chưa chạy test trên Development DB trong môi trường local của người dùng; cần pull nhánh sửa lỗi và chạy `npm run test:admin-product`.
