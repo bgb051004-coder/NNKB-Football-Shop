@@ -93,7 +93,7 @@ Copy-Item .env.example .env
 Copy-Item .\backend\.env.development.example .\backend\.env.development
 ```
 
-Root `.env` được dùng bởi PostgreSQL/Docker Compose. Với Backend development, thay các giá trị mẫu trong `backend/.env.development` bằng credentials local được cấp cho Database `nnkb_football_shop_dev`; không sao chép URL từ `backend/.env`. File `backend/.env` giữ nguyên cấu hình database chính thức. Các file env local không được commit.
+Root `.env` chỉ được dùng bởi PostgreSQL/Docker Compose. Backend demo local phải dùng riêng `backend/.env.development`, được tạo từ `backend/.env.development.example`, và chỉ kết nối Development Database `localhost:5433/nnkb_football_shop_dev` bằng role `nnkb_dev_user`. Không sao chép `DATABASE_URL` từ root `.env`, `backend/.env` hoặc bất kỳ cấu hình database chính thức nào vào `.env.development`. File `backend/.env.example` là template placeholder cho triển khai production trong tương lai; URL và secrets trong đó cố ý không hợp lệ cho đến khi được cấp cấu hình thật. Không dùng file này cho demo local. Các file env thực tế không được commit.
 
 Frontend có file `frontend/.env.example` để tham khảo địa chỉ Backend. Hiện tại Frontend chưa cần biến này để khởi chạy.
 
@@ -244,7 +244,8 @@ Các mốc tích hợp xuyên Frontend/Backend/AI và nghiệm thu NFR toàn h�
 - `docs/functional-requirements.md` – yêu cầu chức năng.
 - `docs/non-functional-requirements.md` – yêu cầu phi chức năng.
 - `docs/use-case.md` – Use Case.
-- `docs/acceptance-criteria.md` – tiêu chí nghiệm thu.
+- `docs/acceptance-criteria.md` – tiêu chí nghiệm thu gốc.
+- `docs/backend-acceptance-traceability.md` – ma trận truy vết Acceptance Criteria ↔ API/test evidence cho Giai đoạn 4.
 - `docs/design/architecture.md` – kiến trúc hệ thống.
 - `docs/design/erd-logic.md` – ERD Logic.
 - `docs/design/data-model.md` – mô hình dữ liệu vật lý.
