@@ -489,10 +489,12 @@ export async function updateAdminProductWithImages(
             productId,
             imageUrl: upload.imageUrl,
             pendingIsPrimary:
-              primaryUpload?.metadata.clientId === upload.metadata.clientId
+              !isFirstImageUpload
+              && primaryUpload?.metadata.clientId === upload.metadata.clientId
                 ? true
                 : null,
-            isPrimary: false,
+            isPrimary: isFirstImageUpload
+              && primaryUpload?.metadata.clientId === upload.metadata.clientId,
             displayOrder: nextDisplayOrder,
             embeddingStatus: 'PENDING',
           },
