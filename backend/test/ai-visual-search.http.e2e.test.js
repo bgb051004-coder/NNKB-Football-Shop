@@ -36,6 +36,7 @@ let backendServer;
 let aiServer;
 let baseUrl;
 let aiMode = 'success';
+let aiJerseyMargin = 0.1;
 let aiRequestCount = 0;
 
 async function createSession(accountId) {
@@ -218,6 +219,7 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
         embedding: queryVector,
         modelName: 'openai/clip-vit-base-patch32',
         dimensions: 512,
+        jerseyMargin: aiJerseyMargin,
       }));
     });
   });
@@ -250,6 +252,13 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.products[0].id, product.id);
 
+  // A non-jersey classification is rejected before PostgreSQL catalog retrieval.
+  aiJerseyMargin = 0.01;
+  result = await sendImage(null);
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.deepEqual(result.data.products, []);
+  aiJerseyMargin = 0.1;
+
   // An upstream AI error is translated into the documented generic backend failure.
   aiMode = 'http-error';
   result = await sendImage(null);
@@ -278,7 +287,7 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
   assert.equal(result.response.status, 400, JSON.stringify(result.data));
   assert.equal(aiRequestCount, requestsBeforeValidation);
 
-  assert.equal(aiRequestCount, 3);
+  assert.equal(aiRequestCount, 4);
 });
 
 after(async () => {
