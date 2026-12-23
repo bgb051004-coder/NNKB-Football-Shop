@@ -250,7 +250,6 @@ function RequireAuth({ roles }) {
 }
 function PublicLayout() {
   return <div className="public-layout">
-    <div className="announcement-bar">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN HÀNG TỪ 799.000₫ <span>•</span> ĐỒNG HÀNH CÙNG ĐAM MÊ</div>
     <header className="public-header">
       <Link className="public-brand" to="/"><span className="brand-mark">N</span><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link>
       <nav className="main-nav" aria-label="Điều hướng chính"><a href="#collections">Bộ sưu tập</a><a href="#story">Câu chuyện</a><a href="#benefits">Dịch vụ</a></nav>
