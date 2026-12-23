@@ -42,7 +42,6 @@ export function createNotificationEventWriter({
         if (attempt === MAX_NOTIFICATION_ATTEMPTS) {
           logger.error('Notification event could not be persisted after retries.', {
             type: data.type,
-            eventKey: data.eventKey,
             attempt,
             ...safeErrorMetadata(error),
           });
@@ -128,8 +127,7 @@ export function createNotificationEventWriter({
         if (attempt === MAX_NOTIFICATION_ATTEMPTS) {
           logger.error('Active Admin recipients could not be loaded after retries.', {
             type,
-            eventKey,
-            attempt,
+                        attempt,
             ...safeErrorMetadata(error),
           });
           return { createdCount: 0, failed: true };
