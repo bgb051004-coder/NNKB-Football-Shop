@@ -28,7 +28,8 @@ export async function checkAIService() {
 
 /**
  * Get the configured similarity threshold for AI Visual Search.
+ * Accepts a Prisma transaction client to keep the read within a bounded transaction.
  */
-export async function getVisualSearchThreshold() {
-  return getVisualSearchSimilarityThreshold();
+export async function getVisualSearchThreshold(client) {
+  return getVisualSearchSimilarityThreshold(client);
 }
