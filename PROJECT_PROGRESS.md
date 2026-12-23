@@ -2108,3 +2108,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Người dùng chạy evaluator trên GPU và gặp lỗi vì `model.get_image_features()` ở phiên bản Transformers đang cài trả về `BaseModelOutputWithPooling`, không phải Tensor; thao tác chuẩn hóa bằng `.norm()` vì vậy thất bại.
 - Sửa hàm `score_image_text_prompts()` dùng trực tiếp `model.vision_model(...).pooler_output` rồi `model.visual_projection(...)`, thống nhất với đường trích xuất embedding ảnh hiện có của hệ thống. Bổ sung kiểm tra/giải nén kiểu kết quả text feature để tránh lỗi tương tự.
 - Không đổi model, preprocessing, embedding 512 chiều lưu DB, API production hoặc ngưỡng tìm kiếm. Chưa chạy xác minh trên GPU của người dùng; cần pull commit và chạy lại `python evaluate_visual_search.py` trong `ai-service`.
+
+
+### 2026-12-24 – AI Visual Search: sửa tương thích CLIP text projection
+
+- Người dùng chạy lại evaluator sau lần sửa image projection và phát hiện `model.get_text_features()` trên phiên bản Transformers hiện tại cũng trả về model-output wrapper thay vì Tensor.
+- Chuyển sang gọi trực tiếp `model.text_model()`, lấy `pooler_output` và chiếu qua `model.text_projection()`; đồng bộ cách triển khai tường minh cho cả image/text encoder, không phụ thuộc kiểu trả về của hai helper `get_*_features()`.
+- Không thay đổi prompt, model, preprocessing, embedding DB, API production hoặc ngưỡng tìm kiếm. Chưa xác minh GPU; cần pull commit mới và chạy lại evaluator.
