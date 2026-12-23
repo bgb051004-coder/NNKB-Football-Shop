@@ -179,7 +179,7 @@ test('Admin Product copy duplicates metadata, variants and independent image fil
   assert.notEqual(copiedProduct.id, product.id);
   assert.notEqual(copiedProduct.productCode, product.productCode);
   assert.equal(copiedProduct.status, 'INACTIVE');
-  assert.equal(copiedProduct.name, `Copy source ${suffix}`);
+  assert.equal(copiedProduct.name, `Copy source ${suffix}_COPY`);
   assert.equal(copiedProduct.variants.length, 2);
   assert.deepEqual(
     copiedProduct.variants.map((variant) => [variant.size, variant.stockQuantity, variant.status]),
