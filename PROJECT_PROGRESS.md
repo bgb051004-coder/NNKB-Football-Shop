@@ -1649,3 +1649,19 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Kết quả người dùng cung cấp: **823 commits scanned**, khoảng **2.59 MB** được quét, **`no leaks found`**.
 - **NFR-AC-07: PASS – Gitleaks Git history scan** trong phạm vi refs có sẵn tại thời điểm chạy (`--all`). Báo cáo JSON nằm trong thư mục TEMP cục bộ, không đưa vào repository.
 - Giới hạn: đây là kết quả theo bộ quy tắc Gitleaks và refs local có sẵn; không phải chứng nhận an toàn tuyệt đối hay xác minh các refs chưa được fetch.
+
+## 8. Cập nhật Giai đoạn 5 – Frontend Foundation (23/12/2026)
+
+### F5.1 – Nền tảng Frontend
+
+- Đã xác nhận nhánh triển khai `feature/frontend-foundation` bắt đầu từ commit tích hợp Backend `3813d770ee5e3113ba9247987fffce1ca1cf19e4`; nhánh `main` không bị thay đổi.
+- Đã chốt React Router DOM 7.18.8 làm thư viện định tuyến, giữ nguyên React 19, Vite 8, JavaScript và Bootstrap 5.
+- Đã bổ sung định tuyến cho trang công khai, đăng nhập Customer, đăng nhập Admin, khu vực Customer được bảo vệ và khu vực Admin được bảo vệ theo Role.
+- Đã đưa khôi phục phiên qua `GET /v1/auth/me`, đăng nhập, đăng xuất và kiểm tra Role vào Auth Provider dùng chung.
+- Route được bảo vệ giữ lại đường dẫn người dùng định truy cập để điều hướng sau đăng nhập; tài khoản sai Role được chuyển về khu vực phù hợp. Backend vẫn là nguồn xác thực và phân quyền cuối cùng.
+- Giữ nguyên Product Workspace hiện có, bao gồm tìm kiếm, lọc, sắp xếp, phân trang, tùy chỉnh cột và phím tắt; điều chỉnh dependency Hook để không dùng refresh counter như dependency giả trong callback.
+- Bổ sung Public Layout và Customer Layout mức nền tảng. Trang tài khoản Customer hiện chỉ là điểm vào có bảo vệ session; chưa triển khai hồ sơ, địa chỉ, giỏ hàng hoặc đơn hàng.
+- API client bổ sung cơ chế gộp yêu cầu lấy CSRF token đồng thời, tránh nhiều request khởi tạo token trùng nhau; tiếp tục dùng cookie session và `credentials: include`.
+- **Chưa xác nhận lint/build sau thay đổi.** Cần chạy `npm run lint` và `npm run build` tại máy phát triển trước khi đánh dấu F5.1 hoàn thành.
+- Dependency `react-router-dom@7.18.8` đã được cài tại working tree local. Package manifest được cập nhật trong thay đổi F5.1; lockfile local do npm tạo phải được giữ nguyên và đưa vào đồng bộ tại máy phát triển.
+- Không truy cập Database, không chạy migration/reset, không thay đổi Backend hoặc AI Service trong F5.1.

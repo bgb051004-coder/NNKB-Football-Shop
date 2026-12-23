@@ -96,3 +96,29 @@ button, input, select { font: inherit; }
   .pagination-controls { flex-wrap: wrap; }
   .login-card { padding: 30px 23px; }
 }
+
+
+/* F5.1 application shells */
+.public-layout,
+.customer-layout { min-height: 100vh; background: #f7f8fc; }
+.public-header,
+.customer-header { min-height: 76px; padding: 0 clamp(20px, 5vw, 72px); display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #fff; border-bottom: 1px solid #e9edf4; }
+.public-brand { color: #17233c; text-decoration: none; font-weight: 800; letter-spacing: .04em; }
+.public-brand span { color: #71809a; font-size: .72rem; font-weight: 700; margin-left: 6px; }
+.public-header nav,
+.customer-account { display: flex; align-items: center; gap: 20px; }
+.public-header nav a { color: #52617a; text-decoration: none; font-weight: 600; }
+.public-content,
+.customer-content { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: clamp(48px, 9vw, 112px) 0; }
+.public-hero,
+.customer-welcome { max-width: 720px; margin: 0 auto; padding: clamp(28px, 6vw, 64px); background: #fff; border: 1px solid #e9edf4; border-radius: 24px; box-shadow: 0 18px 55px rgb(25 42 70 / 6%); }
+.public-hero h1,
+.customer-welcome h1 { margin: 12px 0 16px; color: #17233c; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -.04em; }
+.public-hero .muted,
+.customer-welcome .muted { max-width: 580px; margin-bottom: 28px; line-height: 1.75; }
+@media (max-width: 560px) {
+  .public-header, .customer-header { padding-inline: 18px; }
+  .public-brand span { display: none; }
+  .public-header nav { gap: 12px; font-size: .875rem; }
+  .customer-account { gap: 10px; font-size: .85rem; }
+}

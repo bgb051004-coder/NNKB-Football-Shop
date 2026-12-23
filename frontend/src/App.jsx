@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { getCurrentAccount, listAdminProducts, login, logout } from './services/api';
 import './App.css';
 
@@ -36,7 +37,7 @@ function formatDate(value) {
   return value ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : '—';
 }
 
-function LoginPage({ onLogin, busy, error }) {
+function LoginPage({ onLogin, busy, error, adminOnly = true }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -50,8 +51,8 @@ function LoginPage({ onLogin, busy, error }) {
       <section className="login-card">
         <div className="brand-mark">N</div>
         <p className="eyebrow">NNKB FOOTBALL SHOP</p>
-        <h1>Đăng nhập quản trị</h1>
-        <p className="muted">Đăng nhập bằng tài khoản Admin được cấp.</p>
+        <h1>{adminOnly ? 'Đăng nhập quản trị' : 'Đăng nhập tài khoản'}</h1>
+        <p className="muted">{adminOnly ? 'Đăng nhập bằng tài khoản Admin được cấp.' : 'Đăng nhập để tiếp tục mua sắm và quản lý tài khoản.'}</p>
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         <form onSubmit={handleSubmit}>
           <label className="form-label" htmlFor="email">Email</label>
@@ -93,13 +94,13 @@ function ProductWorkspace({ account, onLogout }) {
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [page, limit, keyword, status, sortBy, sortOrder, refreshKey]);
+  }, [page, limit, keyword, status, sortBy, sortOrder]);
 
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => loadProducts(controller.signal), 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [loadProducts]);
+  }, [loadProducts, refreshKey]);
 
   useEffect(() => {
     localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify(columns.filter((column) => column.visible).map((column) => column.key)));
@@ -225,45 +226,47 @@ function ProductWorkspace({ account, onLogout }) {
   );
 }
 
-function App() {
+const AuthContext = createContext(null);
+function useAuth() { const context = useContext(AuthContext); if (!context) throw new Error('useAuth phải được sử dụng bên trong AuthProvider.'); return context; }
+function AuthProvider({ children }) {
   const [account, setAccount] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    getCurrentAccount().then((current) => {
-      if (active && current.role === 'ADMIN') setAccount(current);
-    }).catch(() => {
-      // Guest session is expected before login.
-    }).finally(() => {
-      if (active) setCheckingSession(false);
-    });
-    return () => { active = false; };
-  }, []);
-
-  async function handleLogin(credentials) {
-    setBusy(true);
-    setError('');
-    try {
-      const current = await login(credentials);
-      if (current.role !== 'ADMIN') { setError('Tài khoản này không có quyền quản trị.'); return; }
-      setAccount(current);
-    } catch (loginError) {
-      setError(loginError.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleLogout() {
-    try { await logout(); } catch { /* Clear local view if network is unavailable. */ }
-    finally { setAccount(null); }
-  }
-
-  if (checkingSession) return <main className="loading-shell"><div className="spinner-border text-primary" role="status"><span className="visually-hidden">Đang tải</span></div><p>Đang kiểm tra phiên đăng nhập…</p></main>;
-  return account ? <ProductWorkspace account={account} onLogout={handleLogout} /> : <LoginPage onLogin={handleLogin} busy={busy} error={error} />;
+  useEffect(() => { let active = true; getCurrentAccount().then((current) => { if (active) setAccount(current); }).catch(() => { if (active) setAccount(null); }).finally(() => { if (active) setCheckingSession(false); }); return () => { active = false; }; }, []);
+  const signIn = useCallback(async (credentials, allowedRoles) => { const current = await login(credentials); if (allowedRoles && !allowedRoles.includes(current.role)) { try { await logout(); } catch { /* Do not keep a session outside its permitted area. */ } throw new Error('Tài khoản này không có quyền truy cập khu vực quản trị.'); } setAccount(current); return current; }, []);
+  const signOut = useCallback(async () => { try { await logout(); } finally { setAccount(null); } }, []);
+  const value = useMemo(() => ({ account, checkingSession, signIn, signOut }), [account, checkingSession, signIn, signOut]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-
+function SessionLoading() { return <main className="loading-shell"><div className="spinner-border text-primary" role="status"><span className="visually-hidden">Đang tải</span></div><p>Đang kiểm tra phiên đăng nhập…</p></main>; }
+function RequireAuth({ roles }) {
+  const { account, checkingSession } = useAuth(); const location = useLocation();
+  if (checkingSession) return <SessionLoading />;
+  if (!account) return <Navigate to={roles?.includes('ADMIN') ? '/admin/login' : '/login'} replace state={{ from: location }} />;
+  if (roles && !roles.includes(account.role)) return <Navigate to={account.role === 'ADMIN' ? '/admin/products' : '/account'} replace />;
+  return <Outlet />;
+}
+function PublicLayout() { return <div className="public-layout"><header className="public-header"><Link className="public-brand" to="/">NNKB <span>FOOTBALL SHOP</span></Link><nav aria-label="Điều hướng chính"><Link to="/login">Đăng nhập</Link><Link to="/admin/login">Quản trị</Link></nav></header><main className="public-content"><Outlet /></main></div>; }
+function CustomerLayout() {
+  const { account, signOut } = useAuth(); const navigate = useNavigate();
+  async function handleLogout() { await signOut(); navigate('/', { replace: true }); }
+  return <div className="customer-layout"><header className="customer-header"><Link className="public-brand" to="/">NNKB <span>FOOTBALL SHOP</span></Link><div className="customer-account"><span>{account.fullName || account.email}</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={handleLogout}>Đăng xuất</button></div></header><main className="customer-content"><Outlet /></main></div>;
+}
+function PublicHomePage() { return <section className="public-hero"><p className="eyebrow">NNKB FOOTBALL SHOP</p><h1>Áo bóng đá dành cho người hâm mộ.</h1><p className="muted">Không gian mua sắm áo đấu theo đội bóng, mùa giải và phong cách của bạn.</p><Link className="btn btn-primary" to="/login">Đăng nhập / Mua sắm</Link></section>; }
+function CustomerAccountPage() { const { account } = useAuth(); return <section className="customer-welcome"><p className="eyebrow">TÀI KHOẢN KHÁCH HÀNG</p><h1>Xin chào, {account.fullName || account.email}</h1><p className="muted">Phiên đăng nhập Customer đã được xác thực. Hồ sơ, địa chỉ, giỏ hàng và đơn hàng sẽ được triển khai trong các hạng mục Frontend tiếp theo.</p></section>; }
+function RoutedLoginPage({ adminOnly = false }) {
+  const { account, signIn, checkingSession } = useAuth(); const location = useLocation(); const navigate = useNavigate();
+  const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  useEffect(() => { if (!checkingSession && account) navigate(account.role === 'ADMIN' ? '/admin/products' : '/account', { replace: true }); }, [account, checkingSession, navigate]);
+  async function handleLogin(credentials) { setBusy(true); setError(''); try { const current = await signIn(credentials, adminOnly ? ['ADMIN'] : undefined); const requestedPath = location.state?.from?.pathname; navigate(adminOnly ? '/admin/products' : (requestedPath || (current.role === 'ADMIN' ? '/admin/products' : '/account')), { replace: true }); } catch (loginError) { setError(loginError.message); } finally { setBusy(false); } }
+  if (checkingSession) return <SessionLoading />;
+  return <LoginPage onLogin={handleLogin} busy={busy} error={error} adminOnly={adminOnly} />;
+}
+function AdminWorkspaceRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <ProductWorkspace account={account} onLogout={handleLogout} />; }
+function AppRoutes() { return <Routes>
+  <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
+  <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route element={<CustomerLayout />}><Route path="account" element={<CustomerAccountPage />} /></Route></Route>
+  <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route path="products" element={<AdminWorkspaceRoute />} /></Route></Route>
+  <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>; }
+function App() { return <BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter>; }
 export default App;

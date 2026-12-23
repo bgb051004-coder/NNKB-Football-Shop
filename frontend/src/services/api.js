@@ -1,6 +1,7 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '');
 
 let csrfToken = null;
+let csrfRefreshPromise = null;
 
 async function request(path, options = {}) {
   const headers = new Headers(options.headers || {});
@@ -35,9 +36,12 @@ async function request(path, options = {}) {
 }
 
 export async function refreshCsrfToken() {
-  const payload = await request('/v1/auth/csrf');
-  csrfToken = payload.csrfToken;
-  return csrfToken;
+  if (!csrfRefreshPromise) {
+    csrfRefreshPromise = request('/v1/auth/csrf')
+      .then((payload) => { if (!payload?.csrfToken) throw new Error('Không thể khởi tạo mã bảo vệ CSRF.'); csrfToken = payload.csrfToken; return csrfToken; })
+      .finally(() => { csrfRefreshPromise = null; });
+  }
+  return csrfRefreshPromise;
 }
 
 export async function getCurrentAccount() {
@@ -60,6 +64,7 @@ export async function logout() {
     await request('/v1/auth/logout', { method: 'POST', csrf: true });
   } finally {
     csrfToken = null;
+    csrfRefreshPromise = null;
   }
 }
 
