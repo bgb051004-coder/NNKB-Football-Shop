@@ -17,7 +17,7 @@ import torch
 from PIL import Image
 
 from app.core.clip_model import MODEL_NAME, clip_manager
-from app.services.embedding_service import generate_image_embedding
+from app.services.embedding_service import generate_image_embedding, score_image_text_prompts
 
 EXPECTED_MODEL_NAME = "openai/clip-vit-base-patch32"
 EXPECTED_DIMENSIONS = 512
@@ -183,6 +183,75 @@ def report_query_rejection(scores):
         "without validating real customer photos and API-level color reranking."
     )
 
+
+JERSEY_PROMPTS = (
+    "a photograph of a soccer jersey",
+    "a photograph of a football club shirt",
+    "a close-up photo of a professional football kit top",
+    "a person wearing a soccer team jersey",
+    "the front of a football team's match shirt",
+)
+NON_JERSEY_PROMPTS = (
+    "a landscape photograph",
+    "a photograph of a pet animal",
+    "a household object",
+    "a person wearing an ordinary casual t-shirt",
+    "a photograph of a car",
+    "a photograph of food",
+)
+
+
+def evaluate_zero_shot_relevance():
+    print("\\nCLIP zero-shot image relevance diagnostics")
+    print("Query | Label | Best jersey prompt score | Best non-jersey prompt score | Margin")
+    rows = []
+    labels = {
+        **{f"positive/{product}/query.jpg": "positive" for product in POSITIVE_PRODUCTS},
+        "positive/productC/query.jpg": "hard-negative",
+        **{
+            f"positive/hard-negative/negative_{index:02}.jpg": "hard-negative"
+            for index in range(1, 5)
+        },
+        "positive/unrelated/unrelated_01.jpg": "unrelated",
+    }
+
+    for relative_path, label in labels.items():
+        with Image.open(FIXTURE_DIRECTORY / relative_path) as image:
+            jersey_scores = score_image_text_prompts(image, list(JERSEY_PROMPTS))
+            non_jersey_scores = score_image_text_prompts(image, list(NON_JERSEY_PROMPTS))
+
+        jersey_score = max(jersey_scores)
+        non_jersey_score = max(non_jersey_scores)
+        margin = jersey_score - non_jersey_score
+        rows.append((relative_path, label, jersey_score, non_jersey_score, margin))
+        print(
+            f"{relative_path} | {label} | {jersey_score:.6f} | "
+            f"{non_jersey_score:.6f} | {margin:.6f}"
+        )
+
+    positive = [row for row in rows if row[1] == "positive"]
+    negative = [row for row in rows if row[1] != "positive"]
+    if positive and negative:
+        positive_minimum = min(row[4] for row in positive)
+        negative_maximum = max(row[4] for row in negative)
+        print(f"Positive minimum jersey-vs-other margin: {positive_minimum:.6f}")
+        print(f"Negative maximum jersey-vs-other margin: {negative_maximum:.6f}")
+        print("margin threshold | TP | FP | FN | TN")
+        for threshold in (-0.10, 0.00, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30):
+            tp = sum(row[4] >= threshold for row in positive)
+            fn = len(positive) - tp
+            fp = sum(row[4] >= threshold for row in negative)
+            tn = len(negative) - fp
+            print(f"{threshold:.2f} | {tp} | {fp} | {fn} | {tn}")
+
+    print(
+        "Zero-shot scores are cosine similarities, not probabilities. "
+        "This diagnostic is intended to separate non-jersey images; "
+        "an out-of-catalog football shirt is expected to pass this stage."
+    )
+    return rows
+
+
 def describe_scores(label, rows):
     scores = [row[3] for row in rows if row[2] == label]
     if not scores:
@@ -227,6 +296,7 @@ def main():
 
     rows = build_comparisons(embeddings)
     query_level_scores = build_query_level_scores(embeddings)
+    evaluate_zero_shot_relevance()
     print(f"Total comparisons: {len(rows)}")
     report_query_rejection(query_level_scores)
     print("\nQuery image | Candidate image | Relation | Cosine similarity")
