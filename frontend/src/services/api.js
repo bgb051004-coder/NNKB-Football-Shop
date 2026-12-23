@@ -206,3 +206,10 @@ export async function exportAdminAuditLogs(params = {}) {
   const match = disposition.match(/filename="([^"]+)"/i);
   return { blob: await response.blob(), filename: match?.[1] || 'admin-audit-log.xlsx' };
 }
+
+export async function getAdminSettings() {
+  return request('/v1/admin/settings');
+}
+export async function updateAdminSettings(body) {
+  return request('/v1/admin/settings', { method: 'PATCH', csrf: true, body: JSON.stringify(body) });
+}

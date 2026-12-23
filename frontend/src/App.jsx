@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { adjustAdminVariantStock, createAdminCatalogEntry, createAdminCoupon, exportAdminAuditLogs, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getCurrentAccount, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus } from './services/api';
+import { adjustAdminVariantStock, createAdminCatalogEntry, createAdminCoupon, exportAdminAuditLogs, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminSettings, getCurrentAccount, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminSettings } from './services/api';
 import './App.css';
 
 const DEFAULT_COLUMNS = [
@@ -140,6 +140,7 @@ function AdminSidebar({ account }) {
       <Link className={'sidebar-link ' + (isActive('/admin/customers') ? 'active' : '')} to="/admin/customers"><span aria-hidden="true">♙</span> Khách hàng</Link>
       <Link className={'sidebar-link ' + (isActive('/admin/coupons') ? 'active' : '')} to="/admin/coupons"><span aria-hidden="true">％</span> Mã giảm giá</Link>
       <Link className={'sidebar-link ' + (isActive('/admin/audit-logs') ? 'active' : '')} to="/admin/audit-logs"><span aria-hidden="true">≡</span> Nhật ký hoạt động</Link>
+      <Link className={'sidebar-link ' + (isActive('/admin/settings') ? 'active' : '')} to="/admin/settings"><span aria-hidden="true">⚙</span> Cài đặt</Link>
       <div className="sidebar-foot">
         <div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div>
         <div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div>
@@ -1252,6 +1253,122 @@ function AdminAuditLogsWorkspace({ account, onLogout }) {
   );
 }
 
+
+function AdminSettingsWorkspace({ account, onLogout }) {
+  const [settings, setSettings] = useState({ shippingFee: null, lowStockThreshold: 5 });
+  const [draft, setDraft] = useState({ shippingFee: '', lowStockThreshold: '5' });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refreshLockRef = useRef(false);
+
+  const loadSettings = useCallback(async (signal) => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getAdminSettings();
+      if (signal?.aborted) return;
+      setSettings(data.settings);
+      setDraft({
+        shippingFee: data.settings.shippingFee == null ? '' : String(data.settings.shippingFee),
+        lowStockThreshold: String(data.settings.lowStockThreshold)
+      });
+    } catch (e) {
+      if (e.name !== 'AbortError') setError(e.message);
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false);
+        refreshLockRef.current = false;
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => loadSettings(controller.signal), 180);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [loadSettings, refreshKey]);
+
+  function handleRefresh() {
+    if (refreshLockRef.current || loading || saving) return;
+    refreshLockRef.current = true;
+    setLoading(true);
+    setMessage('');
+    setRefreshKey((value) => value + 1);
+  }
+  async function saveSettings(event) {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+    const body = {};
+    if (draft.shippingFee !== '') {
+      const shippingFee = Number(draft.shippingFee);
+      if (!Number.isSafeInteger(shippingFee) || shippingFee < 0) {
+        setError('Phí vận chuyển phải là số nguyên không âm.');
+        return;
+      }
+      body.shippingFee = shippingFee;
+    }
+    const lowStockThreshold = Number(draft.lowStockThreshold);
+    if (draft.lowStockThreshold === '' || !Number.isSafeInteger(lowStockThreshold) || lowStockThreshold < 0 || lowStockThreshold > 2147483647) {
+      setError('Ngưỡng tồn kho phải là số nguyên từ 0 đến 2.147.483.647.');
+      return;
+    }
+    body.lowStockThreshold = lowStockThreshold;
+    setSaving(true);
+    try {
+      const result = await updateAdminSettings(body);
+      setSettings(result.settings);
+      setDraft({
+        shippingFee: result.settings.shippingFee == null ? '' : String(result.settings.shippingFee),
+        lowStockThreshold: String(result.settings.lowStockThreshold)
+      });
+      setMessage(result.changed ? 'Đã lưu cấu hình. Thay đổi đã được ghi vào nhật ký hoạt động.' : 'Cấu hình không thay đổi; hệ thống giữ nguyên giá trị hiện tại.');
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="admin-shell">
+      <AdminSidebar account={account} />
+      <main className="workspace">
+        <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Cài đặt</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
+        <section className="page-content">
+          <div className="page-heading"><div><p className="eyebrow">SYSTEM / BUSINESS RULES</p><h1>Cài đặt hệ thống</h1><p className="muted">Điều chỉnh các thông số vận hành được áp dụng cho đơn hàng mới và cảnh báo kho.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={handleRefresh} /></div></div>
+          <div className="summary-strip settings-summary">
+            <div><span>PHÍ VẬN CHUYỂN HIỆN TẠI</span><strong>{settings.shippingFee == null ? 'Chưa cấu hình' : formatPrice(settings.shippingFee)}</strong><small>Áp dụng cho đơn hàng tạo mới</small></div>
+            <div><span>NGƯỠNG CẢNH BÁO TỒN KHO</span><strong>{Number(settings.lowStockThreshold).toLocaleString('vi-VN')}</strong><small>Đơn vị: sản phẩm / biến thể</small></div>
+            <div><span>TRẠNG THÁI</span><strong>{loading ? 'Đang tải…' : 'Đã đồng bộ'}</strong><small>Cấu hình lấy trực tiếp từ Backend</small></div>
+          </div>
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
+          {message && <div className="alert alert-success settings-success" role="status">{message}</div>}
+          <form className="settings-panel" onSubmit={saveSettings}>
+            <div className="settings-panel-heading"><div><span className="dashboard-overline">CHECKOUT</span><h2>Vận chuyển</h2><p>Phí này được chụp vào đơn hàng tại thời điểm tạo đơn. Đơn hàng đã tồn tại không bị thay đổi.</p></div><span className="settings-index">01</span></div>
+            <div className="settings-field">
+              <label htmlFor="admin-shipping-fee">Phí vận chuyển mặc định (VND)</label>
+              <div className="settings-input-wrap"><input id="admin-shipping-fee" className="form-control" type="number" min="0" max={Number.MAX_SAFE_INTEGER} step="1" value={draft.shippingFee} onChange={(e) => setDraft((current) => ({ ...current, shippingFee: e.target.value }))} placeholder="Chưa cấu hình" disabled={loading || saving} /><span>VND</span></div>
+              <small>Chỉ nhập số nguyên không âm. Để trống nếu chưa muốn thay đổi giá trị hiện tại; Backend hiện không hỗ trợ xóa cấu hình phí đã lưu.</small>
+            </div>
+            <div className="settings-divider" />
+            <div className="settings-panel-heading"><div><span className="dashboard-overline">INVENTORY</span><h2>Cảnh báo tồn kho</h2><p>Ngưỡng dùng để xác định biến thể sắp hết hàng trong khu vực quản trị.</p></div><span className="settings-index">02</span></div>
+            <div className="settings-field">
+              <label htmlFor="admin-low-stock">Ngưỡng tồn kho thấp</label>
+              <div className="settings-input-wrap"><input id="admin-low-stock" className="form-control" type="number" min="0" max="2147483647" step="1" required value={draft.lowStockThreshold} onChange={(e) => setDraft((current) => ({ ...current, lowStockThreshold: e.target.value }))} disabled={loading || saving} /><span>đơn vị</span></div>
+              <small>Giá trị 0 tắt cảnh báo theo ngưỡng; giới hạn tối đa 2.147.483.647.</small>
+            </div>
+            <div className="settings-actions"><span>Thay đổi thành công sẽ được ghi vào Audit Log.</span><button className="btn btn-primary" type="submit" disabled={loading || saving}>{saving ? 'Đang lưu…' : 'Lưu cấu hình'}</button></div>
+          </form>
+        </section>
+      </main>
+    </div>
+  );
+}
+
 function AdminDashboardWorkspace({ account, onLogout }) {
   const [period, setPeriod] = useState('day');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -1460,11 +1577,12 @@ function AdminOrdersRoute() { const { account, signOut } = useAuth(); const navi
 function AdminCustomersRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminCustomersWorkspace account={account} onLogout={handleLogout} />; }
 function AdminCouponsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminCouponsWorkspace account={account} onLogout={handleLogout} />; }
 function AdminAuditLogsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminAuditLogsWorkspace account={account} onLogout={handleLogout} />; }
+function AdminSettingsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminSettingsWorkspace account={account} onLogout={handleLogout} />; }
 function AppRoutes() { return <Routes>
   <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
   <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route element={<CustomerLayout />}><Route path="account" element={<CustomerAccountPage />} /></Route></Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
-      <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /></Route></Route>
+      <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>
   <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>; }
 function App() { return <BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter>; }

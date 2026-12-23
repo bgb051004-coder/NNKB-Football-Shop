@@ -1867,3 +1867,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Tìm kiếm tên/mã sản phẩm và nhãn sản phẩm do Backend hỗ trợ; không gửi yêu cầu sửa/xóa AuditLog. Các request đọc giữ session hiện tại; không thay đổi Backend, API contract, Database, migration hoặc phân quyền ADMIN.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
+### Admin Settings – Cài đặt hệ thống (23/12/2026)
+
+- Bổ sung màn hình `/admin/settings` và mục Cài đặt trong AdminSidebar dùng chung.
+- Kết nối `GET/PATCH /api/v1/admin/settings` để đọc/cập nhật phí vận chuyển mặc định và ngưỡng cảnh báo tồn kho.
+- Phí vận chuyển được giải thích rõ chỉ áp dụng cho đơn hàng tạo mới; snapshot đơn đã tồn tại không bị thay đổi. Backend hiện không hỗ trợ xóa cấu hình phí đã lưu nên Frontend không giả lập thao tác xóa.
+- Kiểm tra số nguyên không âm và giới hạn an toàn trước khi gửi; Backend tiếp tục xác thực, transaction hóa cập nhật và ghi AuditLog khi có thay đổi. Request ghi dùng CSRF/session hiện tại.
+- Có trạng thái tải, lỗi, lưu, thông báo cập nhật/no-op và nút làm mới dùng chung. Không thay đổi Backend, API contract, Database, migration hoặc phân quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+
