@@ -2027,7 +2027,7 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 ### 2026-12-24 – Sửa lỗi thêm ảnh đầu tiên cho sản phẩm chưa có ảnh
 
 - Xác định DEMO-005 chưa có bản ghi nào trong `product_images`; luồng cập nhật ảnh đang yêu cầu đúng một ảnh chính hiện tại nên từ chối upload đầu tiên với `PRODUCT_PRIMARY_IMAGE_INVALID`.
-- Điều chỉnh Backend cho phép ngoại lệ có kiểm soát khi sản phẩm chưa có ảnh và request đồng thời chỉ định ảnh upload làm ảnh chính; ảnh mới vẫn đi theo trạng thái pending-primary và chỉ được promote sau khi embedding thành công.
+- Điều chỉnh Backend cho phép ngoại lệ có kiểm soát khi sản phẩm chưa có ảnh và request đồng thời chỉ định ảnh upload làm ảnh chính; ảnh đầu tiên được đặt làm current primary ngay trong transaction (embedding vẫn PENDING), tương tự luồng tạo sản phẩm mới. Nhờ đó invariant luôn có đúng một ảnh chính và ảnh vẫn có thể retry embedding nếu xử lý thất bại.
 - Giữ nguyên kiểm tra nghiêm ngặt với sản phẩm đã có ảnh, không cho phép tiếp tục nếu dữ liệu có nhiều ảnh chính hoặc thiếu ảnh chính bất thường.
-- Bổ sung HTTP E2E cho trường hợp tạo sản phẩm không có ảnh rồi PATCH upload ảnh đầu tiên; test được đưa vào runner `npm run test:admin-product` hiện có.
+- Bổ sung HTTP E2E cho trường hợp tạo sản phẩm không có ảnh rồi PATCH upload ảnh đầu tiên; xác nhận ảnh được đặt `isPrimary=true`, `pendingIsPrimary=null`, `embeddingStatus=PENDING`. Test được đưa vào runner `npm run test:admin-product` hiện có.
 - Chưa chạy test trên Development DB trong môi trường local của người dùng; cần pull nhánh sửa lỗi và chạy `npm run test:admin-product`.
