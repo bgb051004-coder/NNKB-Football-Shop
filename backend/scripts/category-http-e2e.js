@@ -781,7 +781,10 @@ try {
   );
 } catch (error) {
   if (!(error instanceof E2EAbort)) {
-    console.log(`E2E stopped safely (${error?.name || 'Error'}).`);
+    const errorName = typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+    ? error.name
+    : 'Error';
+  console.log(`E2E stopped safely (${errorName}).`);
   }
 } finally {
   adminPassword = '';
