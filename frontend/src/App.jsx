@@ -149,9 +149,9 @@ function ProductWorkspace({ account, onLogout }) {
   return (
     <div className="admin-shell">
       <aside className="sidebar">
-        <div className="sidebar-brand"><span>12SPORT <b>ADMIN</b></span></div>
-        <div className="sidebar-caption">QUẢN LÝ CỬA HÀNG</div>
-        <button className="sidebar-link active" type="button"><span>▦</span> Sản phẩm</button>
+        <div className="sidebar-brand"><span className="admin-wordmark">12SPORT <b>CONTROL</b><small>FOOTBALL COMMERCE</small></span></div>
+        <div className="sidebar-caption">WORKSPACE</div>
+        <Link className="sidebar-link active" to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
         <div className="sidebar-foot">
           <div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div>
           <div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div>
@@ -159,21 +159,20 @@ function ProductWorkspace({ account, onLogout }) {
       </aside>
       <main className="workspace">
         <header className="topbar">
-          <div><span className="breadcrumb-muted">Quản lý cửa hàng</span><span className="breadcrumb-separator">/</span><strong>Sản phẩm</strong></div>
+          <div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Sản phẩm</strong></div>
           <div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div>
         </header>
         <section className="page-content">
           <div className="page-heading">
-            <div><p className="eyebrow">PRODUCT MANAGEMENT</p><h1>Quản lý sản phẩm</h1><p className="muted">Theo dõi danh mục áo đấu, giá bán và trạng thái kinh doanh.</p></div>
+            <div><p className="eyebrow">CATALOG / INVENTORY</p><h1>Quản lý sản phẩm</h1><p className="muted">Quản lý danh mục áo đấu, thông tin bán hàng và trạng thái kinh doanh.</p></div>
             <div className="heading-actions">
-              <button className="btn btn-outline-secondary" type="button" onClick={() => setRefreshKey((value) => value + 1)}>↻ Làm mới</button>
-              <button className="btn btn-primary" type="button" disabled title="Chức năng tạo sản phẩm sẽ được triển khai tiếp theo">＋ Thêm sản phẩm</button>
+              <button className="btn btn-outline-secondary admin-refresh" type="button" onClick={() => setRefreshKey((value) => value + 1)}><span aria-hidden="true">↻</span> Làm mới</button>
             </div>
           </div>
           <div className="summary-strip">
-            <div><span>Tổng sản phẩm theo bộ lọc</span><strong>{result.pagination.totalItems.toLocaleString('vi-VN')}</strong></div>
-            <div><span>Trang hiện tại</span><strong>{result.pagination.page} / {Math.max(result.pagination.totalPages, 1)}</strong></div>
-            <div><span>Kích thước trang</span><strong>{limit} sản phẩm</strong></div>
+            <div><span>KẾT QUẢ PHÙ HỢP</span><strong>{result.pagination.totalItems.toLocaleString('vi-VN')}</strong><small>Sản phẩm theo bộ lọc hiện tại</small></div>
+            <div><span>TRANG HIỆN TẠI</span><strong>{result.pagination.page} <i>/ {Math.max(result.pagination.totalPages, 1)}</i></strong><small>Điều hướng danh sách</small></div>
+            <div><span>HIỂN THỊ MỖI TRANG</span><strong>{limit}</strong><small>Số sản phẩm mỗi trang</small></div>
           </div>
           <section className="table-panel">
             <div className="toolbar">

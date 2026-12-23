@@ -1708,3 +1708,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đổi nhãn nút **Tài khoản** thành **Đăng nhập**, giữ nguyên đích `/login`.
 - Loại bỏ biểu tượng chữ **N** nền đỏ khỏi các vị trí nhận diện thương hiệu (Public Header, Footer, Login và Admin sidebar); giữ tên chữ **12SPORT** cùng dòng mô tả thương hiệu.
 - Chỉ thay đổi JSX giao diện và tài liệu tiến độ; không thay đổi API, session, CSRF hoặc role guard.
+
+
+### Bắt đầu thiết kế lại Admin – 23/12/2026
+
+- Rà soát Admin hiện tại trên `feature/frontend-foundation`: phạm vi giao diện đã có là Admin Login và Product Workspace; Product Workspace đang dùng sidebar navy và bảng sáng, chưa có bộ khung điều hướng cho các phân hệ Admin khác.
+- Bắt đầu chuyển Admin sang hướng **12SPORT Control**: nền đen, panel than, đường viền xám, điểm nhấn đỏ; typography Manrope; sidebar và topbar theo phong cách back-office.
+- Đợt đầu tập trung làm mới Admin shell, sidebar, breadcrumb, trang Quản lý sản phẩm, thẻ thông tin danh sách, toolbar, bảng và responsive mobile.
+- Giữ nguyên logic lấy danh sách sản phẩm, tìm kiếm, lọc trạng thái, sắp xếp, phân trang, tùy chỉnh cột, phím tắt, Auth/session, CSRF và role guard. Không thêm dữ liệu giả, không hiển thị nút tạo sản phẩm chưa có xử lý.
+- Không thay đổi Backend, API contract, Database hoặc nhánh `main`.
+- Chưa xác nhận lint/build hoặc kiểm thử giao diện trên trình duyệt local; cần chạy `npm run lint` và `npm run build` trong `frontend` sau khi pull.
