@@ -77,6 +77,45 @@ function LoginPage({ onLogin, busy, error, adminOnly = true }) {
     </main>
   );
 }
+function AdminRefreshButton({ loading, onRefresh }) {
+  const [locked, setLocked] = useState(false);
+  const lockRef = useRef(false);
+
+  useEffect(() => {
+    if (!loading) {
+      lockRef.current = false;
+      setLocked(false);
+    }
+  }, [loading]);
+
+  function handleClick() {
+    if (lockRef.current || loading) return;
+    lockRef.current = true;
+    setLocked(true);
+    try {
+      onRefresh();
+    } catch (error) {
+      lockRef.current = false;
+      setLocked(false);
+      throw error;
+    }
+  }
+
+  const isBusy = loading || locked;
+  return (
+    <button
+      className={"btn btn-outline-secondary admin-refresh" + (isBusy ? " is-refreshing" : "")}
+      type="button"
+      onClick={handleClick}
+      disabled={isBusy}
+      aria-busy={isBusy}
+    >
+      <span className="admin-refresh-icon" aria-hidden="true">↻</span>
+      {isBusy ? "Đang làm mới…" : "Làm mới"}
+    </button>
+  );
+}
+
 function ProductWorkspace({ account, onLogout }) {
   const searchRef = useRef(null);
   const [keyword, setKeyword] = useState('');
@@ -202,7 +241,7 @@ function ProductWorkspace({ account, onLogout }) {
           <div className="page-heading">
             <div><p className="eyebrow">CATALOG / INVENTORY</p><h1>Quản lý sản phẩm</h1><p className="muted">Quản lý danh mục áo đấu, thông tin bán hàng và trạng thái kinh doanh.</p></div>
             <div className="heading-actions">
-              <button className={`btn btn-outline-secondary admin-refresh${loading ? " is-refreshing" : ""}`} type="button" onClick={handleRefresh} disabled={loading} aria-busy={loading}><span className="admin-refresh-icon" aria-hidden="true">↻</span>{loading ? "Đang làm mới…" : "Làm mới"}</button>
+              <AdminRefreshButton loading={loading} onRefresh={handleRefresh} />
             </div>
           </div>
           <div className="summary-strip">
@@ -346,7 +385,7 @@ function AdminDashboardWorkspace({ account, onLogout }) {
               <select className="form-select dashboard-period" value={period} onChange={(event) => setPeriod(event.target.value)} aria-label="Khoảng thời gian">
                 <option value="day">7 ngày gần nhất</option><option value="month">6 tháng gần nhất</option>
               </select>
-              <button className={`btn btn-outline-secondary admin-refresh${loading ? " is-refreshing" : ""}`} type="button" onClick={handleRefresh} disabled={loading} aria-busy={loading}><span className="admin-refresh-icon" aria-hidden="true">↻</span>{loading ? "Đang làm mới…" : "Làm mới"}</button>
+              <AdminRefreshButton loading={loading} onRefresh={handleRefresh} />
             </div>
           </div>
           {error && <div className="alert alert-danger" role="alert">{error}</div>}

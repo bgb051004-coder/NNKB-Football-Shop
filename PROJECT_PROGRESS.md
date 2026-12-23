@@ -1755,3 +1755,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Nút vẫn dùng chung markup/CSS, disabled và aria-busy; lỗi request cũng kết thúc trạng thái làm mới và mở khóa nút.
 - Không thay đổi API, Backend, Database, Auth hoặc phân quyền. Dữ liệu cache chỉ tồn tại trong phiên tab hiện tại; người dùng có thể chủ động tải mới bằng nút Làm mới.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+
+
+### Chuẩn hóa nút Làm mới thành component dùng chung – 23/12/2026
+
+- Tạo component AdminRefreshButton dùng chung cho Dashboard và Quản lý sản phẩm; component tự khóa đồng bộ ngay khi click, chuyển sang disabled và nhãn “Đang làm mới…” cho đến khi tác vụ tải dữ liệu kết thúc.
+- Component quản lý khóa click riêng bằng useRef, nên các lần nhấn liên tiếp bị chặn ngay cả trước khi React cập nhật giao diện; trạng thái được mở lại khi tác vụ hoàn tất.
+- Cố định kích thước nút ở cả hai trang (136px), không đổi chiều rộng khi nhãn chuyển từ “Làm mới” sang “Đang làm mới…”.
+- Cố định select kỳ thống kê Dashboard ở 170px và ngăn flex co giãn nút/select khi trạng thái loading thay đổi; trên màn hình nhỏ các control giữ kích thước xác định và tự xuống dòng nếu thiếu chỗ.
+- Không thay đổi API/Backend/Database. Chưa chạy lint/build/browser QA tại máy local.

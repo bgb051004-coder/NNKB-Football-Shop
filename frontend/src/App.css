@@ -438,10 +438,12 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .topbar .btn:hover{background:#222;color:#fff}
 .admin-shell .page-content{max-width:1600px;padding:42px clamp(20px,3.4vw,52px) 55px}
 .admin-shell .page-heading{align-items:flex-end;margin-bottom:30px}
+.admin-shell .dashboard-content .heading-actions{align-items:center;display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:10px}
+.admin-shell .dashboard-content .heading-actions .dashboard-period{flex-shrink:0}
 .admin-shell .eyebrow{color:var(--admin-red);font-size:9px;letter-spacing:.2em;margin-bottom:12px}
 .admin-shell .page-heading h1{color:#fff;font-size:clamp(27px,3vw,36px);font-weight:900;letter-spacing:-.065em;margin-bottom:9px}
 .admin-shell .page-heading .muted{color:#858585;font-size:12px;line-height:1.7}
-.admin-shell .admin-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:112px;background:transparent;border-color:#3b3b3b;color:#ddd;font-size:10px;font-weight:800;letter-spacing:.04em;padding:11px 15px;transition:background .2s ease,border-color .2s ease,color .2s ease,opacity .2s ease}
+.admin-shell .admin-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:136px;min-width:136px;flex:0 0 136px;white-space:nowrap;background:transparent;border-color:#3b3b3b;color:#ddd;font-size:10px;font-weight:800;letter-spacing:.04em;padding:11px 10px;transition:background .2s ease,border-color .2s ease,color .2s ease,opacity .2s ease}
 .admin-shell .admin-refresh:hover:not(:disabled){background:var(--admin-red);border-color:var(--admin-red);color:#fff}
 .admin-shell .admin-refresh:disabled{cursor:wait;opacity:.72}
 .admin-shell .admin-refresh-icon{display:inline-block;font-size:15px;line-height:1}
@@ -529,7 +531,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 
 /* 12SPORT Control dashboard */
 .admin-shell .dashboard-content{max-width:1700px}
-.admin-shell .dashboard-period{background-color:#101010;border:1px solid #393939;border-radius:3px;color:#ddd;font-size:10px;min-width:150px;padding:10px 30px 10px 12px}
+.admin-shell .dashboard-period{background-color:#101010;border:1px solid #393939;border-radius:3px;color:#ddd;font-size:10px;width:170px;min-width:170px;flex:0 0 170px;padding:10px 30px 10px 12px}
 .admin-shell .dashboard-kpis{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
 .admin-shell .dashboard-kpi{background:#151515;border:1px solid #303030;border-radius:4px;min-height:135px;padding:19px}
 .admin-shell .dashboard-kpi>span{color:#818181;display:block;font-size:9px;font-weight:800;letter-spacing:.11em;min-height:28px}
@@ -580,4 +582,4 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .order-status-track i{background:#e53935;border-radius:10px;display:block;height:100%;min-width:0}
 @media(max-width:1100px){.admin-shell .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell .dashboard-main-grid{grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr)}}
 @media(max-width:760px){.admin-shell .dashboard-main-grid,.admin-shell .dashboard-bottom-grid{grid-template-columns:1fr}.admin-shell .dashboard-period{min-width:0}.admin-shell .dashboard-panel{padding:15px}.admin-shell .revenue-chart{height:190px}}
-@media(max-width:640px){.admin-shell .dashboard-kpis{gap:7px}.admin-shell .dashboard-kpi{min-height:116px;padding:12px}.admin-shell .dashboard-kpi>span{font-size:7px}.admin-shell .dashboard-kpi>strong{font-size:21px}.admin-shell .dashboard-kpi p{font-size:8px}.admin-shell .dashboard-content .page-heading{width:100%}.admin-shell .dashboard-content .heading-actions{flex-wrap:wrap;width:100%}.admin-shell .dashboard-content .heading-actions>*{flex:1}.admin-shell .revenue-column>strong{font-size:8px}.admin-shell .revenue-column>small{font-size:7px}.admin-shell .order-status-row{grid-template-columns:88px minmax(30px,1fr) 22px}}
+@media(max-width:640px){.admin-shell .dashboard-kpis{gap:7px}.admin-shell .dashboard-kpi{min-height:116px;padding:12px}.admin-shell .dashboard-kpi>span{font-size:7px}.admin-shell .dashboard-kpi>strong{font-size:21px}.admin-shell .dashboard-kpi p{font-size:8px}.admin-shell .dashboard-content .page-heading{width:100%}.admin-shell .dashboard-content .heading-actions{flex-wrap:wrap;width:100%}.admin-shell .dashboard-content .heading-actions>*{flex:0 0 auto}.admin-shell .dashboard-content .heading-actions .dashboard-period{width:170px;min-width:170px;flex-basis:170px}.admin-shell .dashboard-content .heading-actions .admin-refresh{width:136px;min-width:136px;flex-basis:136px}.admin-shell .revenue-column>strong{font-size:8px}.admin-shell .revenue-column>small{font-size:7px}.admin-shell .order-status-row{grid-template-columns:88px minmax(30px,1fr) 22px}}
