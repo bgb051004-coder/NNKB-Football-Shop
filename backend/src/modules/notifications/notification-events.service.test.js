@@ -81,7 +81,10 @@ test('notification event writer logs exhausted retries without throwing', async 
   const errors = [];
   const database = createDatabase({
     create() {
-      throw Object.assign(new Error('database connection contains private data'), { code: 'P1001' });
+      throw Object.assign(new Error('database connection contains private data'), {
+        name: 'DatabaseError\\npassword=secret',
+        code: 'P1001\\nDATABASE_URL=postgres://user:secret@internal/db',
+      });
     },
   });
   const writer = createNotificationEventWriter({
@@ -102,6 +105,10 @@ test('notification event writer logs exhausted retries without throwing', async 
   assert.equal(database.calls.length, 3);
   assert.equal(errors.length, 1);
   assert.equal(JSON.stringify(errors).includes('private data'), false);
+  assert.equal(JSON.stringify(errors).includes('secret'), false);
+  assert.equal(JSON.stringify(errors).includes('eventKey'), false);
+  assert.equal(errors[0][1].errorName, 'Error');
+  assert.equal(errors[0][1].errorCode, 'UNKNOWN');
 });
 
 test('Admin notifications are broadcast only to active Admin recipients with a stable event key', async () => {
