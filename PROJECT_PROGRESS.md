@@ -1465,3 +1465,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Bổ sung assertion trong lifecycle test để xác nhận log metadata chứa mã `AI_SERVICE_UNAVAILABLE` thuần, không chứa chuỗi mô tả đã format.
 - Đây là lỗi còn sót trong một callsite, không phải do local branch chưa pull. NFR-AC-12 vẫn mở cho đến khi audit toàn bộ callsites/scripts và người dùng chạy test xác nhận.
 - Chỉ thay đổi logging và test; không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Tiếp tục audit NFR-AC-12 – script fixture, seed và catalog backfill – 23/12/2026
+
+- Người dùng đã chạy lại `npm run test:backend` sau khi cập nhật nhánh; **16/16 nhóm, 143/143 tests PASS**, không fail/cancel/skip. Admin Product 36/36 PASS và log Product Image đã hiển thị mã thuần `AI_REQUEST_ABORTED`, xác nhận lỗi format errorCode đã được sửa.
+- Audit thêm các entrypoint chạy thủ công và phát hiện ba catch block còn in raw `error.message`: `backend/scripts/prepare-product-image-e2e.js`, `backend/scripts/seed-p1-products.js` và `backend/src/modules/catalog/backfill-normalized-names.js`.
+- Đã chuẩn hóa output lỗi của ba script: thông điệp cố định, chỉ ghi `errorName` và `errorCode` qua allowlist `[A-Z0-9_]{1,80}`; cleanup failure của fixture cũng không in raw message.
+- Các thay đổi chưa được người dùng chạy kiểm thử; NFR-AC-12 tiếp tục mở. Cần kiểm tra tiếp các script provisioning/diagnostic, các log chứa storage key hoặc định danh và các error message được đưa ra health response.
+- Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
