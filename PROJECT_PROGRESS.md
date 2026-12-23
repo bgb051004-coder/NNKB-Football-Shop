@@ -2049,3 +2049,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - HTTP E2E xác nhận sản phẩm chưa có ảnh có thể PATCH upload ảnh đầu tiên; ảnh được lưu làm current primary (`isPrimary=true`), `pendingIsPrimary=null`. Trạng thái embedding chấp nhận `PENDING` hoặc `PROCESSING` do worker chạy bất đồng bộ.
 - PR #17 được kiểm tra trên GitHub: nhánh đích `feature/frontend-foundation`, không có conflict (`mergeable=true`, `mergeable_state=clean`). Không có check-run CI được báo cáo cho commit HEAD; kết quả 37/37 là kiểm thử local do người dùng xác nhận.
 - Phạm vi PR chỉ gồm Backend image service, HTTP E2E và tài liệu tiến độ; không thay đổi schema, migration hoặc `main`. Chưa merge PR.
+
+
+### 2026-12-24 – AI Visual Search: bổ sung đánh giá truy hồi trên dữ liệu Development
+
+- Kết quả diagnostic do người dùng chạy: 5/5 ảnh sản phẩm ACTIVE có embedding SUCCESS, đúng model `openai/clip-vit-base-patch32`, stored-vs-fresh đều `1.000000`; không có embedding thiếu, lỗi đọc hoặc sai lệch.
+- Bổ sung `npm run evaluate:visual-search` (read-only), yêu cầu xác nhận chính xác Development DB; đọc embedding hợp lệ, dùng từng ảnh sản phẩm làm query, loại trừ đúng ảnh query khỏi candidates và xếp hạng sản phẩm bằng MAX cosine similarity theo cùng quy tắc của API.
+- Báo cáo Top-1/3/5, MRR và khả năng sản phẩm đúng vượt ngưỡng cấu hình khi có ít nhất hai ảnh hợp lệ cho cùng sản phẩm; với sản phẩm chỉ có một ảnh, báo NOT_EVALUABLE và vẫn hiển thị top candidate để kiểm tra nhầm lẫn. Không sửa dữ liệu, embedding hoặc system configuration.
+- Kết quả hiện tại có thể chưa tính được accuracy nếu mỗi sản phẩm chỉ có một ảnh. Cần tối thiểu hai ảnh khác góc cho mỗi sản phẩm trong tập đánh giá; sau đó vẫn cần kiểm thử thêm ảnh người dùng tải lên thực tế. Chưa chạy được script trên Development DB của người dùng trong phiên này.
