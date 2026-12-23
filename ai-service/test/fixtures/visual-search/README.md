@@ -20,3 +20,8 @@ python evaluate_visual_search.py
 The evaluator reports pairwise similarity diagnostics and query-level maximum similarity against the catalog references. The latter is the relevant signal for an absolute rejection threshold: each uploaded query is scored by its single best catalog match.
 
 The fixture set is intentionally small (2 positive queries, 5 hard-negative queries including product C, and 1 unrelated query). Any threshold printed by the evaluator is diagnostic only. Do not promote it to production until it is checked against more real customer photos, including multiple valid jerseys, lighting conditions, angles, and unrelated image types.
+
+
+## Zero-shot jersey relevance diagnostics
+
+`python evaluate_visual_search.py` also compares each fixture image against two prompt groups using the same loaded CLIP model: football-jersey descriptions and non-jersey descriptions. It reports the maximum cosine similarity for each group and their margin. These values are not probabilities and are not used by the production API. The diagnostic is intended to test whether unrelated images can be separated from football shirts. An out-of-catalog football shirt is expected to score as a jersey and must still be rejected, if appropriate, by catalog matching.
