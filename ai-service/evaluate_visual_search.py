@@ -23,11 +23,26 @@ EXPECTED_MODEL_NAME = "openai/clip-vit-base-patch32"
 EXPECTED_DIMENSIONS = 512
 PRODUCTS = ("productA", "productB", "productC")
 POSITIVE_PRODUCTS = ("productA", "productB")
-EXPECTED_IMAGE_PATHS = {
+PRODUCT_IMAGE_PATHS = {
     *(f"positive/{product}/{kind}.jpg" for product in PRODUCTS for kind in ("query", "reference")),
-    *(f"positive/out-of-catalog/negative_{index:02}.jpg" for index in range(1, 5)),
-    "positive/not-jersey/unrelated_01.jpg",
 }
+
+
+def discover_fixture_paths():
+    """Discover all JPEG fixtures in the two extensible negative folders."""
+    out_of_catalog = sorted(
+        path.relative_to(FIXTURE_DIRECTORY).as_posix()
+        for path in (FIXTURE_DIRECTORY / "positive" / "out-of-catalog").glob("*.jpg")
+    )
+    not_jersey = sorted(
+        path.relative_to(FIXTURE_DIRECTORY).as_posix()
+        for path in (FIXTURE_DIRECTORY / "positive" / "not-jersey").glob("*.jpg")
+    )
+    if not out_of_catalog:
+        raise RuntimeError("No .jpg fixtures found in positive/out-of-catalog.")
+    if not not_jersey:
+        raise RuntimeError("No .jpg fixtures found in positive/not-jersey.")
+    return PRODUCT_IMAGE_PATHS | set(out_of_catalog) | set(not_jersey), out_of_catalog, not_jersey
 
 
 def load_embedding(relative_path):
@@ -56,7 +71,7 @@ def cosine_similarity(left, right):
     return dot_product / (left_norm * right_norm)
 
 
-def build_comparisons(embeddings):
+def build_comparisons(embeddings, out_of_catalog_paths, not_jersey_paths):
     rows = []
 
     for product in POSITIVE_PRODUCTS:
@@ -87,22 +102,23 @@ def build_comparisons(embeddings):
                     )
                 )
 
-        for index in range(1, 5):
+        for candidate_path in out_of_catalog_paths:
             rows.append(
                 (
                     f"positive/{query_product}/query.jpg",
-                    f"positive/out-of-catalog/negative_{index:02}.jpg",
+                    candidate_path,
                     "out-of-catalog",
                 )
             )
 
-        rows.append(
-            (
-                f"positive/{query_product}/query.jpg",
-                "positive/not-jersey/unrelated_01.jpg",
-                "not-jersey",
+        for candidate_path in not_jersey_paths:
+            rows.append(
+                (
+                    f"positive/{query_product}/query.jpg",
+                    candidate_path,
+                    "not-jersey",
+                )
             )
-        )
 
     return [
         (query, candidate, label, cosine_similarity(embeddings[query], embeddings[candidate]))
@@ -110,7 +126,7 @@ def build_comparisons(embeddings):
     ]
 
 
-def build_query_level_scores(embeddings):
+def build_query_level_scores(embeddings, out_of_catalog_paths, not_jersey_paths):
     """Return each query's best CLIP similarity against the A/B target catalog."""
     # Only A/B are in the target catalog. Product C is deliberately an
     # out-of-catalog jersey control and must not be used as a reference.
@@ -123,11 +139,8 @@ def build_query_level_scores(embeddings):
         for product in POSITIVE_PRODUCTS
     ]
     queries.append(("positive/productC/query.jpg", "out-of-catalog"))
-    queries.extend(
-        (f"positive/out-of-catalog/negative_{index:02}.jpg", "out-of-catalog")
-        for index in range(1, 5)
-    )
-    queries.append(("positive/not-jersey/unrelated_01.jpg", "not-jersey"))
+    queries.extend((path, "out-of-catalog") for path in out_of_catalog_paths)
+    queries.extend((path, "not-jersey") for path in not_jersey_paths)
 
     results = []
     for query_path, label in queries:
@@ -201,18 +214,15 @@ NON_JERSEY_PROMPTS = (
 )
 
 
-def evaluate_zero_shot_relevance():
+def evaluate_zero_shot_relevance(out_of_catalog_paths, not_jersey_paths):
     print("\nCLIP zero-shot image relevance diagnostics")
     print("Query | Label | Best jersey prompt score | Best non-jersey prompt score | Margin")
     rows = []
     labels = {
         **{f"positive/{product}/query.jpg": "positive" for product in POSITIVE_PRODUCTS},
         "positive/productC/query.jpg": "out-of-catalog",
-        **{
-            f"positive/out-of-catalog/negative_{index:02}.jpg": "out-of-catalog"
-            for index in range(1, 5)
-        },
-        "positive/not-jersey/unrelated_01.jpg": "not-jersey",
+        **{path: "out-of-catalog" for path in out_of_catalog_paths},
+        **{path: "not-jersey" for path in not_jersey_paths},
     }
 
     for relative_path, label in labels.items():
@@ -273,13 +283,14 @@ def main():
     if not FIXTURE_DIRECTORY.is_dir():
         raise FileNotFoundError(f"Fixture directory not found: {FIXTURE_DIRECTORY}")
 
+    expected_image_paths, out_of_catalog_paths, not_jersey_paths = discover_fixture_paths()
     actual_image_paths = {
         path.relative_to(FIXTURE_DIRECTORY).as_posix()
         for path in FIXTURE_DIRECTORY.rglob("*.jpg")
     }
-    if actual_image_paths != EXPECTED_IMAGE_PATHS:
-        missing = sorted(EXPECTED_IMAGE_PATHS - actual_image_paths)
-        unexpected = sorted(actual_image_paths - EXPECTED_IMAGE_PATHS)
+    if actual_image_paths != expected_image_paths:
+        missing = sorted(expected_image_paths - actual_image_paths)
+        unexpected = sorted(actual_image_paths - expected_image_paths)
         raise RuntimeError(
             f"Fixture set mismatch. Missing={missing}; unexpected={unexpected}."
         )
@@ -287,16 +298,22 @@ def main():
     print(f"Model: {MODEL_NAME}")
     print(f"Device: {clip_manager.get_device()}")
     embeddings = {}
-    for relative_path in sorted(EXPECTED_IMAGE_PATHS):
+    for relative_path in sorted(expected_image_paths):
         print(f"Embedding {relative_path}")
         embeddings[relative_path] = load_embedding(relative_path)
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-    rows = build_comparisons(embeddings)
-    query_level_scores = build_query_level_scores(embeddings)
-    evaluate_zero_shot_relevance()
+    print(
+        f"Discovered negative fixtures: {len(out_of_catalog_paths)} out-of-catalog, "
+        f"{len(not_jersey_paths)} not-jersey"
+    )
+    rows = build_comparisons(embeddings, out_of_catalog_paths, not_jersey_paths)
+    query_level_scores = build_query_level_scores(
+        embeddings, out_of_catalog_paths, not_jersey_paths
+    )
+    evaluate_zero_shot_relevance(out_of_catalog_paths, not_jersey_paths)
     print(f"Total comparisons: {len(rows)}")
     report_query_rejection(query_level_scores)
     print("\nQuery image | Candidate image | Relation | Cosine similarity")
