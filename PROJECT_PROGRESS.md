@@ -2074,3 +2074,13 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Củng cố Backend: histogram màu là tín hiệu bổ trợ; nếu Sharp không giải mã được ảnh truy vấn thì fallback về CLIP-only, không làm hỏng toàn bộ chức năng tìm kiếm. Lỗi đọc ảnh catalog đã có fallback riêng.
 - Thay ảnh PNG 1×1 hard-code trong HTTP E2E bằng PNG 32×32 được tạo bằng Sharp để fixture hợp lệ và thực sự đi qua nhánh trích xuất màu.
 - Không thay đổi API response, threshold, schema hoặc migration. Đã cập nhật mã nguồn trên nhánh `fix/visual-search-color-ranking`; chưa chạy lại test tại máy local nên chưa xác nhận lỗi đã hết.
+
+
+### 2026-12-24 – Xác nhận kiểm thử và đánh giá AI Visual Search có rerank màu
+
+- Người dùng chạy `npm run test:ai-visual-search` trên môi trường local: **8/8 tests PASS**, bao gồm HTTP E2E Guest/Customer upload, embedding, vector match và xử lý lỗi. Log `AI_SERVICE_AUTH_ERROR` thuộc nhánh kiểm tra lỗi dự kiến; E2E PASS.
+- Người dùng chạy `npm run evaluate:visual-search` trên Development DB `localhost:5433/nnkb_football_shop_dev`: 9 ảnh ACTIVE thuộc 5 Product; 8 query có ảnh tham chiếu cùng Product, 1 query NOT_EVALUABLE.
+- Kết quả color-aware ranking: **Top-1 6/8 (75.0%)**, Top-3 8/8 (100%), Top-5 8/8 (100%), MRR 0.8750. Sau bộ lọc kết quả API, Top-1 availability 6/8 và Top-3 availability 8/8.
+- Đã đạt mục tiêu thử nghiệm 70–80% Top-1 trên tập query ảnh nội bộ hiện có; chưa được xem là độ chính xác thực tế trên ảnh khách hàng do dữ liệu nhỏ, truy vấn lấy từ ảnh catalog và DEMO-004 chỉ có một ảnh.
+- Các nhầm lẫn cần ưu tiên kiểm tra tiếp: Real Madrid sân khách 2026 có một query xếp Real Madrid sân nhà 2025 ở hạng 1; Chelsea 2021–2022 có một query xếp áo tập Manchester City ở hạng 1. Không tự ý tăng trọng số màu chỉ dựa trên hai trường hợp; cần bổ sung ảnh thực tế/đa góc và kiểm tra histogram trước khi tinh chỉnh.
+- Không thay đổi schema, migration, threshold cấu hình hoặc dữ liệu Development trong quá trình đánh giá (script read-only).
