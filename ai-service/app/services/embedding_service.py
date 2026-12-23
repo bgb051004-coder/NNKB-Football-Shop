@@ -46,3 +46,47 @@ def generate_image_embedding(image: Image.Image) -> list[float]:
     embedding = image_features.squeeze(0).cpu().tolist()
 
     return embedding
+
+
+
+def score_image_text_prompts(
+    image: Image.Image,
+    prompts: list[str],
+) -> list[float]:
+    """
+    Compare an image embedding with CLIP text-prompt embeddings.
+    Scores are cosine similarities, not calibrated probabilities.
+    """
+    if not isinstance(image, Image.Image):
+        raise ValueError("Input must be a PIL Image.")
+    if not prompts or not all(isinstance(prompt, str) and prompt.strip() for prompt in prompts):
+        raise ValueError("At least one non-empty text prompt is required.")
+
+    model = clip_manager.get_model()
+    processor = clip_manager.get_processor()
+    device = clip_manager.get_device()
+
+    image_inputs = processor(images=image.convert("RGB"), return_tensors="pt")
+    text_inputs = processor(
+        text=prompts,
+        return_tensors="pt",
+        padding=True,
+        truncation=True,
+    )
+
+    pixel_values = image_inputs["pixel_values"].to(device)
+    input_ids = text_inputs["input_ids"].to(device)
+    attention_mask = text_inputs["attention_mask"].to(device)
+
+    with torch.inference_mode():
+        image_features = model.get_image_features(pixel_values=pixel_values)
+        text_features = model.get_text_features(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+        )
+
+        image_features = image_features / image_features.norm(dim=-1, keepdim=True)
+        text_features = text_features / text_features.norm(dim=-1, keepdim=True)
+        similarities = image_features @ text_features.T
+
+    return similarities.squeeze(0).cpu().tolist()
