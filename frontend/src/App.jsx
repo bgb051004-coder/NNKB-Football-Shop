@@ -2041,11 +2041,11 @@ function ShopPage() {
           {!error && !loading && products.length === 0 && <div className="shop-empty"><strong>CHƯA TÌM THẤY SẢN PHẨM</strong><p>Thử thay đổi từ khóa hoặc bộ lọc để khám phá thêm.</p><button type="button" onClick={resetFilters}>XÓA BỘ LỌC</button></div>}
           {!error && !loading && products.length > 0 && <div className="shop-product-grid">{products.map((product, index) => {
             const imageUrl = product.primaryImage?.imageUrl ? resolveApiAssetUrl(product.primaryImage.imageUrl) : '';
-            return <article className="shop-product-card" key={product.id}>
+            return <Link className="shop-product-card" key={product.id} to={`/products/${product.id}`}>
               <div className="shop-product-visual">{imageUrl ? <img src={imageUrl} alt={product.name} loading={index > 3 ? 'lazy' : 'eager'} /> : <div className="shop-product-placeholder"><span>12SPORT</span><small>FOOTBALL APPAREL</small></div>}<span className="shop-product-type">{SHIRT_TYPE_LABELS[product.shirtType] || product.shirtType}</span><span className="shop-product-arrow">↗</span></div>
               <div className="shop-product-meta"><span>{product.team?.name || product.category?.name || '12SPORT COLLECTION'}</span><small>{product.productCode}</small></div>
               <h3>{product.name}</h3><div className="shop-product-bottom"><strong>{formatStorePrice(product.price)}</strong><span>{product.variants?.length || 0} SIZE</span></div>
-            </article>;
+            </Link>;
           })}</div>}
           {!error && pagination.totalPages > 1 && <div className="shop-pagination"><button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => current - 1)}>← TRƯỚC</button><span>TRANG {page} / {pagination.totalPages}</span><button type="button" disabled={page >= pagination.totalPages || loading} onClick={() => setPage((current) => current + 1)}>TIẾP THEO →</button></div>}
         </div>
