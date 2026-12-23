@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { getCurrentAccount, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { getCurrentAccount, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 
 const DEFAULT_COLUMNS = [
@@ -1910,7 +1910,7 @@ function PublicLayout() {
   return <div className="public-layout">
     <header className="public-header">
       <Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link>
-      <nav className="main-nav" aria-label="Điều hướng chính"><a href="#collections">Bộ sưu tập</a><a href="#story">Câu chuyện</a><a href="#benefits">Dịch vụ</a></nav>
+      <nav className="main-nav" aria-label="Điều hướng chính"><Link to="/shop">Cửa hàng</Link><a href="/#story">Câu chuyện</a><a href="/#benefits">Dịch vụ</a></nav>
       <div className="header-actions"><Link className="header-login" to="/login">Đăng nhập <span>↗</span></Link></div>
     </header>
     <Outlet />
@@ -1924,7 +1924,7 @@ function CustomerLayout() {
 function PublicHomePage() {
   return <div className="storefront">
     <section className="hero-section">
-      <div className="hero-copy"><span className="hero-eyebrow"><i/> NEW SEASON / FOOTBALL CULTURE</span><h1>BUILT FOR<br/><em>THE GAME.</em></h1><p>Mỗi màu áo là một niềm tin. Mỗi trận đấu là một ký ức. Chọn chiếc áo kể câu chuyện bóng đá của bạn.</p><div className="hero-actions"><a className="hero-cta" href="#collections">KHÁM PHÁ BỘ SƯU TẬP <span>↗</span></a><span className="hero-note">YOUR CLUB. YOUR COLORS. YOUR STORY.</span></div></div>
+      <div className="hero-copy"><span className="hero-eyebrow"><i/> NEW SEASON / FOOTBALL CULTURE</span><h1>BUILT FOR<br/><em>THE GAME.</em></h1><p>Mỗi màu áo là một niềm tin. Mỗi trận đấu là một ký ức. Chọn chiếc áo kể câu chuyện bóng đá của bạn.</p><div className="hero-actions"><Link className="hero-cta" to="/shop">KHÁM PHÁ CỬA HÀNG <span>↗</span></Link><span className="hero-note">YOUR CLUB. YOUR COLORS. YOUR STORY.</span></div></div>
       <div className="hero-art" aria-label="Sân bóng đá dưới ánh đèn"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-stadium-photo"/><div className="hero-stamp"><strong>90’</strong><span>MINUTES<br/>OF PASSION</span></div><div className="hero-art-caption">THE GAME NEVER STOPS <span>— 12SPORT</span></div></div>
       <div className="hero-index"><span>01</span><span className="hero-index-line"/><span>03</span></div>
     </section>
@@ -1949,7 +1949,7 @@ function PublicHomePage() {
     <section className="collection-section" id="collections">
       <div className="section-heading"><div><span className="section-kicker">FIND YOUR COLORS / 01</span><h2>THE GAME<br/><em>COLLECTIONS.</em></h2></div><p>Từ những sân cỏ huyền thoại đến từng trận cầu cuối tuần — tìm cảm hứng cho phong cách bóng đá của riêng bạn.</p></div>
       <div className="collection-grid">
-        <a className="collection-card collection-club" href="/login"><div className="collection-image"/><span className="collection-number">01 / CLUB CULTURE</span><div className="collection-info"><div><h3>CLUB<br/>LEGENDS.</h3><p>Khoác lên màu áo bạn yêu.</p></div><span className="collection-arrow">↗</span></div></a>
+        <a className="collection-card collection-club" href="/shop"><div className="collection-image"/><span className="collection-number">01 / CLUB CULTURE</span><div className="collection-info"><div><h3>CLUB<br/>LEGENDS.</h3><p>Khoác lên màu áo bạn yêu.</p></div><span className="collection-arrow">↗</span></div></a>
         <a className="collection-card collection-match" href="/login"><div className="collection-image"/><span className="collection-number">02 / MATCH DAY</span><div className="collection-info"><div><h3>MATCH<br/>DAY.</h3><p>Sẵn sàng cho ngày bóng lăn.</p></div><span className="collection-arrow">↗</span></div></a>
         <a className="collection-card collection-training" href="/login"><div className="collection-image"/><span className="collection-number">03 / TRAINING GROUND</span><div className="collection-info"><div><h3>TRAINING<br/>MINDSET.</h3><p>Năng lượng trên mọi mặt sân.</p></div><span className="collection-arrow">↗</span></div></a>
       </div>
@@ -1959,6 +1959,102 @@ function PublicHomePage() {
     <footer className="store-footer"><Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
   </div>;
 }
+
+const PRODUCT_PAGE_SIZE = 12;
+const SHIRT_TYPE_LABELS = { HOME: 'Sân nhà', AWAY: 'Sân khách', THIRD: 'Áo thứ ba', GOALKEEPER: 'Thủ môn', TRAINING: 'Tập luyện' };
+function formatStorePrice(value) {
+  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(value || 0));
+}
+function ShopPage() {
+  const [catalog, setCatalog] = useState({ categories: [], teams: [], seasons: [] });
+  const [filters, setFilters] = useState({ keyword: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' });
+  const [appliedKeyword, setAppliedKeyword] = useState('');
+  const [page, setPage] = useState(1);
+  const [products, setProducts] = useState([]);
+  const [pagination, setPagination] = useState({ totalItems: 0, totalPages: 0 });
+  const [loading, setLoading] = useState(true);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [catalogError, setCatalogError] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setCatalogLoading(true);
+    Promise.all([
+      listPublicCatalog('categories', { signal: controller.signal }),
+      listPublicCatalog('teams', { signal: controller.signal }),
+      listPublicCatalog('seasons', { signal: controller.signal }),
+    ]).then(([categories, teams, seasons]) => {
+      setCatalog({ categories: categories.categories || [], teams: teams.teams || [], seasons: seasons.seasons || [] });
+      setCatalogError('');
+    }).catch((requestError) => {
+      if (requestError.name !== 'AbortError') setCatalogError(requestError.message);
+    }).finally(() => { if (!controller.signal.aborted) setCatalogLoading(false); });
+    return () => controller.abort();
+  }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAppliedKeyword(filters.keyword.trim()), 280);
+    return () => window.clearTimeout(timer);
+  }, [filters.keyword]);
+  useEffect(() => { setPage(1); }, [appliedKeyword, filters.categoryId, filters.teamId, filters.seasonId, filters.shirtType, filters.sortBy, filters.sortOrder]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true); setError('');
+    listPublicProducts({
+      page, limit: PRODUCT_PAGE_SIZE, keyword: appliedKeyword,
+      categoryId: filters.categoryId, teamId: filters.teamId, seasonId: filters.seasonId,
+      shirtType: filters.shirtType, sortBy: filters.sortBy, sortOrder: filters.sortOrder,
+    }, { signal: controller.signal }).then((result) => {
+      setProducts(result.items || []);
+      setPagination(result.pagination || { totalItems: 0, totalPages: 0 });
+    }).catch((requestError) => {
+      if (requestError.name !== 'AbortError') setError(requestError.message);
+    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [page, appliedKeyword, filters.categoryId, filters.teamId, filters.seasonId, filters.shirtType, filters.sortBy, filters.sortOrder, refreshKey]);
+  function updateFilter(key, value) { setFilters((current) => ({ ...current, [key]: value })); }
+  function resetFilters() { setFilters({ keyword: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' }); setPage(1); }
+  return <div className="storefront shop-page">
+    <section className="shop-intro"><div><span className="section-kicker">12SPORT STORE / THE COLLECTION</span><h1>FIND YOUR<br/><em>COLORS.</em></h1><p>Khám phá những chiếc áo mang màu sắc và tinh thần của đội bóng bạn yêu.</p></div><div className="shop-intro-index"><strong>01</strong><span>OFFICIAL<br/>STORE EXPERIENCE</span></div></section>
+    <section className="shop-main">
+      <div className="shop-heading"><div><span className="section-kicker">THE LINEUP</span><h2>TẤT CẢ SẢN PHẨM</h2></div><span className="shop-result-count">{loading ? 'ĐANG TẢI…' : `${pagination.totalItems.toLocaleString('vi-VN')} SẢN PHẨM`}</span></div>
+      {catalogError && <div className="shop-alert" role="alert">{catalogError} <button type="button" onClick={() => window.location.reload()}>Tải lại</button></div>}
+      <div className="shop-layout">
+        <aside className="shop-filters" aria-label="Bộ lọc sản phẩm">
+          <div className="shop-filter-heading"><strong>BỘ LỌC</strong><button type="button" onClick={resetFilters}>XÓA LỌC ↗</button></div>
+          <label className="shop-search-label" htmlFor="shop-keyword">TÌM KIẾM</label>
+          <input id="shop-keyword" className="shop-filter-input" type="search" placeholder="Tên áo hoặc mã sản phẩm…" value={filters.keyword} onChange={(event) => updateFilter('keyword', event.target.value)} />
+          <label className="shop-search-label" htmlFor="shop-category">DANH MỤC</label>
+          <select id="shop-category" className="shop-filter-input" value={filters.categoryId} onChange={(event) => updateFilter('categoryId', event.target.value)}><option value="">Tất cả danh mục</option>{catalog.categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+          <label className="shop-search-label" htmlFor="shop-team">ĐỘI BÓNG</label>
+          <select id="shop-team" className="shop-filter-input" value={filters.teamId} onChange={(event) => updateFilter('teamId', event.target.value)}><option value="">Tất cả đội bóng</option>{catalog.teams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+          <label className="shop-search-label" htmlFor="shop-season">MÙA GIẢI</label>
+          <select id="shop-season" className="shop-filter-input" value={filters.seasonId} onChange={(event) => updateFilter('seasonId', event.target.value)}><option value="">Tất cả mùa giải</option>{catalog.seasons.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+          <label className="shop-search-label" htmlFor="shop-shirt-type">LOẠI ÁO</label>
+          <select id="shop-shirt-type" className="shop-filter-input" value={filters.shirtType} onChange={(event) => updateFilter('shirtType', event.target.value)}><option value="">Tất cả loại áo</option>{Object.entries(SHIRT_TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+          <div className="shop-filter-note">BỘ LỌC ĐƯỢC ĐỒNG BỘ TRỰC TIẾP VỚI DANH MỤC SẢN PHẨM.</div>
+        </aside>
+        <div className="shop-results">
+          <div className="shop-sortbar"><span>{catalogLoading ? 'Đang đồng bộ bộ lọc…' : 'SẢN PHẨM ĐƯỢC CẬP NHẬT TỪ 12SPORT'}</span><select aria-label="Sắp xếp sản phẩm" value={filters.sortBy + ':' + filters.sortOrder} onChange={(event) => { const [sortBy, sortOrder] = event.target.value.split(':'); setFilters((current) => ({ ...current, sortBy, sortOrder })); }}><option value="createdAt:desc">Mới nhất</option><option value="price:asc">Giá: thấp đến cao</option><option value="price:desc">Giá: cao đến thấp</option><option value="name:asc">Tên: A đến Z</option></select></div>
+          {error && <div className="shop-empty" role="alert"><strong>KHÔNG THỂ TẢI SẢN PHẨM</strong><p>{error}</p><button type="button" onClick={() => setRefreshKey((current) => current + 1)}>Thử lại</button></div>}
+          {!error && loading && <div className="shop-product-grid">{Array.from({ length: 8 }, (_, index) => <div className="shop-product-skeleton" key={index}><div/><span/><span/></div>)}</div>}
+          {!error && !loading && products.length === 0 && <div className="shop-empty"><strong>CHƯA TÌM THẤY SẢN PHẨM</strong><p>Thử thay đổi từ khóa hoặc bộ lọc để khám phá thêm.</p><button type="button" onClick={resetFilters}>XÓA BỘ LỌC</button></div>}
+          {!error && !loading && products.length > 0 && <div className="shop-product-grid">{products.map((product, index) => {
+            const imageUrl = product.primaryImage?.imageUrl ? resolveApiAssetUrl(product.primaryImage.imageUrl) : '';
+            return <article className="shop-product-card" key={product.id}>
+              <div className="shop-product-visual">{imageUrl ? <img src={imageUrl} alt={product.name} loading={index > 3 ? 'lazy' : 'eager'} /> : <div className="shop-product-placeholder"><span>12SPORT</span><small>FOOTBALL APPAREL</small></div>}<span className="shop-product-type">{SHIRT_TYPE_LABELS[product.shirtType] || product.shirtType}</span><span className="shop-product-arrow">↗</span></div>
+              <div className="shop-product-meta"><span>{product.team?.name || product.category?.name || '12SPORT COLLECTION'}</span><small>{product.productCode}</small></div>
+              <h3>{product.name}</h3><div className="shop-product-bottom"><strong>{formatStorePrice(product.price)}</strong><span>{product.variants?.length || 0} SIZE</span></div>
+            </article>;
+          })}</div>}
+          {!error && pagination.totalPages > 1 && <div className="shop-pagination"><button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => current - 1)}>← TRƯỚC</button><span>TRANG {page} / {pagination.totalPages}</span><button type="button" disabled={page >= pagination.totalPages || loading} onClick={() => setPage((current) => current + 1)}>TIẾP THEO →</button></div>}
+        </div>
+      </div>
+    </section>
+    <footer className="store-footer"><Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+  </div>;
+}
+
 function CustomerAccountPage() { const { account } = useAuth(); return <section className="customer-welcome"><span className="section-kicker">YOUR 12SPORT / ACCOUNT</span><h1>Xin chào,<br/><em>{account.fullName || account.email}</em></h1><p className="muted">Bạn đã đăng nhập thành công. Không gian hồ sơ, địa chỉ, giỏ hàng và đơn hàng sẽ được hoàn thiện theo từng hạng mục Frontend.</p><div className="account-preview-grid"><div><span>01</span><strong>THÔNG TIN CÁ NHÂN</strong><small>Hồ sơ tài khoản</small></div><div><span>02</span><strong>ĐƠN HÀNG CỦA TÔI</strong><small>Lịch sử mua sắm</small></div><div><span>03</span><strong>ĐỊA CHỈ GIAO HÀNG</strong><small>Thông tin nhận hàng</small></div></div></section>; }
 function RoutedLoginPage({ adminOnly = false }) {
   const { account, signIn, checkingSession } = useAuth(); const location = useLocation(); const navigate = useNavigate();
@@ -1978,7 +2074,7 @@ function AdminCouponsRoute() { const { account, signOut } = useAuth(); const nav
 function AdminAuditLogsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminAuditLogsWorkspace account={account} onLogout={handleLogout} />; }
 function AdminSettingsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminSettingsWorkspace account={account} onLogout={handleLogout} />; }
 function AppRoutes() { return <Routes>
-  <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
+  <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
   <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route element={<CustomerLayout />}><Route path="account" element={<CustomerAccountPage />} /></Route></Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
       <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>

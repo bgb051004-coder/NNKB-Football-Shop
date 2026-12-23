@@ -68,6 +68,21 @@ export async function logout() {
   }
 }
 
+
+export async function listPublicProducts(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request('/v1/products?' + query.toString(), { signal });
+}
+
+export async function listPublicCatalog(entity, { signal } = {}) {
+  const allowed = new Set(['categories', 'teams', 'seasons']);
+  if (!allowed.has(entity)) throw new Error('Danh mục không hợp lệ.');
+  return request('/v1/' + entity, { signal });
+}
+
 export async function listAdminProducts(params, { signal } = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
