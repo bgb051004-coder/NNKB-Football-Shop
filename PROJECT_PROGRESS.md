@@ -1963,3 +1963,4 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đối chiếu `schema.prisma` xác nhận model tên `CODPayment`; Prisma Client tạo delegate `cODPayment` (hạ chữ cái đầu, giữ nguyên các chữ hoa tiếp theo).
 - Sửa preflight delegate và lệnh tạo COD payment trong `backend/scripts/seed-admin-demo.js` từ `codPayment` thành `cODPayment`.
 - Chưa xác nhận seed thành công trên máy phát triển; cần chạy lại `npm run seed:admin-demo` sau khi pull commit.
+- Rà soát thêm tính toàn vẹn dữ liệu: đọc tồn kho mới nhất trong transaction trước mỗi đơn để tránh dùng số tồn cũ; chỉ tạo thống kê mẫu khi khóa duy nhất chưa tồn tại, không ghi đè số liệu thật.
