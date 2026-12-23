@@ -1808,3 +1808,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Frontend kiểm tra năm hợp lệ và bảo đảm năm kết thúc không nhỏ hơn năm bắt đầu trước khi gửi; Backend vẫn là nguồn xác thực cuối cùng.
 - Tái sử dụng API client, AdminSidebar, AdminRefreshButton, bảng, hộp thoại và trạng thái giao diện sẵn có. Không thay đổi Backend, API contract, Database hoặc migration.
 - Chưa chạy lint/build hoặc browser QA trên máy local; cần xác minh sau khi pull.
+
+
+### Admin Inventory – Quản lý kho hàng (23/12/2026)
+
+- Bổ sung màn hình `/admin/inventory` và mục Kho hàng trong sidebar dùng chung.
+- Tab Tồn kho hiện tại kết nối `GET /api/v1/admin/inventory`: tìm kiếm theo tên/mã sản phẩm, lọc kích cỡ, trạng thái sản phẩm/biến thể, hàng sắp hết và hết hàng; hiển thị số lượng tồn, ngưỡng cảnh báo, phân trang.
+- Cho phép điều chỉnh số lượng tồn của biến thể qua endpoint hiện có `PATCH /api/v1/admin/products/:productId/variants/:variantId/stock`; gửi số tồn mục tiêu, yêu cầu số nguyên không âm, sử dụng CSRF/session. Backend ghi nhận loại MANUAL và lưu lịch sử theo logic hiện có.
+- Tab Lịch sử điều chỉnh kết nối `GET /api/v1/admin/inventory/adjustments`, lọc theo nguồn biến động và khoảng ngày; hiển thị số lượng trước/sau, chênh lệch, sản phẩm, kích cỡ và mã đơn liên quan.
+- Các tab dùng chung AdminSidebar và AdminRefreshButton; giữ nguyên Backend, API contract, Database, migration và phân quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA trên máy local; cần xác minh sau khi pull.

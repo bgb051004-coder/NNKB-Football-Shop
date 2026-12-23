@@ -98,6 +98,31 @@ export async function updateAdminCatalogStatus(entity, id, status) {
   return request(`/v1/admin/${entity}/${id}/status`, { method: 'PATCH', csrf: true, body: JSON.stringify({ status }) });
 }
 
+
+export async function listAdminInventory(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request(`/v1/admin/inventory?${query.toString()}`, { signal });
+}
+
+export async function listAdminInventoryAdjustments(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request(`/v1/admin/inventory/adjustments?${query.toString()}`, { signal });
+}
+
+export async function adjustAdminVariantStock(productId, variantId, stockQuantity) {
+  return request(`/v1/admin/products/${productId}/variants/${variantId}/stock`, {
+    method: 'PATCH',
+    csrf: true,
+    body: JSON.stringify({ stockQuantity }),
+  });
+}
+
 export async function getAdminDashboard(params = {}, { signal } = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {

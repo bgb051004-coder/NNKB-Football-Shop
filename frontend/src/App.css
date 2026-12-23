@@ -612,3 +612,34 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .season-year-range{color:#ddd;font-size:11px;font-weight:800;white-space:nowrap}
 .admin-shell .season-year-fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:420px){.admin-shell .season-year-fields{grid-template-columns:1fr}}
+
+
+/* Admin inventory management */
+.admin-shell .inventory-tabs{display:flex;gap:8px;margin:0 0 16px;border-bottom:1px solid var(--admin-line)}
+.admin-shell .inventory-tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:#888;font:700 11px Manrope,sans-serif;padding:12px 17px;margin-bottom:-1px}
+.admin-shell .inventory-tabs button.active{border-color:var(--admin-red);color:#fff}
+.admin-shell .inventory-summary{margin-top:0}
+.admin-shell .inventory-toolbar,.admin-shell .inventory-history-toolbar{align-items:center;flex-wrap:wrap}
+.admin-shell .inventory-toolbar .search-wrap{flex:1 1 230px;max-width:360px}
+.admin-shell .inventory-size-filter{background:#101010;border:1px solid #393939;border-radius:3px;color:#ddd;font-size:10px;max-width:95px;padding:9px 10px}
+.admin-shell .inventory-toolbar .filter-select,.admin-shell .inventory-history-toolbar .filter-select{max-width:190px}
+.admin-shell .inventory-check{align-items:center;color:#aaa;display:flex;font-size:10px;gap:6px;white-space:nowrap}
+.admin-shell .inventory-check input{accent-color:var(--admin-red)}
+.admin-shell .inventory-quantity{color:#ddd;font-size:13px;font-weight:900}
+.admin-shell .inventory-quantity.is-low{color:#f0b65a}
+.admin-shell .inventory-quantity.is-empty{color:#ff7772}
+.admin-shell .inventory-date-filter{align-items:center;color:#888;display:flex;font-size:9px;gap:8px}
+.admin-shell .inventory-date-filter .form-control{background:#101010;border:1px solid #393939;border-radius:3px;color:#ddd;font-size:10px;min-width:135px;padding:8px}
+.admin-shell .inventory-subline{color:#666;display:block;font-size:9px;margin-top:4px}
+.admin-shell .inventory-source{color:#bbb;font-size:10px}
+.admin-shell .inventory-delta{color:#aaa;font-size:11px}
+.admin-shell .inventory-delta.is-positive{color:#79c99a}
+.admin-shell .inventory-delta.is-negative{color:#ff7772}
+.admin-shell .inventory-dialog .inventory-edit-product{color:#eee;font-size:13px;font-weight:800;margin:0 0 16px}
+.admin-shell .inventory-dialog .inventory-edit-product span{color:#777;display:block;font-size:10px;font-weight:500;margin-top:5px}
+.admin-shell .inventory-current-stock{align-items:center;background:#101010;border:1px solid #303030;display:flex;justify-content:space-between;margin-bottom:16px;padding:12px}
+.admin-shell .inventory-current-stock span{color:#888;font-size:9px;font-weight:800;letter-spacing:.08em}
+.admin-shell .inventory-current-stock strong{color:#fff;font-size:22px;font-weight:900}
+.admin-shell .inventory-dialog-hint{color:#777;font-size:10px;margin:10px 0 0}
+@media(max-width:760px){.admin-shell .inventory-toolbar .search-wrap{max-width:none;flex-basis:100%}.admin-shell .inventory-history-toolbar{align-items:stretch}.admin-shell .inventory-date-filter{justify-content:space-between}.admin-shell .inventory-date-filter .form-control{flex:1}}
+@media(max-width:640px){.admin-shell .inventory-toolbar .filter-select{flex:1 1 145px;max-width:none}.admin-shell .inventory-history-toolbar .filter-select{max-width:none}.admin-shell .inventory-dialog{padding:18px}}
