@@ -1481,3 +1481,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Tiếp tục rà soát Product Image lifecycle: hai log cleanup/reference-check còn ghi trực tiếp `storageKey`, tức đường dẫn nội bộ trong vùng lưu trữ ảnh.
 - Đã bỏ storage key khỏi hai log; giữ thông điệp cố định và `errorName` để chẩn đoán loại lỗi mà không phát tán internal storage path.
 - NFR-AC-12 vẫn mở cho đến khi người dùng cập nhật branch và chạy regression sau các thay đổi logging mới, đồng thời hoàn tất rà soát các script/entrypoint còn lại.
+
+
+### Tiếp tục audit NFR-AC-10/12 – ẩn lỗi dependency khỏi AI health response – 23/12/2026
+
+- Rà soát endpoint `GET /api/ai/health` phát hiện `checkAIService()` ghép trực tiếp `error.message` từ Axios vào Error mới và controller trả nguyên thông báo đó cho client. Khi AI Service mất kết nối, nội dung có thể tiết lộ URL/host hoặc chi tiết transport nội bộ.
+- Đã sửa `backend/src/modules/ai/ai.service.js`: lỗi dependency được chuyển thành `AppError(503, AI_SERVICE_UNAVAILABLE, ...)` với thông điệp cố định; không giữ hoặc ghi lại raw error message.
+- Đã sửa `backend/src/modules/ai/ai.controller.js`: health endpoint luôn trả thông báo tổng quát `AI Service is unavailable.` khi dependency lỗi; không phản chiếu message từ exception.
+- Phân loại: xử lý trực tiếp NFR-AC-10 (không tiết lộ chi tiết nội bộ trong response) và giảm rủi ro log/diagnostic theo NFR-AC-12. Chưa đóng hai tiêu chí cho đến khi rà soát toàn repo và kiểm thử nhánh AI health lỗi.
+- Không thay đổi API success payload, nghiệp vụ Visual Search, schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
