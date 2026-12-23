@@ -113,9 +113,11 @@ def build_comparisons(embeddings):
 
 def build_query_level_scores(embeddings):
     """Return each query's best CLIP similarity against the three catalog references."""
+    # Only A/B are in the target catalog. Product C is deliberately an
+    # out-of-catalog jersey control and must not be used as a reference.
     references = {
         product: embeddings[f"positive/{product}/reference.jpg"]
-        for product in PRODUCTS
+        for product in POSITIVE_PRODUCTS
     }
     queries = [
         (f"positive/{product}/query.jpg", "positive")
