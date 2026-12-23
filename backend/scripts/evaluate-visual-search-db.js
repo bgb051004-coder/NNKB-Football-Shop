@@ -86,6 +86,7 @@ async function main() {
         p.name AS "productName",
         pi.id AS "productImageId",
         pi.is_primary AS "isPrimary",
+        COUNT(*) OVER (PARTITION BY p.id) AS "productImageCount",
         pie.embedding::text AS embedding
       FROM product_images pi
       INNER JOIN products p ON p.id = pi.product_id
@@ -99,16 +100,13 @@ async function main() {
       LIMIT ${MAX_IMAGES}
     `;
 
-    const productImageCounts = new Map();
-    for (const image of images) {
-      productImageCounts.set(image.productId, (productImageCounts.get(image.productId) ?? 0) + 1);
-    }
+    const representedProducts = new Set(images.map((image) => image.productId));
 
     console.log(`Database: ${identity.databaseName} as ${identity.userName}`);
     console.log(`Model: ${MODEL_NAME}`);
     console.log(`Configured API threshold: ${threshold.toFixed(3)}`);
     console.log(`Eligible active product images: ${images.length} (limit ${MAX_IMAGES})`);
-    console.log(`Products represented: ${productImageCounts.size}`);
+    console.log(`Products represented: ${representedProducts.size}`);
     console.log('');
     console.log('Each stored image is used as a query; that exact image is excluded from candidates.');
     console.log('Candidate images are grouped by product using MAX cosine similarity, matching the API ranking rule.');
@@ -155,7 +153,7 @@ async function main() {
       const apiEligibleProducts = rankedProducts.filter(
         (product) => Number(product.similarity) >= threshold
       );
-      const hasPositiveReference = (productImageCounts.get(query.productId) ?? 0) > 1;
+      const hasPositiveReference = Number(query.productImageCount) > 1;
       const label = `${query.productCode} | ${query.productName} | image=${query.productImageId}`;
       const topCandidates = rankedProducts.slice(0, 5)
         .map((product, index) => `${index + 1}.${product.productCode}=${formatScore(product.similarity)}`)
