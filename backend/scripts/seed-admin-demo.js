@@ -3,7 +3,6 @@ import bcrypt from 'bcrypt';
 import prisma from '../src/config/prisma.js';
 import { normalizeCatalogName } from '../src/modules/catalog/name-normalization.js';
 
-const DEMO = 'DEMO';
 const SHIPPING_FEE = 30000n;
 function dayOffset(days) {
   const date = new Date();
@@ -12,13 +11,7 @@ function dayOffset(days) {
   return date;
 }
 
-function monthOffset(months) {
-  const date = dayOffset(0);
-  date.setUTCMonth(date.getUTCMonth() + months);
-  return date;
-}
-
-async function ensureCatalog(tx, model, entries) {
+async function ensureCatalog(model, entries) {
   const records = [];
   for (const entry of entries) {
     const normalizedName = normalizeCatalogName(entry.name);
@@ -57,12 +50,12 @@ async function ensureSeason(tx, name, startYear, endYear) {
 async function main() {
   const passwordHash = await bcrypt.hash(randomUUID(), 10);
   const result = await prisma.$transaction(async (tx) => {
-    const categories = await ensureCatalog(tx, tx.category, [
+    const categories = await ensureCatalog(tx.category, [
       { name: 'DEMO - Áo câu lạc bộ', description: 'Nhóm danh mục mẫu cho quản trị.' },
       { name: 'DEMO - Áo đội tuyển', description: 'Nhóm danh mục mẫu cho quản trị.' },
       { name: 'DEMO - Áo tập luyện', description: 'Nhóm danh mục mẫu cho quản trị.' },
     ]);
-    const teams = await ensureCatalog(tx, tx.team, [
+    const teams = await ensureCatalog(tx.team, [
       { name: 'DEMO - Manchester City', description: 'Đội bóng mẫu.' },
       { name: 'DEMO - Real Madrid', description: 'Đội bóng mẫu.' },
       { name: 'DEMO - Việt Nam', description: 'Đội bóng mẫu.' },
