@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Giai đoạn 4 – Backend đã triển khai các module nghiệp vụ chính; xác nhận mới nhất: Backend regression 16/16 nhóm PASS (bao gồm Customer Order HTTP E2E mới), NFR load smoke PASS và Prisma migration status PASS (6/6 migrations, Development DB up to date). Đang tiếp tục truy vết Acceptance Criteria và hoàn tất kiểm toán nghiệm thu Backend. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (regression 16/16, NFR smoke và migration status đã PASS; tiếp tục truy vết AC và kiểm toán cấu hình cho topology demo local). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
+- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Giai đoạn 4 – Backend đã triển khai các module nghiệp vụ chính; xác nhận mới nhất: Backend Full Regression 16/16 nhóm, 145/145 tests PASS; NFR load smoke PASS và Prisma migration status PASS (6/6 migrations, Development DB up to date). Đang tiếp tục truy vết Acceptance Criteria và rà soát cấu hình trước khi nghiệm thu Backend. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (Full Regression 16/16 nhóm, 145/145 tests PASS; NFR smoke và migration status đã PASS; tiếp tục truy vết AC và kiểm toán cấu hình cho topology demo local). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
 
 ## 2. Công nghệ đã thống nhất
 
