@@ -424,6 +424,16 @@ test('Admin rejection restores stock once and records inventory/order history at
   });
   ids.orders.push(deliveredOrder.id);
 
+  // COD collection is not eligible before the Order reaches DELIVERED.
+  result = await request(`/api/v1/admin/orders/${deliveredOrder.id}/confirm-payment`, adminSession);
+  assert.equal(result.response.status, 409);
+  assert.equal(result.data.error.code, 'COD_PAYMENT_NOT_ELIGIBLE');
+  assert.equal(await prisma.cODPayment.count({ where: { orderId: deliveredOrder.id } }), 0);
+  assert.equal(
+    (await prisma.order.findUnique({ where: { id: deliveredOrder.id }, select: { paymentStatus: true } })).paymentStatus,
+    'UNPAID'
+  );
+
   const statisticDate = new Date();
   statisticDate.setUTCHours(0, 0, 0, 0);
   const statisticKeys = [
