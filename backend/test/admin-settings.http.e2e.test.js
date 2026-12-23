@@ -172,6 +172,21 @@ test('Admin settings reads and updates shipping fee and low-stock threshold with
     body: { lowStockThreshold: 1.5 },
   });
   assert.equal(result.response.status, 422);
+
+  result = await request(adminSession, '/api/v1/admin/settings/shipping-fee', { method: 'DELETE' });
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.settings.shippingFee, null);
+  assert.equal(result.data.data.changed, true);
+  assert.equal(await prisma.systemConfiguration.findUnique({ where: { configKey: 'shipping_fee' } }), null);
+  assert.equal(await prisma.auditLog.count({ where: { actorAccountId: admin.id, action: 'ADMIN_SETTINGS_UPDATED' } }), auditCount + 1);
+
+  result = await request(adminSession, '/api/v1/admin/settings/shipping-fee', { method: 'DELETE' });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.data.data.changed, false);
+  assert.equal(await prisma.auditLog.count({ where: { actorAccountId: admin.id, action: 'ADMIN_SETTINGS_UPDATED' } }), auditCount + 1);
+
+  result = await request(customerSession, '/api/v1/admin/settings/shipping-fee', { method: 'DELETE' });
+  assert.equal(result.response.status, 403);
 });
 
 after(async () => {
