@@ -474,6 +474,10 @@ function ProductWorkspace({ account, onLogout }) {
             <div><p className="eyebrow">CATALOG / INVENTORY</p><h1>Quản lý sản phẩm</h1><p className="muted">Quản lý danh mục áo đấu, thông tin bán hàng và trạng thái kinh doanh.</p></div>
             <div className="heading-actions">
               <AdminRefreshButton loading={loading} onRefresh={handleRefresh} />
+              <button className="btn btn-primary catalog-create" type="button" onClick={() => { setEditorProductId(null); setEditorOpen(true); }}>＋ Thêm sản phẩm</button>
+              <button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={handleExportProducts}>↓ Xuất</button>
+              <button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={() => importInputRef.current?.click()}>↑ Nhập</button>
+              <input ref={importInputRef} type="file" accept=".xlsx,.json,.xml" hidden onChange={handleImportProducts} />
             </div>
           </div>
           <div className="summary-strip">
@@ -487,6 +491,10 @@ function ProductWorkspace({ account, onLogout }) {
               <select className="form-select filter-select" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Lọc trạng thái">
                 <option value="">Tất cả trạng thái</option><option value="ACTIVE">Đang bán</option><option value="INACTIVE">Ngừng bán</option>
               </select>
+              <select className="form-select filter-select" value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setPage(1); }} aria-label="Lọc danh mục"><option value="">Mọi danh mục</option>{catalogOptions.categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+              <select className="form-select filter-select" value={teamId} onChange={(event) => { setTeamId(event.target.value); setPage(1); }} aria-label="Lọc đội bóng"><option value="">Mọi đội bóng</option>{catalogOptions.teams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+              <select className="form-select filter-select" value={seasonId} onChange={(event) => { setSeasonId(event.target.value); setPage(1); }} aria-label="Lọc mùa giải"><option value="">Mọi mùa giải</option>{catalogOptions.seasons.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+              <select className="form-select filter-select" value={shirtType} onChange={(event) => { setShirtType(event.target.value); setPage(1); }} aria-label="Lọc loại áo"><option value="">Mọi loại áo</option><option value="HOME">Sân nhà</option><option value="AWAY">Sân khách</option><option value="THIRD">Áo thứ ba</option><option value="GOALKEEPER">Thủ môn</option><option value="TRAINING">Tập luyện</option></select>
               <select className="form-select filter-select" value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sắp xếp theo">
                 <option value="createdAt">Ngày tạo</option><option value="name">Tên sản phẩm</option><option value="productCode">Mã sản phẩm</option><option value="price">Giá bán</option><option value="updatedAt">Ngày cập nhật</option>
               </select>
@@ -499,14 +507,20 @@ function ProductWorkspace({ account, onLogout }) {
                 </div>}
               </div>
             </div>
+            {operationMessage && <div className="alert alert-info m-3" role="status">{operationMessage}</div>}
             {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
+            {selectedIds.length > 0 && <div className="product-bulk-toolbar"><strong>Đã chọn {selectedIds.length} sản phẩm</strong><button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={handleBulkCopy}>Sao chép đã chọn</button><button className="btn btn-sm btn-outline-danger" type="button" disabled={operationBusy} onClick={handleBulkDelete}>Xóa hàng loạt</button><button className="btn btn-sm btn-link" type="button" onClick={() => setSelectedIds([])}>Bỏ chọn</button></div>}
             <div className="table-responsive">
               <table className="table product-table align-middle mb-0">
-                <thead><tr>{visibleColumns.map((column) => <th key={column.key}>{column.label}</th>)}</tr></thead>
+                <thead><tr><th><input type="checkbox" aria-label="Chọn tất cả sản phẩm trên trang" checked={result.items.length > 0 && result.items.every((item) => selectedIds.includes(item.id))} onChange={(event) => setSelectedIds((current) => event.target.checked ? Array.from(new Set([...current, ...result.items.map((item) => item.id)])) : current.filter((id) => !result.items.some((item) => item.id === id)))} /></th>{visibleColumns.map((column) => <th key={column.key}>{column.label}</th>)}<th className="text-end">THAO TÁC</th></tr></thead>
                 <tbody>
-                  {loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length} className="empty-state">Đang tải dữ liệu sản phẩm…</td></tr>}
+                  {loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length + 2} className="empty-state">Đang tải dữ liệu sản phẩm…</td></tr>}
                   {!loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length} className="empty-state">Không tìm thấy sản phẩm phù hợp.</td></tr>}
-                  {result.items.map((product) => <tr key={product.id}>{visibleColumns.map((column) => <td key={column.key}>{renderCell(product, column.key)}</td>)}</tr>)}
+                  {result.items.map((product) => <tr key={product.id}>
+                    <td><input type="checkbox" aria-label={'Chọn ' + product.name} checked={selectedIds.includes(product.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, product.id] : current.filter((id) => id !== product.id))} /></td>
+                    {visibleColumns.map((column) => <td key={column.key}>{renderCell(product, column.key)}</td>)}
+                    <td><div className="product-row-actions"><button className="btn btn-sm btn-outline-secondary" type="button" onClick={() => { setEditorProductId(product.id); setEditorOpen(true); }}>Sửa</button><button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={() => handleCopyProduct(product)}>Sao chép</button><button className={'btn btn-sm ' + (product.status === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success')} type="button" disabled={operationBusy} onClick={() => handleProductStatus(product)}>{product.status === 'ACTIVE' ? 'Ngừng bán' : 'Kích hoạt'}</button></div></td>
+                  </tr>)}
                 </tbody>
               </table>
             </div>
@@ -523,6 +537,7 @@ function ProductWorkspace({ account, onLogout }) {
           <p className="keyboard-hint">Phím tắt: <kbd>/</kbd> tìm kiếm <kbd>?</kbd> trợ giúp <span>·</span> Nhấn Esc để đóng bảng trợ giúp.</p>
         </section>
       </main>
+      {editorOpen && <AdminProductEditorDialog productId={editorProductId} catalogOptions={catalogOptions} onClose={() => setEditorOpen(false)} onSaved={() => { setEditorOpen(false); adminProductCache.clear(); setSelectedIds([]); setRefreshKey((value) => value + 1); }} />}
       {showShortcuts && <div className="modal-backdrop-custom" role="presentation" onClick={() => setShowShortcuts(false)}>
         <section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}>
           <div className="dialog-heading"><h2 id="shortcut-title">Phím tắt</h2><button type="button" className="btn-close" onClick={() => setShowShortcuts(false)} aria-label="Đóng" /></div>
