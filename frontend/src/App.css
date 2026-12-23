@@ -351,3 +351,72 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
  .benefit-item{border-bottom:1px solid var(--sport-line)}
  .store-footer{gap:18px;flex-wrap:wrap}
 }
+
+
+/* 12SPORT ticker: evenly spaced, seamless infinite marquee */
+.ticker-strip {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 16px 0;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  flex: 0 0 auto;
+  animation: ticker-marquee 30s linear infinite;
+  will-change: transform;
+}
+
+.ticker-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: clamp(26px, 4vw, 58px);
+  padding-right: clamp(26px, 4vw, 58px);
+  white-space: nowrap;
+}
+
+.ticker-group span {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+
+.ticker-group b {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.ticker-strip:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    width: 100%;
+    justify-content: center;
+    animation: none;
+    will-change: auto;
+  }
+
+  .ticker-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 22px;
+    padding: 0 18px;
+    white-space: normal;
+  }
+
+  .ticker-group[aria-hidden="true"] {
+    display: none;
+  }
+}

@@ -270,7 +270,24 @@ function PublicHomePage() {
       <div className="hero-art" aria-label="Sân bóng đá dưới ánh đèn"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-stadium-photo"/><div className="hero-stamp"><strong>90’</strong><span>MINUTES<br/>OF PASSION</span></div><div className="hero-art-caption">THE GAME NEVER STOPS <span>— 12SPORT</span></div></div>
       <div className="hero-index"><span>01</span><span className="hero-index-line"/><span>03</span></div>
     </section>
-    <section className="ticker-strip" aria-label="Thông điệp thương hiệu"><div>PLAY WITH HEART <b>✳</b> LIVE THE GAME <b>✳</b> REPRESENT YOUR CLUB <b>✳</b> PLAY WITH HEART <b>✳</b> LIVE THE GAME <b>✳</b></div></section>
+    <section className="ticker-strip" aria-label="Thông điệp thương hiệu">
+      <div className="ticker-track">
+        <div className="ticker-group">
+          <span>PLAY WITH HEART</span><b aria-hidden="true">✳</b>
+          <span>LIVE THE GAME</span><b aria-hidden="true">✳</b>
+          <span>REPRESENT YOUR CLUB</span><b aria-hidden="true">✳</b>
+          <span>PLAY WITH HEART</span><b aria-hidden="true">✳</b>
+          <span>LIVE THE GAME</span><b aria-hidden="true">✳</b>
+        </div>
+        <div className="ticker-group" aria-hidden="true">
+          <span>PLAY WITH HEART</span><b>✳</b>
+          <span>LIVE THE GAME</span><b>✳</b>
+          <span>REPRESENT YOUR CLUB</span><b>✳</b>
+          <span>PLAY WITH HEART</span><b>✳</b>
+          <span>LIVE THE GAME</span><b>✳</b>
+        </div>
+      </div>
+    </section>
     <section className="collection-section" id="collections">
       <div className="section-heading"><div><span className="section-kicker">FIND YOUR COLORS / 01</span><h2>THE GAME<br/><em>COLLECTIONS.</em></h2></div><p>Từ những sân cỏ huyền thoại đến từng trận cầu cuối tuần — tìm cảm hứng cho phong cách bóng đá của riêng bạn.</p></div>
       <div className="collection-grid">

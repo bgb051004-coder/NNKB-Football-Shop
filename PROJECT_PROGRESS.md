@@ -1687,3 +1687,10 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Giữ React + Vite + JavaScript + Bootstrap 5, React Router, Auth/CSRF và Admin Product Workspace hiện có; không thay đổi Backend/API.
 - Đây là lát cắt thiết kế đầu tiên (Homepage/brand foundation), chưa phải toàn bộ Frontend. Product listing/detail, Cart/Checkout, Customer profile/order/address và responsive QA tiếp tục ở các bước sau.
 - Chưa chạy lint/build hoặc browser QA trong môi trường local của người dùng; cần xác minh sau khi pull branch.
+
+
+### Ticker strip 12SPORT – 23/12/2026
+
+- Chuyển ticker thông điệp thương hiệu sang cấu trúc hai nhóm nội dung giống nhau để tạo vòng chạy liên tục, không bị khoảng trống khi lặp.
+- Căn đều khoảng cách giữa thông điệp và ký hiệu; tạm dừng khi rê chuột, đồng thời tôn trọng thiết lập `prefers-reduced-motion` của thiết bị.
+- Chỉ thay đổi giao diện Frontend; không ảnh hưởng API, Auth hoặc Backend.
