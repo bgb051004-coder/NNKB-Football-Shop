@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getCurrentAccount, getPublicProductById, addCustomerCartItem, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { getCurrentAccount, getPublicProductById, addCustomerCartItem, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 
 const DEFAULT_COLUMNS = [
@@ -1977,6 +1977,15 @@ function ShopPage() {
   const [error, setError] = useState('');
   const [catalogError, setCatalogError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  const visualInputRef = useRef(null);
+  const [visualFile, setVisualFile] = useState(null);
+  const [visualPreview, setVisualPreview] = useState('');
+  const [visualResults, setVisualResults] = useState(null);
+  const [visualLoading, setVisualLoading] = useState(false);
+  const [visualError, setVisualError] = useState('');
+  useEffect(() => () => {
+    if (visualPreview) URL.revokeObjectURL(visualPreview);
+  }, [visualPreview]);
   useEffect(() => {
     const controller = new AbortController();
     setCatalogLoading(true);
@@ -2012,10 +2021,61 @@ function ShopPage() {
     }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [page, appliedKeyword, filters.categoryId, filters.teamId, filters.seasonId, filters.shirtType, filters.sortBy, filters.sortOrder, refreshKey]);
+  function handleVisualFileChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      setVisualError('Vui lòng chọn ảnh JPG, JPEG hoặc PNG.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setVisualError('Ảnh vượt quá dung lượng tối đa 10 MB.');
+      return;
+    }
+    setVisualFile(file);
+    setVisualPreview(URL.createObjectURL(file));
+    setVisualError('');
+  }
+  async function handleVisualSearch(event) {
+    event.preventDefault();
+    if (!visualFile || visualLoading) return;
+    setVisualLoading(true);
+    setVisualError('');
+    setVisualResults(null);
+    try {
+      const result = await searchPublicProductsByImage(visualFile);
+      setVisualResults(Array.isArray(result.products) ? result.products : []);
+    } catch (requestError) {
+      setVisualError(requestError.message || 'Không thể tìm kiếm bằng hình ảnh. Vui lòng thử lại.');
+    } finally {
+      setVisualLoading(false);
+    }
+  }
+  function clearVisualImage() {
+    setVisualFile(null);
+    setVisualPreview('');
+    setVisualResults(null);
+    setVisualError('');
+    if (visualInputRef.current) visualInputRef.current.value = '';
+  }
   function updateFilter(key, value) { setFilters((current) => ({ ...current, [key]: value })); }
   function resetFilters() { setFilters({ keyword: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' }); setPage(1); }
   return <div className="storefront shop-page">
     <section className="shop-intro"><div><span className="section-kicker">12SPORT STORE / THE COLLECTION</span><h1>FIND YOUR<br/><em>COLORS.</em></h1><p>Khám phá những chiếc áo mang màu sắc và tinh thần của đội bóng bạn yêu.</p></div><div className="shop-intro-index"><strong>01</strong><span>OFFICIAL<br/>STORE EXPERIENCE</span></div></section>
+    <section className="visual-search-wrap" aria-labelledby="visual-search-title">
+      <div className="visual-search-panel">
+        <div className="visual-search-copy"><span className="section-kicker">AI POWERED / CLIP VISUAL MATCH</span><h2 id="visual-search-title">TÌM ÁO BÓNG ĐÁ<br/><em>BẰNG HÌNH ẢNH.</em></h2><p>Tải lên ảnh chiếc áo bạn thích để tìm những sản phẩm có hình ảnh tương đồng trong bộ sưu tập 12SPORT.</p><small>JPG / PNG · TỐI ĐA 10 MB · KHÔNG CẦN ĐĂNG NHẬP</small></div>
+        <form className="visual-search-form" onSubmit={handleVisualSearch}>
+          <input ref={visualInputRef} className="visual-search-input" type="file" accept="image/jpeg,image/png" capture="environment" onChange={handleVisualFileChange} aria-label="Chọn ảnh để tìm kiếm" />
+          {visualPreview ? <div className="visual-search-preview"><img src={visualPreview} alt="Ảnh xem trước để tìm kiếm" /><div><strong>{visualFile?.name}</strong><span>{(visualFile.size / (1024 * 1024)).toFixed(2)} MB</span><button type="button" onClick={clearVisualImage}>XÓA ẢNH</button></div></div> : <button className="visual-search-upload" type="button" onClick={() => visualInputRef.current?.click()}><span className="visual-search-upload-icon">＋</span><strong>CHỌN ẢNH / CHỤP ẢNH</strong><small>Nhấn để tải ảnh từ thiết bị hoặc mở camera trên thiết bị hỗ trợ.</small></button>}
+          {visualError && <p className="visual-search-error" role="alert">{visualError}</p>}
+          <button className="visual-search-submit" type="submit" disabled={!visualFile || visualLoading}>{visualLoading ? 'ĐANG PHÂN TÍCH HÌNH ẢNH…' : 'TÌM SẢN PHẨM TƯƠNG ĐỒNG ↗'}</button>
+        </form>
+      </div>
+      {visualLoading && <div className="visual-search-status" role="status"><span className="visual-search-spinner"/> AI đang phân tích hình ảnh và đối chiếu với sản phẩm 12SPORT. Vui lòng chờ, tối đa 30 giây.</div>}
+      {visualResults !== null && <section className="visual-search-results" aria-live="polite"><div className="shop-heading"><div><span className="section-kicker">VISUAL MATCH RESULTS</span><h2>KẾT QUẢ TÌM KIẾM BẰNG ẢNH</h2></div><span className="shop-result-count">{visualResults.length} SẢN PHẨM</span></div>{visualResults.length ? <div className="shop-product-grid">{visualResults.map((product) => <Link className="shop-product-card" key={product.id} to={`/products/${product.id}`}><div className="shop-product-visual"><div className="shop-product-placeholder"><span>12SPORT</span><small>VISUAL MATCH</small></div><span className="shop-product-arrow">↗</span></div><div className="shop-product-meta"><span>AI VISUAL SEARCH</span><small>{product.productCode}</small></div><h3>{product.name}</h3><div className="shop-product-bottom"><strong>{formatStorePrice(product.price)}</strong><span>XEM CHI TIẾT</span></div></Link>)}</div> : <div className="shop-empty"><strong>CHƯA TÌM THẤY SẢN PHẨM PHÙ HỢP</strong><p>Thử một ảnh khác có chiếc áo rõ nét hơn hoặc thay đổi góc chụp.</p><button type="button" onClick={() => visualInputRef.current?.click()}>CHỌN ẢNH KHÁC</button></div>}</section>}
+    </section>
     <section className="shop-main">
       <div className="shop-heading"><div><span className="section-kicker">THE LINEUP</span><h2>TẤT CẢ SẢN PHẨM</h2></div><span className="shop-result-count">{loading ? 'ĐANG TẢI…' : `${pagination.totalItems.toLocaleString('vi-VN')} SẢN PHẨM`}</span></div>
       {catalogError && <div className="shop-alert" role="alert">{catalogError} <button type="button" onClick={() => window.location.reload()}>Tải lại</button></div>}
