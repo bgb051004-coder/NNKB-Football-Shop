@@ -202,7 +202,7 @@ NON_JERSEY_PROMPTS = (
 
 
 def evaluate_zero_shot_relevance():
-    print("\\nCLIP zero-shot image relevance diagnostics")
+    print("\nCLIP zero-shot image relevance diagnostics")
     print("Query | Label | Best jersey prompt score | Best non-jersey prompt score | Margin")
     rows = []
     labels = {
