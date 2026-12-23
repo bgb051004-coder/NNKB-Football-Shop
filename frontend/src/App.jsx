@@ -404,8 +404,8 @@ function CustomerAccountPage() { const { account } = useAuth(); return <section 
 function RoutedLoginPage({ adminOnly = false }) {
   const { account, signIn, checkingSession } = useAuth(); const location = useLocation(); const navigate = useNavigate();
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
-  useEffect(() => { if (!checkingSession && account) navigate(account.role === 'ADMIN' ? '/admin/products' : '/account', { replace: true }); }, [account, checkingSession, navigate]);
-  async function handleLogin(credentials) { setBusy(true); setError(''); try { const current = await signIn(credentials, adminOnly ? ['ADMIN'] : undefined); const requestedPath = location.state?.from?.pathname; navigate(adminOnly ? '/admin/products' : (requestedPath || (current.role === 'ADMIN' ? '/admin/products' : '/account')), { replace: true }); } catch (loginError) { setError(loginError.message); } finally { setBusy(false); } }
+  useEffect(() => { if (!checkingSession && account) navigate(account.role === 'ADMIN' ? '/admin' : '/account', { replace: true }); }, [account, checkingSession, navigate]);
+  async function handleLogin(credentials) { setBusy(true); setError(''); try { const current = await signIn(credentials, adminOnly ? ['ADMIN'] : undefined); const requestedPath = location.state?.from?.pathname; navigate(adminOnly ? '/admin' : (requestedPath || (current.role === 'ADMIN' ? '/admin' : '/account')), { replace: true }); } catch (loginError) { setError(loginError.message); } finally { setBusy(false); } }
   if (checkingSession) return <SessionLoading />;
   return <LoginPage onLogin={handleLogin} busy={busy} error={error} adminOnly={adminOnly} />;
 }
