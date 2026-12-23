@@ -45,6 +45,12 @@ function formatPrice(value) {
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(value || 0));
 }
 
+const VND_INPUT_STEP = 1000;
+function isValidVndAmount(value) {
+  const amount = Number(value);
+  return Number.isSafeInteger(amount) && amount >= 0 && amount % VND_INPUT_STEP === 0;
+}
+
 function formatDate(value) {
   return value ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : '—';
 }
@@ -305,8 +311,8 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
     event.preventDefault();
     setError('');
     const price = Number(draft.price);
-    if (!Number.isSafeInteger(price) || price < 0 || price > 2147483647) {
-      setError('Giá bán phải là số nguyên từ 0 đến 2.147.483.647.');
+    if (!isValidVndAmount(price) || price > 2147483647) {
+      setError('Giá bán phải là bội số của 1.000 VND và không vượt quá 2.147.483.647.');
       return;
     }
     if (!draft.name.trim() || !draft.categoryId || !draft.teamId) {
@@ -389,7 +395,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
             <div><label htmlFor="product-edit-team">Đội bóng</label><select id="product-edit-team" className="form-select" required value={draft.teamId} onChange={(e) => setField('teamId', e.target.value)}><option value="">Chọn đội bóng</option>{activeTeams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
             <div><label htmlFor="product-edit-season">Mùa giải</label><select id="product-edit-season" className="form-select" value={draft.seasonId} onChange={(e) => setField('seasonId', e.target.value)}><option value="">Không chọn</option>{activeSeasons.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
             <div><label htmlFor="product-edit-shirt">Loại áo</label><select id="product-edit-shirt" className="form-select" value={draft.shirtType} onChange={(e) => setField('shirtType', e.target.value)}><option value="HOME">Sân nhà</option><option value="AWAY">Sân khách</option><option value="THIRD">Áo thứ ba</option><option value="GOALKEEPER">Thủ môn</option><option value="TRAINING">Tập luyện</option></select></div>
-            <div><label htmlFor="product-edit-price">Giá bán (VND)</label><input id="product-edit-price" className="form-control" type="number" min="0" max="2147483647" step="1" required value={draft.price} onChange={(e) => setField('price', e.target.value)} /></div>
+            <div><label htmlFor="product-edit-price">Giá bán (VND)</label><input id="product-edit-price" className="form-control" type="number" min="0" max="2147483647" step={VND_INPUT_STEP} required value={draft.price} onChange={(e) => setField('price', e.target.value)} /><small className="product-editor-note">Nhập theo bội số 1.000 VND (ví dụ: 150000).</small></div>
             <div className="product-editor-wide"><label htmlFor="product-edit-description">Mô tả</label><textarea id="product-edit-description" className="form-control" rows="3" maxLength="2000" value={draft.description} onChange={(e) => setField('description', e.target.value)} /></div>
           </div>
           {!productId && <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Biến thể kích cỡ và tồn kho</h3><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variants.length >= 20} onClick={addVariant}>＋ Thêm kích cỡ</button></div>
@@ -1330,12 +1336,14 @@ function AdminCouponsWorkspace({ account, onLogout }) {
       setFormError('Mã chỉ gồm chữ, số, dấu gạch ngang hoặc gạch dưới (tối đa 50 ký tự).');
       return;
     }
-    if (!Number.isSafeInteger(discountValue) || discountValue <= 0 || (draft.discountType === 'PERCENTAGE' && discountValue > 100)) {
-      setFormError('Giá trị giảm không hợp lệ. Phần trăm phải từ 1 đến 100.');
+    if (!Number.isSafeInteger(discountValue) || discountValue <= 0 ||
+        (draft.discountType === 'PERCENTAGE' && discountValue > 100) ||
+        (draft.discountType === 'FIXED_AMOUNT' && discountValue % VND_INPUT_STEP !== 0)) {
+      setFormError('Giá trị giảm không hợp lệ. Phần trăm từ 1 đến 100; số tiền phải là bội số của 1.000 VND.');
       return;
     }
-    if (!Number.isSafeInteger(minOrderAmount) || minOrderAmount < 0 ||
-        (maxDiscountAmount !== null && (!Number.isSafeInteger(maxDiscountAmount) || maxDiscountAmount < 0)) ||
+    if (!isValidVndAmount(minOrderAmount) ||
+        (maxDiscountAmount !== null && !isValidVndAmount(maxDiscountAmount)) ||
         (usageLimit !== null && (!Number.isSafeInteger(usageLimit) || usageLimit < 1))) {
       setFormError('Vui lòng kiểm tra giá trị đơn tối thiểu, giảm tối đa và giới hạn lượt dùng.');
       return;
@@ -1448,9 +1456,9 @@ function AdminCouponsWorkspace({ account, onLogout }) {
           <label htmlFor="coupon-description">Mô tả</label><textarea id="coupon-description" className="form-control" rows="2" maxLength="2000" value={draft.description} onChange={(e) => updateDraft('description', e.target.value)} placeholder="Điều kiện hoặc nội dung ưu đãi…" />
           <div className="coupon-form-grid">
             <div><label htmlFor="coupon-type">Loại giảm</label><select id="coupon-type" className="form-select" value={draft.discountType} onChange={(e) => updateDraft('discountType', e.target.value)}><option value="PERCENTAGE">Phần trăm (%)</option><option value="FIXED_AMOUNT">Số tiền (VND)</option></select></div>
-            <div><label htmlFor="coupon-value">Giá trị giảm</label><input id="coupon-value" className="form-control" type="number" min="1" max={draft.discountType === 'PERCENTAGE' ? '100' : undefined} step="1" required value={draft.discountValue} onChange={(e) => updateDraft('discountValue', e.target.value)} /></div>
-            <div><label htmlFor="coupon-min">Đơn tối thiểu (VND)</label><input id="coupon-min" className="form-control" type="number" min="0" step="1" required value={draft.minOrderAmount} onChange={(e) => updateDraft('minOrderAmount', e.target.value)} /></div>
-            <div><label htmlFor="coupon-max">Giảm tối đa (VND)</label><input id="coupon-max" className="form-control" type="number" min="0" step="1" disabled={draft.discountType !== 'PERCENTAGE'} value={draft.discountType === 'PERCENTAGE' ? draft.maxDiscountAmount : ''} onChange={(e) => updateDraft('maxDiscountAmount', e.target.value)} placeholder="Không giới hạn" /></div>
+            <div><label htmlFor="coupon-value">Giá trị giảm</label><input id="coupon-value" className="form-control" type="number" min={draft.discountType === 'PERCENTAGE' ? '1' : String(VND_INPUT_STEP)} max={draft.discountType === 'PERCENTAGE' ? '100' : undefined} step={draft.discountType === 'PERCENTAGE' ? '1' : VND_INPUT_STEP} required value={draft.discountValue} onChange={(e) => updateDraft('discountValue', e.target.value)} /></div>
+            <div><label htmlFor="coupon-min">Đơn tối thiểu (VND)</label><input id="coupon-min" className="form-control" type="number" min="0" step={VND_INPUT_STEP} required value={draft.minOrderAmount} onChange={(e) => updateDraft('minOrderAmount', e.target.value)} /></div>
+            <div><label htmlFor="coupon-max">Giảm tối đa (VND)</label><input id="coupon-max" className="form-control" type="number" min="0" step={VND_INPUT_STEP} disabled={draft.discountType !== 'PERCENTAGE'} value={draft.discountType === 'PERCENTAGE' ? draft.maxDiscountAmount : ''} onChange={(e) => updateDraft('maxDiscountAmount', e.target.value)} placeholder="Không giới hạn" /></div>
             <div><label htmlFor="coupon-start">Bắt đầu</label><input id="coupon-start" className="form-control" type="datetime-local" required value={draft.startAt} onChange={(e) => updateDraft('startAt', e.target.value)} /></div>
             <div><label htmlFor="coupon-end">Kết thúc</label><input id="coupon-end" className="form-control" type="datetime-local" required value={draft.endAt} onChange={(e) => updateDraft('endAt', e.target.value)} /></div>
             <div><label htmlFor="coupon-limit">Giới hạn lượt dùng</label><input id="coupon-limit" className="form-control" type="number" min="1" step="1" value={draft.usageLimit} onChange={(e) => updateDraft('usageLimit', e.target.value)} placeholder="Để trống = không giới hạn" /></div>
@@ -1695,8 +1703,8 @@ function AdminSettingsWorkspace({ account, onLogout }) {
     const body = {};
     if (draft.shippingFee !== '') {
       const shippingFee = Number(draft.shippingFee);
-      if (!Number.isSafeInteger(shippingFee) || shippingFee < 0) {
-        setError('Phí vận chuyển phải là số nguyên không âm.');
+      if (!isValidVndAmount(shippingFee)) {
+        setError('Phí vận chuyển phải là bội số của 1.000 VND.');
         return;
       }
       body.shippingFee = shippingFee;
@@ -1741,8 +1749,8 @@ function AdminSettingsWorkspace({ account, onLogout }) {
             <div className="settings-panel-heading"><div><span className="dashboard-overline">CHECKOUT</span><h2>Vận chuyển</h2><p>Phí này được chụp vào đơn hàng tại thời điểm tạo đơn. Đơn hàng đã tồn tại không bị thay đổi.</p></div><span className="settings-index">01</span></div>
             <div className="settings-field">
               <label htmlFor="admin-shipping-fee">Phí vận chuyển mặc định (VND)</label>
-              <div className="settings-input-wrap"><input id="admin-shipping-fee" className="form-control" type="number" min="0" max={Number.MAX_SAFE_INTEGER} step="1" value={draft.shippingFee} onChange={(e) => setDraft((current) => ({ ...current, shippingFee: e.target.value }))} placeholder="Chưa cấu hình" disabled={loading || saving} /><span>VND</span></div>
-              <small>Chỉ nhập số nguyên không âm. Dùng thao tác bên dưới để xóa cấu hình phí đã lưu.</small><div className="mt-2"><button className="btn btn-sm btn-outline-danger" type="button" onClick={clearShippingFee} disabled={settings.shippingFee == null || loading || saving || clearingShipping}>{clearingShipping ? 'Đang xóa…' : 'Xóa cấu hình phí vận chuyển'}</button></div>
+              <div className="settings-input-wrap"><input id="admin-shipping-fee" className="form-control" type="number" min="0" max={Number.MAX_SAFE_INTEGER} step={VND_INPUT_STEP} value={draft.shippingFee} onChange={(e) => setDraft((current) => ({ ...current, shippingFee: e.target.value }))} placeholder="Chưa cấu hình" disabled={loading || saving} /><span>VND</span></div>
+              <small>Chỉ nhập bội số của 1.000 VND. Dùng thao tác bên dưới để xóa cấu hình phí đã lưu.</small><div className="mt-2"><button className="btn btn-sm btn-outline-danger" type="button" onClick={clearShippingFee} disabled={settings.shippingFee == null || loading || saving || clearingShipping}>{clearingShipping ? 'Đang xóa…' : 'Xóa cấu hình phí vận chuyển'}</button></div>
             </div>
             <div className="settings-divider" />
             <div className="settings-panel-heading"><div><span className="dashboard-overline">INVENTORY</span><h2>Cảnh báo tồn kho</h2><p>Ngưỡng dùng để xác định biến thể sắp hết hàng trong khu vực quản trị.</p></div><span className="settings-index">02</span></div>
