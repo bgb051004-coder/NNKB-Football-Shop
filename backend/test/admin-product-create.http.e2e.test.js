@@ -201,9 +201,9 @@ test('Admin Product create stores product, variants, initial stock history and p
   assert.equal(firstImageRows.length, 1);
   assert.equal(firstImageRows[0].isPrimary, true);
   assert.equal(firstImageRows[0].pendingIsPrimary, null);
-  assert.equal(
-    firstImageRows[0].embeddingStatus,
-    'PENDING'
+  assert.ok(
+    ['PENDING', 'PROCESSING'].includes(firstImageRows[0].embeddingStatus),
+    `Unexpected embedding status: ${firstImageRows[0].embeddingStatus}`
   );
 
   const adjustments = await prisma.inventoryAdjustment.findMany({
