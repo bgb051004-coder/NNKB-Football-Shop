@@ -3,6 +3,18 @@ import multer from 'multer';
 import { AppError } from '../utils/app-error.js';
 import { recordCriticalSystemFailure } from '../modules/notifications/security-events.service.js';
 
+function getSafeErrorName(error, fallback = 'Error') {
+  return typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+    ? error.name
+    : fallback;
+}
+
+function getSafeErrorCode(error) {
+  return typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code)
+    ? error.code
+    : 'UNKNOWN';
+}
+
 export async function errorHandler(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
@@ -14,11 +26,8 @@ export async function errorHandler(error, req, res, next) {
       await recordCriticalSystemFailure(req, error);
     } catch (monitoringError) {
       console.error('Critical failure monitoring could not complete.', {
-        errorName: monitoringError?.name ?? 'Error',
-        errorCode: typeof monitoringError?.code === 'string'
-          && /^[A-Z0-9_]{1,80}$/.test(monitoringError.code)
-          ? monitoringError.code
-          : 'UNKNOWN',
+        errorName: getSafeErrorName(monitoringError),
+        errorCode: getSafeErrorCode(monitoringError),
       });
     }
   }
@@ -44,8 +53,8 @@ export async function errorHandler(error, req, res, next) {
   if (error instanceof AppError) {
     if (error.status >= 500) {
       console.error('Backend application failure.', {
-        errorName: error?.name ?? 'AppError',
-        errorCode: error.code,
+        errorName: getSafeErrorName(error, 'AppError'),
+        errorCode: getSafeErrorCode(error),
         status: error.status,
       });
     }
@@ -121,11 +130,8 @@ export async function errorHandler(error, req, res, next) {
     });
   }
   console.error('Unhandled backend error.', {
-    errorName: error?.name ?? 'Error',
-    errorCode: typeof error?.code === 'string'
-      && /^[A-Z0-9_]{1,80}$/.test(error.code)
-      ? error.code
-      : 'UNKNOWN',
+    errorName: getSafeErrorName(error),
+    errorCode: getSafeErrorCode(error),
     status: errorStatus,
   });
 
