@@ -156,7 +156,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.1 | Thiết lập Prisma Schema, SQL migrations và cấu trúc dữ liệu Backend | Hoàn thành phần triển khai nền tảng; tiếp tục kiểm thử khi phát triển module |
 | 4.2 | Tích hợp AI Visual Search giữa Backend, AI Service và pgvector | Đã triển khai và chạy thử API thành công trong môi trường phát triển |
 | 4.3 | Cấu hình express-session với PostgreSQL session store | Hoàn thành và đã kiểm tra lưu Session, cookie và khôi phục Session sau khi tải lại trang |
-| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; `npm run test:auth` PASS 9/9 tests, gồm Customer lifecycle, đổi mật khẩu/thu hồi Session, Customer LOCKED, Admin Profile/AuditLog và hành vi single Admin session; kiểm thử hai request Admin đồng thời vẫn chưa xác nhận |
+| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; `npm run test:auth` PASS 9/9 tests, gồm Customer lifecycle, đổi mật khẩu/thu hồi Session, Customer LOCKED, Admin Profile/AuditLog, single Admin session và hai request đăng nhập Admin thực sự đồng thời (chỉ một session còn hiệu lực) |
 | 4.5 | Xây dựng Catalog dependency APIs (Category, Team, Season) | Đã triển khai public GET và Admin endpoints, schema/migrations, backfill; unit/DB integration và HTTP E2E đều PASS (Catalog suite 17/17 tests) |
 | 4.6 | Xây dựng Public Product API và Admin Product API | Đã triển khai; các kiểm tra thủ công P1 Public Product API đã PASS; Admin Product API đã được triển khai |
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
@@ -198,7 +198,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Bộ kiểm thử P3.4 đã xác nhận 48 checks PASS, 0 FAIL: image validation 8, AI embedding client 3, image storage 14, lifecycle 10, repository 4 và lifecycle integration 9. Đây là kết quả của các test suite P3.4, không đồng nghĩa toàn bộ Backend đã được kiểm thử hoàn chỉnh.
 
 **Phạm vi chưa hoàn thành:**
-- Các luồng Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog và hành vi đăng nhập Admin thứ hai thu hồi Session Admin trước đã được kiểm tra trong Auth HTTP E2E. Chưa có kết quả xác nhận cho hai request đăng nhập Admin thực sự đồng thời.
+- Các luồng Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog, đăng nhập Admin thứ hai thu hồi Session trước và hai request đăng nhập Admin thực sự đồng thời đã được kiểm tra trong Auth HTTP E2E. Hai request concurrent đều trả đăng nhập thành công, sau đó xác nhận đúng một session còn hiệu lực và session còn lại bị thu hồi.
 - Kiểm thử Auth còn cần bổ sung: hai request đăng nhập Admin thực sự đồng thời; các kiểm thử tích hợp/bảo mật/concurrency ở phạm vi toàn hệ thống vẫn chưa hoàn thành.
 - Các API đọc tồn kho và API Admin điều chỉnh stock/trạng thái Product/Variant đã triển khai; phần trừ/hoàn kho tích hợp trong transaction tạo/hủy/từ chối Order vẫn chờ Order module. Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và các phần AuditLog chưa hoàn thiện; chưa có kiểm thử tích hợp, bảo mật và concurrency toàn hệ thống.
 - Giai đoạn 5 – Frontend đã khởi động độc lập; phần Admin Login/Product Workspace được theo dõi ở Giai đoạn 5 và không làm thay đổi phạm vi nghiệm thu Backend Giai đoạn 4. Giai đoạn 6 có một phần nền tảng AI (CLIP, embedding và lifecycle) được triển khai song song trong Giai đoạn 4; chất lượng threshold và kiểm thử AI tổng thể vẫn cần tiếp tục.
