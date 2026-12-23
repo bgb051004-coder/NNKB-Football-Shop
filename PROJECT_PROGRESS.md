@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, Giai đoạn 2 và Giai đoạn 3 đã hoàn thành. Giai đoạn 4 – Backend đang triển khai; Auth, Catalog APIs, Public/Admin Product APIs và P3.4 Admin Product Image API đã có mã nguồn. Catalog HTTP E2E đã PASS 17/17 tests; Auth HTTP E2E đã PASS 9/9 tests và được merge qua PR #10. P3.4 đã hoàn tất kiểm tra schema/migration, Prisma Client, Dev DB integration, unit/integration tests và HTTP E2E. Các module Backend còn lại và kiểm thử tổng thể vẫn đang thực hiện.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Phát triển Backend. Các mốc gần nhất đã hoàn thành gồm P3.4 Admin Product Image API, Catalog HTTP E2E và Auth HTTP E2E. Giai đoạn 5 – Frontend chưa bắt đầu.
+- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Backend Full Regression ngày 23/12/2026: 16/16 nhóm, 147/147 tests PASS; Development DB: 6 migrations, schema up to date; Gitleaks 8.30.1 quét 823 commits với `--all` và báo `no leaks found`. NFR-AC-07 đã có bằng chứng scan lịch sử Git PASS. Giai đoạn 4 đã đạt các checkpoint Backend đã liệt kê; các giới hạn/deferred thuộc Giai đoạn 5/7/8 vẫn được giữ riêng trong `docs/backend-acceptance-traceability.md`.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Các checkpoint Backend cuối đã đạt: Full Regression 147/147, Development DB up to date và Git history secret scan không phát hiện leak. Chuyển sang bước tổng kết/nghiệm thu Giai đoạn 4; Giai đoạn 5 – Frontend tiếp tục độc lập và chưa xem là hoàn thành.
 
 ## 2. Công nghệ đã thống nhất
 
@@ -149,18 +149,26 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 4 – Phát triển Backend
 
-**Trạng thái:** Đang triển khai. Các module nền tảng, Auth, Catalog, Product APIs và Product Image lifecycle đã được triển khai ở những phạm vi nêu dưới đây; Backend nghiệp vụ tổng thể chưa hoàn chỉnh.
+**Trạng thái:** Các module Backend nghiệp vụ chính đã triển khai; Full Regression mới nhất 16/16 nhóm, 147/147 tests PASS theo kết quả người dùng xác nhận ngày 23/12/2026. Đang xử lý các mục OPEN/PARTIAL của ma trận `docs/backend-acceptance-traceability.md`; không dùng trạng thái Frontend để đánh giá Giai đoạn 4.
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
 | 4.1 | Thiết lập Prisma Schema, SQL migrations và cấu trúc dữ liệu Backend | Hoàn thành phần triển khai nền tảng; tiếp tục kiểm thử khi phát triển module |
 | 4.2 | Tích hợp AI Visual Search giữa Backend, AI Service và pgvector | Đã triển khai và chạy thử API thành công trong môi trường phát triển |
 | 4.3 | Cấu hình express-session với PostgreSQL session store | Hoàn thành và đã kiểm tra lưu Session, cookie và khôi phục Session sau khi tải lại trang |
-| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; `npm run test:auth` PASS 9/9 tests, gồm Customer lifecycle, đổi mật khẩu/thu hồi Session, Customer LOCKED, Admin Profile/AuditLog và hành vi single Admin session; kiểm thử hai request Admin đồng thời vẫn chưa xác nhận |
+| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; `npm run test:auth` PASS 9/9 tests, gồm Customer lifecycle, đổi mật khẩu/thu hồi Session, Customer LOCKED, Admin Profile/AuditLog, single Admin session và hai request đăng nhập Admin thực sự đồng thời (chỉ một session còn hiệu lực) |
 | 4.5 | Xây dựng Catalog dependency APIs (Category, Team, Season) | Đã triển khai public GET và Admin endpoints, schema/migrations, backfill; unit/DB integration và HTTP E2E đều PASS (Catalog suite 17/17 tests) |
 | 4.6 | Xây dựng Public Product API và Admin Product API | Đã triển khai; các kiểm tra thủ công P1 Public Product API đã PASS; Admin Product API đã được triển khai |
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
 | 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
+| 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock; `npm run test:admin-customer` PASS 5/5 trên Dev DB |
+| 4.10 | Admin Dashboard API | Read API và tích hợp Checkout/Order Lifecycle writers đã PASS trong Full Regression: Dashboard 5/5, Checkout 7/7, Admin Order 6/6 |
+| 4.11 | Customer Cart, Checkout, Order Lifecycle, Inventory, COD và Coupon | Đã triển khai; Checkout E2E xác nhận idempotency, 3 Customer cạnh tranh tồn kho giới hạn, coupon tranh lượt cuối và replay không tiêu thụ lượt trùng; Checkout 7/7, Order 7/7, Cart 5/5 PASS trong Full Regression |
+| 4.12 | Customer Account, Profile, Address và Admin Customer Management | Đã triển khai; Auth 9/9 (bao gồm hai Admin login đồng thời, chỉ một session còn hiệu lực), Customer Profile 7/7 và Admin Customer 5/5 PASS trong Full Regression |
+| 4.13 | Admin/Customer Notification APIs và event producers | API CRUD/list/filter/read/delete, event retry/idempotency, Admin operational/security alerts và overdue-order scheduler đã được kiểm thử; Notifications 20/20 PASS trong Full Regression |
+| 4.14 | AuditLog API, immutable history và XLSX export | Đã triển khai; retry writer, immutable history, lọc/phân trang và XLSX export; Audit Logs 4/4 PASS trong Full Regression |
+| 4.15 | Admin Settings, shipping fee và low-stock threshold | Đã triển khai; AuditLog post-commit và cập nhật shipping fee/low-stock threshold; Admin Settings 3/3 PASS trong Full Regression |
+| 4.16 | Product Create/Update/Status/Stock, Bulk Delete/Copy, Import/Export | Đã triển khai; AuditLog post-commit, cảnh báo tồn kho, bulk delete/copy và Import/Export XLSX/JSON/XML; Admin Product 36/36 PASS trong Full Regression |
 
 **Kết quả đã xác nhận đến thời điểm cập nhật:**
 - Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
@@ -190,10 +198,10 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 - Bộ kiểm thử P3.4 đã xác nhận 48 checks PASS, 0 FAIL: image validation 8, AI embedding client 3, image storage 14, lifecycle 10, repository 4 và lifecycle integration 9. Đây là kết quả của các test suite P3.4, không đồng nghĩa toàn bộ Backend đã được kiểm thử hoàn chỉnh.
 
 **Phạm vi chưa hoàn thành:**
-- Các luồng Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog và hành vi đăng nhập Admin thứ hai thu hồi Session Admin trước đã được kiểm tra trong Auth HTTP E2E. Chưa có kết quả xác nhận cho hai request đăng nhập Admin thực sự đồng thời.
-- Kiểm thử Auth còn cần bổ sung: hai request đăng nhập Admin thực sự đồng thời; các kiểm thử tích hợp/bảo mật/concurrency ở phạm vi toàn hệ thống vẫn chưa hoàn thành.
-- Các API đọc tồn kho và API Admin điều chỉnh stock/trạng thái Product/Variant đã triển khai; phần trừ/hoàn kho tích hợp trong transaction tạo/hủy/từ chối Order vẫn chờ Order module. Cart, Order, COD, Coupon, Customer Management, Dashboard, Notification và các phần AuditLog chưa hoàn thiện; chưa có kiểm thử tích hợp, bảo mật và concurrency toàn hệ thống.
-- Giai đoạn 5 – Frontend chưa bắt đầu. Giai đoạn 6 có một phần nền tảng AI (CLIP, embedding và lifecycle) được triển khai song song trong Giai đoạn 4; chất lượng threshold và kiểm thử AI tổng thể vẫn cần tiếp tục.
+- Các luồng Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog, đăng nhập Admin thứ hai thu hồi Session trước và hai request đăng nhập Admin thực sự đồng thời đã được kiểm tra trong Auth HTTP E2E. Hai request concurrent đều trả đăng nhập thành công, sau đó xác nhận đúng một session còn hiệu lực và session còn lại bị thu hồi.
+- Kiểm thử hai request đăng nhập Admin thực sự đồng thời đã được xác nhận trong Auth HTTP E2E. Các kiểm thử tích hợp/bảo mật/concurrency xuyên toàn bộ Frontend–Backend–AI vẫn thuộc Giai đoạn 7; không phải khoảng trống của riêng Backend Giai đoạn 4.
+- Các module Inventory, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog đã được triển khai và có HTTP E2E/validation coverage trong Full Regression 145/145. Kiểm thử chuyên sâu xuyên Frontend–Backend–AI và kiểm thử bảo mật/concurrency toàn hệ thống được tiếp tục ở Giai đoạn 7.
+- Giai đoạn 5 – Frontend đã khởi động độc lập; phần Admin Login/Product Workspace được theo dõi ở Giai đoạn 5 và không làm thay đổi phạm vi nghiệm thu Backend Giai đoạn 4. Giai đoạn 6 có một phần nền tảng AI (CLIP, embedding và lifecycle) được triển khai song song trong Giai đoạn 4; chất lượng threshold và kiểm thử AI tổng thể vẫn cần tiếp tục.
 - Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
 **Định hướng thực hiện tiếp theo:**
@@ -270,7 +278,6 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checkout, ORDER-40, Order lifecycle, Inventory, COD và Coupon đã được phân tích; nội dung được tổng hợp tại requirements.md, yêu cầu chức năng tại functional-requirements.md và tiêu chí nghiệm thu tại acceptance-criteria.md.
 
 ## 7. Các quyết định đã chốt
-
 ### Step 1.2 – Actor, Role và quyền
 - Có 3 Actors: Guest, Customer và Admin.
 - Chỉ có 2 Roles trong database: Admin và Customer.
@@ -549,8 +556,7 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Bổ sung hai Customer đồng thời mua đơn vị hàng cuối của cùng Variant: kỳ vọng một Checkout thành công (201), một request bị từ chối (409), tồn kho bằng 0 và chỉ có một InventoryAdjustment `ORDER_CREATED`.
 - Bổ sung hai Customer đồng thời dùng cùng Coupon có `usageLimit = 1`: kỳ vọng một Checkout thành công (201), request còn lại bị từ chối với `COUPON_INVALID`, `usedCount = 1`, chỉ có một Order dùng Coupon và một InventoryAdjustment cho Order thành công.
 - **Trạng thái:** mã kiểm thử đã được commit trên `feature/customer-checkout` tại `97c5b6a`; chưa xác nhận trên máy local của người dùng. Cần pull nhánh này và chạy `npm run test:customer-checkout` trong thư mục `backend` qua Development Guard trước khi đánh dấu PASS.
-- Không thay đổi production logic, Prisma schema hoặc migration; PR #14 vẫn Draft và chưa merge.
-### Xác nhận đồng bộ và kiểm thử Checkout/Customer Order (22/12/2026)
+- Không thay đổi production logic, Prisma schema hoặc migration; PR #14 vẫn Draft và chưa merge.### Xác nhận đồng bộ và kiểm thử Checkout/Customer Order (22/12/2026)
 
 - Local branch và remote `feature/customer-checkout` đã đồng bộ tại commit merge `79bd2e2`; GitHub compare với `main` xác nhận `ahead_by=34`, `behind_by=0`. Không có tracked changes chưa commit ở local; các file untracked cá nhân được giữ nguyên.
 - Người dùng đã chạy `npm run test:customer-checkout`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E). Đã kiểm tra mã E2E trên branch: HTTP E2E bao gồm concurrent requests cùng Customer/Idempotency-Key (200/201, một Order và một lần trừ kho), hai Customer tranh đơn vị tồn kho cuối (201/409), và hai Customer tranh lượt dùng Coupon cuối (201/422, usedCount=1).
@@ -558,3 +564,1088 @@ Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao d
 - Như vậy các bài kiểm thử concurrency được thực thi bên trong HTTP E2E, dù runner hiển thị một test E2E tổng hợp chứ không tách thành test case riêng.
 - Không có thay đổi Prisma schema/migration trong phạm vi Checkout/Customer Order.
 - PR #14 vẫn Open/Draft, chưa merge. Compare xác nhận không còn commit nào của `main` bị thiếu. GitHub fetch PR mới nhất báo mergeable=true; trạng thái mergeability có thể cập nhật trễ giữa các API.
+
+
+### Triển khai Customer Cart API – 22/12/2026
+
+- Tạo nhánh riêng `feature/customer-cart` từ `feature/customer-checkout`; không thay đổi `main`, không tác động nhánh kiểm thử `test/order-lifecycle-integration` và không merge PR #14.
+- Đã bổ sung Customer Cart module:
+  - `GET /api/v1/cart`: đọc Cart của Customer hiện tại; không trả stock quantity.
+  - `POST /api/v1/cart/items`: thêm Variant hoặc cộng quantity nếu dòng đã tồn tại.
+  - `PATCH /api/v1/cart/items/:cartItemId`: cập nhật quantity, kiểm tra ownership.
+  - `DELETE /api/v1/cart/items/:cartItemId` và `DELETE /api/v1/cart`: xóa dòng hoặc toàn bộ CartItem, giữ Cart.
+  - `POST /api/v1/cart/sync`: merge Guest Cart; gộp Variant trùng, chuẩn hóa thứ tự, SHA-256 requestHash, Idempotency-Key và responseSnapshot; cùng key/hash replay không merge lần hai, cùng key khác hash trả 409.
+- Cart giữ dòng vượt tồn kho và trả `canCheckout`, `warningCode`, `warningMessage`; không từ chối chỉ vì quantity lớn hơn stock. Product/Variant không ACTIVE bị từ chối khi thêm thủ công hoặc được bỏ qua kèm warning khi Guest Cart sync.
+- Các route yêu cầu Session CUSTOMER; mutation có CSRF. Đã thêm Zod validation, structured error handling và Development Guard task `npm run test:customer-cart`.
+- Đã bổ sung 4 validation tests và 1 HTTP E2E bao phủ Guest 401, đọc Cart rỗng, add/update, cảnh báo thiếu tồn kho, sync/replay/idempotency conflict, delete item và clear Cart.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Chưa đánh dấu PASS; cần pull nhánh và chạy `npm run test:customer-cart` qua Development Guard. Chưa thay đổi Prisma schema/migration.
+
+
+#### Xác nhận Customer Cart – 22/12/2026
+
+- Người dùng đã chạy `npm run test:customer-cart` qua Development Guard trên nhánh `feature/customer-cart`.
+- **Kết quả xác nhận: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0; thời gian 1.227 giây.**
+- 4 validation tests và 1 HTTP E2E PASS. HTTP E2E xác nhận Session CUSTOMER, Guest 401, đọc Cart, add/update, warning tồn kho, Guest Cart sync, replay idempotency, conflict 409, delete item và clear Cart.
+- **Kết luận:** Customer Cart API foundation đã được kiểm thử HTTP E2E thành công trên Development DB. Không thay đổi Prisma schema/migration.
+
+
+### Triển khai Customer Profile và Address API – 22/12/2026
+
+- Tạo nhánh `feature/customer-profile-address` từ nhánh đã có Customer Cart; không thay đổi `main`, không merge PR #14.
+- Bổ sung:
+  - `GET/PATCH /api/v1/customers/me`: đọc/cập nhật fullName và phone; không expose passwordHash, email không được sửa qua endpoint này.
+  - `GET/POST /api/v1/customers/me/addresses`: liệt kê/tạo địa chỉ, tối đa 5 địa chỉ/customer; địa chỉ đầu tiên tự động default.
+  - `PATCH/DELETE /api/v1/customers/me/addresses/:addressId`: kiểm tra ownership; chuyển default trong transaction; khi xóa default chọn địa chỉ còn lại cũ nhất.
+  - Từ chối xóa Address được Order PENDING_CONFIRMATION, CONFIRMED hoặc SHIPPING tham chiếu bằng 409 ADDRESS_IN_USE.
+- Tất cả route yêu cầu Session CUSTOMER; mutation có CSRF; Zod validation và structured API error handling.
+- Đã bổ sung 5 validation tests và 1 HTTP E2E kiểm tra Guest 401, profile update, không lộ passwordHash, address default, ownership, delete/default fallback và giới hạn 5 địa chỉ.
+- Đã cập nhật API Design và thêm Development Guard task `npm run test:customer-profile`.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Chưa đánh dấu PASS; chờ người dùng pull nhánh và chạy task qua Development Guard. Không thay đổi Prisma schema/migration.
+
+
+#### Sửa lỗi kiểm thử Customer Profile/Address – 22/12/2026
+
+- Lần chạy đầu tiên của người dùng: 5/5 validation tests PASS; HTTP E2E FAIL tại bước tạo địa chỉ do Prisma yêu cầu quan hệ bắt buộc `Address.customer` nhưng payload `prisma.address.create()` chưa connect Customer.
+- Đã sửa `createCustomerAddress()` bằng nested relation `customer: { connect: { id: customerId } }`, vẫn giữ transaction khóa Account, giới hạn 5 địa chỉ và quy tắc default; không sửa schema/migration.
+- Commit sửa lỗi: `0b307db` (`fix(customers): connect owner when creating address`).
+- **Trạng thái:** chờ người dùng pull commit và chạy lại `npm run test:customer-profile`; chưa đánh dấu E2E PASS.
+
+
+#### Sửa lỗi kiểm thử xóa Customer Address – 22/12/2026
+
+- Sau khi sửa quan hệ Customer khi tạo Address, lần chạy tiếp theo tiếp tục đạt 5/5 validation tests; HTTP E2E đi sâu hơn tới thao tác xóa địa chỉ và phát hiện truy vấn Order dùng nhầm field `addressId`.
+- Prisma model `Order` lưu địa chỉ nguồn tại `sourceAddressId`; đã sửa điều kiện kiểm tra Order đang tham chiếu Address thành `where: { sourceAddressId: addressId, status: { in: activeOrderStatuses } }`.
+- Commit sửa lỗi: `18c33b5` (`fix(customers): query order source address field`). Không thay đổi schema/migration.
+- **Trạng thái:** chờ người dùng pull và chạy lại `npm run test:customer-profile`; HTTP E2E chưa được xác nhận PASS.
+
+#### Xác nhận kiểm thử Customer Profile và Address – 22/12/2026
+
+- Người dùng đã cập nhật nhánh `feature/customer-profile-address` sau commit sửa truy vấn `Order.sourceAddressId` và chạy lại `npm run test:customer-profile` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: PASS 6/6 tests, FAIL 0.** Bao gồm 5 validation tests và 1 HTTP E2E; HTTP E2E đã đi qua các luồng đọc/cập nhật Customer Profile, tạo/cập nhật/xóa Address, kiểm tra ownership, default address, giới hạn 5 địa chỉ và chặn xóa địa chỉ đang được Order hợp lệ tham chiếu.
+- Hai lỗi E2E liên tiếp đã được xử lý: tạo Address thiếu nested relation `customer.connect`; truy vấn Order dùng sai field `addressId` thay vì `sourceAddressId`.
+- **Kết luận:** Customer Profile/Address API đã vượt qua bộ kiểm thử hiện có trên Development DB. Customer Cart suite trước đó cũng đã PASS 5/5 trên nhánh nền. Không phát sinh thay đổi Prisma schema hoặc migration.
+- Nhánh `feature/customer-profile-address` vẫn độc lập; không merge vào `main`. PR #14 (Customer Checkout/Order) vẫn Draft/Open và không bị thay đổi.
+
+### Triển khai Customer tự yêu cầu xóa tài khoản – 22/12/2026
+
+- Bổ sung `DELETE /api/v1/customers/me`; yêu cầu Session CUSTOMER, CSRF và body `{ currentPassword }`.
+- Backend khóa Account bằng `SELECT ... FOR UPDATE`, xác minh mật khẩu hiện tại bằng bcrypt trong transaction; nếu còn Order `PENDING_CONFIRMATION`, `CONFIRMED` hoặc `SHIPPING`, trả 409 `CUSTOMER_HAS_ACTIVE_ORDERS`.
+- Khi đủ điều kiện, xóa toàn bộ Session của Customer và Account trong cùng transaction. Các dữ liệu phụ thuộc được xử lý theo FK CASCADE/SET NULL hiện có; BusinessStatistic không gắn FK Account và không bị xóa. Response 204 và clear cookie Session.
+- Đã bổ sung Zod schema, controller, route, validation test và mở rộng HTTP E2E để kiểm tra chặn active order, sai mật khẩu, xóa thành công và thu hồi Session.
+- Đã cập nhật hợp đồng trong `docs/design/api-design.md`.
+- **Trạng thái kiểm thử:** mã đã được cập nhật vào Development Guard task `npm run test:customer-profile`; người dùng chưa chạy lại sau phần bổ sung. Kỳ vọng 6 validation tests + 1 HTTP E2E = **7/7 PASS**. Chỉ ghi nhận hoàn thành sau khi có kết quả thực tế.
+- Không thay đổi Prisma schema hoặc migration. Không merge nhánh vào `main`.
+
+
+### Triển khai Admin Customer Management – 22/12/2026
+
+- Tạo nhánh `feature/admin-customer-management` từ `feature/customer-profile-address`; giữ nguyên `main` và các PR đang mở.
+- Bổ sung các API Admin:
+  - `GET /api/v1/admin/customers`: tìm theo họ tên/email/số điện thoại; lọc ACTIVE/LOCKED; phân trang 10/15; sắp xếp mới/cũ.
+  - `GET /api/v1/admin/customers/:customerId`: thông tin hồ sơ, Address, số lượng Order theo trạng thái và tổng tiền Order DELIVERED.
+  - `GET /api/v1/admin/customers/:customerId/orders`: lịch sử Order có phân trang/lọc trạng thái; tiền BigInt trả dưới dạng chuỗi.
+  - `PATCH /api/v1/admin/customers/:customerId/status`: khóa/mở khóa; khóa bắt buộc reason; mutation có CSRF.
+- Lock/unlock khóa Account row và thực hiện cập nhật trạng thái, thu hồi toàn bộ Session, ghi AuditLog và tạo Customer Account Notification trong cùng transaction. Gửi lại trạng thái hiện tại không tạo event lặp; eventKey dùng UUID để hỗ trợ nhiều chu kỳ khóa/mở khóa. Không tạo Admin Notification.
+- Chỉ truy vấn Account role CUSTOMER; không trả passwordHash/session; Admin không được sửa hồ sơ, reset mật khẩu hoặc xóa tài khoản Customer.
+- Đã bổ sung Zod validation, validation tests, HTTP E2E (Guest 401, Customer 403, Admin list/detail/order history, CSRF, lock/unlock, session revocation, AuditLog/Notification và idempotent same-status), Development Guard task `npm run test:admin-customer`; đã cập nhật API Design.
+- Không thay đổi Prisma schema hoặc migration.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB; chưa đánh dấu PASS. Người dùng cần pull nhánh và chạy `npm run test:admin-customer` từ thư mục `backend`. Nếu có lỗi, tiếp tục sửa trên cùng nhánh.
+
+
+#### Xác nhận kiểm thử hồi quy Customer Profile/Address/Account Deletion – 22/12/2026
+
+- Người dùng đã chạy `npm run test:customer-profile` trên nhánh làm việc Admin Customer Management qua Development Guard.
+- Kết quả xác nhận: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests và 1 HTTP E2E cho profile, address, giới hạn/default/ownership và xóa tài khoản có xác minh mật khẩu, chặn active Order, thu hồi Session.
+- Kết luận: Customer Profile/Address/Account Deletion tiếp tục hoạt động sau khi kế thừa vào nhánh Admin Customer Management.
+
+
+#### Xác nhận kiểm thử Admin Customer Management – 22/12/2026
+
+- Người dùng đã chạy `npm run test:admin-customer` qua Development Guard trên Development DB.
+- Kết quả xác nhận: **PASS 5/5**, không có lỗi. Bộ test bao gồm validation và HTTP E2E cho phân quyền, tìm kiếm/danh sách, chi tiết Customer, lịch sử Order, CSRF, khóa/mở khóa, thu hồi Session, AuditLog/Notification và tính idempotent khi gửi lại trạng thái.
+- Kết luận: Admin Customer Management đã vượt qua bộ kiểm thử local hiện có. Không thay đổi Prisma schema hoặc migration.
+
+
+### Triển khai Admin Dashboard API – 22/12/2026
+
+- Bổ sung `GET /api/v1/admin/dashboard` sau Admin authentication/authorization; query hỗ trợ `period=day|month`, `from` và `to` YYYY-MM-DD, bắt buộc truyền đủ cặp ngày, kiểm tra ngày lịch hợp lệ và giới hạn khoảng thời gian.
+- Dashboard trả trend doanh thu/đơn theo ngày hoặc tháng từ BusinessStatistic; Top 5 Product theo DAILY_PRODUCT_SALES; tồn kho Variant ACTIVE thuộc Product ACTIVE với ngưỡng low_stock_threshold (mặc định 5); số Order hiện tại theo từng trạng thái.
+- Doanh thu và tiền thống kê trả chuỗi số nguyên để bảo toàn BigInt. Top Product dùng dimensionLabelSnapshot, không phụ thuộc Product còn tồn tại; bucket ngày/tháng liên tục kể cả bucket không có dữ liệu.
+- Đã bổ sung Zod validation tests và HTTP E2E bao phủ Guest 401, Customer 403, Admin dashboard, trend, Top Product, status summary, date validation và monthly bucket; Development Guard task `npm run test:admin-dashboard`.
+- Đã cập nhật API Design. Không thay đổi Prisma schema/migration.
+- **Trạng thái kiểm thử:** chưa chạy trên local/Dev DB; chưa đánh dấu PASS. Người dùng cần chạy `npm run test:admin-dashboard` qua Development Guard.
+- **Phụ thuộc thống kê (đã triển khai trên nhánh hiện tại):** Checkout ghi DAILY_ORDER_COUNT trong transaction tạo Order; Admin Order Lifecycle ghi DAILY_REVENUE và DAILY_PRODUCT_SALES cùng transaction chuyển SHIPPING → DELIVERED. Cần chạy hồi quy `test:customer-checkout`, `test:admin-order`, `test:admin-dashboard` để xác nhận tích hợp thực tế trên Development DB.
+
+
+#### Sửa lỗi kiểm thử Admin Dashboard – 22/12/2026
+
+- Người dùng đã chạy `npm run test:admin-dashboard`: 4/5 tests PASS; HTTP E2E fail tại assertion ngày lịch không hợp lệ do test kỳ vọng HTTP 422 trong khi `validateQuery()` của backend đang quy định query validation errors trả HTTP 400 (`BAD_REQUEST`). Đây là khác biệt giữa kỳ vọng test và hợp đồng middleware hiện hành, không phải lỗi truy vấn Dashboard.
+- Đã sửa assertion của HTTP E2E về 400 để thống nhất với `validateQuery()`; không thay đổi hành vi API hoặc middleware dùng chung.
+- Đã cô lập BusinessStatistic fixtures: ngày test được tạo động theo UUID và cleanup chỉ xóa các dòng có `dimensionLabelSnapshot` chứa suffix riêng của test, thay vì xóa toàn bộ thống kê trong một khoảng ngày cố định. Điều này tránh xóa nhầm dữ liệu thống kê khác trong Development DB.
+- Commit sửa: `6935a3c` (`test(admin): align dashboard query validation and isolate fixtures`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; chờ người dùng pull và chạy lại `npm run test:admin-dashboard`. Chưa ghi nhận PASS cho đến khi có kết quả chạy thực tế.
+
+
+#### Xác nhận kiểm thử Admin Dashboard – 22/12/2026
+
+- Người dùng đã cập nhật nhánh `feature/admin-customer-management` và chạy lại `npm run test:admin-dashboard` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bốn validation tests và một HTTP E2E đều PASS.
+- HTTP E2E xác nhận quyền truy cập Dashboard, dữ liệu trend theo kỳ, Top Product đã giao, tổng quan tồn kho, số lượng Order theo trạng thái và validation date range/monthly bucket.
+- Lỗi assertion trước đó đã được xử lý bằng cách thống nhất kỳ vọng HTTP 400 theo `validateQuery()`; fixture BusinessStatistic đã được cô lập theo suffix riêng để cleanup không xóa dữ liệu thống kê ngoài test.
+- **Kết luận:** Admin Dashboard read API đã vượt qua bộ kiểm thử hiện có trên Development DB. Phần writer từ Checkout và Order DELIVERED được tích hợp sau đó và đã được xác nhận bằng kiểm thử hồi quy tại mục bên dưới.
+- Không thay đổi Prisma schema hoặc migration trong đợt sửa test này.
+
+
+### Tích hợp Admin Order Lifecycle và BusinessStatistic writers vào nhánh Dashboard (22/12/2026)
+
+- Tiếp tục trực tiếp trên nhánh `feature/admin-customer-management`; không merge hoặc thay đổi `main`.
+- Tích hợp các endpoint Admin Order Lifecycle vào `admin-order.routes.js` và controller:
+  - `POST /api/v1/admin/orders/:orderId/confirm`: PENDING_CONFIRMATION → CONFIRMED.
+  - `POST /api/v1/admin/orders/:orderId/ship`: CONFIRMED → SHIPPING.
+  - `POST /api/v1/admin/orders/:orderId/delivery-failures`: ghi nhận tối đa ba lần giao thất bại.
+  - `POST /api/v1/admin/orders/:orderId/cancel`: chỉ hủy đơn SHIPPING sau đúng ba lần thất bại; hoàn tồn kho và Coupon trong transaction.
+  - `POST /api/v1/admin/orders/:orderId/deliver`: SHIPPING → DELIVERED.
+  - `POST /api/v1/admin/orders/:orderId/confirm-payment`: chỉ xác nhận COD khi DELIVERED + UNPAID.
+- Checkout hiện có ghi `DAILY_ORDER_COUNT` cùng transaction tạo Order. Luồng DELIVERED được tích hợp ghi `DAILY_REVENUE` theo `Order.totalAmount` và `DAILY_PRODUCT_SALES` theo tổng số lượng từng Product, cùng transaction cập nhật trạng thái Order và OrderStatusHistory.
+- Chống ghi trùng: Order được khóa bằng `SELECT ... FOR UPDATE`; chỉ cho phép chuyển từ SHIPPING sang DELIVERED một lần. Nếu transaction thất bại, thay đổi trạng thái và các BusinessStatistic cùng rollback.
+- Tích hợp bộ validation và HTTP E2E Admin Order Lifecycle, bao gồm quyền truy cập, reject/hoàn kho/Coupon, confirm → ship → ba delivery failures → cancel, deliver/thống kê và COD payment.
+- Đã đồng bộ mã nguồn từ nhánh `feature/admin-order-lifecycle` theo từng file vào nhánh hiện tại; không merge toàn bộ branch và không đưa các thay đổi không liên quan vào.
+- Các file tích hợp: `admin-order.service.js`, `admin-order.controller.js`, `admin-order.routes.js`, `admin-order.validation.js`, `admin-order.validation.test.js`, `admin-order.http.e2e.test.js`.
+- Không thay đổi Prisma schema/migration; không thay đổi `main`.
+- **Kết quả kiểm thử tích hợp do người dùng xác nhận (22/12/2026):**
+  - `npm run test:admin-dashboard`: **5/5 PASS**, 0 fail/cancelled/skipped/todo.
+  - `npm run test:customer-checkout`: **7/7 PASS**, 0 fail/cancelled/skipped/todo.
+  - `npm run test:admin-order`: **4/4 PASS**, 0 fail/cancelled/skipped/todo.
+  - Tổng cộng **16/16 test PASS** trên Development DB sau khi pull commit tích hợp.
+  - Admin Order E2E được viết thành một test tổng hợp; bên trong test có thực thi confirm → ship → ba delivery failures → cancel, sau đó một đơn riêng đi qua deliver → kiểm tra DAILY_REVENUE/DAILY_PRODUCT_SALES → confirm-payment COD. Vì vậy số lượng 4 test hiển thị không có nghĩa chỉ kiểm tra Reject.
+- **Kết luận:** tích hợp Checkout writer `DAILY_ORDER_COUNT`, Admin Order Lifecycle và Dashboard readers/writers đã vượt qua ba bộ kiểm thử hồi quy hiện có trên Development DB. Không thay đổi Prisma schema/migration.
+
+
+#### Xác nhận kiểm thử hồi quy tích hợp Checkout, Admin Order Lifecycle và Dashboard – 22/12/2026
+
+- Người dùng đã pull cập nhật mới nhất của `feature/admin-customer-management` và chạy đủ ba Development Guard tasks trên Development DB.
+- Kết quả: `test:admin-dashboard` **5/5 PASS**; `test:customer-checkout` **7/7 PASS**; `test:admin-order` **4/4 PASS**. Tổng cộng **16/16 PASS**, không có fail/cancelled/skipped/todo.
+- Admin Order HTTP E2E là một test tổng hợp. Trong cùng test, hệ thống đã xác nhận Reject/hoàn kho/Coupon; Confirm → Ship → ghi ba lần giao thất bại → Cancel và hoàn kho; một đơn khác chuyển DELIVERED, ghi DAILY_REVENUE và DAILY_PRODUCT_SALES, sau đó xác nhận COD payment. Vì thế output 4/4 vẫn bao gồm các bước lifecycle được assert bên trong test E2E.
+- Checkout E2E xác nhận tạo Order và trừ tồn kho/idempotency theo các assertion hiện có; Dashboard E2E xác nhận đọc trend, Top Product đã giao, tồn kho, trạng thái đơn và validation.
+- **Kết luận:** tích hợp BusinessStatistic writers và Dashboard readers đã vượt qua kiểm thử hồi quy hiện có trên Development DB. Chưa có thay đổi Prisma schema/migration; `main` không bị thay đổi hoặc merge.
+
+
+### Xác nhận kiểm thử hồi quy các module Customer và Admin – 22/12/2026
+
+- Người dùng xác nhận toàn bộ sáu Development Guard tasks được yêu cầu trong đợt hồi quy đều chạy hoàn tất và PASS trên Development DB:
+  - `npm run test:customer-cart`: **5/5 PASS**.
+  - `npm run test:customer-order`: **7/7 PASS**.
+  - `npm run test:customer-profile`: **7/7 PASS**.
+  - `npm run test:admin-customer`: **5/5 PASS**.
+  - `npm run test:admin-inventory`: **4/4 PASS**.
+  - `npm run test:admin-product`: **4/4 PASS**.
+- Tổng cộng **32/32 tests PASS** theo kết quả các suite; không ghi nhận lỗi trong xác nhận của người dùng.
+- **Kết luận:** Customer Cart, Customer Order, Customer Profile/Address/Account Deletion, Admin Customer Management, Admin Inventory Read và Admin Product Stock/Status đã vượt qua đợt kiểm thử hồi quy sau khi tích hợp vào nhánh `feature/admin-customer-management`.
+- Chưa thay đổi Prisma schema/migration và không merge vào `main`.
+
+
+### Admin Order List & Detail API – triển khai ban đầu (22/12/2026)
+
+- Đã bổ sung `GET /api/v1/admin/orders` và `GET /api/v1/admin/orders/:orderId` theo API Design trên nhánh `feature/admin-customer-management`.
+- Danh sách hỗ trợ phân trang (page/limit), tìm theo OrderCode và thông tin Customer, lọc status/paymentStatus/khoảng ngày, sắp xếp createdAt/totalAmount/orderCode.
+- Chi tiết trả Customer, OrderItems snapshot, địa chỉ nhận hàng snapshot, Coupon snapshot, CODPayment, OrderStatusHistory và DeliveryFailure.
+- BigInt của subtotal/discountAmount/shippingFee/totalAmount/lineTotal/COD amount được serialize thành chuỗi; loại bỏ idempotencyKey/requestHash và các ID tài khoản Admin nội bộ khỏi response chi tiết.
+- Đã bổ sung validation cho query list và test validation; HTTP E2E bổ sung kiểm tra Guest 401, Customer 403, Admin list/detail 200, snapshot/BigInt serialization và không lộ idempotencyKey/requestHash; đã đồng bộ API Design.
+- **Trạng thái kiểm thử:** Test mới đã được bổ sung nhưng chưa xác nhận chạy trên Dev DB/HTTP E2E; cần chạy `npm run test:admin-order` sau khi pull commit mới (nhánh này không khai báo script `test:order-regression`; script đó thuộc nhánh test riêng). Chưa có thay đổi Prisma Schema/migration; không thao tác Official DB; không merge vào main.
+
+
+#### Sửa HTTP method trong Admin Order E2E – 22/12/2026
+
+- Người dùng chạy `npm run test:admin-order`: 5 validation tests PASS; HTTP E2E lỗi khi parse response HTML thành JSON.
+- Đã truy nguyên nguyên nhân: helper `request()` trong `backend/test/admin-order.http.e2e.test.js` mặc định gửi POST cho mọi endpoint, trong khi các bước kiểm tra Admin Order list/detail cần GET. Các request GET sai method nên không đi vào route đọc dữ liệu và nhận HTML response.
+- Đã sửa helper nhận tham số `method` tùy chọn (mặc định POST để giữ nguyên các request lifecycle) và chuyển năm request đọc danh sách/chi tiết/kiểm tra quyền sang GET.
+- Commit sửa: `26993e7623dcb75ddbe5db867a398b3bd7851a00` (`test(orders): use GET for admin order read endpoints`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; cần pull commit mới và chạy lại `npm run test:admin-order` trên Development DB để xác nhận toàn bộ HTTP E2E. Chưa ghi nhận PASS sau bản sửa này. Không thay đổi API runtime, Prisma schema/migration hoặc `main`.
+
+
+#### Xác nhận Admin Order List & Detail HTTP E2E – 22/12/2026
+
+- Người dùng đã pull commit sửa HTTP method và chạy lại `npm run test:admin-order` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: 6/6 tests PASS, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bao gồm năm validation tests và một HTTP E2E tổng hợp.
+- HTTP E2E đã vượt qua các assertion Guest 401, Customer 403, Admin list/detail 200, tìm kiếm/phân trang, Order snapshot, BigInt serialization, ẩn idempotencyKey/requestHash, Reject/hoàn kho/Coupon, chống hoàn kho hai lần, Confirm → Ship → delivery failures → Cancel, Deliver → cập nhật BusinessStatistic và xác nhận COD payment.
+- **Kết luận:** Admin Order List & Detail API cùng Admin Order Lifecycle đã vượt qua suite hiện có trên Development DB. Không thay đổi Prisma schema/migration; không merge vào `main`.
+
+
+## Cập nhật Giai đoạn 4 – Coupon Management (22/12/2026)
+
+- Bắt đầu triển khai trên nhánh feature/admin-customer-management; không merge vào main.
+- Đã xác nhận Prisma Schema hiện có Coupon, CouponStatus, DiscountType, các trường BigInt và quan hệ Order; phạm vi API hiện tại không yêu cầu thay đổi schema hoặc migration.
+- Đã bổ sung module backend/src/modules/coupons: validation Zod, service, controller và route groups cho public, Customer và Admin.
+- Endpoint đã mount: GET /api/v1/coupons, POST /api/v1/coupons/validate, Admin CRUD/status tại /api/v1/admin/coupons.
+- Coupon validate lấy Customer từ Session và Cart từ Database; tự tính subtotal theo giá hiện tại, không nhận customerId/subtotal từ Client, không reserve và không tăng usedCount.
+- Admin create/list/detail/update/status; chuẩn hóa code uppercase, BigInt serialize thành chuỗi, khóa Coupon row khi update/status và không cho hạ usageLimit dưới usedCount.
+- Đã thêm npm run test:coupons và unit tests cho validation request schemas. Đã đồng bộ chi tiết hợp đồng Coupon vào docs/design/api-design.md.
+- **Chưa xác nhận kiểm thử runtime/HTTP E2E** vì cần chạy trong môi trường local Development Guard; chưa ghi nhận PASS. Bước tiếp theo là chạy npm run test:coupons, bổ sung HTTP E2E cho public/customer/admin, xử lý lỗi phát hiện và cập nhật kết quả. Không thao tác official DB; không tạo migration.
+
+#### Coupon Management – kiểm thử validation và bổ sung HTTP E2E (22/12/2026)
+
+- Người dùng đã chạy `npm run test:coupons` trên Development Guard; kết quả **5/5 PASS**, 0 fail/cancelled/skipped/todo. Đây là bộ kiểm thử Zod request schemas, chưa phải kiểm thử API/Database.
+- Trong quá trình chuẩn bị HTTP E2E, rà soát route phát hiện `coupon.routes.js` đang dùng `authenticate` và `authorize` nhưng thiếu import hai middleware. Đã bổ sung import; đây là lỗi có thể làm module Coupon không khởi tạo được khi load routes.
+- Bổ sung `backend/test/coupon.http.e2e.test.js` để kiểm tra public list, Guest 401, Customer 403 khi gọi Admin, Admin tạo/list/detail/update/status, Customer validate yêu cầu CSRF và trả CART_EMPTY khi chưa có Cart.
+- Đưa HTTP E2E vào Development Guard task `npm run test:coupons`; đồng thời bổ sung đường dẫn `/api/v1/coupons` vào nhóm structured API error để lỗi không dự kiến có response JSON thống nhất.
+- Fixture Coupon được cleanup theo code duy nhất của test, kể cả khi assertion lỗi trước khi nhận ID.
+- Các cập nhật đã push tuần tự lên `feature/admin-customer-management`; **HTTP E2E chưa được chạy trên máy local/Dev DB, chưa ghi nhận PASS**. Cần pull commit mới nhất và chạy lại `npm run test:coupons`; nếu có lỗi sẽ tiếp tục sửa trên cùng nhánh.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+#### Sửa assertion chuẩn hóa Coupon code trong HTTP E2E – 23/12/2026
+
+- Người dùng chạy `npm run test:coupons`: 5/5 validation tests PASS; HTTP E2E phát hiện assertion so sánh `coupon.code` với `payload.code` nguyên bản.
+- API đã chuẩn hóa Coupon code thành chữ hoa theo thiết kế; test tạo code có suffix UUID chứa chữ thường nên kỳ vọng ban đầu không phù hợp với hợp đồng API. Đây là lỗi assertion trong test, không phải lỗi xử lý Coupon.
+- Đã sửa HTTP E2E so sánh `coupon.code` với `payload.code.toUpperCase()`; không thay đổi runtime API, DB hoặc schema.
+- Commit sửa: `14df53dbea5da249752e5792cb88ac42221db7dc` (`test(coupons): expect normalized uppercase code`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; chờ người dùng pull và chạy lại `npm run test:coupons`. HTTP E2E chưa được xác nhận PASS sau bản sửa.
+- Không thao tác Official DB, không tạo migration và không merge vào `main`.
+
+
+#### Xác nhận kiểm thử Coupon Management – 23/12/2026
+
+- Người dùng đã pull bản sửa assertion chuẩn hóa Coupon code và chạy lại `npm run test:coupons` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: 6/6 tests PASS, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.**
+- Năm validation tests và HTTP E2E tổng hợp đều PASS. HTTP E2E xác nhận public coupon list, Guest 401, Customer 403 khi truy cập Admin, Admin create/list/detail/update/status, CSRF cho Admin mutation và Customer validate, cùng CART_EMPTY khi Customer chưa có Cart.
+- Lỗi trước đó chỉ nằm ở kỳ vọng test chưa chuyển code sang uppercase; đã sửa assertion theo hợp đồng API. Không thay đổi runtime API hoặc Prisma Schema/migration.
+- **Kết luận:** Coupon validation và các API public/Customer/Admin đã vượt qua bộ kiểm thử hiện có trên Development DB. Cần tiếp tục kiểm thử tích hợp Coupon với Checkout và Order lifecycle trong đợt regression tổng thể.
+- Không thao tác Official DB và không merge vào `main`.
+
+
+### Bổ sung kiểm thử tích hợp Coupon – Checkout và Order Cancellation (23/12/2026)
+
+- Rà soát mã nguồn xác nhận Checkout khóa Coupon row bằng `SELECT ... FOR UPDATE`, kiểm tra trạng thái/thời hạn/usageLimit, tính lại mức giảm theo subtotal server-side và tăng `usedCount` trong cùng transaction tạo Order/trừ tồn kho. Request replay được tra cứu theo cặp Customer + Idempotency-Key và requestHash trước khi chạy nghiệp vụ, nên không được tiêu thụ Coupon lần nữa.
+- Bổ sung Checkout HTTP E2E: hai request đồng thời cùng Idempotency-Key có Coupon phải chỉ tạo một Order, trả một response tạo mới và một response replay, chỉ tăng `usedCount` một lần và chỉ ghi một InventoryAdjustment.
+- Bổ sung Customer Order HTTP E2E: đơn có Coupon khi Customer hủy PENDING_CONFIRMATION phải hoàn `usedCount` về đúng giá trị trước đó; request hủy lặp lại phải bị từ chối và không hoàn tồn kho/Coupon lần hai.
+- Bổ sung Admin Order HTTP E2E: đơn có Coupon đi qua CONFIRMED → SHIPPING → ba lần giao thất bại → CANCELLED phải hoàn `usedCount` đúng một lần; lần gọi cancel lặp lại phải bị từ chối, không thay đổi tồn kho/Coupon/InventoryAdjustment.
+- Các fixture mới dùng code UUID riêng và được cleanup theo ID; không thay đổi runtime API, Prisma Schema hoặc migration.
+- Các commit test đã push tuần tự lên `feature/admin-customer-management`:
+  - `e1d67605bb2374fbd8c265a6b67642e71401e5ac` – Customer cancellation restores Coupon usage.
+  - `be4a649614cefff75e837e298d89384e1da5e8ad` – Admin cancellation restores Coupon usage once.
+  - `3b2cb6e8bca1d4eafdeb21882d0c861c63f8faa1` – Checkout Coupon idempotency replay.
+- **Trạng thái:** mới bổ sung test, chưa xác nhận chạy trên máy local/Development DB. Sau khi pull cần chạy `npm run test:customer-checkout`, `npm run test:customer-order`, `npm run test:admin-order`; chỉ đánh dấu PASS khi nhận được output thực tế.
+- Không thao tác Official DB, không tạo migration và không merge vào `main`.
+
+
+### Xác nhận chạy kiểm thử Coupon Lifecycle trên Development DB (23/12/2026)
+
+Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ sung và xác nhận tất cả đều PASS:
+
+- `npm run test:customer-checkout`: **7/7 PASS** – bao gồm Checkout dùng Coupon và idempotency replay không tiêu thụ Coupon lần hai.
+- `npm run test:customer-order`: **7/7 PASS** – bao gồm Customer hủy đơn có Coupon, hoàn lượt sử dụng đúng một lần và chống hủy lặp.
+- `npm run test:admin-order`: **6/6 PASS** – bao gồm Admin hủy đơn sau ba lần giao thất bại, hoàn lượt sử dụng Coupon đúng một lần và chống xử lý lặp.
+- Tổng cộng đợt xác nhận này: **20/20 test PASS**.- Các kiểm thử được xác nhận trên môi trường Development theo Development Guard; không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`.
+- Coupon Lifecycle qua Checkout → Customer Cancel → Admin Cancel hiện đã có kiểm thử E2E được người dùng xác nhận PASS.
+
+
+### Bổ sung lệnh Backend Full Regression có Development Guard (23/12/2026)
+
+- Đã bổ sung lệnh `npm run test:backend` để chạy tuần tự toàn bộ 12 nhóm kiểm thử backend hiện có: Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard và Coupons.
+- Runner chỉ nạp Development Environment một lần, sau đó chạy từng nhóm bằng Node test runner; dừng ngay khi một nhóm có lỗi và trả exit code khác 0. Chạy tuần tự để tránh các HTTP E2E fixtures tranh chấp tài nguyên/port khi thực thi song song.
+- Lệnh đi qua `scripts/run-development-task.js`, do đó vẫn sử dụng Development Guard; không gọi Prisma trực tiếp và không thay đổi cơ chế bảo vệ Official DB.
+- Các commit:
+  - `5f38703` – thêm orchestration task vào Development Guard runner.
+  - `e0a8eb0` – expose script `test:backend` trong package.json.
+  - Commit kế tiếp – chỉnh định dạng log của runner.
+- **Trạng thái:** mới bổ sung, chưa xác nhận chạy toàn bộ trên máy local. Cần pull nhánh và chạy `npm run test:backend`; nếu nhóm nào fail, runner sẽ dừng tại nhóm đó để sửa và chạy lại.
+- Không thay đổi API runtime, Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Xác nhận Backend Full Regression – 23/12/2026
+
+- Người dùng xác nhận đã cấu hình biến môi trường kiểm thử Admin cần thiết và chạy hoàn tất lệnh `npm run test:backend` trên Development DB qua Development Guard.
+- **Kết quả: cả 12/12 nhóm kiểm thử Backend Full Regression đều PASS**, không còn nhóm nào chặn runner:
+  1. Catalog
+  2. Auth
+  3. Admin Product
+  4. Admin Inventory
+  5. Admin Order
+  6. Customer Checkout
+  7. Customer Order
+  8. Customer Cart
+  9. Customer Profile
+  10. Admin Customer
+  11. Admin Dashboard
+  12. Coupons
+- Đây là lần xác nhận chạy hồi quy tổng hợp toàn bộ các nhóm backend đã được đăng ký trong `test:backend`; kết quả xác nhận dựa trên thông báo hoàn tất của người dùng.
+- Sự cố trước đó ở Catalog HTTP E2E do thiếu `NNKB_E2E_ADMIN_PASSWORD` trong môi trường tiến trình test, không phải lỗi nghiệp vụ/API. Sau khi cấu hình biến môi trường, người dùng xác nhận toàn bộ các nhóm đều PASS.
+- **Kết luận:** Backend Full Regression đã PASS trên Development DB. Tiếp tục giai đoạn audit tổng thể và rà soát tiêu chí bàn giao; chưa tự động kết luận toàn bộ Giai đoạn 4 hoàn tất chỉ dựa trên test runner.
+- Không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
+
+
+### Backend Audit tổng thể – Đợt 1: Security và transaction (23/12/2026)
+
+- Rà soát trực tiếp mã nguồn trên nhánh `feature/admin-customer-management`: Express app/server, Auth/Session, CORS, CSRF, authentication/authorization, validation/error middleware và route groups của Auth, Admin, Customer, Cart, Order, Coupon, AI.
+- Xác nhận route Admin được bảo vệ tập trung bằng `authenticate` + `authorize('ADMIN')`; route Customer yêu cầu đúng role; các mutation nghiệp vụ có CSRF protection. Login có rate limit; đăng nhập Admin thu hồi các Admin session cũ trong advisory lock.
+- Rà soát luồng Auth: session regeneration khi login/register, session save trước response, password change thu hồi session khác; account bị LOCKED hoặc không còn ACTIVE sẽ bị từ chối và session bị destroy khi authenticate.
+- Rà soát luồng Checkout/Order: variant được khóa theo thứ tự ID trước khi trừ kho; Coupon được khóa row trước khi kiểm tra usage và tăng usedCount; idempotency key + requestHash chống tạo đơn/tiêu thụ Coupon trùng; Customer/Admin cancellation khóa Order và cập nhật tồn kho, InventoryAdjustment, Coupon usage, Order status/history trong cùng transaction.
+- Rà soát Admin delivery failure: Order được khóa trước khi đếm/tạo DeliveryFailure, ngăn các request đồng thời vượt ngưỡng nghiệp vụ; deliver cập nhật thống kê và trạng thái đơn trong cùng transaction.
+- Rà soát Cart sync dùng Serializable transaction và idempotency snapshot; các thao tác Address khóa Account row để tuần tự hóa thay đổi default address/giới hạn số địa chỉ.
+- Rà soát upload AI: giới hạn file 10 MB, chỉ nhận JPEG/PNG, kiểm tra magic bytes bằng file-type, rate limit/concurrency middleware và deadline 30 giây.
+- **Kết quả đợt 1:** chưa xác nhận lỗi bảo mật nghiêm trọng hoặc lỗi transaction có thể tái hiện từ các phần đã rà soát; chưa sửa runtime code để tránh thay đổi không có căn cứ.
+- **Điểm cần xác minh ở đợt tiếp theo:** xóa tài khoản Customer hiện chặn đơn đang hoạt động, nhưng quan hệ Account → Order trong Prisma dùng `onDelete: Cascade`; vì vậy các đơn lịch sử có thể bị xóa cùng tài khoản. Cần đối chiếu yêu cầu nghiệp vụ/chính sách lưu trữ trước khi kết luận đây là hành vi mong muốn hay cần thay đổi.
+- Tiếp tục audit: Admin Product/Inventory/Catalog, AI service boundary, response data exposure, database indexes/constraints, API Design đối chiếu implementation, production configuration và test gaps. Chưa kết luận hoàn tất Giai đoạn 4; không merge vào `main`.
+
+
+### Backend Audit tổng thể – Đợt 2: API contract, database và production configuration (23/12/2026)
+
+- Đối chiếu các phần chính của `docs/design/api-design.md` với route mounting và service implementation: Auth, Public Catalog/Product, Customer Profile/Address, Cart/Sync, Coupon, Customer Checkout/Order, Admin Order/COD, Product/Image, Inventory, Customer Management, Dashboard và AI Visual Search.
+- Xác minh điểm nghi vấn Account → Order: `api-design.md` mục 3 ghi rõ xóa Customer sẽ xóa dữ liệu phụ thuộc theo FK CASCADE/SET NULL, đồng thời giữ Admin Notification/AuditLog/BusinessStatistic. Vì vậy quan hệ `Order.customer onDelete: Cascade` hiện tại là quyết định nghiệp vụ đã được tài liệu hóa, **không xem là defect** trong audit này.
+- Đối chiếu các luồng API đã kiểm tra với contract: Backend lấy actor/customer từ Session; Order/Cart/Coupon không tin customerId hoặc subtotal từ Client; response public Coupon không lộ usedCount/usageLimit; Visual Search bỏ similarity khỏi response; Admin Order không trả idempotencyKey/requestHash hoặc ID Admin nội bộ; Product detail không trả embedding/pending storage key thô.
+- Rà soát DB schema liên quan: UNIQUE customerId + idempotencyKey cho Order/CartSyncRequest; unique ProductVariant theo productId + size; FK OrderItem giữ Product/Variant được tham chiếu; FK InventoryAdjustment giữ Variant và Admin; các index theo customer/status/createdAt và variant/createdAt có mặt trong Prisma schema. Cần tiếp tục đối chiếu migration SQL thực tế để xác nhận drift/schema constraints.
+- Rà soát production startup: chặn khởi động nếu thiếu DATABASE_URL, SESSION_SECRET hoặc FRONTEND_URL; production bật secure cookie; CORS chỉ cho phép frontend origin đã cấu hình; static product upload chỉ expose thư mục products và từ chối dotfiles/index.
+- **Điểm vận hành cần kiểm tra trước triển khai production:** nếu backend đặt sau reverse proxy HTTPS, cần xác nhận cấu hình Express `trust proxy`/cookie secure phù hợp với topology thực tế; hiện chưa thấy cấu hình `trust proxy` trong app. Không tự bật trust proxy khi chưa biết proxy topology vì cấu hình sai có thể ảnh hưởng trust boundary.
+- **Khoảng trống đối chiếu acceptance criteria:** tài liệu nghiệm thu còn có các nhóm chức năng như Notification/AuditLog, cấu hình shipping fee/low-stock threshold, product import/export/copy/bulk actions và một số chức năng Admin mở rộng. Cần lập ma trận AC → API/implementation/test để xác định nhóm nào thuộc phạm vi Backend MVP đã triển khai, nhóm nào còn thiếu; không coi việc có mô tả trong AC là bằng chứng endpoint đã tồn tại.
+- **NFR chưa có bằng chứng nghiệm thu từ regression hiện tại:** mục tiêu API latency 2s/3s và tải đồng thời 20 người dùng/10 request/3 checkout cần kết quả đo riêng; bộ `test:backend` hiện là regression chức năng, không thay thế load/performance test.
+- **Kết quả đợt 2:** chưa phát hiện lỗi contract nghiêm trọng trong các nhóm API đã đối chiếu. Chưa thay đổi runtime code; tiếp tục kiểm tra migration/schema, endpoint inventory còn lại, AI service và ma trận acceptance trước khi chốt báo cáo.
+
+
+### Backend Audit tổng thể – Đợt 3: Xác nhận khoảng trống API theo API Design (23/12/2026)
+
+- Đã đối chiếu trực tiếp mục 11 `docs/design/api-design.md` với `backend/src/routes/index.js`, `backend/src/modules/admin/admin.routes.js` và `backend/src/modules/customers/customer.routes.js`.
+- **Khoảng trống đã xác nhận – Notification API chưa được triển khai:** API Design quy định 6 endpoint Admin Notification và 6 endpoint Customer Notification (list/detail/read/read-all/delete/bulk-delete), nhưng hiện không có Notification module và không có route mount tương ứng. Bảng `notifications` đã tồn tại trong initial migration/schema, do đó đây là thiếu phần API/service, không phải thiếu mô hình dữ liệu.
+- **Khoảng trống đã xác nhận – Admin AuditLog API chưa được triển khai:** API Design quy định GET list/detail/export Excel; hiện Admin routes không mount AuditLog module. Bảng `audit_logs` đã có trong schema/migration. Cần triển khai theo hợp đồng immutable/audit export đã mô tả, hoặc đánh dấu rõ ngoài phạm vi release nếu có quyết định thay đổi phạm vi.
+- **Khoảng trống cần đối chiếu tiếp:** API Design mục 9 và Acceptance Criteria ADM-AC-07 yêu cầu quản lý low-stock threshold/shipping fee; module system-config hiện chỉ có service đọc `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`, chưa thấy route Admin cấu hình threshold kho/shipping fee. Tiếp tục kiểm tra data model và yêu cầu chức năng để xác định endpoint/hạng mục nào thuộc backend release hiện tại.
+- **NFR load/performance:** Regression 12 nhóm đã PASS theo xác nhận người dùng nhưng chưa chứng minh NFR-PER-01/02 và NFR-LOAD-01/02/03; cần kế hoạch đo riêng, không đánh đồng unit/integration/E2E với load test.
+- **Migration audit:** đã đọc các migration init, catalog constraints, connect-pg-simple và pending-primary; initial migration có CHECK stock không âm, coupon usedCount hợp lệ, unique primary image, unique PROCESSING embedding history, HNSW vector index và composite FK bảo đảm OrderItem.variant thuộc đúng Product. Migration session có kiểm tra cấu trúc bảng hiện hữu trước khi chấp nhận; chưa thấy drift đã xác nhận từ file migration.
+- **Kết luận tạm thời:** Backend regression hiện tại pass nhưng Backend chưa đủ điều kiện nghiệm thu đầy đủ theo toàn bộ API Design/Acceptance Criteria do Notification và AuditLog APIs chưa có. Không tự ý thu hẹp yêu cầu hoặc bỏ qua các khoảng trống này. Chưa merge vào `main`.
+
+
+### Backend Audit tổng thể – Đợt 4: Triển khai Notification API (23/12/2026)
+
+- Bắt đầu triển khai Notification API trên nhánh `feature/admin-customer-management`, không thay đổi Prisma Schema/migration và không merge vào `main`.
+- Tạo module dùng chung `backend/src/modules/notifications/` gồm validation, service, controller và routes; mount cho Admin tại `/admin/notifications` và Customer tại `/customers/me/notifications`.
+- Hoàn thành các endpoint list/detail/mark-read/read-all/delete/bulk-delete cho cả hai role. Mọi truy vấn và mutation đều scope theo đồng thời `recipientAccountId = req.account.id` và `recipientRole = req.account.role`, tránh đọc hoặc xóa thông báo của tài khoản khác.
+- List hỗ trợ phân trang, lọc theo type/isRead và trả unreadCount; chỉ detail/mark-read/read-all mới cập nhật trạng thái đọc. Bulk delete trả deletedCount/notDeletedCount để thể hiện partial success.
+- Mark-read chỉ cập nhật bản ghi chưa đọc, giữ nguyên readAt gốc khi request lặp lại. Không phát sinh AuditLog cho thao tác đọc/lọc/xóa Notification vì API Design không yêu cầu audit các thao tác này.
+- **Trạng thái:** mã nguồn đã được ghi lên GitHub; chưa chạy được test/runtime trên Development DB trong môi trường này. Cần bổ sung HTTP E2E cho Admin/Customer, kiểm tra ownership, CSRF, filter/pagination, detail-read và bulk partial success trước khi xem hạng mục hoàn tất.
+- AuditLog API/export Excel, System Configuration và load/performance tests vẫn còn trong danh sách công việc. Không tuyên bố Backend đã đủ điều kiện nghiệm thu Giai đoạn 4.
+
+
+### Backend Audit tổng thể – Đợt 4: Notification API và AuditLog API (23/12/2026)
+
+- Triển khai Notification module dùng chung cho Admin và Customer tại `backend/src/modules/notifications/`; mount đủ 6 endpoint cho mỗi role: list/detail/mark-read/read-all/delete/bulk-delete.
+- Notification được scope bắt buộc theo cả `recipientAccountId` và `recipientRole` lấy từ Session. List có phân trang/filter type/isRead/unreadCount, không tự mark-read; detail và endpoint mark-read chỉ cập nhật bản ghi chưa đọc, giữ nguyên readAt khi gọi lặp. Bulk delete trả deletedCount/notDeletedCount; request từ chối ID trùng để tránh thống kê partial sai. Mutation yêu cầu CSRF.
+- Bổ sung Notification validation tests và HTTP E2E cho role/ownership, filter/pagination, list không mark-read, detail mark-read, idempotent mark-read, read-all, CSRF, delete và bulk partial success. Đăng ký `test:notifications` trong `test:backend`.
+- Triển khai Admin AuditLog module tại `backend/src/modules/audit-logs/`: GET list, GET detail và GET export. List/detail trả đúng các field snapshot theo Data Model; sort createdAt DESC + ID DESC; filter page/limit 10 hoặc 15, action/result/entityType/keyword/from/to. Keyword Product name/code và entity label được tìm partial match không phân biệt hoa/thường và dấu tiếng Việt bằng PostgreSQL translate/strpos; query không diễn giải ký tự wildcard từ người dùng.
+- AuditLog chỉ có read/export endpoints; không có PATCH/DELETE. Admin authorization được áp dụng bởi route group; thao tác đọc AuditLog không tạo AuditLog mới.
+- Export tạo workbook XLSX trực tiếp bằng streaming ZIP/XML thuần Node.js, không thêm dependency và không ghi file tạm. Stream worksheet theo batch 500 bản ghi; filter áp dụng cho toàn bộ tập, không giới hạn page; snapshot cutoff theo thời điểm nhận request; tên file UTC+7; cột đúng hợp đồng; escape XML, giới hạn độ dài cell và chống formula injection. Chặn export trùng trong cùng Session Admin.
+- Sau khi response stream kết thúc, hệ thống ghi AuditLog cho export với số lượng record, filter và kết quả; retry tối đa 3 lần, hết retry ghi Technical Log và không làm rollback file đã gửi. Record export được tạo sau stream nên không xuất hiện trong file.
+- Bổ sung validation tests và HTTP E2E cho AuditLog list/detail, role authorization, không audit thao tác đọc, XLSX ZIP/worksheet content, filename và AuditLog event sau export. Đăng ký `test:audit-logs` trong `test:backend`.
+- **Trạng thái kiểm thử:** đã thêm hai nhóm vào runner nhưng chưa thực thi trên Development DB trong môi trường làm việc hiện tại. Không tuyên bố các test mới PASS cho đến khi chạy thành công tại máy người dùng. Bộ `test:backend` sẽ tăng từ 12 lên 14 nhóm sau cập nhật này.
+- **Không thay đổi Prisma Schema/migration, không thêm thư viện Excel, không thao tác Official DB và không merge vào `main`.**
+- Việc còn lại: chạy 2 nhóm test mới và full regression; xử lý lỗi phát sinh; tiếp tục đối chiếu System Configuration (shipping fee/low-stock threshold) và NFR load/performance trước khi chốt Giai đoạn 4.
+
+
+### Backend Audit tổng thể – Đợt 5: Admin System Settings (23/12/2026)
+
+- Đối chiếu API Design mục 9/20.10 và Data Model mục 8.1: Admin Settings gồm `shipping_fee` và `low_stock_threshold`; giá trị không âm; có thể PATCH một hoặc cả hai; shipping fee chỉ áp dụng Order mới; low-stock threshold áp dụng phân loại tồn kho từ thời điểm thay đổi.
+- Triển khai `GET/PATCH /api/v1/admin/settings` qua module `backend/src/modules/system-config/admin-settings.*`, bảo vệ bằng Admin authentication/authorization và CSRF cho PATCH.
+- GET đọc hai SystemConfiguration keys; lowStockThreshold mặc định 5 theo Data Model. Không tự đặt một giá trị shippingFee không có trong yêu cầu: nếu key chưa được cấu hình, response trả `shippingFee: null` để Admin có thể thiết lập qua PATCH; Checkout hiện tại vẫn từ chối tạo Order khi shipping_fee thiếu/sai cấu hình.
+- PATCH nhận một hoặc cả hai field; kiểm tra số nguyên không âm và giới hạn kiểu an toàn; dùng transaction + advisory transaction lock theo configKey để tuần tự hóa cập nhật; lưu updatedByAdminId; tạo một AuditLog tổng hợp trong cùng transaction khi có thay đổi; không cập nhật/audit nếu gửi lại cùng giá trị.
+- Bổ sung validation test và HTTP E2E: authorization, GET defaults, update cả hai keys, idempotent update không tạo AuditLog trùng, CSRF và validation. Test có snapshot/restore SystemConfiguration trước/sau để không để lại thay đổi môi trường Development.
+- Đăng ký `test:admin-settings` trong `test:backend`. Bộ runner hiện dự kiến có 15 nhóm (12 nhóm trước đó + Notification + AuditLog + Admin Settings).
+- **Trạng thái kiểm thử:** chưa thực thi các nhóm mới trên Development DB trong môi trường này; các test chỉ được xem là đã viết, chưa được xác nhận PASS. Người dùng cần pull nhánh và chạy các lệnh test riêng cùng full regression để xác nhận.
+- **Không thay đổi Prisma Schema/migration, không thêm dependency, không thao tác Official DB và không merge vào `main`.**
+- Việc còn lại sau kiểm thử: rà soát NFR load/performance và hoàn thiện ma trận Acceptance Criteria; xử lý các lỗi test/runtime phát sinh trước khi chốt Giai đoạn 4.
+
+### Sửa lỗi kiểm thử Admin Settings – 23/12/2026
+
+- Người dùng chạy `npm run test:admin-settings`: validation PASS 2/2; HTTP E2E thất bại ở thao tác cập nhật với HTTP 500.
+- Nguyên nhân: service gọi `pg_advisory_xact_lock()` (kiểu PostgreSQL `void`) bằng Prisma `$queryRaw()`; PostgreSQL adapter không deserialize được kiểu trả về này.
+- Đã sửa sang `$executeRaw()`, giữ nguyên advisory transaction lock và transaction boundary. Cách gọi phù hợp với precedent đang có trong `backend/scripts/provision-admin.js`.
+- Commit sửa lỗi: `b2f1589599581228da599813ed41912fb2540a68` (`fix(settings): execute advisory lock without deserializing void`).
+- **Trạng thái:** đã sửa trên `feature/admin-customer-management`; cần người dùng pull và chạy lại `npm run test:admin-settings`. Chưa xác nhận HTTP E2E PASS và chưa chạy full regression 15 nhóm.
+- Không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
+
+### Điều chỉnh validation Admin Settings – 23/12/2026
+
+- Sau khi sửa advisory lock, người dùng chạy lại `npm run test:admin-settings`: phần GET/PATCH và audit đã đi qua; test dừng ở trường hợp `lowStockThreshold: 1.5`, API trả 400 trong khi hợp đồng test yêu cầu 422.
+- Nguyên nhân: Zod `.int()` phát sinh issue `invalid_type`, và middleware validation phân loại `invalid_type` là request malformed (400). Giá trị số thập phân là giá trị có kiểu number hợp lệ nhưng không thỏa quy tắc nghiệp vụ số nguyên, do đó cần 422.
+- Đã thay `.int()` bằng custom integer refinement sau các kiểm tra min/max, giữ nguyên giới hạn số và để fractional values được phân loại thành 422. Không thay đổi middleware dùng chung, tránh ảnh hưởng hợp đồng validation các module khác.
+- Các commit liên quan: `3c62766`, `e34c0a7`, `fab74c3` (commit mới nhất chứa thứ tự schema chain đã chỉnh đúng).
+- **Trạng thái:** cần pull và chạy lại `npm run test:admin-settings`; chưa xác nhận PASS. Nếu PASS, chạy full regression 15 nhóm.
+- Không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Xác nhận Backend Full Regression – 23/12/2026
+
+- Người dùng đã chạy lại `npm run test:backend` sau khi cập nhật nhánh `feature/admin-customer-management` và xác nhận **toàn bộ 15/15 nhóm kiểm thử đều PASS**, bao gồm Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs và Admin Settings.
+- Như vậy các lỗi Admin Settings liên quan advisory lock và phân loại validation đã được xác nhận khắc phục qua full regression; không còn nhóm test backend nào thất bại trong runner hiện tại.
+- Kết quả này xác nhận regression chức năng/unit/integration/HTTP E2E được đăng ký trong runner trên Development DB; không thay thế kiểm thử tải/hiệu năng và không tự chứng minh toàn bộ Acceptance Criteria đã được đáp ứng.
+- Tiếp tục Backend Audit: lập ma trận Acceptance Criteria ↔ API ↔ implementation ↔ test; xác minh các hạng mục Product Management mở rộng và NFR latency/concurrency; kiểm tra migration/schema thực tế trên Development DB và chuẩn bị điều kiện nghiệm thu.
+- Không thao tác Official DB, không thay đổi Prisma Schema/migration trong đợt xác nhận này và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
+
+
+### Đối chiếu Admin Product Acceptance Criteria – phát hiện khoảng trống API (23/12/2026)
+
+- Đã đọc trực tiếp `docs/acceptance-criteria.md` (ADM-AC-16 đến ADM-AC-35), `docs/design/api-design.md` (mục 8) và route/controller hiện tại trên `feature/admin-customer-management`.
+- `backend/src/modules/products/admin-product.routes.js` hiện có GET danh sách, GET chi tiết, PATCH metadata, PATCH Product/Variant status, PATCH stock và các GET/POST embedding image lifecycle; chưa mount các route tạo Product (`POST /admin/products`), bulk-delete, copy một Product, bulk-copy, import và export như API Design.
+- Vì vậy, dù regression hiện tại PASS, các tiêu chí ADM-AC-17 đến ADM-AC-19 (tạo Product và kiểm tra create/update), ADM-AC-21 (bulk delete), ADM-AC-25 đến ADM-AC-32 (copy/import/export) chưa có bằng chứng API tương ứng trong module route hiện tại. ADM-AC-16/20/23/24 đã có một phần API list/detail/search nhưng cần đối chiếu đầy đủ các quy tắc page size, filter và response.
+- ADM-AC-33 đến ADM-AC-35 (ẩn/hiện/lưu cột, phím tắt và hướng dẫn phím tắt) là trách nhiệm Frontend; chưa thể nghiệm thu ở giai đoạn Backend.
+- **Kết luận:** 15/15 regression PASS chỉ xác nhận phạm vi test đã đăng ký, không đồng nghĩa toàn bộ Admin Product Management 11 chức năng đã hoàn tất. Cần triển khai và kiểm thử các API còn thiếu theo API Design trước khi chốt Backend acceptance.
+- Chưa sửa runtime code trong bước đối chiếu này; không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Triển khai Admin Product Bulk Delete – 23/12/2026
+
+- Bổ sung `POST /api/v1/admin/products/bulk-delete` trên nhánh `feature/admin-customer-management`.
+- Validation: nhận danh sách 1–100 Product UUID, từ chối ID trùng và field ngoài hợp đồng; route yêu cầu ADMIN thông qua Admin router và CSRF.
+- Xử lý từng Product trong transaction riêng để hỗ trợ partial success. Khóa Product row; từ chối hard-delete nếu Product đã có OrderItem hoặc bất kỳ Variant nào có InventoryAdjustment. Product đủ điều kiện sẽ xóa CartItem liên quan trước, sau đó xóa Product.
+- Lấy ảnh trước khi xóa và gọi lifecycle cleanup sau commit để abort embedding jobs và dọn file ảnh; lỗi dọn file được ghi log kỹ thuật, không báo xóa DB thất bại khi Product đã xóa.
+- Ghi một AuditLog tổng hợp cho cả request với số lượng yêu cầu/xóa/thất bại và chi tiết kết quả; partial failure được đánh dấu AuditResult FAILURE.
+- Thêm unit validation và HTTP E2E bao phủ quyền truy cập, CSRF, payload lỗi, partial success, bảo vệ lịch sử tồn kho, Product không tồn tại, xóa CartItem và AuditLog tổng hợp. Đã đăng ký E2E mới vào `test:admin-product`.
+- **Chưa có kết quả chạy test sau commit**; cần người dùng pull nhánh và chạy `npm run test:admin-product` trong Backend Development trước khi xem tính năng này là PASS.
+- Chưa thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Triển khai Admin Product Create – 23/12/2026
+
+- Bổ sung `POST /api/v1/admin/products` dùng multipart/form-data, CSRF, ADMIN authorization kế thừa từ Admin router và middleware upload ảnh hiện có.
+- Validation metadata: tên, mô tả tùy chọn, Category/Team UUID, Season tùy chọn, shirtType, giá VND số nguyên, danh sách size/stock; từ chối size trùng không phân biệt hoa thường, stock/price âm hoặc không nguyên, field ngoài hợp đồng.
+- Bắt buộc ít nhất một ảnh JPG/JPEG/PNG hợp lệ; tối đa 10 file theo giới hạn middleware 10 MiB/file. Hỗ trợ metadata thứ tự và ảnh chính; nếu không gửi metadata thì ảnh đầu tiên được chọn làm ảnh chính.
+- Transaction kiểm tra Category/Team ACTIVE và Season ACTIVE nếu có; tạo Product với ProductCode từ DB sequence, Product/Variant ACTIVE, size chuẩn hóa uppercase; tạo ProductImage PENDING; tạo InventoryAdjustment MANUAL cho từng Variant có stock ban đầu > 0; ghi AuditLog `ADMIN_PRODUCT_CREATED`.
+- Sau commit đọc snapshot Product/Variant/Image rồi lên lịch embedding bất đồng bộ. Lỗi lên lịch trả 503 và Technical Log nhưng không rollback Product đã commit. Nếu transaction thất bại, dọn file ảnh đã finalize.
+- Bổ sung unit validation cho metadata và multipart image, HTTP E2E tạo Product có 2 size, stock ban đầu, ảnh chính, ProductCode sinh tự động và AuditLog. Đã đăng ký vào `test:admin-product`.
+- **Chưa có kết quả chạy test sau các thay đổi này**. Cần chạy `npm run test:admin-product` trước; chỉ khi PASS mới chạy lại `npm run test:backend`.
+- Kết hợp với Bulk Delete ở mục trước, hai API mới hiện đang chờ xác nhận kiểm thử trên Development DB. Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge `main`.
+
+
+### Sửa fixture Admin Product Bulk Delete E2E – 23/12/2026
+
+- Lần chạy đầu `npm run test:admin-product`: 16/17 PASS, 1 FAIL tại bước chuẩn bị fixture InventoryAdjustment trong `admin-product-bulk-delete.http.e2e.test.js`.
+- Nguyên nhân: fixture tạo InventoryAdjustment với `quantityBefore = quantityAfter = 0`, vi phạm CHECK constraint `chk_inventory_adjustments_quantities_different`. Đây là lỗi dữ liệu test, không phải lỗi endpoint bulk-delete.
+- Đã sửa fixture: cập nhật Variant tồn kho lên 1, sau đó tạo MANUAL adjustment từ 0 lên 1. Giữ nguyên mục đích kiểm thử Product có lịch sử điều chỉnh tồn kho phải bị bảo vệ khi bulk-delete.
+- Commit sửa test: `da6326a`. **Chưa có kết quả chạy lại**, cần pull và chạy lại `npm run test:admin-product`.
+
+
+### Xác nhận Admin Product Create/Bulk Delete và Full Backend Regression – 23/12/2026
+
+- Người dùng đã chạy `npm run test:admin-product` sau khi cập nhật fixture Bulk Delete: 16/17 test PASS, còn 1 test thất bại do dữ liệu fixture InventoryAdjustment có quantityBefore và quantityAfter cùng bằng 0, vi phạm CHECK constraint `chk_inventory_adjustments_quantities_different`.
+- Đã sửa fixture trong HTTP E2E: thiết lập tồn kho Variant từ 0 lên 1 và tạo InventoryAdjustment MANUAL với quantityBefore = 0, quantityAfter = 1. Đây là lỗi chuẩn bị dữ liệu test, không phải lỗi nghiệp vụ của API Bulk Delete.
+- Sau đó người dùng xác nhận `npm run test:admin-product` đã chạy lại thành công (cả 17 test PASS; bao gồm Product Create, Bulk Delete, validation và Admin Product HTTP E2E).
+- Người dùng tiếp tục xác nhận `npm run test:backend`: **toàn bộ 15/15 nhóm regression PASS** trên Development DB qua Development Guard. Các nhóm bao gồm Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs và Admin Settings.
+- Kết quả xác nhận các test unit/validation, integration và HTTP E2E hiện có trong runner đều PASS; không thay thế kiểm thử tải/hiệu năng (mục tiêu NFR 20 người dùng đồng thời), kiểm thử Admin login song song, kiểm thử backup/recovery hoặc xác nhận toàn bộ Acceptance Criteria.
+- Tiếp tục hoàn thiện các tiêu chí Admin Product Management còn thiếu theo API Design: Copy Product, Bulk Copy, Import/Export; sau đó chuyển sang đối chiếu Frontend criteria ADM-AC-33–35 và ma trận Acceptance Criteria toàn hệ thống.
+- Không thay đổi Prisma Schema/migration trong đợt sửa fixture; không thao tác Official DB và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
+
+
+### Triển khai Admin Product Copy và Bulk Copy – 23/12/2026
+
+- Bắt đầu triển khai hai endpoint theo API Design trên `feature/admin-customer-management`:
+  - `POST /api/v1/admin/products/:productId/copy`
+  - `POST /api/v1/admin/products/bulk-copy`
+- Copy tạo Product mới để Database tự sinh ProductCode; sao chép metadata (name, description, Category, Team, Season, shirtType, price) và danh sách size Variant; stock của Variant đặt 0; Product và Variant đặt INACTIVE để không được bán trước khi Admin kiểm tra/kích hoạt.
+- Bulk Copy nhận 1–100 Product UUID duy nhất, xử lý mỗi nguồn trong transaction riêng để có partial success; trả danh sách copied/failed và summary. Single Copy và Bulk Copy yêu cầu CSRF, quyền ADMIN kế thừa từ Admin route group.
+- Single Copy ghi AuditLog trong cùng transaction tạo Product. Bulk Copy ghi một AuditLog tổng hợp sau khi xử lý.
+- Các commit triển khai: `b13c442` (service), `4834d57` (controller), `0355b99` (validation), `c27d4a9` và `08a822c` (routes).
+- **Chưa có validation/HTTP E2E tests mới và chưa chạy runtime test.** Cần bổ sung kiểm thử source không tồn tại, metadata/variant copy, stock 0, trạng thái INACTIVE, CSRF/authorization, duplicate IDs, partial success và AuditLog.
+- **Giới hạn cần hoàn thiện:** bản copy hiện tại chưa sao chép ProductImage. Không tái sử dụng trực tiếp URL file nguồn vì có thể khiến thao tác xóa sản phẩm nguồn xóa nhầm ảnh đang được sản phẩm copy tham chiếu. Cần bổ sung cơ chế nhân bản file vật lý an toàn và tạo ProductImage/embedding lifecycle trước khi coi Copy hoàn tất.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Hoàn thiện Admin Product Copy/Bulk Copy – nhân bản ảnh và bổ sung E2E (23/12/2026)
+
+- Nâng cấp `copyAdminProduct` và `bulkCopyAdminProducts`: đọc từng ảnh hiện tại của Product nguồn bằng storage key đã validate; tạo file mới với UUID mới trong `storage/products`; không dùng chung URL/file với Product nguồn.
+- Transaction khóa Product nguồn, đọc lại metadata/Variant/ProductImage và xác nhận danh sách ảnh không đổi so với snapshot dùng để chuẩn bị file. Nếu Product/ảnh nguồn đã bị xóa hoặc thay đổi trong lúc chuẩn bị, transaction bị từ chối và file ảnh bản sao được dọn.
+- Tạo ProductImage mới cho Product copy với URL độc lập, giữ isPrimary/displayOrder; embeddingStatus bắt đầu PENDING và mỗi ảnh được đăng ký qua `startNewImageEmbedding` sau commit. Không copy pending replacement URL; chỉ nhân bản ảnh đang là ảnh hiện hành.
+- Nếu tác vụ embedding không được đăng ký, Product đã commit vẫn được báo là đã copy; trường `embeddingScheduling` trả `PARTIAL_FAILURE` để tránh báo nhầm bản copy thất bại và tạo bản trùng khi người dùng retry. Bulk Copy vẫn xử lý từng Product riêng và tổng hợp AuditLog.
+- Bổ sung validation test Bulk Copy: 1–100 UUID duy nhất, từ chối danh sách rỗng, trùng ID, UUID lỗi, field thừa và quá 100 phần tử.
+- Bổ sung `backend/test/admin-product-copy.http.e2e.test.js`: kiểm tra Admin/Customer/Guest, CSRF, metadata và Variant copy, ProductCode mới, trạng thái INACTIVE, stock 0, ProductImage URL/file độc lập và nội dung file giống nguồn, embedding PENDING, AuditLog, Bulk Copy partial success và duplicate ID.
+- Đăng ký E2E mới trong task `test:admin-product`.
+- Các commit phần hoàn thiện Copy/Bulk Copy: `9c7b7ae`, `3e57178`, `17123d5`, `23b17ce`, `4eee52d`, `1de11e1`.
+- **Trạng thái kiểm thử:** chưa thể chạy Node/Prisma trên Development DB từ phiên làm việc này. Các test mới chỉ được thêm vào source, chưa được xác nhận PASS. Sau khi pull nhánh, bắt buộc chạy `npm run test:admin-product`; nếu PASS mới chạy `npm run test:backend`.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+- **Cập nhật sau rà soát source:** response Product Copy đã include `embeddingStatus` của ảnh; E2E không giả định worker embedding bất đồng bộ luôn dừng ở PENDING mà chấp nhận các trạng thái hợp lệ trong lifecycle. Commits bổ sung: `e9ba919`, `468ca68`. Latest branch commit tại thời điểm ghi nhận: `468ca68`.
+
+
+### Admin Product Import/Export – triển khai Backend (23/12/2026)
+
+- Thêm `POST /api/v1/admin/products/import` với multipart field `file`; hỗ trợ XLSX/JSON/XML, giới hạn upload 10 MB và 5.000 bản ghi.
+- Parser JSON nhận mảng hoặc object `{ products: [] }`; XML nhận `<products><product>…</product></products>` và từ chối DTD/ENTITY; XLSX đọc worksheet đầu tiên theo cấu trúc sheet1/sharedStrings, có giới hạn giải nén và kiểm tra đường dẫn entry ZIP.
+- Mỗi bản ghi validate độc lập và tạo trong transaction riêng. Category/Team/Season phải ACTIVE; ProductCode luôn do Database sinh, trạng thái Product/Variant ACTIVE, mọi stock khởi tạo bằng 0 dù file có gửi stock/status cũ. Không tạo InventoryAdjustment cho tồn kho 0. Có AuditLog cho từng Product tạo thành công.
+- Import response gồm tổng số bản ghi, thành công/thất bại, lý do theo từng row và nội dung JSON để Frontend tải tệp các bản ghi lỗi rồi chỉnh sửa/import lại.
+- Thêm `GET /api/v1/admin/products/export` hỗ trợ keyword/status/category/team/season/shirtType và sortBy/sortOrder; format XLSX/JSON/XML (mặc định XLSX), giới hạn 5.000 Product/file.
+- Export XLSX sử dụng streaming ZIP/XML writer được tái sử dụng từ module AuditLog; JSON có dạng `{ products: [] }`; XML có nested variants. Dữ liệu Export không chứa ảnh; Import cũng không tạo ảnh, cần bổ sung ảnh qua API Product sau khi nhập.
+- Không thêm package, không đổi Prisma Schema/migration, không tạo ImportHistory; các API kế thừa Admin authentication, Import yêu cầu CSRF.
+- Bổ sung unit tests cho schema, JSON/XML/XLSX parser và XLSX round-trip; bổ sung HTTP E2E cho authorization/CSRF, import partial success, ProductCode mới, stock 0 và export 3 định dạng. Đăng ký trong `test:admin-product`.
+- Cập nhật API Design mô tả hợp đồng Import/Export và giới hạn.
+- **Trạng thái kiểm thử:** code và test mới đã được push lên branch nhưng chưa chạy trên Development DB. Kết quả PASS trước đó của user không bao gồm các thay đổi Import/Export này. Sau khi pull, chạy `npm run test:admin-product`, rồi `npm run test:backend`; kiểm tra thêm `npm run test:audit-logs` nếu muốn khoanh vùng regression của XLSX writer.
+- Chưa merge vào `main`; không thao tác Official DB hoặc dữ liệu cục bộ.
+
+- Rà soát bổ sung: giới hạn số ZIP entries của XLSX và tổng kích thước XML giải nén, chỉ giải nén worksheet/sharedStrings cần thiết; sanitize control characters khi xuất XML; giữ thứ tự Export theo sort của SQL. Latest code commit: `0d7ce33`. Các test mới vẫn đang chờ chạy ở Development.
+
+### Xác nhận Backend Regression và khởi tạo Frontend Admin – 23/12/2026
+
+- Người dùng xác nhận **tất cả kết quả kiểm thử vừa chạy đều PASS**, sau yêu cầu chạy `npm run test:admin-product` và `npm run test:backend`. Ghi nhận kết quả mới nhất: Admin Product suite PASS và Backend full regression PASS (15/15 nhóm). Kết quả này bao gồm các thay đổi Copy/Bulk Copy và Import/Export đã được đăng ký trong Admin Product test runner.
+- Chuyển sang Frontend vì `frontend/src/App.jsx` trước đó chỉ là trang placeholder, chưa có giao diện quản trị có thể sử dụng.
+- Đã triển khai nền tảng frontend trên cùng nhánh:
+  - `frontend/src/services/api.js`: API client dùng `credentials: include`, xử lý envelope success/error, lấy CSRF token và gửi `X-CSRF-Token` cho login/logout mutation; API base lấy từ `VITE_API_BASE_URL`, mặc định `http://localhost:5000/api`.
+  - `frontend/src/App.jsx`: khôi phục phiên qua `GET /v1/auth/me`, đăng nhập qua CSRF + `POST /v1/auth/login`, chỉ cho phép tài khoản ADMIN vào workspace, đăng xuất qua API; trang quản lý sản phẩm gọi `GET /v1/admin/products`.
+  - Bảng sản phẩm hỗ trợ keyword, status filter, sort field/order, page size 10/15, pagination và trạng thái loading/error/empty.
+  - Bộ chọn ẩn/hiện cột lưu preference bằng localStorage; phím tắt `/` hoặc Ctrl+K tìm kiếm, `?` mở trợ giúp và Esc đóng trợ giúp/menu. Đây là bước triển khai ban đầu cho ADM-AC-33–35, chưa thay thế nghiệm thu đầy đủ theo Acceptance Criteria.
+  - `App.css`, `index.css`, `index.html` được thay từ giao diện Vite placeholder sang Admin workspace responsive, metadata tiếng Việt.
+- Các commit Frontend hiện tại: `d5ff456` (API client), `ecbe235` (App/login/product workspace), `f4354ba` (styles), `0792695` (global CSS), `6595795` (HTML metadata). Latest branch commit: `6595795095c296e28571163f99dccd9983b4f940`.
+- **Trạng thái kiểm thử Frontend: CHƯA CHẠY trong môi trường local**. Cần người dùng pull nhánh rồi chạy `cd frontend; npm run lint; npm run build`. Sau đó kiểm tra tích hợp thật với Backend đang chạy tại `http://localhost:5000` và `FRONTEND_URL=http://localhost:5173` (hoặc cấu hình URL tương ứng).
+- Phạm vi hiện tại chưa có Product detail/create/edit, image management UI, import/export UI, bulk actions hoặc các trang quản trị khác; nút “Thêm sản phẩm” đang disabled có chủ đích, không giả lập chức năng chưa triển khai.
+- Không thêm dependency, không đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+
+### Hoàn thiện Backend Acceptance – 23/12/2026 (đang chờ kiểm thử)
+
+- Xác định lại ranh giới giai đoạn: Frontend thuộc **Giai đoạn 5**, không phải điều kiện hoàn thành Giai đoạn 4. Các commit Frontend Admin đã có ở cùng nhánh chỉ được theo dõi trong mục Giai đoạn 5.
+- Bổ sung notification-events.service.js: Notification có retry 3 lần, delay tăng dần, idempotency theo eventKey; AuditLog có retry 3 lần và không throw làm rollback nghiệp vụ đã commit.
+- Bổ sung Admin Notification producers: đơn hàng mới, đơn Pending Confirmation quá 24 giờ (scheduler quét 15 phút/lần), tồn kho vừa chuyển xuống ngưỡng thấp/hết hàng, embedding ảnh thất bại, lỗi chức năng quan trọng đạt 3 lần/5 phút và cảnh báo bảo mật theo 5 lần/10 phút.
+- Bổ sung Security AuditLog cho Admin login thành công/thất bại và truy cập Admin trái quyền; không khóa Admin tự động. Incident được deduplicate và reset khi ghi nhận recovery thành công.
+- Customer Notification hỗ trợ lọc theo nhóm Order/Account; Admin/Customer notification list mặc định 10 item/trang.
+- Tách AuditLog/Notification ra sau transaction trong Customer lock/unlock, Admin Profile, Admin Settings, Product create/update/status/stock, Product import/copy/bulk-copy/bulk-delete và các luồng Order liên quan; lỗi ghi AuditLog không rollback nghiệp vụ đã commit.
+- Bổ sung unit tests cho Notification/AuditLog retry, security alert thresholds, recovery/deduplication, overdue-order scheduler và embedding failure callback.
+- Bổ sung Auth HTTP E2E cho hai request Admin login thực sự đồng thời; bổ sung Checkout HTTP E2E cho ba Customer đặt hàng cạnh tranh với tồn kho giới hạn (2 thành công, 1 thất bại, không oversell).
+- Bổ sung npm run test:nfr-load: đo 20 request đồng thời, 10 request thông thường đồng thời và latency Admin Dashboard trên Development DB. Đây là smoke test cục bộ; chưa có kết quả đo.
+- **Kiểm thử sau các thay đổi trong mục này CHƯA ĐƯỢC CHẠY.** Kết quả 15/15 nhóm PASS trước đó không bao gồm các thay đổi mới này.
+- Cần chạy trên Backend Development: npm run test:notifications; npm run test:auth; npm run test:admin-product; npm run test:customer-checkout; npm run test:admin-settings; npm run test:backend; npm run test:nfr-load.
+- **Khoảng việc không thuộc phạm vi Backend API Giai đoạn 4:** automated PostgreSQL backup/restore và thông báo nhóm Backup được hoàn thiện cùng quy trình vận hành tại Giai đoạn 8; kiểm thử tích hợp xuyên Frontend/Backend/AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. API Design không định nghĩa Backup API/BackupLog/BackupHistory.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào main.
+
+### Xác nhận Regression Backend và NFR Load Smoke – 23/12/2026
+
+- Người dùng đã xác nhận toàn bộ lệnh hồi quy Backend sau đợt hoàn thiện cuối đều PASS: `npm run test:backend`, bao gồm 15/15 nhóm regression.
+- Người dùng chạy `npm run test:nfr-load` trên local Development DB và xác nhận PASS: 1/1 test; 20 người dùng mô phỏng, 10 request đồng thời; public API max 236,6 ms, nhóm 10 request max 81,3 ms, Admin Dashboard max 30,2 ms; tổng thời gian test 1.671,8 ms.
+- Các số liệu trên là **load smoke test cục bộ**, không thay thế kiểm thử tải production hoặc bài kiểm thử sức chịu tải kéo dài.
+- Kết quả này xác nhận regression và NFR smoke test thuộc Backend đã đạt tại môi trường local Development DB. Chưa tuyên bố nghiệm thu toàn bộ Giai đoạn 4 cho đến khi hoàn tất rà soát cuối: xác nhận migration status/schema trên đúng Development DB, kiểm tra cấu hình session cookie/CSRF/CORS và reverse proxy theo môi trường triển khai, rà soát các Acceptance Criteria còn lại và cập nhật ma trận truy vết.- Backup/restore vận hành thuộc Giai đoạn 8; kiểm thử tích hợp Frontend–Backend–AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. Frontend thuộc Giai đoạn 5 và không phải điều kiện để chốt riêng Backend Giai đoạn 4.
+- Không thao tác Official DB, không thay đổi schema/migration trong cập nhật tiến độ này, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+
+### Xác nhận Prisma Migration Status và rà soát cấu hình bảo mật – 23/12/2026
+
+- Người dùng chạy `npm run prisma:dev:status` qua Development Guard và nhập chính xác identity `localhost:5433/nnkb_football_shop_dev`; Prisma xác nhận tìm thấy 6 migrations và `Database schema is up to date!`. Shadow database được reset theo thiết kế của lệnh status; không có thao tác lên Official DB.
+- Đã rà soát source trên branch `feature/admin-customer-management`:
+  - Session dùng PostgreSQL store; cookie có `HttpOnly=true`, `SameSite=Lax`, `Secure=true` khi `NODE_ENV=production`, thời hạn 24 giờ.
+  - CORS chỉ phản hồi origin khớp `FRONTEND_URL`, bật credentials; production bắt buộc khai báo FRONTEND_URL hợp lệ.
+  - CSRF yêu cầu Origin hoặc Referer khớp frontend origin, đồng thời so sánh synchronizer token bằng `timingSafeEqual`.
+  - Production startup yêu cầu `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`; development startup nạp riêng `backend/.env.development` và kiểm tra đúng DB/role Development.
+- Điểm cần chốt trước triển khai thật: source `app.js` chưa cấu hình Express `trust proxy`. Nếu TLS kết thúc ở reverse proxy/load balancer, cần xác định topology và số proxy tin cậy để cấu hình chính xác; không tự đặt giá trị `trust proxy` khi chưa biết hạ tầng. Nếu chạy HTTPS trực tiếp tại Node, rủi ro này không áp dụng theo cùng cách.
+- Cần xác nhận Frontend và Backend được triển khai cùng site hay khác site. Cookie hiện dùng `SameSite=Lax`; nếu khác site, cấu hình cookie/CORS/CSRF cần được thiết kế lại đồng bộ (không tự chuyển sang `SameSite=None` khi chưa có HTTPS và topology rõ ràng).
+- `backend/.env.example` được README mô tả là cấu hình cho `backend/.env` production; development phải dùng riêng `backend/.env.development.example`. Vì vậy không đổi template này sang DB Development một cách mù quáng; phải tiếp tục giữ quy tắc không sao chép URL Official DB sang môi trường development.
+- **Trạng thái Giai đoạn 4:** regression 15/15 PASS; NFR load smoke PASS; Prisma migration status PASS (6 migrations). Chưa đánh dấu hoàn thành cho đến khi chốt topology reverse proxy/cookie, hoàn tất truy vết Acceptance Criteria Backend và ghi rõ các tiêu chí thuộc Giai đoạn 5/7/8 được loại khỏi nghiệm thu riêng Giai đoạn 4.
+- Không thay đổi source nghiệp vụ hoặc Prisma Schema/migration trong lần cập nhật này; không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+
+### Đồng bộ README và xác nhận phạm vi demo local – 23/12/2026
+
+- Làm rõ môi trường demo của nhóm là chạy local trên cùng máy: Frontend `localhost:5173`, Backend `localhost:5000`, AI Service `localhost:8000`, PostgreSQL/pgvector qua Docker tại cổng host `5433`. Không cần hosting/tên miền công khai cho buổi demo trên máy nhóm.
+- Rà soát source cấu hình:
+  - Session cookie: `HttpOnly=true`, `SameSite=Lax`, `Secure` phụ thuộc `NODE_ENV`; vì demo dùng HTTP local và không chạy production mode nên cookie `Secure=false`.
+  - CORS chỉ cho phép origin khớp `FRONTEND_URL`, bật credentials; mặc định development origin là `http://localhost:5173`.
+  - CSRF vẫn được áp dụng cho request thay đổi dữ liệu; không tắt CSRF khi demo.
+  - Backend lắng nghe cổng `PORT`, mặc định 5000; AI Service theo hướng dẫn README chạy cổng 8000.
+  - Không cần `trust proxy` khi truy cập trực tiếp localhost, không qua reverse proxy/TLS termination.
+- Cập nhật mục 8 README để thay nội dung trạng thái Backend/Auth cũ đã lỗi thời bằng danh sách phân hệ hiện có, kết quả regression 15/15, NFR load smoke, migration status và phạm vi nghiệm thu còn lại.
+- Đã đọc `docs/acceptance-criteria.md`: có tiêu chí Admin, Customer, Inventory, AI Visual Search và NFR; cần phân loại Backend API so với UI/Frontend, tích hợp toàn hệ thống và vận hành backup/restore. Không đánh dấu các tiêu chí UI hoặc Stage 7/8 là thiếu sót của riêng Backend Giai đoạn 4.
+- Commit README: `ea38251ef4d9195cc06b814f674e4226071417b8` (`docs(readme): refresh backend and local demo status`).
+- Chưa thay đổi source nghiệp vụ, schema/migration hoặc dữ liệu; không truy cập Official DB; không merge vào `main`.
+- Công việc tiếp theo: lập ma trận truy vết tiêu chí Backend Giai đoạn 4 từ Acceptance Criteria đến module/API/test evidence; xác minh từng tiêu chí còn thiếu thay vì suy luận hoàn thành chỉ từ tổng số test suite.
+
+
+### Hoàn thiện AI Visual Search – giới hạn lượt theo Customer và IP – 23/12/2026
+
+- Đối chiếu `AI-AC-12` với source phát hiện trước thay đổi: Visual Search đã có IP rate limit 5 request/phút và concurrency limit 2, nhưng route chưa nạp Session/Customer nên chưa áp dụng quota độc lập theo tài khoản Customer.
+- Đã triển khai trên nhánh `feature/admin-customer-management`:
+  - Thêm `optional-authenticate.middleware.js`: Guest không có Session tiếp tục truy cập public endpoint; request có Session được xác thực qua middleware hiện hành và nạp `req.account`, đồng thời vẫn áp dụng quy tắc tài khoản bị khóa/Session không hợp lệ.
+  - Giữ IP limiter 5 request/phút cho mọi caller.
+  - Thêm Customer account limiter 5 request/phút, key theo account ID; chỉ áp dụng cho role CUSTOMER. Admin/Guest không bị áp quota account.
+  - Gắn thứ tự middleware: IP limiter → optional authentication → Customer account limiter → concurrency limiter → upload/validation/controller. Như vậy IP quota được kiểm tra trước khi truy vấn Account.
+  - Bổ sung unit test cho quota độc lập theo Customer (một Customer bị 429 ở request thứ 6, Customer khác vẫn có quota riêng, Guest/Admin không chịu account quota) và giới hạn concurrency tối đa 2, giải phóng slot idempotent trên finish/close.
+  - Đăng ký task `test:ai-visual-search` và đưa vào `test:backend` (dự kiến tăng từ 15 lên 16 nhóm regression sau khi chạy xác nhận).
+  - Cập nhật API Design mô tả IP quota và account quota độc lập.
+- Các commit triển khai:
+  - `2e76620471e5abca411d4b6e04e13d1d682b101b` optional authentication middleware.
+  - `e2dcd360d4021e6edf121a7a2dec3d05a6b88b99` account rate limiter.
+  - `fb7e1fb74f907213cbf1b9319cd7ce67727a370c` route middleware order.
+  - `a04b928667c8f37af907c7ce2cd7b95008472833` regression task registration.
+  - `4f9ea815fd7718182d254449c1c2b9b3b6c81703` Customer quota unit test.
+  - `4c92f89f9001bc9166ab9d07e0fd423b7de6cabe` npm script.
+  - `8c9aea77ac374e20b8919ff8dbcce5e6bc96d6ed` concurrency unit test.
+  - `6d4aeb978adf049baffe5525c9f0420bddc6ae58` API Design.
+- **Trạng thái xác minh:** code và test đã được thêm nhưng chưa chạy trong môi trường local của người dùng. Chưa ghi nhận PASS cho task mới hoặc regression tổng thể sau thay đổi.
+- Không thay đổi Prisma Schema/migration, không thao tác dữ liệu Database, không truy cập Official DB và không merge vào `main`.
+
+
+### Xác nhận AI Visual Search rate limit và Backend Regression 16/16 – 23/12/2026
+
+- Người dùng đã chạy lại `npm run test:backend` trên Development local và xác nhận **tất cả đều PASS** sau khi thêm `test:ai-visual-search` vào regression runner.
+- Regression runner hiện gồm 16 nhóm: AI Visual Search, Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs và Admin Settings.
+- Kết quả xác nhận mới bao gồm unit test quota Visual Search 5 request/phút theo IP cho mọi caller, quota độc lập 5 request/phút theo Customer account, và concurrency tối đa 2. Guest/Admin không chịu account quota; mỗi Customer có quota riêng.
+- README đã được đồng bộ từ 15/15 lên 16/16 nhóm regression.
+- Không có thay đổi Prisma Schema/migration; không cần reset database. Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+- Tiếp tục rà soát Acceptance Criteria Backend theo module và bằng chứng API/E2E; PASS của regression không tự động đồng nghĩa mọi tiêu chí nghiệm thu đã được chứng minh.
+
+
+### Rà soát ORDER-AC-36 – bổ sung người thực hiện giao thất bại – 23/12/2026
+
+- Đối chiếu `ORDER-AC-36` với API Customer Order phát hiện GET `/api/v1/orders/:orderId` đã trả `reason` và `attemptedAt` trong DeliveryFailure nhưng thiếu tên Admin thực hiện, dù bảng `delivery_failures` đã có `admin_id` và quan hệ Prisma `admin`.
+- Sửa `customer-order.service.js` để select quan hệ Admin và trả `admin.fullName` trong từng DeliveryFailure; không cần thêm cột, migration hoặc thay đổi schema.
+- Bổ sung HTTP E2E trong `test/customer-order.http.e2e.test.js`: tạo DeliveryFailure gắn Admin fixture, gọi Customer Order detail và assert reason, thời điểm, tên Admin. Cleanup fixture theo thứ tự an toàn.
+- Cập nhật API Design mô tả đầy đủ trường Admin trong DeliveryFailure.
+- **Trạng thái kiểm thử:** người dùng đã xác nhận `npm run test:backend` PASS toàn bộ sau khi bổ sung HTTP E2E này. Vì `test:customer-order` nằm trong danh sách regressionTaskNames, bài kiểm thử ORDER-AC-36 đã được thực thi trong lần regression mới nhất. Không ghi nhận lỗi.
+- Không thay đổi Prisma Schema/migration; không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+
+### Xác nhận Backend Regression sau bổ sung Customer Order E2E – 23/12/2026
+
+- Người dùng xác nhận chạy `npm run test:backend` trên Development local: **toàn bộ 16/16 nhóm regression PASS**, không có nhóm thất bại.
+- Regression runner gọi `test:customer-order`; task này bao gồm validation tests và `test/customer-order.http.e2e.test.js`. Do đó HTTP E2E mới cho `ORDER-AC-36` (DeliveryFailure reason, attemptedAt và tên Admin thực hiện) đã được chạy trong lượt regression này.
+- Auth HTTP E2E cũng PASS trong lượt regression mới nhất. Trước đó đã có một lần chạy đơn lẻ thất bại ở assertion hai Admin login đồng thời (kỳ vọng 1 session hoạt động, quan sát 2), nhưng lần chạy `test:auth` tiếp theo PASS 9/9 và full regression mới nhất PASS. Chưa đủ bằng chứng để kết luận nguyên nhân gốc đã được loại bỏ; tiếp tục theo dõi nếu lỗi tái diễn.
+- Không thay đổi Prisma Schema/migration; không cần reset Development DB. Không truy cập Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+- **Trạng thái tiếp theo:** tiếp tục kiểm toán truy vết Acceptance Criteria Backend và đối chiếu cấu hình demo local. Regression PASS là bằng chứng thực thi test, không thay thế việc rà soát độ bao phủ từng AC.
+
+### Mở rộng truy vết CUS-AC-50..58 – Customer tự xóa tài khoản – 23/12/2026
+
+- Kiểm tra `customer.service.js`, `customer.routes.js` và HTTP E2E hiện có: luồng tự xóa đã có kiểm tra Customer đang Active qua `authenticate`, xác minh mật khẩu, chặn Order Pending Confirmation/Confirmed/Shipping, transaction xóa Account và thu hồi session, nhưng bằng chứng E2E chưa bao phủ đầy đủ rollback, đăng ký lại email, dữ liệu giao dịch phụ thuộc và bảo toàn thống kê tổng hợp.
+- Mở rộng `backend/test/customer-profile-address.http.e2e.test.js` để kiểm tra:
+  - Customer LOCKED không thể gọi API tự xóa; session bị thu hồi.
+  - Nhiều session của Customer được giữ nguyên khi transaction xóa thất bại và đều bị thu hồi khi xóa thành công.
+  - Dùng một quan hệ `SystemConfiguration.updatedByAdminId` có FK RESTRICT làm điều kiện gây lỗi ở bước xóa Account; xác nhận transaction rollback giữ Account, Address, Order, OrderItem, Cart, CartSyncRequest và session.
+  - Khi xóa thành công, xác nhận cascade xóa Address, Cart/CartItem, CartSyncRequest, Order lịch sử, OrderItem, OrderStatusHistory, CODPayment, DeliveryFailure và Notification Customer.
+  - Xác nhận BusinessStatistic tổng hợp vẫn tồn tại; thao tác xóa thành công không tạo AuditLog hoặc Notification Admin.
+  - Session cũ không thể gọi API sau khi xóa; Guest có thể đăng ký lại bằng email cũ và nhận Account ID mới.
+- File kiểm thử đã được cập nhật trên branch `feature/admin-customer-management`; task `test:customer-profile` hiện đã được đăng ký trong `test:backend`, nên full regression sẽ thực thi các kiểm tra mới.
+- **Trạng thái xác minh:** Người dùng đã chạy `npm run test:customer-profile` trên Development local và xác nhận **7/7 PASS**. Log P2003 là lỗi FK RESTRICT có chủ đích; test tổng thể thành công. Chưa chạy lại full regression sau phần bổ sung AI Visual Search E2E mới nhất.
+- Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+
+- **Sửa lỗi sau lượt kiểm thử đầu tiên:** test gọi nhầm Prisma delegate `prisma.codPayment`; model `CODPayment` được Prisma Client expose dưới tên `prisma.cODPayment`. Đã sửa tại commit `5a9a967`. Sau khi pull đến `3c26776`, người dùng xác nhận `npm run test:customer-profile` PASS 7/7; P2003 là lỗi FK có chủ đích và test đã xác nhận rollback thành công.
+
+
+### Bổ sung AI Visual Search HTTP E2E – 23/12/2026
+
+- Sau khi Customer Profile tự xóa tài khoản đã PASS 7/7, tiếp tục rà soát AI Visual Search và xác định regression trước mới chứng minh quota/concurrency middleware; chưa có HTTP E2E cho upload ảnh, gọi AI Service và truy vấn pgvector.
+- Bổ sung backend/test/ai-visual-search.http.e2e.test.js:
+  - Khởi tạo AI Service giả lập trong test, xác minh endpoint nội bộ và X-Internal-Service-Key; trả embedding CLIP 512 chiều.
+  - Tạo fixture Product/ProductImage và vector embedding trong Development DB; gửi multipart image qua API HTTP và xác nhận Guest/Customer đều nhận đúng Product match từ pgvector.
+  - Kiểm tra AI Service trả lỗi 503 được Backend xử lý thành lỗi HTTP 500 tổng quát; ảnh sai định dạng và request thiếu file bị từ chối trước khi gọi AI.
+  - Cleanup fixture Account/Product/Category/Team/session; không thay đổi cấu hình threshold hiện có.
+- Đăng ký HTTP E2E vào task test:ai-visual-search, do đó được chạy cùng npm run test:backend.
+- Trạng thái: mới bổ sung source kiểm thử; CHƯA xác nhận chạy trên Development local. Chưa thay đổi nghiệp vụ API, Prisma Schema/migration hoặc cấu hình môi trường; không reset DB và không truy cập Official DB.
+- Không xóa file/dữ liệu local và không merge vào main.
+
+- **Điều chỉnh sau lượt chạy local đầu tiên:** Development DB không có row `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`; Backend yêu cầu cấu hình này và trả lỗi khi thiếu. E2E fixture nay tạo tạm giá trị kiểm thử `0.5` chỉ khi chưa tồn tại, giữ nguyên row có sẵn và chỉ xóa row do chính test tạo. Đây là fixture dữ liệu trong Development DB, không thay đổi nghiệp vụ hoặc cấu hình môi trường. Đã cập nhật trong commit `3a40d27`; cần chạy lại `npm run test:ai-visual-search` để xác minh.
+
+
+### Sửa fixture AI Visual Search HTTP E2E – 23/12/2026
+
+- Người dùng chạy `npm run test:ai-visual-search`: hai unit tests rate limit/concurrency PASS; HTTP E2E dừng ở INSERT vector với PostgreSQL error `23502` do câu SQL thô không truyền cột `id` bắt buộc của `product_image_embeddings`.
+- Đối chiếu Prisma Schema và integration test P3.3.2 xác nhận bảng yêu cầu UUID `id` và `updated_at`; Prisma `@default(uuid())` không tự áp dụng cho SQL thô.
+- Đã sửa fixture HTTP E2E để truyền `randomUUID()` vào `id`, đồng thời đặt `updated_at = NOW()`, theo đúng mẫu INSERT của integration test hiện có. Không sửa API runtime, schema/migration hoặc dữ liệu ngoài fixture.
+- Commit sửa: `0f4a496ab70df98a61a5920e381059ed73f63985` (`test(ai): provide required embedding UUID in visual search E2E`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; chưa xác nhận chạy lại. Sau khi pull, chạy `npm run test:ai-visual-search`; nếu PASS tiếp tục `npm run test:backend` và `npm run test:nfr-load`.
+- Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+### Xác nhận AI Visual Search HTTP E2E và Backend Regression – 23/12/2026
+
+- Người dùng xác nhận chạy `npm run test:ai-visual-search`: **3/3 tests PASS**, gồm:
+  - Customer account rate limit 5 request/phút độc lập.
+  - Concurrency giới hạn tối đa 2 request và giải phóng slot đúng một lần.
+  - HTTP E2E Guest/Customer upload ảnh, gọi AI Service giả lập, nhận embedding 512 chiều, truy vấn pgvector và xác minh kết quả; kiểm tra cả lỗi AI Service, ảnh không hợp lệ và thiếu file.
+- Lượt chạy đầu gặp lỗi fixture SQL thiếu UUID `id` trong `product_image_embeddings`; đã bổ sung `randomUUID()` và `updated_at = NOW()`. Lượt chạy tiếp theo PASS hoàn toàn.
+- Log `AI_SERVICE_AUTH_ERROR` trong E2E là lỗi xác thực AI Service được test cố ý mô phỏng; test xác nhận Backend xử lý lỗi đúng và vẫn PASS.
+- Sau đó người dùng xác nhận **`npm run test:backend` PASS toàn bộ**, bao gồm nhóm AI Visual Search mới và các nhóm regression còn lại (16/16 nhóm).
+- Không thay đổi Prisma Schema/migration; không yêu cầu reset DB. Không thao tác Official DB, không xóa file local và không merge vào `main`.
+- Việc còn lại trước nghiệm thu Backend: chạy lại NFR load smoke sau thay đổi mới; thiết lập/kiểm tra cấu hình threshold vận hành thực tế cho AI Visual Search (fixture E2E chỉ tạo giá trị tạm khi thiếu, không thay thế cấu hình demo); tiếp tục ma trận truy vết Acceptance Criteria Backend.
+
+### Xác nhận NFR Load Smoke sau AI Visual Search E2E – 23/12/2026
+
+- Người dùng chạy `npm run test:nfr-load` trên local Development DB và xác nhận **1/1 test PASS**.
+- Kịch bản ghi nhận 20 người dùng mô phỏng, 10 request thông thường đồng thời; public API max **363 ms**, nhóm 10 request max **109,7 ms**, Admin Dashboard max **40,8 ms**; tổng thời gian test **2.185,2 ms**.
+- Đây là load smoke test cục bộ với tải mô phỏng giới hạn, không phải chứng nhận tải production hoặc kiểm thử tải kéo dài.
+- Kết quả này bổ sung bằng chứng sau khi thêm AI Visual Search HTTP E2E; Backend regression trước đó cũng đã được người dùng xác nhận PASS toàn bộ 16/16 nhóm.
+- Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+- Việc còn lại: thiết lập/kiểm tra cấu hình threshold vận hành thực tế cho AI Visual Search và hoàn thiện ma trận truy vết Acceptance Criteria Backend.
+
+### Đính chính rà soát cấu hình AI Visual Search – 23/12/2026
+
+- Rà soát lại lịch sử làm việc ngày 16/12/2026 xác nhận người dùng đã tạo cấu hình Development DB: `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25`, mô tả “Minimum cosine similarity threshold for AI visual search.”
+- Code hiện tại đã có đầy đủ đường đọc và áp dụng threshold: `system-config.service.js` đọc/validate SystemConfiguration; `ai.service.js` expose `getVisualSearchThreshold()`; `visual-search.service.js` lọc cosine similarity theo threshold.
+- `backend/check-config.mjs` là script kiểm tra cấu hình threshold hiện có.
+- Admin Settings `GET/PATCH /admin/settings` đã tồn tại, nhưng chỉ quản lý `shippingFee` và `lowStockThreshold`; chưa cung cấp API chỉnh AI threshold. API Design mục 20.10 hiện mô tả đúng hai field này.
+- E2E test chỉ tạo tạm threshold 0.5 khi DB test không có key, bảo toàn cấu hình có sẵn và chỉ xóa fixture do test tạo. Đây không phải bằng chứng cấu hình Development DB thực tế đang thiếu.
+- Đính chính trạng thái: không cần triển khai lại threshold service hoặc mặc định threshold. Việc còn lại trước khi kết luận runtime config là xác minh key/value hiện đang có trong Development DB bằng `npm run check-config` (script `backend/check-config.mjs`). Mở rộng Admin Settings để chỉnh threshold là tính năng mới, không phải lỗi thiếu cơ chế AI Visual Search hiện tại.
+
+### Khôi phục công cụ provision AI Visual Search threshold – 23/12/2026
+
+- Người dùng chạy `node check-config.mjs` và xác nhận Development DB thiếu `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`; runtime config chưa được provision trong DB hiện tại.
+- Bổ sung `backend/scripts/ensure-visual-search-threshold.js` và npm script `config:visual-search:ensure`.
+- Script chỉ chấp nhận đúng Development DB identity `localhost:5433/nnkb_football_shop_dev`, yêu cầu nhập xác nhận chính xác trước khi thao tác; không chạy migration/reset.
+- Nếu key chưa tồn tại, script tạo cấu hình với giá trị đã thống nhất trước đây `0.25`; nếu key đã tồn tại, giữ nguyên giá trị, không ghi đè.
+- Không thay đổi Prisma schema/migration; không truy cập Official DB; không merge vào main.
+- Chờ người dùng pull branch và chạy script provision, sau đó xác minh bằng `node check-config.mjs`.
+
+### Xác minh cấu hình AI Visual Search trên Development DB – 23/12/2026
+
+- Người dùng đã chạy `npm run config:visual-search:ensure`; script xác nhận đúng identity `localhost:5433/nnkb_football_shop_dev` và tạo `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25`.
+- Người dùng tiếp tục chạy `node check-config.mjs`; kết quả xác nhận `AI Visual Search threshold: 0.25`.
+- Runtime config AI Visual Search hiện đã được provision và xác minh trên Development DB. Không cần migration hoặc thay đổi schema.
+- Công cụ provision có tính idempotent theo hướng bảo toàn: nếu key đã tồn tại thì không ghi đè.
+- Không tác động Official DB; chưa merge vào main.
+
+
+### Xác nhận AI Visual Search với threshold Development thực tế – 23/12/2026
+
+- Người dùng đã chạy lại `npm run test:ai-visual-search` sau khi provision và xác minh `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25` trên Development DB.
+- **Kết quả: 3/3 tests PASS**:
+  - Customer account rate limit độc lập 5 request/phút.
+  - Concurrency tối đa 2 request và giải phóng slot đúng một lần.
+  - HTTP E2E Guest/Customer upload ảnh, tạo embedding, truy vấn vector và xử lý các trường hợp AI Service lỗi, ảnh không hợp lệ, thiếu file.
+- E2E có log `AI_SERVICE_AUTH_ERROR` vì test chủ động mô phỏng AI Service authentication/configuration failure; assertion xử lý lỗi thành công, không phải lỗi runtime còn tồn tại.
+- Như vậy AI Visual Search đã có bằng chứng kiểm thử trên cấu hình Development thực tế `0.25`; không chỉ dựa vào threshold fixture tạm của test.
+- Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu cấu hình; không reset DB, không truy cập Official DB và không merge vào `main`.
+- Tiếp tục Stage 4: truy vết Acceptance Criteria Backend theo module/API/test evidence, rà soát các NFR còn lại và xác minh lại Prisma migration status trước khi chốt nghiệm thu.
+
+
+### Truy vết NFR Backend – hiệu năng, giao dịch và AI – 23/12/2026
+
+- Đã đối chiếu `docs/acceptance-criteria.md` mục 7 với test và source Backend trên branch hiện tại; ghi nhận bằng chứng cho nhóm NFR-AC-01..06:
+  - **NFR-AC-01:** `test:nfr-load` mô phỏng 20 request Product đồng thời; lần chạy local được người dùng xác nhận public API max 363 ms, dưới ngưỡng 2 giây.
+  - **NFR-AC-02:** cùng bài smoke gọi Admin Dashboard; lần chạy local ghi nhận 40,8 ms, dưới ngưỡng 3 giây.
+  - **NFR-AC-03:** smoke test xác nhận 20 request đồng thời và 10 request thông thường đồng thời đều trả HTTP 200; nhóm 10 request có max 109,7 ms.
+  - **NFR-AC-04:** `customer-checkout.http.e2e.test.js` tạo 3 Customer gửi 3 request đặt hàng đồng thời cho Variant chỉ còn 2 đơn vị; kết quả 2 đơn thành công/1 request bị từ chối, tồn kho về 0, có đúng 2 InventoryAdjustment. Đây là bằng chứng chống oversell và tồn kho âm.
+  - **NFR-AC-05:** Visual Search concurrency middleware giới hạn tối đa 2 request đang xử lý; unit test tương ứng PASS trong `test:ai-visual-search`. Các request mua sắm thông thường được kiểm tra riêng trong NFR load smoke.
+  - **NFR-AC-06:** Backend Visual Search có deadline 30 giây, AbortController hủy request khi hết hạn/ngắt kết nối; AI embedding HTTP client cũng có timeout 30 giây. HTTP E2E và rate-limit/concurrency tests PASS; timeout thực tế 30 giây chưa được mô phỏng chờ đủ 30 giây trong lượt test hiện tại.
+- **Giới hạn bằng chứng:** NFR load smoke là kiểm thử cục bộ trên Development DB, không phải kiểm thử tải production hoặc tải kéo dài. NFR-AC-01..03 có số đo định lượng; NFR-AC-04..06 có bằng chứng E2E/source, nhưng chưa phải kiểm thử tải chuyên sâu cho mọi kịch bản.
+- Tiếp tục audit các tiêu chí Backend còn lại: bảo mật/cấu hình/logging (NFR-AC-07..12), kiến trúc/khả năng kiểm thử và hướng dẫn triển khai (NFR-AC-18..19, 21..22). NFR giao diện 13..17 thuộc kiểm thử Frontend; hướng dẫn backup/restore NFR-AC-20 thuộc vận hành Giai đoạn 8.
+- Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu; không truy cập Official DB và không merge vào `main`.
+
+
+### Bổ sung kiểm chứng NFR-AC-11 – AI Service lỗi không ảnh hưởng mua sắm – 23/12/2026
+
+- Rà soát AI Visual Search HTTP E2E cho thấy test đã mô phỏng AI Service trả HTTP 503 và xác nhận Backend trả lỗi tổng quát, nhưng chưa kiểm tra API mua sắm thông thường ngay sau tình huống đó.
+- Bổ sung vào `backend/test/ai-visual-search.http.e2e.test.js`: sau khi AI Service giả lập lỗi, test gọi `GET /api/v1/products?page=1&limit=10` và yêu cầu HTTP 200.
+- Thay đổi chỉ bổ sung regression assertion, không sửa API runtime, không thay Prisma Schema/migration và không thay dữ liệu/configuration.
+- **Trạng thái:** đã commit lên `feature/admin-customer-management`; chờ người dùng pull và chạy `npm run test:ai-visual-search` để xác nhận.
+- Không truy cập Official DB, không xóa file local và không merge vào `main`.
+
+
+### Xác nhận regression NFR-AC-11 sau sự cố AI Service – 23/12/2026
+
+- Người dùng đã pull thay đổi `64b8b1a` và chạy lại `npm run test:ai-visual-search` trên local Development environment.
+- **Kết quả: 3/3 tests PASS**; trong HTTP E2E, sau khi mô phỏng AI Service lỗi, `GET /api/v1/products?page=1&limit=10` vẫn trả HTTP 200.
+- Log `AI_SERVICE_AUTH_ERROR` là nhánh lỗi được E2E mô phỏng có chủ đích; test xác nhận Backend xử lý lỗi đúng và Public Product API vẫn hoạt động.
+- NFR-AC-11 có thêm regression evidence; không thay đổi runtime API, Prisma Schema/migration hoặc dữ liệu/configuration. Không reset DB, không truy cập Official DB, không merge `main`.
+
+
+### Kiểm toán NFR-AC-07..12 và gia cố Technical Logging – 23/12/2026
+
+- **NFR-AC-07 – Secrets/config:** rà soát `.gitignore` và ví dụ cấu hình. `.env`, `.env.*` bị ignore; chỉ cho phép commit `.env.example` và `backend/.env.development.example`. Ví dụ chỉ chứa placeholder, không chứa giá trị bí mật thực tế. Đây là kiểm tra cấu hình và nội dung tracked files, không thay thế secret scanning toàn bộ lịch sử Git.
+- **NFR-AC-08 – Backend authorization:** có E2E Auth/Admin AuditLog kiểm tra Guest 401, Customer gọi Admin API 403, Admin hợp lệ 200; middleware xác thực session/role chạy ở Backend. CSRF unit test kiểm tra origin, token thiếu/sai và token hợp lệ.
+- **NFR-AC-09 – Transaction integrity:** checkout E2E kiểm tra idempotency và 3 Customer cạnh tranh 2 đơn vị tồn kho (2 thành công, 1 từ chối, tồn kho về 0); các E2E Order/Admin Customer/Product tiếp tục kiểm tra rollback/atomicity trong các nghiệp vụ tương ứng. Cần giữ regression suite xanh để bảo toàn bằng chứng.
+- **NFR-AC-10 – Error response:** error middleware trả envelope lỗi tổng quát cho API; không đưa stack trace hoặc nội dung lỗi nội bộ vào response. Có test cho lỗi server và JSON malformed; Visual Search E2E xác nhận lỗi upstream không trả partial results.
+- **NFR-AC-11:** đã xác nhận ở mục regression trước đó: sau AI Service giả lập lỗi, Public Product API vẫn HTTP 200.
+- **NFR-AC-12 – Technical Logging:** rà soát phát hiện một số nơi log trực tiếp object Error hoặc định danh tài khoản. Đã thay bằng metadata giới hạn `errorName`, `errorCode`, `status` hoặc thông điệp cố định tại:
+  - `backend/src/modules/ai/ai.controller.js`
+  - `backend/src/config/session.js`
+  - `backend/src/server.js`
+  - `backend/src/modules/audit-logs/audit-log.service.js`
+  - `backend/src/modules/notifications/security-events.service.js`
+  Những thay đổi này tránh ghi stack/raw error và accountId vào các log đã rà soát. Các log khác trong notification/image services vốn đã giới hạn trường lỗi; vẫn cần tiếp tục rà soát các log trong scripts và các module còn lại.
+- **Trạng thái:** thay đổi logging đã commit trên `feature/admin-customer-management`; chờ chạy regression local. NFR-AC-07..11 có bằng chứng source/test như mô tả; NFR-AC-12 được gia cố nhưng chưa tuyên bố hoàn tất audit toàn repo.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không truy cập Official DB và không merge `main`.
+
+### Xác nhận NFR Load Smoke sau Backend Regression – 23/12/2026
+
+- Người dùng đã chạy `npm run test:nfr-load` trên local Development DB sau đợt thay đổi Technical Logging.
+- **Kết quả: 1/1 test PASS**, không có test thất bại.
+- Số liệu lần chạy:
+  - 20 người dùng mô phỏng đồng thời.
+  - 10 request thông thường đồng thời.
+  - Public API max: **493 ms**.
+  - Nhóm 10 request max: **126,5 ms**.
+  - Admin Dashboard max: **36,8 ms**.
+- Các số đo vẫn thấp hơn ngưỡng NFR-AC-01 (2 giây) và NFR-AC-02 (3 giây) đã nêu trong bộ tiêu chí; NFR-AC-03 ghi nhận các request đồng thời hoàn tất thành công.
+- Kết hợp với lượt xác nhận ngay trước đó: `npm run test:backend` PASS toàn bộ **16/16 nhóm, 143/143 tests**. Như vậy regression Backend và NFR load smoke sau đợt chỉnh sửa logging đều đã PASS.
+- Giới hạn: đây là load smoke cục bộ trên Development DB với tải mô phỏng giới hạn, không phải kiểm thử tải production hoặc kiểm thử tải kéo dài.
+- Chưa kết luận NFR-AC-12 hoàn tất audit toàn repo; vẫn cần rà soát logging ở scripts/modules còn lại, xử lý/đánh giá cảnh báo `client.query()` khi client đang chạy query, và tiếp tục ma trận truy vết Acceptance Criteria/NFR còn mở.
+- Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+## Khắc phục cảnh báo pg client.query trong Admin Product Bulk Delete – 23/12/2026
+
+- Đã truy vết `NODE_OPTIONS=--trace-deprecation`: stack đi qua `PgTransaction.performIO/queryRaw` của `@prisma/adapter-pg`, không trỏ tới lệnh `client.query()` do ứng dụng tự gọi.
+- Nguyên nhân cụ thể ở `bulkDeleteAdminProducts`: trong interactive transaction, một `tx.product.findUnique()` chọn đồng thời ba quan hệ `variants`, `orderItems`, `images`. Prisma Client engine fan-out các relation query đồng thời trên cùng một PostgreSQL transaction client; `pg` cảnh báo khi client đang thực thi query trước đó.
+- Workaround ứng dụng: tách truy vấn Product, InventoryAdjustment, OrderItem và ProductImage thành các lệnh Prisma riêng, `await` tuần tự trong cùng transaction; không còn nested relation selection trong transaction này. Giữ nguyên row lock, kiểm tra lịch sử Order/Inventory, lấy ảnh và quy trình delete/cleanup/audit; không đổi schema hoặc migration.
+- Đây là workaround cho lỗi concurrency trong Prisma PostgreSQL driver adapter, không phải lỗi dữ liệu hoặc lỗi kiểm thử. Upstream Prisma đã có báo cáo cùng stack và hướng sửa bằng serialization ở adapter; phiên bản project đang dùng 7.10.1 chưa có fix đó.
+- Cần xác nhận tại máy phát triển bằng `$env:NODE_OPTIONS="--trace-deprecation"; npm run test:admin-product`, sau đó chạy `npm run test:backend`. Kỳ vọng 36/36 Admin Product và toàn bộ backend regression PASS, không còn cảnh báo này.
+- Chưa chạy migration/reset; không truy cập Official DB; không merge vào `main`.
+
+## Xác nhận Backend Regression sau workaround pg adapter – 23/12/2026
+
+- Người dùng đã cập nhật nhánh và chạy lại `npm run test:backend`.
+- Kết quả: **16/16 nhóm, 143/143 tests PASS**, không có test fail/cancel/skip.
+- Nhóm Admin Product: **36/36 PASS**; bài HTTP E2E bulk delete hoàn tất thành công.
+- Trong output `test:backend` được gửi, không thấy `DeprecationWarning: Calling client.query()` xuất hiện tại nhóm Admin Product hoặc các nhóm khác.
+- Đây là bằng chứng regression sau thay đổi; để khẳng định cảnh báo đã được loại bỏ trong điều kiện truy vết deprecation, vẫn nên chạy riêng `$env:NODE_OPTIONS="--trace-deprecation"; npm run test:admin-product` và kiểm tra output.
+- Các log `AI_SERVICE_AUTH_ERROR`, `P2003`, lỗi embedding và notification persistence thuộc các nhánh lỗi được test có chủ đích; không làm thay đổi kết quả PASS.
+- Không chạy migration/reset; không thao tác Official DB; không merge vào `main`.
+
+
+
+### Xác nhận dứt điểm cảnh báo pg client.query bằng deprecation trace – 23/12/2026
+
+- Người dùng đã chạy đúng trình tự PowerShell: đặt `$env:NODE_OPTIONS="--trace-deprecation"`, chạy `npm run test:admin-product`, sau đó xóa biến môi trường bằng `Remove-Item Env:NODE_OPTIONS`.
+- **Kết quả: 36/36 Admin Product tests PASS**, fail/cancel/skip đều bằng 0.
+- Output có bật deprecation trace không xuất hiện `DeprecationWarning: Calling client.query() when the client is already executing a query` và không có stack trace deprecation.
+- Xác nhận workaround trong `bulkDeleteAdminProducts()` đã loại bỏ cảnh báo ở kịch bản tái hiện Admin Product. Các log `AI_SERVICE_UNAVAILABLE` và `P2003` là log từ các nhánh lỗi được kiểm thử có chủ đích; toàn bộ test vẫn PASS.
+- **Đóng hạng mục điều tra cảnh báo pg adapter**; không cần thay đổi dependency hoặc tắt warning.
+- Regression nền trước đó: `npm run test:backend` 16/16 nhóm, 143/143 PASS; lượt Admin Product có trace riêng hiện tại 36/36 PASS.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB và không merge vào `main`.
+- Tiếp tục Giai đoạn 4 với các hạng mục còn mở: hoàn thiện audit NFR-AC-12 logging toàn repo, truy vết Backend Acceptance Criteria và rà soát các NFR-AC còn lại trước khi lập biên bản nghiệm thu.
+
+
+### Rà soát NFR-AC-18..22 và hoàn thiện cấu hình AI Service – 23/12/2026
+
+- Đối chiếu trực tiếp mục 7 trong `docs/acceptance-criteria.md` với tài liệu kiến trúc, README, package scripts và cấu hình runtime:
+  - **NFR-AC-18 – Cấu trúc/ranh giới kiến trúc:** có `docs/design/architecture.md` mô tả Frontend React/Vite, Backend Express Modular Monolith, PostgreSQL/pgvector và AI Service FastAPI; xác định Backend là đầu mối nghiệp vụ và thành phần duy nhất truy cập Database. README và cấu trúc thư mục phản ánh cùng ranh giới. Có bằng chứng tài liệu/source; chưa phải kiểm toán dependency toàn bộ module.
+  - **NFR-AC-19 – Kiểm thử độc lập:** `backend/package.json` có các script test theo nhóm cho Auth, Inventory, Checkout, Order, AI Visual Search và các phân hệ Backend khác; `npm run test:backend` đã được người dùng xác nhận 16/16 nhóm, 143/143 tests PASS. Bằng chứng kiểm thử Backend độc lập có; phạm vi tiêu chí NFR này không được dùng để kết luận kiểm thử Frontend đã hoàn tất.
+  - **NFR-AC-21 – Hướng dẫn cài đặt/chạy:** README có hướng dẫn Docker Compose/PostgreSQL, Backend, AI Service, Frontend, biến môi trường và endpoint health. Rà soát phát hiện thiếu hướng dẫn tạo/cấu hình khóa nội bộ AI Service; đã bổ sung hướng dẫn ở README.
+  - **NFR-AC-22 – Thông báo thiếu cấu hình/phụ thuộc:** Backend production startup kiểm tra các biến bắt buộc `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`; Development Guard báo rõ khi thiếu file/cấu hình hoặc sai Development DB identity. AI embedding API trả lỗi 503 nếu thiếu `INTERNAL_SERVICE_KEY`, 401 nếu khóa không hợp lệ; Backend trả mã lỗi tổng quát xác định AI Service config/auth. Tuy nhiên cách nạp env trước đây dựa vào working directory, trong khi README khởi chạy Uvicorn từ project root; đây là điểm cấu hình cần sửa để thông báo/kiểm tra hoạt động ổn định.
+- Đã sửa:
+  - `ai-service/.env.example`: bổ sung `INTERNAL_SERVICE_KEY` placeholder; file local `ai-service/.env` được `.gitignore` loại trừ bởi quy tắc `.env`.
+  - `ai-service/app/main.py`: nạp `ai-service/.env` theo đường dẫn tuyệt đối tính từ file mã nguồn, không phụ thuộc working directory.
+  - `README.md`: hướng dẫn tạo `ai-service/.env` và dùng cùng một giá trị local giữa `INTERNAL_SERVICE_KEY` của AI Service và `AI_SERVICE_INTERNAL_KEY` của Backend; nêu rõ HTTP 503 khi thiếu khóa và HTTP 401 khi khóa không khớp.
+- **Trạng thái:** NFR-AC-18/19/21 có bằng chứng tài liệu/source/test nêu trên. NFR-AC-22 đã được gia cố về tài liệu và cách nạp cấu hình nhưng cần người dùng pull và xác minh khởi động AI Service + gọi embedding thực tế trước khi đóng tiêu chí. NFR-AC-12 technical logging vẫn còn mở, chờ audit toàn repo.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB và không merge vào `main`.
+
+
+### Xác nhận NFR-AC-22 – kiểm thử embedding thực tế qua Backend – 23/12/2026
+
+- Người dùng đã pull commit `9962531`, tạo `ai-service/.env` từ `.env.example` nếu chưa tồn tại và xác minh an toàn rằng `AI_SERVICE_INTERNAL_KEY` trong `backend/.env.development` trùng chính xác với `INTERNAL_SERVICE_KEY` trong `ai-service/.env`; không hiển thị giá trị bí mật trong output.
+- AI Service được khởi động từ thư mục gốc bằng Uvicorn; log xác nhận model `openai/clip-vit-base-patch32` tải thành công trên CUDA và application startup hoàn tất. `GET /api/health` trả `success=True`, `status=healthy`.
+- Backend được khởi động trên cổng 5000; `GET /api/ai/health` trả `success=True`, thông báo Backend kết nối AI Service thành công.
+- Kiểm thử tích hợp embedding thật: người dùng gửi ảnh `ai-service/test_image.jpg` tới `POST /api/v1/ai/visual-search` qua Backend. API trả HTTP 200, `success=true`, `No matching products found.`, `products=[]`. Điều này chứng minh ảnh đã đi qua luồng upload/validation, Backend gọi AI Service bằng internal key, AI Service tạo embedding CLIP hợp lệ và Backend hoàn tất truy vấn vector; danh sách rỗng chỉ cho biết chưa có sản phẩm phù hợp trong dữ liệu hiện tại, không phải lỗi.
+- **Kết luận:** NFR-AC-22 đã có bằng chứng local cho cấu hình khóa, khởi động AI Service, health check hai chiều và yêu cầu embedding thực tế. Đóng phần xác minh cấu hình/khả năng giao tiếp Backend–AI Service của NFR-AC-22.
+- Giới hạn: lần gọi này chưa chứng minh chất lượng tìm kiếm/độ chính xác semantic vì không có sản phẩm tương đồng trong dữ liệu; tiêu chí chất lượng AI cần được đánh giá riêng bằng bộ fixture/đánh giá đã có.
+- Không thay đổi source runtime, Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không truy cập Official DB và không merge vào `main`.
+
+
+### Tiếp tục audit NFR-AC-12 – chuẩn hóa log trong script chẩn đoán – 23/12/2026
+
+- Tiếp tục rà soát mã nguồn trên branch `feature/admin-customer-management`, tập trung các đường log lỗi ngoài request lifecycle.
+- Phát hiện ba điểm chẩn đoán còn in trực tiếp đối tượng lỗi, có khả năng đưa thông tin nội bộ từ Prisma/PostgreSQL ra terminal:
+  - `backend/check-config.mjs` – lỗi đọc cấu hình ngưỡng AI Visual Search.
+  - `backend/check-visual-search-data.mjs` – lỗi truy vấn thống kê dữ liệu Visual Search.
+  - `backend/src/config/test-db.js` – lỗi kiểm tra kết nối PostgreSQL.
+- Đã sửa cả ba: chỉ ghi thông điệp cố định cùng `errorName` và `errorCode` đã giới hạn kiểu; không in stack, message nguyên bản, connection string, query params hoặc đối tượng lỗi đầy đủ. Script kiểm tra DB cũng bỏ in kết quả query không cần thiết.
+- Đã rà soát lại các điểm log quan trọng đã biết trong Backend: error middleware chỉ ghi metadata an toàn; AI Visual Search chỉ ghi tên lỗi/mã lỗi/status; session pool và shutdown chỉ ghi tên lỗi/mã lỗi; notification/security event writer chỉ ghi metadata giới hạn. Product image lifecycle vẫn ghi storage key cùng mã/tên lỗi để điều tra cleanup; cần đánh giá thêm storage key có được xem là dữ liệu nội bộ cần che trong môi trường triển khai hay không.
+- **Trạng thái NFR-AC-12: đang xử lý, chưa đóng.** Đã xử lý ba điểm lộ raw error trong script chẩn đoán; vẫn cần hoàn tất rà soát toàn bộ scripts/modules và kiểm tra các log có thể chứa dữ liệu cá nhân hoặc bí mật, sau đó chạy regression tại máy phát triển.
+- Các thay đổi chỉ liên quan logging/diagnostic output; không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không chạy migration/reset, không truy cập Official DB, không xóa file local và không merge vào `main`.
+### Tiếp tục audit NFR-AC-12 – chuẩn hóa Product Image failure metadata và production startup – 23/12/2026
+
+- Truy vết luồng Product Image Embedding từ lifecycle service đến Admin Notification và phát hiện trường errorCode đang nhận chuỗi thông báo đã format (Embedding processing failed (CODE).) thay vì mã lỗi thuần. Dù nội dung đã được giới hạn an toàn, cách đặt tên này làm sai hợp đồng metadata và khiến thông báo Admin ghi “Mã lỗi” kèm cả câu mô tả.
+- Đã tách rõ hai giá trị:
+  - getSafeFailureCode(error) chỉ trả mã theo allowlist hình dạng [A-Z0-9_]{1,80}, fallback EMBEDDING_PROCESSING_FAILED.
+  - getSafeFailureMessage(error) dùng câu thông báo cố định để lưu trạng thái thất bại trong EmbeddingHistory.
+  - Callback notification và log warning nhận mã lỗi thuần, không nhận câu mô tả.
+- Rà soát backend/scripts/run-production.js: phát hiện catch startup in trực tiếp error.message, có thể làm lộ chi tiết cấu hình/kết nối từ lỗi khởi động. Đã thay bằng thông điệp cố định cùng errorName và errorCode đã giới hạn; không in raw message hoặc stack.
+- **Trạng thái NFR-AC-12:** đã xử lý thêm hai điểm logging/diagnostic. Chưa đóng tiêu chí vì cần tiếp tục audit toàn bộ callsites, đặc biệt các log chứa storage key, request/account metadata và lỗi được chuyển tiếp từ dependency.
+- Các thay đổi không sửa nghiệp vụ, schema/migration hoặc dữ liệu DB. Chưa chạy migration/reset, không thao tác Official DB và không merge vào main.
+### Mở rộng audit NFR-AC-12 – launcher Backend/Prisma development – 23/12/2026
+
+- Rà soát thêm các entrypoint `run-development.js`, `run-development-task.js` và `prisma-development.js`; cả ba đều in trực tiếp `error.message` khi khởi động hoặc xác thực môi trường thất bại.
+- Đã chuẩn hóa cả ba entrypoint: thông báo cố định, chỉ kèm `errorName` và `errorCode` qua cùng quy tắc allowlist `[A-Z0-9_]{1,80}`; không đưa raw error message/stack vào terminal.
+- Giữ nguyên Development Guard, xác nhận đúng database identity, xác nhận reset và cách gọi Prisma CLI; thay đổi chỉ tác động diagnostic output.
+- NFR-AC-12 vẫn mở: tiếp tục rà soát các logger còn lại trong request middleware, server shutdown, service nghiệp vụ và scripts kiểm thử/chẩn đoán; sau đó cần chạy test phù hợp trên máy local.
+### Rà soát tiếp error middleware – 23/12/2026
+
+- Kiểm tra `error.middleware.js`: các log không in raw error object/message; tuy nhiên `errorCode` của monitoring failure và unhandled error mới chỉ kiểm tra kiểu string, chưa giới hạn định dạng.
+- Đã bổ sung allowlist `[A-Z0-9_]{1,80}` cho cả hai nhánh; giá trị không hợp lệ chuyển thành `UNKNOWN`. AppError response vẫn giữ nguyên hợp đồng API, không thay đổi status/code/message trả cho client.
+- `server.js` đã được kiểm tra: shutdown logs chỉ ghi errorName/errorCode, không ghi raw error object/message. Tiếp tục audit các script test/seed và module nghiệp vụ còn lại trước khi kết luận NFR-AC-12.
+
+### Sửa sai lệch Product Image errorCode trong log – 23/12/2026
+
+- Sau khi xác nhận local HEAD và origin cùng ở commit `d567a99`, truy vết trực tiếp `product-image-embedding.lifecycle.js` cho thấy callback Admin Notification đã dùng mã lỗi thuần, nhưng nhánh `logger.warn('Product image embedding failed.')` vẫn gọi nhầm `getSafeFailureMessage(error)`.
+- Sửa log warning dùng `getSafeFailureCode(error)`; câu mô tả cố định tiếp tục chỉ dùng cho `EmbeddingHistory.errorMessage`.
+- Bổ sung assertion trong lifecycle test để xác nhận log metadata chứa mã `AI_SERVICE_UNAVAILABLE` thuần, không chứa chuỗi mô tả đã format.
+- Đây là lỗi còn sót trong một callsite, không phải do local branch chưa pull. NFR-AC-12 vẫn mở cho đến khi audit toàn bộ callsites/scripts và người dùng chạy test xác nhận.
+- Chỉ thay đổi logging và test; không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Tiếp tục audit NFR-AC-12 – script fixture, seed và catalog backfill – 23/12/2026
+
+- Người dùng đã chạy lại `npm run test:backend` sau khi cập nhật nhánh; **16/16 nhóm, 143/143 tests PASS**, không fail/cancel/skip. Admin Product 36/36 PASS và log Product Image đã hiển thị mã thuần `AI_REQUEST_ABORTED`, xác nhận lỗi format errorCode đã được sửa.
+- Audit thêm các entrypoint chạy thủ công và phát hiện ba catch block còn in raw `error.message`: `backend/scripts/prepare-product-image-e2e.js`, `backend/scripts/seed-p1-products.js` và `backend/src/modules/catalog/backfill-normalized-names.js`.
+- Đã chuẩn hóa output lỗi của ba script: thông điệp cố định, chỉ ghi `errorName` và `errorCode` qua allowlist `[A-Z0-9_]{1,80}`; cleanup failure của fixture cũng không in raw message.
+- Các thay đổi chưa được người dùng chạy kiểm thử; NFR-AC-12 tiếp tục mở. Cần kiểm tra tiếp các script provisioning/diagnostic, các log chứa storage key hoặc định danh và các error message được đưa ra health response.
+- Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Giảm metadata nội bộ trong Product Image cleanup logs – 23/12/2026
+
+- Tiếp tục rà soát Product Image lifecycle: hai log cleanup/reference-check còn ghi trực tiếp `storageKey`, tức đường dẫn nội bộ trong vùng lưu trữ ảnh.
+- Đã bỏ storage key khỏi hai log; giữ thông điệp cố định và `errorName` để chẩn đoán loại lỗi mà không phát tán internal storage path.
+- NFR-AC-12 vẫn mở cho đến khi người dùng cập nhật branch và chạy regression sau các thay đổi logging mới, đồng thời hoàn tất rà soát các script/entrypoint còn lại.
+
+
+### Tiếp tục audit NFR-AC-10/12 – ẩn lỗi dependency khỏi AI health response – 23/12/2026
+
+- Rà soát endpoint `GET /api/ai/health` phát hiện `checkAIService()` ghép trực tiếp `error.message` từ Axios vào Error mới và controller trả nguyên thông báo đó cho client. Khi AI Service mất kết nối, nội dung có thể tiết lộ URL/host hoặc chi tiết transport nội bộ.
+- Đã sửa `backend/src/modules/ai/ai.service.js`: lỗi dependency được chuyển thành `AppError(503, AI_SERVICE_UNAVAILABLE, ...)` với thông điệp cố định; không giữ hoặc ghi lại raw error message.
+- Đã sửa `backend/src/modules/ai/ai.controller.js`: health endpoint luôn trả thông báo tổng quát `AI Service is unavailable.` khi dependency lỗi; không phản chiếu message từ exception.
+- Phân loại: xử lý trực tiếp NFR-AC-10 (không tiết lộ chi tiết nội bộ trong response) và giảm rủi ro log/diagnostic theo NFR-AC-12. Chưa đóng hai tiêu chí cho đến khi rà soát toàn repo và kiểm thử nhánh AI health lỗi.
+- Không thay đổi API success payload, nghiệp vụ Visual Search, schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Mở rộng audit NFR-AC-12 – chuẩn hóa error metadata ở Notification và Admin Provisioning – 23/12/2026
+
+- Kiểm tra trực tiếp các callsite log còn lại trong Notification/AuditLog writers, Security Event recorder và script cấp tài khoản Admin.
+- Phát hiện `notification-events.service.js` chỉ kiểm tra kiểu string đối với `errorCode`, còn `security-events.service.js` cũng ghi trực tiếp `error.code`; các giá trị bất thường có thể mang nội dung ngoài định dạng mã lỗi. Đã giới hạn error code theo `[A-Z0-9_]{1,80}`, tên lỗi theo `[A-Za-z][A-Za-z0-9_]{0,63}`, fallback an toàn.
+- Trong `provision-admin.js`, các mã lỗi từ nhánh lỗi không dự kiến và lỗi Prisma disconnect được in trực tiếp. Đã bổ sung helper lọc mã lỗi và áp dụng cho cả hai đường output. Các ProvisioningError do ứng dụng tự tạo vẫn giữ thông báo hướng dẫn có kiểm soát; output thành công vẫn cung cấp thông tin tài khoản cho người vận hành CLI.
+- Đã rà soát các log ở Product Image service/lifecycle: không thấy raw error message, stack hoặc storage key ở các callsite đã kiểm tra; metadata cleanup chỉ gồm error code/name và ID phục vụ đối soát.
+- Các thay đổi chưa được chạy test trên máy local. NFR-AC-12 tiếp tục mở cho đến khi hoàn tất audit và chạy regression liên quan.
+- Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Tiếp tục hardening NFR-AC-12 – middleware, shutdown và Product Image metadata – 23/12/2026
+
+- Mở rộng kiểm tra metadata ở error middleware: chuẩn hóa cả `errorName` và `errorCode` theo allowlist trước khi ghi log, bao gồm AppError, lỗi monitoring và lỗi không xử lý. API error envelope và thông điệp nghiệp vụ không bị thay đổi.
+- Rà soát shutdown flow của Backend: thay các trường error name/code lấy trực tiếp từ dependency bằng helper lọc metadata; worker shutdown không còn ghi trực tiếp tên lỗi tùy ý.
+- Rà soát Product Image Admin service và embedding lifecycle: giới hạn tên lỗi trong cleanup/scheduling/worker logs; giữ mã lỗi đã chuẩn hóa và UUID cần thiết để liên kết lịch sử xử lý; không ghi storage key hoặc raw message/stack.
+- Notification event logs đã bỏ eventKey nội bộ (có thể chứa ID tài khoản/đối tượng), giữ type/action, entity type, attempt và metadata lỗi đã lọc. Notification/AuditLog error metadata và Security Event error metadata đều giới hạn tên/mã lỗi.
+- Bổ sung `backend/src/modules/ai/ai.controller.test.js` để kiểm tra khi Axios ném lỗi chứa URL nội bộ và chuỗi giả lập credential, endpoint AI health vẫn trả 503 với thông điệp tổng quát; thêm test này vào nhóm `test:ai-visual-search` để chạy trong full backend regression.
+- Các thay đổi source/test vừa nêu chưa được chạy trên máy local. NFR-AC-10/12 chưa đóng cho đến khi người dùng pull branch, chạy nhóm AI và full regression; tiếp tục rà soát các callsite còn lại trước nghiệm thu.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Rà soát tiếp các script E2E/chẩn đoán Backend – 23/12/2026
+
+- Mở rộng tìm kiếm các callsite `console.*` và `logger.*` trong Backend, đối chiếu nội dung thực tế trên đúng feature branch.
+- Đã thay diagnostic message có thể chứa nội dung từ dependency bằng metadata giới hạn trong các script `team-http-e2e.js`, `season-http-e2e.js` và `test-product-image-embedding.integration.js`; không còn in nguyên `error.message` hoặc chuỗi lỗi đã lọc chưa đầy đủ.
+- Chuẩn hóa thêm lỗi trong `prepare-product-image-e2e.js` và `seed-p1-products.js`; tên lỗi và mã lỗi đều qua allowlist.
+- Các script `ai-embedding.test.js`, `image-storage.test.js` và `test-visual-search.mjs` đã được rà soát/sửa để không in raw error message hoặc error object khi thất bại.
+- Session PostgreSQL pool và Admin login advisory-lock logs đã dùng metadata tên/mã lỗi có giới hạn. Security Event recorder đã chuẩn hóa cả hai nhánh lỗi AuditLog và notification writer.
+- Những output chẩn đoán vẫn giữ kết quả PASS/FAIL, mã HTTP, mã lỗi an toàn và định danh fixture cần thiết; không ghi connection string, stack trace, credential hoặc nội dung exception tùy ý.
+- NFR-AC-12 vẫn chưa đóng: source/test mới chưa được chạy local; tiếp tục rà soát callsites còn lại và sau đó yêu cầu xác nhận regression.
+- Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Bổ sung kiểm thử bảo vệ Technical Logging – 23/12/2026
+
+- Mở rộng `notification-events.service.test.js`: mô phỏng dependency trả về error name/code có newline, chuỗi credential và connection string; xác nhận logger chỉ nhận fallback `Error`/`UNKNOWN`, không lộ message và không ghi eventKey.
+- Mở rộng `security-events.service.test.js`: mô phỏng AuditLog/Notification writer ném lỗi chứa dữ liệu giả lập nhạy cảm; xác nhận cả hai nhánh log đều giới hạn error name/code và không phát tán nội dung exception.
+- Các test mới được đặt trong hai file vốn đã thuộc nhóm `test:notifications`, không cần thêm script mới.
+- Kết quả kiểm thử local chưa có; cần pull branch và chạy `npm run test:notifications`, `npm run test:ai-visual-search`, sau đó `npm run test:backend` để xác nhận toàn bộ thay đổi.
+- NFR-AC-12 vẫn mở cho đến khi xác nhận test và hoàn tất ma trận rà soát toàn repo.
+
+
+### Hoàn thiện vòng rà soát metadata các entrypoint và diagnostic scripts – 23/12/2026
+
+- Kiểm tra lại các helper metadata ở `run-development.js`, `run-development-task.js`, `run-production.js`, `prisma-development.js`, `backfill-normalized-names.js`, `prepare-product-image-e2e.js`, `seed-p1-products.js`, `check-config.mjs`, `check-visual-search-data.mjs` và `config/test-db.js`.
+- Chuẩn hóa `errorName` theo `[A-Za-z][A-Za-z0-9_]{0,63}` và `errorCode` theo `[A-Z0-9_]{1,80}`; metadata không hợp lệ chuyển về giá trị fallback. Không log raw error message, stack hoặc error object.
+- Đã đối chiếu các điểm `console.error` còn lại được tìm thấy qua code search: error middleware, AI controller, session pool, Backend shutdown, Product Image lifecycle/Admin service, Notification/Security event writers và các script E2E/chẩn đoán. Các callsite đã kiểm tra chỉ ghi thông điệp cố định và metadata giới hạn; các test file dùng error message cho assertion không phát ra nội dung đó như log.
+- Các thao tác vừa thực hiện là source/test/documentation commits trên feature branch. Chưa có xác nhận chạy local sau toàn bộ đợt chỉnh sửa; NFR-AC-12 chưa được đóng.
+- Tiếp tục cần: kiểm tra diff/tính nhất quán cuối, cập nhật branch tại máy phát triển và chạy các nhóm test liên quan cùng full regression; sau đó mới lập kết luận nghiệm thu NFR-AC-12.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Giảm dữ liệu định danh trong output cấp Admin – 23/12/2026
+
+- Rà soát NFR-AC-12 ở script provisioning: output thành công trước đây in email và UUID của Admin vừa tạo. Đây là thông tin định danh không cần thiết cho xác nhận thao tác.
+- Đã đổi thông báo thành công chỉ xác nhận role, trạng thái và Database identity; không in email hoặc Account ID. Thông tin này vẫn có thể được kiểm tra qua luồng đăng nhập/tra cứu Admin có phân quyền.
+- Các lỗi provisioning do ứng dụng chủ động tạo vẫn trả hướng dẫn cụ thể; lỗi ngoài dự kiến chỉ hiển thị mã lỗi đã lọc.
+- NFR-AC-12 tiếp tục chờ xác nhận test local sau toàn bộ đợt hardening.
+
+
+### Trạng thái bàn giao kiểm thử sau đợt audit logging – 23/12/2026
+
+- Đã rà soát các callsite log kỹ thuật Backend được tìm thấy trong source, middleware, services, runtime scripts, E2E/diagnostic scripts và notification/security writers. Các đường log đã kiểm tra không ghi mật khẩu, token, Session ID, API Key, raw error message, stack trace, connection string hoặc storage key; metadata lỗi được giới hạn bằng allowlist. AuditLog vẫn là luồng lưu trữ riêng và có thể ghi IP/User-Agent cơ bản theo tiêu chí AUD-AC-03.
+- Đã giảm định danh không cần thiết trong log/output: bỏ Notification eventKey và email/Account ID khỏi provisioning success output. UUID Product Image vẫn giữ ở log worker để liên kết job/history, không phải dữ liệu cá nhân; không ghi storage path.
+- Đã thêm 2 test mới vào nhóm regression hiện có: AI health error response sanitization và Security Event log metadata sanitization. Đã mở rộng Notification event writer test để xác nhận không lộ error message/credential/eventKey. Tổng số test dự kiến tăng từ 143 lên 145; đây là số dự kiến, chưa được xác nhận chạy local.
+- **NFR-AC-12: code audit đã xử lý các phát hiện hiện có, nhưng chưa được nghiệm thu/đóng** cho đến khi local regression xác nhận toàn bộ source/test mới. NFR-AC-10 cũng cần xác nhận nhóm AI health test.
+- Lệnh xác nhận sau khi pull: `npm run test:ai-visual-search`, `npm run test:notifications`, rồi `npm run test:backend`. Kỳ vọng 16 nhóm và 145 test nếu không có test khác được thêm/bỏ; cần căn cứ output thực tế để kết luận.
+- Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Sửa assertion kiểm thử Security Event logging – 23/12/2026
+
+- Người dùng chạy `npm run test:notifications`: 19/20 test PASS; test mới `security event logs constrain untrusted error names and codes` FAIL tại assertion đọc `entry[1].errorName`.
+- Đối chiếu trực tiếp service và test cho thấy đây là lỗi của test: Security Event recorder có thêm log cảnh báo cố định khi AuditLog không được persist; log này chỉ có message, không cần metadata object. Test cũ áp dụng assertion metadata cho mọi log entry nên truy cập nhầm `undefined`, trong khi hai nhánh dependency error đã được xử lý bằng metadata an toàn.
+- Đã sửa test lọc các log entry thực sự có metadata object, xác nhận đúng 6 entry metadata từ 5 lỗi AuditLog và 1 lỗi notification writer đều có `errorName=Error`, `errorCode=UNKNOWN`; vẫn kiểm tra toàn bộ log không chứa secret hoặc private error message.
+- Commit: `02ff2a81fd1f76f06f0f2ab30e57cba46317ff25` (`test(notifications): handle safe logs without metadata`).
+- Chưa có kết quả chạy lại trên máy local. Cần pull feature branch và chạy lại `npm run test:notifications`; nếu PASS thì tiếp tục `npm run test:ai-visual-search` và `npm run test:backend`. NFR-AC-12 và NFR-AC-10 vẫn chưa đóng cho đến khi regression xác nhận.
+- Chỉ sửa assertion test và tài liệu tiến độ; không thay đổi runtime nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Xác nhận Backend Full Regression sau đợt hardening Technical Logging – 23/12/2026
+
+- Người dùng xác nhận chạy `npm run test:backend` thành công sau khi pull commit sửa assertion Security Event logging.
+- Kết quả thực tế: **16/16 nhóm, 145/145 tests PASS**, không có test fail/cancel/skip.
+- Chi tiết theo nhóm: AI Visual Search 4; Catalog 17; Auth 9; Admin Product 36; Admin Inventory 4; Admin Order 6; Customer Checkout 7; Customer Order 7; Customer Cart 5; Customer Profile 7; Admin Customer 5; Admin Dashboard 5; Coupons 6; Notifications 20; Audit Logs 4; Admin Settings 3.
+- Kết quả xác nhận hai kiểm thử mới: AI Health không phản chiếu lỗi dependency chứa URL/credential; Security Event logging giới hạn metadata lỗi và không lộ nội dung exception. Notification writer regression cũng PASS trong nhóm Notifications.
+- **NFR-AC-10:** đã có bằng chứng test AI Health error response (503, thông điệp tổng quát), kết hợp error middleware/API error tests và AI Visual Search HTTP E2E. Có thể đánh dấu đạt ở phạm vi Backend code/test; kiểm thử xuyên Frontend và môi trường triển khai vẫn thuộc Giai đoạn 7.
+- **NFR-AC-12:** regression mới PASS; kết hợp code audit callsites logger/console, chuẩn hóa error metadata, loại bỏ raw error message/stack/credential/storage key và giảm dữ liệu định danh thừa trong output. Đánh dấu đạt ở phạm vi Backend source/scripts đã rà soát; tiếp tục giữ checklist kiểm tra cấu hình log thực tế khi triển khai.
+- Tổng test Backend hiện xác nhận là 145, tăng từ 143 do 2 test bổ sung (AI Health và Security Event logging). Không dùng số lượng test làm bằng chứng thay thế truy vết Acceptance Criteria.
+- Việc tiếp theo của Giai đoạn 4: hoàn tất ma trận truy vết Backend Acceptance Criteria đến API/module/test evidence; kiểm tra topology cookie/CSRF/CORS/reverse proxy theo demo local; đối chiếu migration status trên Development DB bằng wrapper an toàn khi cần. Không kéo tiêu chí Frontend (Giai đoạn 5), tích hợp toàn hệ thống (Giai đoạn 7) hoặc backup/restore vận hành (Giai đoạn 8) vào phạm vi nghiệm thu riêng Backend.
+- Không thay đổi schema/migration hoặc dữ liệu DB trong đợt xác nhận này; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Cập nhật rà soát nghiệm thu Backend (23/12/2026)
+
+- Đã tạo `docs/backend-acceptance-traceability.md` để nối nhóm Acceptance Criteria với module/API, test suite và bằng chứng thực thi. Ma trận phân biệt rõ PASS ở cấp suite, PARTIAL, OPEN và các tiêu chí DEFERRED sang Giai đoạn 5/7/8; không tuyên bố mọi AC đều có assertion riêng.
+- Đã xác định các khoảng trống cần xử lý trước khi đóng Giai đoạn 4: CUS-AC-50–58 (Customer self-delete), COD-AC-01–06, các nhánh Order delivery-failure/COD chưa có bằng chứng E2E đầy đủ, NFR-AC-06 (30-second deadline chưa bao trùm DB threshold lookup và chưa có timeout test deterministic), NFR-AC-07 (chưa secret-scan toàn Git history).
+- Rà soát cấu hình demo local: cookie HttpOnly/SameSite=Lax/Secure=false ở development/HTTP; CORS allowlist theo FRONTEND_URL và credentials; CSRF kiểm tra Origin/Referer và session-bound token bằng timingSafeEqual. Không cần trust proxy trong topology localhost trực tiếp.
+- Đã làm rõ `backend/.env.example` là template production placeholder, không thể kết nối nhầm database nếu chưa thay placeholder; demo local chỉ dùng `backend/.env.development.example` → `backend/.env.development` với `nnkb_dev_user` và `nnkb_football_shop_dev`. README đã được đồng bộ.
+- Prisma evidence gần nhất vẫn là 6 migrations up-to-date trên Development DB. Không chạy migration/reset trong đợt cập nhật tài liệu này; không truy cập Official DB.
+- Giai đoạn 4 chưa được đóng cho đến khi các mục OPEN/PARTIAL trong ma trận được giải quyết hoặc có biên bản chuyển đúng giai đoạn. Regression 145/145 là bằng chứng test suite, không thay thế việc xác minh từng tiêu chí chưa có test cụ thể.
+
+### Bổ sung sau khi kiểm tra sâu Acceptance Criteria và timeout AI (23/12/2026)
+
+- Đã kiểm tra trực tiếp `backend/src/modules/customers/customer.routes.js` và `customer.service.js`: Customer self-delete có endpoint `DELETE /api/v1/customers/me`, yêu cầu CSRF + current password, khóa Account trong transaction, chặn khi còn Order Pending Confirmation/Confirmed/Shipping, xóa session cùng transaction và xóa account/data phụ thuộc. `test/customer-profile-address.http.e2e.test.js` đã kiểm tra wrong password, active-order guard, transaction rollback, xóa dữ liệu, thu hồi tất cả session và đăng ký lại email; vì vậy CUS-AC-50–58 được nâng từ OPEN lên PASS – suite.
+- Đã kiểm tra `admin-order.routes.js`, `admin-order.service.js` và `test/admin-order.http.e2e.test.js`: test 6/6 bao gồm Admin confirm, ship, ghi nhận 3 lần delivery failure, từ chối lần thứ tư, cancel sau đủ 3 lần kèm hoàn kho/Coupon, deliver và COD payment từ snapshot; xác nhận duplicate COD bị từ chối. Ma trận đã cập nhật ORDER-AC-17–37 và ADM-AC-08–10/68–72 thành PASS – suite; COD-AC-01–06 có bằng chứng happy path + duplicate.
+- Phát hiện NFR-AC-06: trước đây việc đọc `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD` diễn ra ngoài transaction timeout của vector search. Đã sửa `getVisualSearchSimilarityThreshold(client)` nhận Prisma transaction client; Visual Search hiện thiết lập PostgreSQL `statement_timeout`, đọc threshold và truy vấn pgvector trong cùng transaction có `maxWait`/`timeout` tính theo deadline còn lại.
+- Đã thêm `backend/src/modules/ai/visual-search.service.test.js` với 2 test: threshold lookup nằm trong transaction có giới hạn thời gian; nếu deadline gần hết thì không mở transaction. Đã đăng ký test mới vào `test:ai-visual-search` và `test:backend`.
+- **Chưa có kết quả chạy local cho thay đổi timeout mới.** Baseline 145/145 PASS được xác nhận trước các commit sửa timeout và thêm 2 test; sau khi pull, số lượng regression dự kiến tăng lên 147 tests nếu các nhóm còn lại không đổi. Chỉ đánh dấu NFR-AC-06 PASS sau khi người dùng chạy test và cung cấp output.
+
+### Bổ sung kiểm thử âm cho Order/COD (23/12/2026)
+
+- Đã bổ sung vào `test/admin-order.http.e2e.test.js` kiểm tra Admin không thể hủy Order Shipping trước khi đủ 3 lần giao thất bại (`DELIVERY_FAILURE_COUNT_INVALID`), trạng thái vẫn giữ SHIPPING.
+- Đã bổ sung kiểm tra không thể xác nhận thu COD khi Order còn SHIPPING (`COD_PAYMENT_NOT_ELIGIBLE`); không tạo CODPayment và paymentStatus vẫn UNPAID.
+- Đây là hai assertion mới trong E2E hiện có, không tăng số lượng test case của suite; `npm run test:admin-order` cần được chạy lại trên Dev DB để xác nhận. Ma trận đánh dấu hai nhóm AC này PARTIAL cho đến khi có kết quả mới.
+
+### Kiểm tra snapshot cấu hình bí mật (23/12/2026)
+
+- Đã liệt kê tree của branch và rà soát 5 file env template đang được track: root `.env.example`, `ai-service/.env.example`, `backend/.env.development.example`, `backend/.env.example`, `frontend/.env.example`. Các giá trị credential/key là placeholder; `backend/.env.example` hiện dùng URL placeholder không thể kết nối trực tiếp.
+- `.gitignore` có `.env`, `.env.*`, chỉ mở lại `.env.example` và `backend/.env.development.example`; các file env thực tế bị ignore.
+- Đây chỉ là rà soát snapshot hiện tại, không phải full Git history secret scan. NFR-AC-07 vẫn OPEN cho đến khi chạy secret scanner trên toàn lịch sử Git.
+
+### Sửa lỗi test AI Visual Search sau lần chạy local (23/12/2026)
+
+- Người dùng chạy `npm run test:ai-visual-search`: 4/6 PASS, 2 unit tests lỗi ngay ở `t.mock.method(prisma, '$transaction', ...)` vì Prisma client import không expose method theo cách Node Test MockTracker yêu cầu; chưa phải lỗi logic deadline.
+- Đã sửa `searchProductsByImage(queryEmbedding, deadlineAt, database = prisma)` để inject database client; production vẫn dùng Prisma singleton mặc định, test dùng database stub độc lập, không mock global Prisma.
+- Viết lại 2 unit tests để xác nhận threshold lookup và vector query chạy trong cùng transaction, transaction options có giới hạn, và deadline hết thì không mở transaction. Không thay đổi HTTP contract hay cấu hình DB.
+- Đã đăng ký test mới trong runner; chờ người dùng pull và chạy lại `npm run test:ai-visual-search`; sau đó mới chạy Admin Order và full backend regression.
+
+
+### Xác nhận Full Backend Regression sau sửa deadline AI (23/12/2026)
+
+- Người dùng đã chạy `npm run test:backend` trên nhánh `feature/admin-customer-management` và cung cấp output đầy đủ.
+- Kết quả: **16/16 nhóm, 147/147 tests PASS, 0 failed**. AI Visual Search 6/6, Catalog 17/17, Auth 9/9, Admin Product 36/36, Admin Inventory 4/4, Admin Order 6/6, Customer Checkout 7/7, Customer Order 7/7, Customer Cart 5/5, Customer Profile 7/7, Admin Customer 5/5, Admin Dashboard 5/5, Coupons 6/6, Notifications 20/20, Audit Logs 4/4 và Admin Settings 3/3.
+- Hai unit tests deadline Visual Search đã PASS: threshold được đọc bên trong transaction có giới hạn thời gian; deadline đã hết thì không mở transaction.
+- Hai negative assertions mới trong Admin Order E2E cũng đã chạy trong suite 6/6: chặn cancel khi chưa đủ delivery failures và chặn xác nhận COD khi Order còn SHIPPING.
+- Các log `AI_SERVICE_AUTH_ERROR`, `P2003` và `AI_REQUEST_ABORTED` là log từ các tình huống lỗi được test mô phỏng; toàn bộ test vẫn PASS.
+- NFR-AC-06 có thể chuyển sang PASS cho bằng chứng Backend test/unit transaction hiện có; chưa có wall-clock E2E chứng minh toàn bộ request bị giới hạn đúng 30 giây nếu tiêu chí yêu cầu kiểm tra ở mức đó.
+- NFR-AC-07 vẫn OPEN: cần full Git history secret scan. Các checkpoint P3.4 và Development DB migration status vẫn cần rà soát cuối trước khi đóng Giai đoạn 4.
+
+
+### Checkpoint Development Database cuối Giai đoạn 4 (23/12/2026)
+
+- Người dùng chạy `npm run prisma:dev:status` và xác nhận Prisma nhận diện **6 migrations**; kết quả cuối: **Database schema is up to date!**
+- Development DB được xác nhận đúng identity `localhost:5433/nnkb_football_shop_dev`; shadow DB `localhost:5433/nnkb_football_shop_dev_shadow` được reset theo cơ chế kiểm tra migration của Prisma.
+- Không có thao tác reset Development DB hoặc Official DB. Giữ Prisma/Prisma Client 7.10.1; thông báo Prisma 8.0.0-rc.46 chỉ là bản cập nhật tùy chọn, không nâng cấp trong giai đoạn nghiệm thu.
+- P3.4 image lifecycle có các test thuộc Admin Product suite; full regression vừa xác nhận Admin Product 36/36 PASS.
+- Việc còn mở để kết luận Giai đoạn 4: NFR-AC-07 – quét secret trên toàn bộ Git history. Không tuyên bố PASS chỉ dựa trên rà soát env templates.
+
+
+### Secret scan toàn bộ Git history – NFR-AC-07 (23/12/2026)
+
+- Người dùng cài Gitleaks **8.30.1** qua WinGet và chạy trực tiếp executable do PowerShell chưa nhận PATH alias.
+- Lệnh quét: `gitleaks git --log-opts="--all" --redact --report-format json --report-path "$env:TEMP\nnkb-gitleaks-report.json" .` (thực tế report path do người dùng chạy là `$env:TEMP\nnbk-gitleaks-report.json`? Kiểm tra lại: tên chính xác là `nnkb-gitleaks-report.json`).
+- Kết quả người dùng cung cấp: **823 commits scanned**, khoảng **2.59 MB** được quét, **`no leaks found`**.
+- **NFR-AC-07: PASS – Gitleaks Git history scan** trong phạm vi refs có sẵn tại thời điểm chạy (`--all`). Báo cáo JSON nằm trong thư mục TEMP cục bộ, không đưa vào repository.
+- Giới hạn: đây là kết quả theo bộ quy tắc Gitleaks và refs local có sẵn; không phải chứng nhận an toàn tuyệt đối hay xác minh các refs chưa được fetch.

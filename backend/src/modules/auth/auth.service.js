@@ -5,7 +5,9 @@ import { AppError } from '../../utils/app-error.js';
 import {
   revokeAdminSessions,
   revokeOtherAccountSessions,
+  revokeOtherAdminSessions,
 } from './session-revocation.service.js';
+import { recordAdminLoginAttempt } from '../notifications/security-events.service.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -121,6 +123,13 @@ export async function loginAndAuthenticate(input, req) {
   });
 
   if (!account || !(await bcrypt.compare(input.password, account.passwordHash))) {
+    if (account?.role === 'ADMIN') {
+      await recordAdminLoginAttempt({
+        account,
+        success: false,
+        request: req,
+      });
+    }
     throw new AppError(
       401,
       'INVALID_CREDENTIALS',
@@ -129,6 +138,13 @@ export async function loginAndAuthenticate(input, req) {
   }
 
   if (account.status === 'LOCKED') {
+    if (account.role === 'ADMIN') {
+      await recordAdminLoginAttempt({
+        account,
+        success: false,
+        request: req,
+      });
+    }
     throw new AppError(403, 'ACCOUNT_LOCKED', 'This account is locked.');
   }
 
@@ -136,6 +152,12 @@ export async function loginAndAuthenticate(input, req) {
     await withAdminLoginLock(async () => {
       await revokeAdminSessions();
       await establishAccountSession(req, account.id);
+      await revokeOtherAdminSessions(account.id, req.sessionID);
+    });
+    await recordAdminLoginAttempt({
+      account,
+      success: true,
+      request: req,
     });
   } else {
     await establishAccountSession(req, account.id);

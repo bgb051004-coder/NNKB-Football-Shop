@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { errorHandler } from '../src/middlewares/error.middleware.js';
 
-function invokeErrorHandler(error, path) {
+async function invokeErrorHandler(error, path) {
   let responseStatus;
   let responseBody;
   const response = {
@@ -20,7 +20,7 @@ function invokeErrorHandler(error, path) {
   console.error = () => {};
 
   try {
-    errorHandler(
+    await errorHandler(
       error,
       { path, originalUrl: path },
       response,
@@ -35,9 +35,9 @@ function invokeErrorHandler(error, path) {
   return { status: responseStatus, body: responseBody };
 }
 
-test('public Catalog server errors use the standard API error envelope', () => {
+test('public Catalog server errors use the standard API error envelope', async () => {
   assert.deepEqual(
-    invokeErrorHandler(new Error('database detail'), '/api/v1/categories'),
+    await invokeErrorHandler(new Error('database detail'), '/api/v1/categories'),
     {
       status: 500,
       body: {
@@ -52,9 +52,9 @@ test('public Catalog server errors use the standard API error envelope', () => {
   );
 });
 
-test('malformed public Catalog JSON uses the standard API error envelope', () => {
+test('malformed public Catalog JSON uses the standard API error envelope', async () => {
   assert.deepEqual(
-    invokeErrorHandler(
+    await invokeErrorHandler(
       Object.assign(new Error('invalid JSON'), { type: 'entity.parse.failed' }),
       '/api/v1/teams'
     ),

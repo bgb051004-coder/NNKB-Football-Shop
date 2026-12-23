@@ -1,12 +1,20 @@
 import { AppError } from '../utils/app-error.js';
 
-function getSafeFailureMessage(error) {
-  const code = typeof error?.code === 'string'
+function getSafeErrorName(error) {
+  return typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+    ? error.name
+    : 'Error';
+}
+
+function getSafeFailureCode(error) {
+  return typeof error?.code === 'string'
     && /^[A-Z0-9_]{1,80}$/.test(error.code)
     ? error.code
     : 'EMBEDDING_PROCESSING_FAILED';
+}
 
-  return `Embedding processing failed (${code}).`;
+function getSafeFailureMessage(error) {
+  return `Embedding processing failed (${getSafeFailureCode(error)}).`;
 }
 
 export function createProductImageEmbeddingLifecycle({
@@ -14,6 +22,7 @@ export function createProductImageEmbeddingLifecycle({
   aiClient,
   storage,
   logger = console,
+  onFailure = async () => {},
 }) {
   const activeJobs = new Map();
 
@@ -32,8 +41,7 @@ export function createProductImageEmbeddingLifecycle({
 
     for (const { storageKey, error } of errors) {
       logger.error('Product image file cleanup failed.', {
-        storageKey,
-        errorName: error?.name ?? 'Error',
+        errorName: getSafeErrorName(error),
       });
     }
 
@@ -54,8 +62,7 @@ export function createProductImageEmbeddingLifecycle({
       }
     } catch (error) {
       logger.error('Could not verify promoted product image references.', {
-        storageKey,
-        errorName: error?.name ?? 'Error',
+        errorName: getSafeErrorName(error),
       });
     }
   }
@@ -74,7 +81,7 @@ export function createProductImageEmbeddingLifecycle({
       logger.error('Product image embedding worker failed.', {
         productImageId: job.productImageId,
         historyId: job.historyId,
-        errorName: error?.name ?? 'Error',
+        errorName: getSafeErrorName(error),
       });
     });
 
@@ -100,7 +107,7 @@ export function createProductImageEmbeddingLifecycle({
         logger.error('Could not persist Product image scheduling failure.', {
           productImageId: job.productImageId,
           historyId: job.historyId,
-          errorName: persistError?.name ?? 'Error',
+          errorName: getSafeErrorName(persistError),
         });
       }
 
@@ -144,16 +151,32 @@ export function createProductImageEmbeddingLifecycle({
         completed = await repository.completeNewImage(job, embedding);
       }
     } catch (error) {
+      let failurePersisted = false;
       try {
-        await repository.failJob(job, getSafeFailureMessage(error));
+        failurePersisted = await repository.failJob(job, getSafeFailureMessage(error));
       } catch (persistError) {
         logger.error('Could not persist product image embedding failure.', {
           productImageId: job.productImageId,
           historyId: job.historyId,
-          errorName: persistError?.name ?? 'Error',
+          errorName: getSafeErrorName(persistError),
         });
         await cleanupPromotedImageIfUnreferenced(promotedKey);
         return;
+      }
+
+      if (failurePersisted) {
+        try {
+          await onFailure({
+            job,
+            errorCode: getSafeFailureCode(error),
+          });
+        } catch (notificationError) {
+          logger.error('Could not schedule Admin embedding-failure notification.', {
+            productImageId: job.productImageId,
+            historyId: job.historyId,
+            errorName: getSafeErrorName(notificationError),
+          });
+        }
       }
 
       await cleanupPromotedImageIfUnreferenced(promotedKey);
@@ -161,7 +184,7 @@ export function createProductImageEmbeddingLifecycle({
       logger.warn('Product image embedding failed.', {
         productImageId: job.productImageId,
         historyId: job.historyId,
-        errorCode: getSafeFailureMessage(error),
+        errorCode: getSafeFailureCode(error),
       });
       return;
     }
@@ -227,7 +250,7 @@ export function createProductImageEmbeddingLifecycle({
         await storage.deleteStagedImage(stagingKey);
       } catch (cleanupError) {
         logger.error('Staged product image cleanup failed.', {
-          errorName: cleanupError?.name ?? 'Error',
+          errorName: getSafeErrorName(cleanupError),
         });
       }
       throw error;

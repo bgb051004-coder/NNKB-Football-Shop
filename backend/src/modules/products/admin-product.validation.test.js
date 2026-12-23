@@ -6,6 +6,9 @@ import {
   adminProductStatusSchema,
   adminProductStockSchema,
   adminProductVariantParamsSchema,
+  adminProductBulkDeleteSchema,
+  adminProductCreateSchema,
+  adminProductBulkCopySchema,
 } from './admin-product.validation.js';
 
 const productId = 'c71b1d83-60f2-4c0f-a0de-46e7a1a1d1b3';
@@ -58,4 +61,65 @@ test('status validation allows only ACTIVE or INACTIVE and rejects extra fields'
     }).success,
     false
   );
+});
+
+
+test('bulk delete validation requires unique UUID Product IDs', () => {
+  assert.equal(adminProductBulkDeleteSchema.safeParse({ productIds: [productId] }).success, true);
+  assert.equal(
+    adminProductBulkDeleteSchema.safeParse({ productIds: [productId, variantId] }).success,
+    true
+  );
+  for (const input of [
+    { productIds: [] },
+    { productIds: [productId, productId] },
+    { productIds: ['invalid'] },
+    { productIds: [productId], adminId: variantId },
+  ]) {
+    assert.equal(adminProductBulkDeleteSchema.safeParse(input).success, false);
+  }
+});
+
+
+test('Product creation requires valid metadata and unique non-negative size stock', () => {
+  const valid = {
+    name: 'Home Shirt',
+    categoryId: productId,
+    teamId: variantId,
+    shirtType: 'HOME',
+    price: 250000,
+    variants: [
+      { size: 'M', stockQuantity: 5 },
+      { size: 'L', stockQuantity: 0 },
+    ],
+  };
+  assert.equal(adminProductCreateSchema.safeParse(valid).success, true);
+  for (const invalid of [
+    { ...valid, variants: [] },
+    { ...valid, variants: [{ size: 'M', stockQuantity: -1 }] },
+    { ...valid, variants: [{ size: 'M', stockQuantity: 1.5 }] },
+    { ...valid, variants: [{ size: 'M', stockQuantity: 0 }, { size: 'm', stockQuantity: 1 }] },
+    { ...valid, price: 1.5 },
+    { ...valid, productCode: 'CLIENT-CODE' },
+  ]) {
+    assert.equal(adminProductCreateSchema.safeParse(invalid).success, false);
+  }
+});
+
+
+test('bulk copy validation requires 1-100 unique Product UUIDs', () => {
+  assert.equal(adminProductBulkCopySchema.safeParse({ productIds: [productId] }).success, true);
+  assert.equal(
+    adminProductBulkCopySchema.safeParse({ productIds: [productId, variantId] }).success,
+    true
+  );
+  for (const input of [
+    { productIds: [] },
+    { productIds: [productId, productId] },
+    { productIds: ['invalid'] },
+    { productIds: [productId], adminId: variantId },
+    { productIds: Array.from({ length: 101 }, () => productId) },
+  ]) {
+    assert.equal(adminProductBulkCopySchema.safeParse(input).success, false);
+  }
 });

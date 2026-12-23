@@ -34,7 +34,8 @@ Admin tạo thủ công; không đăng ký Admin hoặc reset password MVP. Cust
 | GET/POST | `/customers/me/addresses` | Customer | Liệt kê/tạo Address |
 | PATCH/DELETE | `/customers/me/addresses/:addressId` | Customer | Sửa/xóa Address |
 | DELETE | `/customers/me` | Customer | Xóa tài khoản, yêu cầu currentPassword |
-Public catalog chỉ trả Category/Team/Season ACTIVE và Product ACTIVE; hàng hết vẫn hiển thị. Product INACTIVE ẩn và không thể thêm Cart/Checkout; relation catalog INACTIVE ẩn/null. Public Product chỉ trả Variant ACTIVE, không trả stock quantity hoặc embedding. Tìm kiếm không phân biệt hoa/thường/dấu. Phone hồ sơ Customer tùy chọn; nếu có đúng 10 chữ số bắt đầu 0; recipientPhone của Address bắt buộc. Customer tối đa 5 Address; Address đầu tiên mặc định; xóa default thì chọn Address còn lại tạo sớm nhất. Không xóa Address đang được Order chưa kết thúc tham chiếu. Xóa Customer chỉ khi không có Order PENDING_CONFIRMATION/CONFIRMED/SHIPPING; xóa dữ liệu Customer phụ thuộc nhưng giữ Admin Notification, AuditLog, BusinessStatistic.
+DELETE /customers/me yêu cầu Session CUSTOMER, CSRF và body `{ currentPassword }`. Backend xác minh mật khẩu trong transaction khóa Account, từ chối 409 nếu còn Order PENDING_CONFIRMATION/CONFIRMED/SHIPPING; nếu đủ điều kiện thì xóa Account và dữ liệu phụ thuộc theo FK CASCADE/SET NULL, đồng thời xóa toàn bộ Session của Customer trong cùng transaction. Admin Notification/AuditLog và BusinessStatistic không bị xóa theo Customer.
+Customer Profile/Address routes yêu cầu Session CUSTOMER; mutation có CSRF. Profile chỉ cho cập nhật fullName và phone; response không chứa passwordHash. Address tối đa 5/customer; Address đầu tiên mặc định, chuyển default trong transaction; xóa default thì chọn Address còn lại có createdAt sớm nhất. Không xóa Address được Order PENDING_CONFIRMATION/CONFIRMED/SHIPPING tham chiếu.\n\nPublic catalog chỉ trả Category/Team/Season ACTIVE và Product ACTIVE; hàng hết vẫn hiển thị. Product INACTIVE ẩn và không thể thêm Cart/Checkout; relation catalog INACTIVE ẩn/null. Public Product chỉ trả Variant ACTIVE, không trả stock quantity hoặc embedding. Tìm kiếm không phân biệt hoa/thường/dấu. Phone hồ sơ Customer tùy chọn; nếu có đúng 10 chữ số bắt đầu 0; recipientPhone của Address bắt buộc. Customer tối đa 5 Address; Address đầu tiên mặc định; xóa default thì chọn Address còn lại tạo sớm nhất. Không xóa Address đang được Order chưa kết thúc tham chiếu. Xóa Customer chỉ khi không có Order PENDING_CONFIRMATION/CONFIRMED/SHIPPING; xóa dữ liệu Customer phụ thuộc nhưng giữ Admin Notification, AuditLog, BusinessStatistic.
 
 ## 4. Cart và Cart Sync
 | Method | Endpoint | Actor | Mục đích |
@@ -57,6 +58,10 @@ POST /cart/sync yêu cầu header Idempotency-Key; body `{ items: [{ variantId, 
 | PATCH | `/admin/coupons/:couponId/status` | Admin | ACTIVE/INACTIVE |
 Mỗi Order tối đa một Coupon; giảm subtotal, không giảm shippingFee. Chỉ có giới hạn tổng lượt dùng usageLimit/usedCount; không perCustomerLimit/CouponUsage. Validate không reserve/không tăng usedCount; Checkout revalidate. usedCount tăng khi Order tạo thành công và hoàn đúng một lần khi Order bị hủy/từ chối. MVP không có giá sale/khuyến mại trực tiếp trên Product.
 
+GET /coupons chỉ trả Coupon ACTIVE, đang trong khoảng startAt/endAt và chưa hết usageLimit; sắp xếp endAt tăng dần, phân trang page/limit (mặc định 1/10, tối đa 50). Response công khai chỉ gồm id, code, description, discountType, discountValue, minOrderAmount, maxDiscountAmount, startAt, endAt; BigInt trả chuỗi và không lộ usedCount/usageLimit. POST /coupons/validate yêu cầu Session CUSTOMER + CSRF, body { code }; Backend lấy Customer và Cart từ Session/Database, tự tính subtotal từ giá hiện tại và quantity, kiểm tra trạng thái Product/Variant, stock, Coupon status/thời gian/usageLimit/minOrderAmount rồi trả coupon và discountAmount. Không nhận customerId/subtotal từ Client. Lỗi nghiệp vụ gồm 404 COUPON_NOT_FOUND; 409 COUPON_INACTIVE/COUPON_NOT_STARTED/COUPON_EXPIRED/COUPON_EXHAUSTED; 422 CART_EMPTY/CART_NOT_CHECKOUT_READY/MIN_ORDER_AMOUNT_NOT_MET.
+
+Admin Coupon API yêu cầu ADMIN; POST/PATCH mutation yêu cầu CSRF. Danh sách hỗ trợ page/limit, keyword theo code, status, discountType và sort endingSoon/newest/oldest; Admin response có usageLimit/usedCount. Create chuẩn hóa code uppercase, status ACTIVE, usedCount=0; code trùng trả 409 COUPON_CODE_EXISTS. Update chỉ cho description, discountType, discountValue, minOrderAmount, maxDiscountAmount, startAt, endAt, usageLimit; không cho sửa code/status/usedCount. Update khóa Coupon row và validate dữ liệu sau khi merge; usageLimit không được thấp hơn usedCount. Status ACTIVE từ chối Coupon hết hạn/hết lượt hoặc cấu hình không hợp lệ; Coupon có startAt trong tương lai có thể ACTIVE nhưng chưa xuất hiện ở public list. discountValue/minOrderAmount/maxDiscountAmount được serialize dạng chuỗi số nguyên.
+
 ## 6. Customer Order và Checkout
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
@@ -65,13 +70,13 @@ Mỗi Order tối đa một Coupon; giảm subtotal, không giảm shippingFee. 
 | GET | `/orders/:orderId` | Customer | Chi tiết Order của mình |
 | GET | `/orders/:orderId/status-history` | Customer | Lịch sử trạng thái |
 | POST | `/orders/:orderId/cancel` | Customer | Hủy PENDING_CONFIRMATION |
-POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, idempotencyKey)`: cùng key/hash trả Order hiện có; cùng key khác hash trả 409; request đồng thời chỉ tạo một Order. Request gồm addressId, các dòng variantId/quantity/expectedUnitPrice/cartItemId/cartItemUpdatedAt, một coupon object hoặc null và expectedShippingFee; không tin tổng tiền Frontend. Backend kiểm tra giá/phí ship hiện hành, Address ownership, Product/Variant, stock, Coupon. Nếu sai lệch/không hợp lệ, từ chối toàn bộ và giữ Cart. Tạo Order snapshot, OrderItem, trừ stock + InventoryAdjustment, tăng Coupon.usedCount, OrderStatusHistory đầu tiên và DAILY_ORDER_COUNT trong cùng transaction. Chỉ xóa CartItem khớp cartItemId + cartItemUpdatedAt; dòng thêm/sửa sau đó giữ nguyên. Order mới PENDING_CONFIRMATION, COD, UNPAID; snapshot không đổi bởi giá/phí ship sau này. GET detail trả snapshot, OrderItems, DeliveryFailure, canCancel. Status history tăng dần, changedBy chỉ SYSTEM/ADMIN/CUSTOMER, không trả changedByAccountId. Customer chỉ hủy PENDING_CONFIRMATION, reason bắt buộc.
+POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, idempotencyKey)`: cùng key/hash trả Order hiện có; cùng key khác hash trả 409; request đồng thời chỉ tạo một Order. Request gồm addressId, các dòng variantId/quantity/expectedUnitPrice/cartItemId/cartItemUpdatedAt, một coupon object hoặc null và expectedShippingFee; không tin tổng tiền Frontend. Backend kiểm tra giá/phí ship hiện hành, Address ownership, Product/Variant, stock, Coupon. Nếu sai lệch/không hợp lệ, từ chối toàn bộ và giữ Cart. Tạo Order snapshot, OrderItem, trừ stock + InventoryAdjustment, tăng Coupon.usedCount, OrderStatusHistory đầu tiên và DAILY_ORDER_COUNT trong cùng transaction. Chỉ xóa CartItem khớp cartItemId + cartItemUpdatedAt; dòng thêm/sửa sau đó giữ nguyên. Order mới PENDING_CONFIRMATION, COD, UNPAID; snapshot không đổi bởi giá/phí ship sau này. GET detail trả snapshot, OrderItems, DeliveryFailure (reason, attemptedAt và admin.fullName để Customer biết Admin thực hiện), canCancel. Status history tăng dần, changedBy chỉ SYSTEM/ADMIN/CUSTOMER, không trả changedByAccountId. Customer chỉ hủy PENDING_CONFIRMATION, reason bắt buộc.
 
 ## 7. Admin Order và COD
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
-| GET | `/admin/orders` | Admin | Danh sách/tìm kiếm/lọc |
-| GET | `/admin/orders/:orderId` | Admin | Chi tiết |
+| GET | `/admin/orders` | Admin | Danh sách/tìm kiếm/lọc/phân trang/sắp xếp |
+| GET | `/admin/orders/:orderId` | Admin | Chi tiết snapshot, Customer, OrderItems, CODPayment và lịch sử |
 | POST | `/admin/orders/:orderId/confirm` | Admin | PENDING_CONFIRMATION → CONFIRMED |
 | POST | `/admin/orders/:orderId/reject` | Admin | Từ chối, hoàn stock/Coupon |
 | POST | `/admin/orders/:orderId/ship` | Admin | CONFIRMED → SHIPPING |
@@ -79,7 +84,7 @@ POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, 
 | POST | `/admin/orders/:orderId/delivery-failures` | Admin | Ghi lần giao thất bại |
 | POST | `/admin/orders/:orderId/cancel` | Admin | Hủy SHIPPING sau 3 lần lỗi |
 | POST | `/admin/orders/:orderId/confirm-payment` | Admin | Xác nhận thu COD sau DELIVERED |
-Admin xác nhận/từ chối trong 24h; quá hạn chỉ nhắc/cảnh báo, không tự đổi trạng thái. Reject/Cancel hợp lệ hoàn stock/Coupon đúng một lần. Chỉ xác nhận COD khi DELIVERED và UNPAID; amount = Order.totalAmount, không nhập thủ công. Chuyển DELIVERED cập nhật DAILY_PRODUCT_SALES và DAILY_REVENUE theo ngày giao, chỉ tính Order DELIVERED; idempotent cùng transaction.
+Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đa 50), keyword theo OrderCode/Customer name/email/phone, status, paymentStatus, dateFrom/dateTo ISO 8601, sortBy createdAt/totalAmount/orderCode và sortOrder asc/desc. Chi tiết trả Customer, các snapshot địa chỉ/giá/Coupon, OrderItems snapshot, CODPayment, OrderStatusHistory và DeliveryFailure; không trả idempotencyKey/requestHash hoặc ID tài khoản nội bộ của Admin. BigInt được serialize thành chuỗi thập phân. Admin xác nhận/từ chối trong 24h; quá hạn chỉ nhắc/cảnh báo, không tự đổi trạng thái. Reject/Cancel hợp lệ hoàn stock/Coupon đúng một lần. Chỉ xác nhận COD khi DELIVERED và UNPAID; amount = Order.totalAmount, không nhập thủ công. Chuyển DELIVERED cập nhật DAILY_PRODUCT_SALES và DAILY_REVENUE theo ngày giao, chỉ tính Order DELIVERED; idempotent cùng transaction.
 
 ## 8. Admin Product, Catalog và Image
 | Method | Endpoint | Actor | Mục đích |
@@ -98,6 +103,15 @@ Admin xác nhận/từ chối trong 24h; quá hạn chỉ nhắc/cảnh báo, kh
 | GET/PATCH | `/admin/categories/:id`, `/admin/teams/:id`, `/admin/seasons/:id` | Admin | Chi tiết/cập nhật |
 | PATCH | `/admin/categories/:id/status`, `/admin/teams/:id/status`, `/admin/seasons/:id/status` | Admin | ACTIVE/INACTIVE |
 ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Create yêu cầu Category/Team ACTIVE; Season nếu có phải ACTIVE. Product/Variant mặc định ACTIVE. PATCH không sửa id, ProductCode, stock, status hoặc embedding qua endpoint metadata. Thay ảnh dùng `images` (metadata của ảnh thay thế có `replaceImageId`), `removeImageIds` và `primaryImageId`; không cần upload lại ảnh giữ nguyên; sau cập nhật phải còn tối thiểu một ảnh và đúng một ảnh chính. Product chỉ hard-delete nếu chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc Variant; nếu không chuyển INACTIVE. Copy tạo ProductCode mới, stock 0, INACTIVE. Import xử lý từng dòng, trả lỗi; không tạo ImportHistory entity. Catalog được Product tham chiếu không hard-delete.
+
+### 8.1. Import/Export Product
+- POST `/admin/products/import` nhận multipart/form-data với field `file`, hỗ trợ `.xlsx`, `.json`, `.xml`; tối đa 10 MB và 5.000 bản ghi mỗi lần.
+- Dữ liệu mỗi Product gồm `name`, `description`, `categoryId`, `teamId`, `seasonId`, `shirtType`, `price`, `variants[]` (size). Có thể gửi kèm `productCode`, tên catalog, status, stock/status Variant từ file Export; Backend không sử dụng ProductCode/status/stock từ file để ghi đè.
+- Mỗi bản ghi được validate độc lập và tạo trong transaction riêng. Category/Team bắt buộc ACTIVE; Season nếu có phải ACTIVE. Product/Variant được tạo ACTIVE, ProductCode do Database sinh, mọi Variant có stockQuantity=0. Không tạo InventoryAdjustment vì tồn kho ban đầu bằng 0.
+- Import không tạo/cập nhật ảnh; dữ liệu ảnh không nằm trong bộ cột Export. Sau import, Admin có thể bổ sung ảnh qua API tạo/cập nhật Product.
+- Response gồm totalRecords/importedCount/failedCount, danh sách Product tạo thành công và lỗi theo rowNumber. Nếu có lỗi, `failedRecordsDownload` trả JSON content để Frontend tạo tệp lỗi có thể chỉnh sửa và import lại. Không tạo ImportHistory entity.
+- GET `/admin/products/export` hỗ trợ filter `keyword`, `status`, `categoryId`, `teamId`, `seasonId`, `shirtType`, sortBy/sortOrder và format=xlsx|json|xml (mặc định xlsx). Export tối đa 5.000 Product mỗi file; vượt giới hạn trả 422 để Admin thu hẹp filter.
+- XLSX dùng worksheet Products với cột metadata Product và variants dạng JSON trong một cell; JSON dùng object `{ products: [] }`; XML dùng root `<products>` và mỗi Product có nested `<variants><variant><size>…</size></variant></variants>`. ProductCode trong file Export chỉ để tham khảo, không được tái sử dụng khi Import.
 
 ### Quản lý embedding ảnh
 | Method | Endpoint | Actor | Mục đích |
@@ -118,12 +132,34 @@ Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh m
 ## 10. Customer Management và Dashboard
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
-| GET | `/admin/customers` | Admin | Danh sách/tìm kiếm |
-| GET | `/admin/customers/:customerId` | Admin | Chi tiết |
-| GET | `/admin/customers/:customerId/orders` | Admin | Lịch sử Order |
+| GET | `/admin/customers` | Admin | Danh sách/tìm kiếm/lọc/phân trang |
+| GET | `/admin/customers/:customerId` | Admin | Chi tiết hồ sơ, Address và tổng hợp Order |
+| GET | `/admin/customers/:customerId/orders` | Admin | Lịch sử Order có lọc/phân trang |
 | PATCH | `/admin/customers/:customerId/status` | Admin | Khóa/mở khóa |
 | GET | `/admin/dashboard` | Admin | Dashboard tổng hợp |
-Admin chỉ xem/tìm kiếm/lịch sử/khóa/mở khóa; không sửa hồ sơ, reset mật khẩu hoặc xóa Customer thay Customer. Lock yêu cầu reason; unlock reason tùy chọn; revoke sessions; tạo AuditLog và đúng một Customer Account Notification. Admin chỉ nhận Toast, không tạo Admin Notification. Dashboard gồm doanh thu/đơn, ngày/tháng, Top Products chỉ từ Order DELIVERED, tồn kho thấp/hết và Order theo trạng thái; dùng BusinessStatistic và tồn kho hiện tại.
+
+### 10.1. Danh sách và chi tiết Customer
+- GET /admin/customers hỗ trợ page (mặc định 1), limit (10 hoặc 15, mặc định 10), keyword tìm không phân biệt hoa thường trên fullName/email/phone, status ACTIVE/LOCKED và sort newest/oldest theo createdAt. Chỉ trả Account role CUSTOMER.
+- Mỗi item gồm id, fullName, email, phone, status, createdAt, updatedAt và orderCount. Không trả passwordHash hoặc Session.
+- GET /admin/customers/:customerId trả hồ sơ Customer, danh sách Address (default trước, createdAt tăng dần), tổng orderCount, số Order theo từng status, deliveredOrderCount và deliveredOrderTotal dạng chuỗi số nguyên để tránh mất chính xác BigInt.
+- Customer không tồn tại hoặc ID không phải UUID trả 404/422 tương ứng.
+
+### 10.2. Lịch sử Order Customer
+- GET /admin/customers/:customerId/orders hỗ trợ page/limit (mặc định 1/10; limit 10 hoặc 15), lọc status và paymentStatus; sắp xếp createdAt DESC.
+- Response trả snapshot Order gồm orderCode/status/paymentMethod/paymentStatus, subtotal/discountAmount/shippingFee/totalAmount dạng chuỗi số nguyên, couponCodeSnapshot, snapshot người nhận/địa chỉ, createdAt/updatedAt và itemCount. Không thay snapshot bằng dữ liệu Product/Address hiện tại.
+- Không tồn tại Customer trả 404.
+
+### 10.3. Khóa/mở khóa Customer
+- PATCH /admin/customers/:customerId/status yêu cầu CSRF và body { "status": "LOCKED", "reason": "..." } hoặc { "status": "ACTIVE" } (reason khi unlock tùy chọn, tối đa 500 ký tự).
+- Khi LOCKED, reason bắt buộc. Backend khóa Account row, cập nhật status và thu hồi tất cả Session trong transaction. Sau khi transaction commit, ghi AuditLog và đúng một Customer Notification với retry/idempotency. Khi ACTIVE, thực hiện tương tự với sự kiện mở khóa. Lỗi AuditLog/Notification không rollback thay đổi status hoặc Session; không tạo Admin Notification, Admin nhận kết quả để hiển thị Toast.
+- Gửi lại trạng thái hiện tại là thao tác idempotent: không tạo thêm AuditLog/Notification và không thay đổi Session.
+- Chỉ Account role CUSTOMER được thao tác. Không cho Admin sửa hồ sơ, reset mật khẩu hoặc xóa Customer thay Customer.
+- `GET /admin/dashboard` hỗ trợ `period=day|month` (mặc định day), `from` và `to` theo YYYY-MM-DD; phải truyền cả hai hoặc không truyền. Mặc định lấy 7 ngày gần nhất với period day hoặc 6 tháng gần nhất với period month. Giới hạn khoảng ngày 90 ngày hoặc 24 tháng tương ứng.
+- `trends` trả từng bucket liên tục (ngày/tháng), `revenue` là chuỗi số nguyên và `orderCount` là số an toàn hoặc chuỗi nếu vượt Number.MAX_SAFE_INTEGER. Đọc DAILY_REVENUE và DAILY_ORDER_COUNT với dimensionType=ALL, dimensionKey=ALL.
+- `topProducts` tối đa 5 Product, cộng DAILY_PRODUCT_SALES theo dimensionType=PRODUCT trong khoảng đã chọn; chỉ lấy dữ liệu được ghi nhận khi Order chuyển DELIVERED, trả productId, snapshot productName và quantitySold.
+- `inventory` chỉ đếm Variant ACTIVE thuộc Product ACTIVE; trả activeVariantCount, lowStockThreshold (đọc SystemConfiguration key low_stock_threshold, mặc định 5), lowStockVariantCount (stock > 0 và <= threshold) và outOfStockVariantCount (stock = 0).
+- `orderStatusCounts` là số Order hiện tại theo từng trạng thái, không giới hạn theo khoảng ngày.
+- BusinessStatistic độc lập với Order/Product; không suy ra doanh thu từ Order chưa DELIVERED. Các luồng tạo Order và chuyển DELIVERED phải cập nhật BusinessStatistic trong cùng transaction và chống cộng trùng theo quy tắc mục 14.
 
 ## 11. Notifications và AuditLog
 | Method | Endpoint | Actor |
@@ -149,7 +185,7 @@ Notification list filter/pagination; list không mark read; mở detail mark rea
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
 | POST | `/ai/visual-search` | Guest/Customer | Tìm Product bằng ảnh |
-Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node truy vấn PostgreSQL/pgvector. Python không truy cập DB. JPG/JPEG/PNG tối đa 10 MB; 5 request/phút/Guest IP và 5 request/phút/Customer account, kèm IP limit; timeout 30 giây; tối đa 2 tác vụ đồng thời. Tối đa 10 Product ACTIVE vượt threshold, không trả similarity/score. Không partial result, keyword fallback, automatic retry; không lưu ảnh truy vấn/lịch sử tìm kiếm.
+Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node truy vấn PostgreSQL/pgvector. Python không truy cập DB. JPG/JPEG/PNG tối đa 10 MB; Backend áp dụng giới hạn IP 5 request/phút cho mọi caller và thêm giới hạn độc lập 5 request/phút theo account cho Customer đã đăng nhập (Guest không cần Session); timeout 30 giây; tối đa 2 tác vụ đồng thời. Tối đa 10 Product ACTIVE vượt threshold, không trả similarity/score. Không partial result, keyword fallback, automatic retry; không lưu ảnh truy vấn/lịch sử tìm kiếm.
 
 ## 13. Use Case traceability
 | Use Case | Nhóm API |
@@ -647,7 +683,7 @@ Không nhận amount từ Client. Chỉ cho phép Order DELIVERED và paymentSta
 **PATCH /admin/customers/:customerId/status**
 - Request khóa: `{ "status": "LOCKED", "reason": "..." }`; reason bắt buộc.
 - Request mở khóa: `{ "status": "ACTIVE", "reason": "..." }`; reason optional.
-- Khóa/mở khóa thành công thu hồi toàn bộ Session Customer, ghi AuditLog và đúng một Customer Account Notification. Admin nhận Toast/Success Message, không tạo Admin Notification.
+- Khóa/mở khóa thành công cập nhật status và thu hồi toàn bộ Session Customer trong transaction; sau commit ghi AuditLog và đúng một Customer Account Notification. AuditLog/Notification được retry và không rollback nghiệp vụ đã commit. Admin nhận Toast/Success Message, không tạo Admin Notification.
 - Nếu status không đổi, trả thành công nhưng không tạo AuditLog/Notification trùng.
 
 ### 20.9. GET /admin/dashboard
@@ -798,7 +834,7 @@ Trả một bản ghi đầy đủ theo snapshot đã lưu. AuditLog bất biế
 
 **Request:** multipart/form-data field `image`; chỉ JPG/JPEG/PNG, tối đa 10 MB. Không nhận image URL từ Client để Backend tải tùy ý.
 
-**Actor:** Guest hoặc Customer. Guest rate limit 5 request/phút/IP; Customer 5 request/phút/account và vẫn áp dụng IP limit chống abuse. Tối đa 2 tác vụ đồng thời; timeout 30 giây.
+**Actor:** Guest hoặc Customer. IP limiter 5 request/phút áp dụng cho mọi caller. Optional Session authentication nạp account nếu có; Customer đã đăng nhập chịu thêm account limiter độc lập 5 request/phút, trong khi Guest không cần đăng nhập. Tối đa 2 tác vụ đồng thời; timeout 30 giây.
 
 **Luồng xử lý:** Frontend gửi ảnh đến Node Backend; Node xác thực loại/kích thước, gọi Python FastAPI tạo CLIP query embedding; Node Backend truy vấn pgvector. Python không kết nối PostgreSQL. Chỉ Product ACTIVE được trả về; tối đa 10 kết quả vượt threshold.
 

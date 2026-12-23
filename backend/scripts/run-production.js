@@ -20,7 +20,13 @@ if (missingVariables.length > 0) {
   try {
     await import('../src/server.js');
   } catch (error) {
-    console.error(error.message || 'Backend could not start.');
+    console.error('Backend startup failed.', {
+      errorName: typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name) ? error.name : 'Error',
+      errorCode: typeof error?.code === 'string'
+        && /^[A-Z0-9_]{1,80}$/.test(error.code)
+        ? error.code
+        : 'UNKNOWN',
+    });
     process.exitCode = 1;
   }
 }

@@ -34,13 +34,15 @@ let storage;
 class BlockedTestError extends Error {}
 
 function safeDiagnostic(error) {
-  const name = error?.name ?? 'Error';
-  const code = typeof error?.code === 'string' ? ` ${error.code}` : '';
-  const message = String(error?.message ?? 'No diagnostic message.')
-    .replace(/postgres(?:ql)?:\/\/[^\s"'`]+/gi, '[redacted connection string]')
-    .slice(0, 400);
-
-  return `${name}${code}: ${message}`;
+  const name = typeof error?.name === 'string'
+    && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+    ? error.name
+    : 'Error';
+  const code = typeof error?.code === 'string'
+    && /^[A-Z0-9_]{1,80}$/.test(error.code)
+    ? error.code
+    : 'UNKNOWN';
+  return `${name} (${code})`;
 }
 
 function record(status, name, detail = '') {

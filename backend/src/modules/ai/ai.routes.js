@@ -1,4 +1,3 @@
-
 import express from 'express';
 
 import {
@@ -14,7 +13,12 @@ import {
 } from '../../middlewares/validate-image.middleware.js';
 
 import {
+  optionalAuthenticate,
+} from '../../middlewares/optional-authenticate.middleware.js';
+
+import {
   visualSearchRateLimit,
+  visualSearchCustomerRateLimit,
 } from '../../middlewares/visual-search-rate-limit.middleware.js';
 
 import {
@@ -26,6 +30,8 @@ const router = express.Router();
 router.post(
   '/visual-search',
   visualSearchRateLimit,
+  optionalAuthenticate,
+  visualSearchCustomerRateLimit,
   visualSearchConcurrency,
   uploadSingleImage,
   validateImage,

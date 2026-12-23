@@ -34,7 +34,10 @@ async function test(name, callback) {
   } catch (error) {
     fail += 1;
     console.error(`FAIL: ${name}`);
-    console.error(error.message);
+    console.error('Image storage test failed.', {
+      errorName: typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name) ? error.name : 'Error',
+      errorCode: typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code) ? error.code : 'UNKNOWN',
+    });
   }
 }
 
@@ -168,6 +171,9 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error);
+  console.error('Image storage test setup failed.', {
+    errorName: typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name) ? error.name : 'Error',
+    errorCode: typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code) ? error.code : 'UNKNOWN',
+  });
   process.exitCode = 1;
 });

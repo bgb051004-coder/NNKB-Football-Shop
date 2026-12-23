@@ -1,6 +1,7 @@
 import prisma from '../config/prisma.js';
 import { revokeAccountSessions } from '../modules/auth/session-revocation.service.js';
 import { AppError } from '../utils/app-error.js';
+import { recordForbiddenAccessAttempt } from '../modules/notifications/security-events.service.js';
 
 function destroySession(req) {
   if (!req.session) {
@@ -31,6 +32,17 @@ export async function authenticate(req, res, next) {
   const accountId = req.session?.accountId;
 
   if (typeof accountId !== 'string') {
+    const routePath = `${req.baseUrl ?? ''}${req.path ?? ''}`;
+    if (routePath.startsWith('/api/v1/admin')) {
+      try {
+        await recordForbiddenAccessAttempt(req, null);
+      } catch (error) {
+        console.error('Could not record unauthenticated Admin access event.', {
+          errorName: error?.name ?? 'Error',
+          errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+        });
+      }
+    }
     return next(new AppError(
       401,
       'UNAUTHENTICATED',

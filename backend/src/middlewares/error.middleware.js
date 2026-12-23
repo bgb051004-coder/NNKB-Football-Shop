@@ -1,10 +1,35 @@
 
 import multer from 'multer';
 import { AppError } from '../utils/app-error.js';
+import { recordCriticalSystemFailure } from '../modules/notifications/security-events.service.js';
 
-export function errorHandler(error, req, res, next) {
+function getSafeErrorName(error, fallback = 'Error') {
+  return typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+    ? error.name
+    : fallback;
+}
+
+function getSafeErrorCode(error) {
+  return typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code)
+    ? error.code
+    : 'UNKNOWN';
+}
+
+export async function errorHandler(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
+  }
+
+  const errorStatus = Number(error?.status ?? error?.statusCode ?? 500);
+  if (errorStatus >= 500) {
+    try {
+      await recordCriticalSystemFailure(req, error);
+    } catch (monitoringError) {
+      console.error('Critical failure monitoring could not complete.', {
+        errorName: getSafeErrorName(monitoringError),
+        errorCode: getSafeErrorCode(monitoringError),
+      });
+    }
   }
 
   const requestPath = req.path ?? req.originalUrl?.split('?')[0];
@@ -18,11 +43,21 @@ export function errorHandler(error, req, res, next) {
   const isStructuredApiRequest =
     req.originalUrl?.startsWith('/api/v1/auth') ||
     req.originalUrl?.startsWith('/api/v1/orders') ||
+    req.originalUrl?.startsWith('/api/v1/cart') ||
+    req.originalUrl?.startsWith('/api/v1/customers') ||
+    req.originalUrl?.startsWith('/api/v1/coupons') ||
     req.originalUrl?.startsWith('/api/v1/admin') ||
     isPublicCatalogRequest ||
     isPublicProductRequest;
 
   if (error instanceof AppError) {
+    if (error.status >= 500) {
+      console.error('Backend application failure.', {
+        errorName: getSafeErrorName(error, 'AppError'),
+        errorCode: getSafeErrorCode(error),
+        status: error.status,
+      });
+    }
     return res.status(error.status).json({
       success: false,
       error: {
@@ -94,7 +129,11 @@ export function errorHandler(error, req, res, next) {
       },
     });
   }
-  console.error(error);
+  console.error('Unhandled backend error.', {
+    errorName: getSafeErrorName(error),
+    errorCode: getSafeErrorCode(error),
+    status: errorStatus,
+  });
 
   if (isStructuredApiRequest) {
     return res.status(500).json({

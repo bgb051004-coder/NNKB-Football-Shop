@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 
 const SHIPPING_FEE_KEY = 'shipping_fee';
 
@@ -72,22 +73,24 @@ async function findExistingOrder(customerId, key, requestHash, tx = prisma) {
 }
 
 async function writePostCommitEvents(order, customer) {
-  try {
-    await prisma.notification.create({
-      data: {
-        recipientAccountId: customer.id,
-        recipientRole: 'CUSTOMER',
-        type: 'ORDER_CREATED',
-        title: 'Đặt hàng thành công',
-        content: `Đơn hàng ${order.orderCode} đã được tạo và đang chờ xác nhận.`,
-        relatedEntityType: 'ORDER',
-        relatedEntityId: order.id,
-        eventKey: `ORDER_CREATED:${order.id}`,
-      },
-    });
-  } catch (error) {
-    console.error('Failed to write ORDER_CREATED notification.', error);
-  }
+  await notificationEvents.createCustomerNotification({
+    accountId: customer.id,
+    type: 'ORDER_CREATED',
+    title: 'Đặt hàng thành công',
+    content: `Đơn hàng ${order.orderCode} đã được tạo và đang chờ xác nhận.`,
+    relatedEntityType: 'ORDER',
+    relatedEntityId: order.id,
+    eventKey: `ORDER_CREATED:${order.id}`,
+  });
+
+  await notificationEvents.createAdminNotification({
+    type: 'ORDER',
+    title: 'Có đơn hàng mới',
+    content: `Đơn hàng ${order.orderCode} vừa được tạo và đang chờ xác nhận.`,
+    relatedEntityType: 'ORDER',
+    relatedEntityId: order.id,
+    eventKey: `ORDER_CREATED:${order.id}`,
+  });
 }
 
 export async function createCustomerOrder(customerId, idempotencyKey, body) {
@@ -233,6 +236,7 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
         },
       });
 
+      const stockEvents = [];
       for (const item of normalized.items) {
         const variant = variantMap.get(item.variantId);
         const quantityAfter = variant.stockQuantity - item.quantity;
@@ -240,7 +244,7 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
           where: { id: item.variantId },
           data: { stockQuantity: quantityAfter },
         });
-        await tx.inventoryAdjustment.create({
+        const adjustment = await tx.inventoryAdjustment.create({
           data: {
             variantId: item.variantId,
             orderId: order.id,
@@ -248,6 +252,17 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
             quantityBefore: variant.stockQuantity,
             quantityAfter,
           },
+          select: { id: true },
+        });
+        stockEvents.push({
+          adjustmentId: adjustment.id,
+          variantId: variant.id,
+          productId: variant.productId,
+          productCode: variant.productCode,
+          productName: variant.productName,
+          size: variant.size,
+          quantityBefore: variant.stockQuantity,
+          quantityAfter,
         });
       }
 
@@ -299,10 +314,27 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
         });
       }
 
-      return { replayed: false, order: serializeOrder(order), orderRecord: order };
+      return { replayed: false, order: serializeOrder(order), orderRecord: order, stockEvents };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 
-    if (!created.replayed) await writePostCommitEvents(created.orderRecord, { id: customerId });
+    if (!created.replayed) {
+      await writePostCommitEvents(created.orderRecord, { id: customerId });
+      const configuration = await prisma.systemConfiguration.findUnique({
+        where: { configKey: 'low_stock_threshold' },
+        select: { configValue: true },
+      });
+      const configuredThreshold = Number(configuration?.configValue ?? 5);
+      const threshold = Number.isSafeInteger(configuredThreshold) && configuredThreshold >= 0
+        ? configuredThreshold
+        : 5;
+
+      for (const stockEvent of created.stockEvents) {
+        await notificationEvents.notifyInventoryThresholdCrossing({
+          ...stockEvent,
+          threshold,
+        });
+      }
+    }
     return { replayed: created.replayed, order: created.order };
   } catch (error) {
     if (error?.code === 'P2002') {
@@ -385,8 +417,12 @@ export async function getCustomerOrder(customerId, orderId) {
         select: { amount: true, paidAt: true },
       },
       deliveryFailures: {
-        select: { reason: true, attemptedAt: true },
-        orderBy: { attemptedAt: 'asc' },
+        select: {
+          reason: true,
+          attemptedAt: true,
+          admin: { select: { fullName: true } },
+        },
+        orderBy: [{ attemptedAt: 'asc' }, { id: 'asc' }],
       },
     },
   });
@@ -423,40 +459,28 @@ export async function getCustomerOrderStatusHistory(customerId, orderId) {
 }
 
 async function writeCustomerCancellationEvents(order, customerId, reason) {
-  try {
-    await prisma.auditLog.create({
-      data: {
-        actorAccountId: customerId,
-        actorNameSnapshot: 'Customer',
-        action: 'CUSTOMER_ORDER_CANCELLED',
-        entityType: 'ORDER',
-        entityId: order.id,
-        entityLabelSnapshot: order.orderCode,
-        result: 'SUCCESS',
-        reason,
-        oldData: { status: 'PENDING_CONFIRMATION' },
-        newData: { status: 'CANCELLED' },
-      },
-    });
-  } catch (error) {
-    console.error('Failed to write CUSTOMER_ORDER_CANCELLED audit log.', error);
-  }
-  try {
-    await prisma.notification.create({
-      data: {
-        recipientAccountId: customerId,
-        recipientRole: 'CUSTOMER',
-        type: 'ORDER_CANCELLED',
-        title: 'Đơn hàng đã được hủy',
-        content: `Đơn hàng ${order.orderCode} đã được hủy theo yêu cầu của bạn.`,
-        relatedEntityType: 'ORDER',
-        relatedEntityId: order.id,
-        eventKey: `ORDER_CANCELLED:${order.id}`,
-      },
-    });
-  } catch (error) {
-    console.error('Failed to write ORDER_CANCELLED notification.', error);
-  }
+  await notificationEvents.writeAuditLog({
+    actorAccountId: customerId,
+    actorNameSnapshot: 'Customer',
+    action: 'CUSTOMER_ORDER_CANCELLED',
+    entityType: 'ORDER',
+    entityId: order.id,
+    entityLabelSnapshot: order.orderCode,
+    result: 'SUCCESS',
+    reason,
+    oldData: { status: 'PENDING_CONFIRMATION' },
+    newData: { status: 'CANCELLED' },
+  });
+
+  await notificationEvents.createCustomerNotification({
+    accountId: customerId,
+    type: 'ORDER_CANCELLED',
+    title: 'Đơn hàng đã được hủy',
+    content: `Đơn hàng ${order.orderCode} đã được hủy theo yêu cầu của bạn.`,
+    relatedEntityType: 'ORDER',
+    relatedEntityId: order.id,
+    eventKey: `ORDER_CANCELLED:${order.id}`,
+  });
 }
 
 export async function cancelCustomerOrder(customerId, orderId, reason) {

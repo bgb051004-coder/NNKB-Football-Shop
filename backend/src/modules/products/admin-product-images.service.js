@@ -10,12 +10,19 @@ import {
   startNewImageEmbedding,
 } from '../../services/product-image-embedding.runtime.js';
 import { AppError } from '../../utils/app-error.js';
+import { notificationEvents } from '../notifications/notification-events.service.js';
 import {
   getAdminProductById,
   updateProductMetadataInTransaction,
 } from './admin-product.service.js';
 
 const embeddingRepository = createProductImageEmbeddingRepository(prisma);
+
+function getSafeErrorName(error) {
+  return typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+    ? error.name
+    : 'Error';
+}
 
 function getSafeErrorCode(error) {
   return typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code)
@@ -147,7 +154,7 @@ async function finalizeUploads(uploads) {
           await imageStorage.deleteStoredImage(key);
         }
       } catch (cleanupError) {
-        cleanupErrors.push(cleanupError?.name ?? 'Error');
+        cleanupErrors.push(getSafeErrorName(cleanupError));
       }
     }
 
@@ -180,7 +187,7 @@ async function cleanupFinalizedUploads(finalized, stagedKeys = []) {
         await imageStorage.deleteStoredImage(key);
       }
     } catch (error) {
-      errors.push(error?.name ?? 'Error');
+      errors.push(getSafeErrorName(error));
     }
   }
 
@@ -338,9 +345,16 @@ export async function updateAdminProductWithImages(
   mutation,
   triggeredByAdminId
 ) {
+  const admin = await prisma.account.findFirst({
+    where: { id: triggeredByAdminId, role: 'ADMIN', status: 'ACTIVE' },
+    select: { id: true, fullName: true },
+  });
+  if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+
   const { stagedKeys, finalized } = await finalizeUploads(mutation.uploads);
   let committed = false;
   let deletedImages = [];
+  let auditData = null;
   const newImageIds = [];
   const replacementJobs = [];
 
@@ -351,7 +365,17 @@ export async function updateAdminProductWithImages(
       `;
       const existingProduct = await tx.product.findUnique({
         where: { id: productId },
-        select: { id: true },
+        select: {
+          id: true,
+          productCode: true,
+          name: true,
+          description: true,
+          categoryId: true,
+          teamId: true,
+          seasonId: true,
+          shirtType: true,
+          price: true,
+        },
       });
       if (!existingProduct) {
         throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
@@ -501,8 +525,53 @@ export async function updateAdminProductWithImages(
         );
       }
 
+      const metadataFields = Object.keys(data).filter(
+        (field) => existingProduct[field] !== data[field]
+      );
+      const addedImageCount = finalized.filter(
+        (upload) => !upload.metadata.replaceImageId
+      ).length;
+      const replacedImageIds = finalized
+        .filter((upload) => upload.metadata.replaceImageId)
+        .map((upload) => upload.metadata.replaceImageId);
+      const primaryChanged = mutation.primaryImageId !== undefined
+        && mutation.primaryImageId !== currentPrimaryId;
+      if (
+        metadataFields.length
+        || addedImageCount
+        || replacedImageIds.length
+        || mutation.removeImageIds.length
+        || primaryChanged
+      ) {
+        auditData = {
+          actorAccountId: admin.id,
+          actorNameSnapshot: admin.fullName,
+          action: 'ADMIN_PRODUCT_UPDATED',
+          entityType: 'PRODUCT',
+          entityId: productId,
+          entityLabelSnapshot: existingProduct.productCode,
+          result: 'SUCCESS',
+          oldData: {
+            metadata: Object.fromEntries(metadataFields.map((field) => [field, existingProduct[field]])),
+            imageIds: existingImages.map((image) => image.id),
+            primaryImageId: currentPrimaryId,
+          },
+          newData: {
+            metadata: Object.fromEntries(metadataFields.map((field) => [field, data[field]])),
+            imageChanges: {
+              addedImageCount,
+              addedImageIds: newImageIds,
+              replacedImageIds,
+              removedImageIds: mutation.removeImageIds,
+              primaryImageId: mutation.primaryImageId ?? currentPrimaryId,
+            },
+          },
+        };
+      }
     });
     committed = true;
+
+    if (auditData) await notificationEvents.writeAuditLog(auditData);
 
     let cleanupError;
     try {
@@ -556,6 +625,175 @@ export async function updateAdminProductWithImages(
         'Product images were saved, but one or more embedding tasks could not be scheduled.'
       );
     }
+    return productDetails;
+  } catch (error) {
+    if (!committed) {
+      await cleanupFinalizedUploads(finalized, stagedKeys);
+    }
+    throw error;
+  }
+}
+
+
+export async function createAdminProductWithImages(
+  data,
+  uploads,
+  triggeredByAdminId
+) {
+  const { stagedKeys, finalized } = await finalizeUploads(uploads);
+  let committed = false;
+  const newImageIds = [];
+
+  try {
+    const admin = await prisma.account.findFirst({
+      where: { id: triggeredByAdminId, role: 'ADMIN', status: 'ACTIVE' },
+      select: { id: true, fullName: true },
+    });
+    if (!admin) {
+      throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+    }
+
+    const createdProduct = await prisma.$transaction(async (tx) => {
+      const [category, team, season] = await Promise.all([
+        tx.category.findFirst({
+          where: { id: data.categoryId, status: 'ACTIVE' },
+          select: { id: true },
+        }),
+        tx.team.findFirst({
+          where: { id: data.teamId, status: 'ACTIVE' },
+          select: { id: true },
+        }),
+        data.seasonId
+          ? tx.season.findFirst({
+              where: { id: data.seasonId, status: 'ACTIVE' },
+              select: { id: true },
+            })
+          : Promise.resolve(null),
+      ]);
+
+      if (!category) {
+        throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Active category not found.');
+      }
+      if (!team) {
+        throw new AppError(404, 'TEAM_NOT_FOUND', 'Active team not found.');
+      }
+      if (data.seasonId && !season) {
+        throw new AppError(404, 'SEASON_NOT_FOUND', 'Active season not found.');
+      }
+
+      const product = await tx.product.create({
+        data: {
+          name: data.name,
+          description: data.description ?? null,
+          categoryId: data.categoryId,
+          teamId: data.teamId,
+          seasonId: data.seasonId ?? null,
+          shirtType: data.shirtType,
+          price: data.price,
+          status: 'ACTIVE',
+          variants: {
+            create: data.variants.map((variant) => ({
+              size: variant.size.trim().toUpperCase(),
+              stockQuantity: variant.stockQuantity,
+              status: 'ACTIVE',
+            })),
+          },
+        },
+        select: {
+          id: true,
+          productCode: true,
+          variants: {
+            select: { id: true, size: true, stockQuantity: true },
+          },
+        },
+      });
+
+      await tx.productImage.createMany({
+        data: finalized.map((image) => ({
+          productId: product.id,
+          imageUrl: image.imageUrl,
+          isPrimary: image.metadata.isPrimary === true,
+          displayOrder: image.metadata.displayOrder,
+          embeddingStatus: 'PENDING',
+        })),
+      });
+
+      const initialStockAdjustments = product.variants
+        .filter((variant) => variant.stockQuantity > 0)
+        .map((variant) => ({
+          variantId: variant.id,
+          adminId: admin.id,
+          orderId: null,
+          sourceType: 'MANUAL',
+          quantityBefore: 0,
+          quantityAfter: variant.stockQuantity,
+        }));
+      if (initialStockAdjustments.length > 0) {
+        await tx.inventoryAdjustment.createMany({
+          data: initialStockAdjustments,
+        });
+      }
+
+      const images = await tx.productImage.findMany({
+        where: { productId: product.id },
+        select: { id: true },
+      });
+      newImageIds.push(...images.map((image) => image.id));
+
+      return {
+        productId: product.id,
+        productCode: product.productCode,
+        name: data.name,
+        variantCount: product.variants.length,
+        imageCount: images.length,
+      };
+    });
+
+    const productId = createdProduct.productId;
+    committed = true;
+
+    await notificationEvents.writeAuditLog({
+      actorAccountId: admin.id,
+      actorNameSnapshot: admin.fullName,
+      action: 'ADMIN_PRODUCT_CREATED',
+      entityType: 'PRODUCT',
+      entityId: productId,
+      entityLabelSnapshot: createdProduct.productCode,
+      result: 'SUCCESS',
+      newData: {
+        productCode: createdProduct.productCode,
+        name: createdProduct.name,
+        variantCount: createdProduct.variantCount,
+        imageCount: createdProduct.imageCount,
+      },
+    });
+
+    const productDetails = await getAdminProductById(productId);
+
+    const schedulingErrors = [];
+    for (const productImageId of newImageIds) {
+      try {
+        await startNewImageEmbedding({
+          productImageId,
+          triggeredByAdminId,
+        });
+      } catch (error) {
+        schedulingErrors.push(error);
+        console.error('New Product image embedding did not start.', {
+          productImageId,
+          errorCode: getSafeErrorCode(error),
+        });
+      }
+    }
+
+    if (schedulingErrors.length > 0) {
+      throw new AppError(
+        503,
+        'IMAGE_EMBEDDING_SCHEDULING_FAILED',
+        'Product was created, but one or more image embedding tasks could not be scheduled.'
+      );
+    }
+
     return productDetails;
   } catch (error) {
     if (!committed) {

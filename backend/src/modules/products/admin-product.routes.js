@@ -8,9 +8,14 @@ import {
 
 import { csrfProtection } from '../../middlewares/csrf.middleware.js';
 import { uploadProductImages } from '../../middlewares/product-image-upload.middleware.js';
+import { uploadProductImportFile } from '../../middlewares/admin-product-import-upload.middleware.js';
+import { adminProductExportQuerySchema } from './admin-product-import.validation.js';
+import { importAdminProductsController, exportAdminProductsController } from './admin-product-import.controller.js';
 
 import {
   adminProductStatusSchema,
+  adminProductBulkDeleteSchema,
+  adminProductBulkCopySchema,
   adminProductListQuerySchema,
   adminProductIdParamsSchema,
   adminProductStockSchema,
@@ -21,6 +26,7 @@ import {
   adminProductImageParamsSchema,
   adminProductImagesQuerySchema,
   validateAdminProductPatchRequest,
+  validateAdminProductCreateRequest,
 } from './admin-product-image.validation.js';
 
 import {
@@ -33,9 +39,56 @@ import {
   listAdminProductImagesController,
   getAdminProductImageHistoryController,
   retryAdminProductImageEmbeddingController,
+  createAdminProductController,
+  bulkDeleteAdminProductsController,
+  copyAdminProductController,
+  bulkCopyAdminProductsController,
 } from './admin-product.controller.js';
 
 const router = express.Router();
+
+router.post(
+  '/',
+  csrfProtection,
+  uploadProductImages,
+  validateAdminProductCreateRequest,
+  createAdminProductController
+);
+
+
+router.post(
+  '/import',
+  csrfProtection,
+  uploadProductImportFile,
+  importAdminProductsController
+);
+
+router.get(
+  '/export',
+  validateQuery(adminProductExportQuerySchema),
+  exportAdminProductsController
+);
+
+router.post(
+  '/bulk-delete',
+  csrfProtection,
+  validateBody(adminProductBulkDeleteSchema),
+  bulkDeleteAdminProductsController
+);
+
+router.post(
+  '/bulk-copy',
+  csrfProtection,
+  validateBody(adminProductBulkCopySchema),
+  bulkCopyAdminProductsController
+);
+
+router.post(
+  '/:productId/copy',
+  csrfProtection,
+  validateParams(adminProductIdParamsSchema),
+  copyAdminProductController
+);
 
 router.get(
   '/',

@@ -28,6 +28,7 @@ const ids = {
   orders: [],
   coupons: [],
   adjustments: [],
+  statisticSnapshots: [],
 };
 let server;
 let baseUrl;
@@ -76,7 +77,7 @@ async function createSession(accountId) {
   };
 }
 
-async function request(path, session, body) {
+async function request(path, session, body, method = 'POST') {
   const headers = { Origin: frontendOrigin };
   if (session) {
     headers.Cookie = session.cookie;
@@ -84,7 +85,7 @@ async function request(path, session, body) {
   }
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(`${baseUrl}${path}`, {
-    method: body === undefined ? 'GET' : 'POST',
+    method,
     headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
@@ -198,6 +199,33 @@ test('Admin rejection restores stock once and records inventory/order history at
   });
   ids.orders.push(order.id);
 
+  let readResult = await request('/api/v1/admin/orders', null, undefined, 'GET');
+  assert.equal(readResult.response.status, 401);
+  readResult = await request('/api/v1/admin/orders', customerSession, undefined, 'GET');
+  assert.equal(readResult.response.status, 403);
+
+  readResult = await request(`/api/v1/admin/orders?keyword=${encodeURIComponent(order.orderCode)}&page=1&limit=5&sortBy=createdAt&sortOrder=desc`, adminSession, undefined, 'GET');
+  assert.equal(readResult.response.status, 200, JSON.stringify(readResult.data));
+  assert.equal(readResult.data.data.items.length, 1);
+  assert.equal(readResult.data.data.items[0].orderCode, order.orderCode);
+  assert.equal(readResult.data.data.items[0].totalAmount, '1900');
+  assert.equal(readResult.data.data.pagination.totalItems, 1);
+
+  readResult = await request(`/api/v1/admin/orders/${order.id}`, adminSession, undefined, 'GET');
+  assert.equal(readResult.response.status, 200, JSON.stringify(readResult.data));
+  assert.equal(readResult.data.data.order.orderCode, order.orderCode);
+  assert.equal(readResult.data.data.order.subtotal, '2000');
+  assert.equal(readResult.data.data.order.discountAmount, '100');
+  assert.equal(readResult.data.data.order.totalAmount, '1900');
+  assert.equal(readResult.data.data.order.couponCodeSnapshot, `ORDER-${suffix.slice(0, 8).toUpperCase()}`);
+  assert.equal(readResult.data.data.order.orderItems[0].lineTotal, '2000');
+  assert.equal(readResult.data.data.order.recipientNameSnapshot, 'Order API Customer');
+  assert.equal(Object.hasOwn(readResult.data.data.order, 'idempotencyKey'), false);
+  assert.equal(Object.hasOwn(readResult.data.data.order, 'requestHash'), false);
+
+  readResult = await request(`/api/v1/admin/orders/${randomUUID()}`, adminSession, undefined, 'GET');
+  assert.equal(readResult.response.status, 404);
+
   let result = await request(`/api/v1/admin/orders/${order.id}/reject`, null, {
     reason: 'Không đủ hàng để xử lý đơn.',
   });
@@ -259,6 +287,211 @@ test('Admin rejection restores stock once and records inventory/order history at
     }),
     1
   );
+
+  // Simulate a second order whose stock was already deducted by checkout.
+  await prisma.productVariant.update({
+    where: { id: product.variants[0].id },
+    data: { stockQuantity: 4 },
+  });
+  await prisma.coupon.update({ where: { id: coupon.id }, data: { usedCount: 1 } });
+  const lifecycleOrder = await prisma.order.create({
+    data: {
+      customerId: customer.id,
+      status: 'PENDING_CONFIRMATION',
+      paymentMethod: 'COD',
+      paymentStatus: 'UNPAID',
+      subtotal: 1000n,
+      discountAmount: 100n,
+      shippingFee: 0n,
+      totalAmount: 900n,
+      couponId: coupon.id,
+      couponCodeSnapshot: `ORDER-${suffix.slice(0, 8).toUpperCase()}`,
+      recipientNameSnapshot: 'Order API Customer',
+      recipientPhoneSnapshot: '0912345678',
+      provinceSnapshot: 'Ha Noi',
+      wardSnapshot: 'Phuong Test',
+      detailAddressSnapshot: 'Lifecycle test address',
+      idempotencyKey: `lifecycle-order-${suffix}`,
+      requestHash: 'b'.repeat(64),
+      orderItems: {
+        create: {
+          productId: product.id,
+          variantId: product.variants[0].id,
+          productCodeSnapshot: 'SP-TEST',
+          productNameSnapshot: 'Order lifecycle fixture',
+          shirtTypeSnapshot: 'HOME',
+          sizeSnapshot: 'M',
+          unitPrice: 1000,
+          quantity: 1,
+          lineTotal: 1000n,
+        },
+      },
+    },
+    select: { id: true },
+  });
+  ids.orders.push(lifecycleOrder.id);
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/confirm`, adminSession);
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.status, 'CONFIRMED');
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/ship`, adminSession);
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.status, 'SHIPPING');
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/cancel`, adminSession, {
+    reason: 'Chưa đủ ba lần giao thất bại.',
+  });
+  assert.equal(result.response.status, 409);
+  assert.equal(result.data.error.code, 'DELIVERY_FAILURE_COUNT_INVALID');
+  assert.equal((await prisma.order.findUnique({ where: { id: lifecycleOrder.id }, select: { status: true } })).status, 'SHIPPING');
+
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/delivery-failures`, adminSession, {
+      reason: `Giao thất bại lần ${attempt}`,
+    });
+    assert.equal(result.response.status, 201, JSON.stringify(result.data));
+    assert.equal(result.data.data.failureCount, attempt);
+  }
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/delivery-failures`, adminSession, {
+    reason: 'Không được vượt quá ba lần.',
+  });
+  assert.equal(result.response.status, 409);
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/cancel`, adminSession, {
+    reason: 'Đã giao thất bại đủ ba lần.',
+  });
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.status, 'CANCELLED');
+
+  const variantAfterCancel = await prisma.productVariant.findUnique({
+    where: { id: product.variants[0].id },
+    select: { stockQuantity: true },
+  });
+  assert.equal(variantAfterCancel.stockQuantity, 5);
+  assert.equal(
+    await prisma.inventoryAdjustment.count({
+      where: { orderId: lifecycleOrder.id, sourceType: 'DELIVERY_FAILURE_CANCELLED' },
+    }),
+    1
+  );
+  assert.equal((await prisma.coupon.findUnique({ where: { id: coupon.id } })).usedCount, 0);
+
+  result = await request(`/api/v1/admin/orders/${lifecycleOrder.id}/cancel`, adminSession, {
+    reason: 'Không được hoàn Coupon lần thứ hai.',
+  });
+  assert.equal(result.response.status, 409);
+  assert.equal((await prisma.coupon.findUnique({ where: { id: coupon.id } })).usedCount, 0);
+  assert.equal((await prisma.productVariant.findUnique({ where: { id: product.variants[0].id } })).stockQuantity, 5);
+  assert.equal(
+    await prisma.inventoryAdjustment.count({
+      where: { orderId: lifecycleOrder.id, sourceType: 'DELIVERY_FAILURE_CANCELLED' },
+    }),
+    1
+  );
+
+  // A separate order exercises delivery statistics and COD collection.
+  await prisma.productVariant.update({
+    where: { id: product.variants[0].id },
+    data: { stockQuantity: 4 },
+  });
+  const deliveredOrder = await prisma.order.create({
+    data: {
+      customerId: customer.id,
+      status: 'SHIPPING',
+      paymentMethod: 'COD',
+      paymentStatus: 'UNPAID',
+      subtotal: 1000n,
+      discountAmount: 0n,
+      shippingFee: 0n,
+      totalAmount: 1000n,
+      recipientNameSnapshot: 'Order API Customer',
+      recipientPhoneSnapshot: '0912345678',
+      provinceSnapshot: 'Ha Noi',
+      wardSnapshot: 'Phuong Test',
+      detailAddressSnapshot: 'Delivered test address',
+      idempotencyKey: `delivered-order-${suffix}`,
+      requestHash: 'c'.repeat(64),
+      orderItems: {
+        create: {
+          productId: product.id,
+          variantId: product.variants[0].id,
+          productCodeSnapshot: 'SP-TEST',
+          productNameSnapshot: 'Delivered order fixture',
+          shirtTypeSnapshot: 'HOME',
+          sizeSnapshot: 'M',
+          unitPrice: 1000,
+          quantity: 1,
+          lineTotal: 1000n,
+        },
+      },
+    },
+    select: { id: true },
+  });
+  ids.orders.push(deliveredOrder.id);
+
+  // COD collection is not eligible before the Order reaches DELIVERED.
+  result = await request(`/api/v1/admin/orders/${deliveredOrder.id}/confirm-payment`, adminSession);
+  assert.equal(result.response.status, 409);
+  assert.equal(result.data.error.code, 'COD_PAYMENT_NOT_ELIGIBLE');
+  assert.equal(await prisma.cODPayment.count({ where: { orderId: deliveredOrder.id } }), 0);
+  assert.equal(
+    (await prisma.order.findUnique({ where: { id: deliveredOrder.id }, select: { paymentStatus: true } })).paymentStatus,
+    'UNPAID'
+  );
+
+  const statisticDate = new Date();
+  statisticDate.setUTCHours(0, 0, 0, 0);
+  const statisticKeys = [
+    { metricType: 'DAILY_REVENUE', dimensionType: 'ALL', dimensionKey: 'ALL' },
+    { metricType: 'DAILY_PRODUCT_SALES', dimensionType: 'PRODUCT', dimensionKey: product.id },
+  ];
+  const statisticBefore = await prisma.businessStatistic.findMany({
+    where: {
+      statisticDate,
+      OR: statisticKeys,
+    },
+    select: { metricType: true, dimensionType: true, dimensionKey: true, metricValue: true },
+  });
+  for (const key of statisticKeys) {
+    const before = statisticBefore.find((row) => row.metricType === key.metricType && row.dimensionType === key.dimensionType && row.dimensionKey === key.dimensionKey);
+    ids.statisticSnapshots.push({
+      statisticDate,
+      ...key,
+      existed: Boolean(before),
+      metricValue: before?.metricValue ?? null,
+    });
+  }
+
+  result = await request(`/api/v1/admin/orders/${deliveredOrder.id}/deliver`, adminSession);
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.status, 'DELIVERED');
+  assert.equal(result.data.data.paymentStatus, 'UNPAID');
+
+  const statisticAfter = await prisma.businessStatistic.findMany({
+    where: { statisticDate, OR: statisticKeys },
+    select: { metricType: true, dimensionType: true, dimensionKey: true, metricValue: true },
+  });
+  for (const key of statisticKeys) {
+    const before = statisticBefore.find((row) => row.metricType === key.metricType && row.dimensionType === key.dimensionType && row.dimensionKey === key.dimensionKey);
+    const after = statisticAfter.find((row) => row.metricType === key.metricType && row.dimensionType === key.dimensionType && row.dimensionKey === key.dimensionKey);
+    assert.equal(after.metricValue, (before?.metricValue ?? 0n) + 1000n * (key.metricType === 'DAILY_PRODUCT_SALES' ? 0n : 1n) + (key.metricType === 'DAILY_PRODUCT_SALES' ? 1n : 0n));
+  }
+
+  result = await request(`/api/v1/admin/orders/${deliveredOrder.id}/confirm-payment`, adminSession);
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.amount, '1000');
+  assert.equal(result.data.data.confirmedByAdminId, admin.id);
+
+  const paidOrder = await prisma.order.findUnique({
+    where: { id: deliveredOrder.id },
+    select: { paymentStatus: true },
+  });
+  assert.equal(paidOrder.paymentStatus, 'PAID');
+
+  result = await request(`/api/v1/admin/orders/${deliveredOrder.id}/confirm-payment`, adminSession);
+  assert.equal(result.response.status, 409);
 });
 
 after(async () => {
@@ -273,6 +506,28 @@ after(async () => {
       await querySessionStore('DELETE FROM public.user_sessions WHERE sid = $1', [sid]);
     }
     await prisma.$transaction(async (tx) => {
+      for (const snapshot of ids.statisticSnapshots) {
+        const where = {
+          statisticDate_metricType_dimensionType_dimensionKey: {
+            statisticDate: snapshot.statisticDate,
+            metricType: snapshot.metricType,
+            dimensionType: snapshot.dimensionType,
+            dimensionKey: snapshot.dimensionKey,
+          },
+        };
+        if (snapshot.existed) {
+          await tx.businessStatistic.update({ where, data: { metricValue: snapshot.metricValue } });
+        } else {
+          await tx.businessStatistic.deleteMany({
+            where: {
+              statisticDate: snapshot.statisticDate,
+              metricType: snapshot.metricType,
+              dimensionType: snapshot.dimensionType,
+              dimensionKey: snapshot.dimensionKey,
+            },
+          });
+        }
+      }
       if (ids.orders.length) {
         await tx.inventoryAdjustment.deleteMany({ where: { orderId: { in: ids.orders } } });
         await tx.notification.deleteMany({

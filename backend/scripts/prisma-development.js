@@ -10,6 +10,18 @@ import {
   loadDevelopmentEnvironment,
 } from '../src/config/development-environment.js';
 
+function safeStartupErrorMetadata(error) {
+  return {
+    errorName: typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+      ? error.name
+      : 'Error',
+    errorCode: typeof error?.code === 'string'
+      && /^[A-Z0-9_]{1,80}$/.test(error.code)
+      ? error.code
+      : 'UNKNOWN',
+  };
+}
+
 const backendDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const RESET_CONFIRMATION = 'RESET nnkb_football_shop_dev';
@@ -125,7 +137,8 @@ try {
   await main();
 } catch (error) {
   console.error(
-    error.message || 'Prisma development command could not start safely.'
+    'Prisma development command failed.',
+    safeStartupErrorMetadata(error)
   );
   process.exitCode = 1;
 }

@@ -22,7 +22,19 @@
     "provision:admin": "node scripts/provision-admin.js",
     "test:admin-order": "node scripts/run-development-task.js test:admin-order",
     "test:customer-checkout": "node scripts/run-development-task.js test:customer-checkout",
-    "test:customer-order": "node scripts/run-development-task.js test:customer-order"
+    "test:customer-order": "node scripts/run-development-task.js test:customer-order",
+    "test:customer-cart": "node scripts/run-development-task.js test:customer-cart",
+    "test:customer-profile": "node scripts/run-development-task.js test:customer-profile",
+    "test:admin-customer": "node scripts/run-development-task.js test:admin-customer",
+    "test:admin-dashboard": "node scripts/run-development-task.js test:admin-dashboard",
+    "test:coupons": "node scripts/run-development-task.js test:coupons",
+    "test:notifications": "node scripts/run-development-task.js test:notifications",
+    "test:audit-logs": "node scripts/run-development-task.js test:audit-logs",
+    "test:admin-settings": "node scripts/run-development-task.js test:admin-settings",
+    "test:nfr-load": "node scripts/run-development-task.js test:nfr-load",
+    "test:backend": "node scripts/run-development-task.js test:backend",
+    "test:ai-visual-search": "node scripts/run-development-task.js test:ai-visual-search",
+    "config:visual-search:ensure": "node scripts/ensure-visual-search-threshold.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

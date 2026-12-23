@@ -10,6 +10,7 @@ function createHarness({
     modelName: 'openai/clip-vit-base-patch32',
     dimensions: 512,
   }),
+  onFailure = async () => {},
 } = {}) {
   const state = {
     imageStatus: 'PENDING',
@@ -20,6 +21,7 @@ function createHarness({
     deletedImages: [],
     completed: [],
     failures: [],
+    warningLogs: [],
     nextPendingId: 0,
     reservedReplacement: false,
     imageDeleted: false,
@@ -162,9 +164,12 @@ function createHarness({
     repository,
     aiClient: { generateImageEmbedding },
     storage,
+    onFailure,
     logger: {
       error() {},
-      warn() {},
+      warn(message, metadata) {
+        state.warningLogs.push({ message, metadata });
+      },
     },
   });
 
@@ -209,6 +214,27 @@ test('failed new image processing marks the image failed without an embedding', 
   assert.equal(state.historyStatus, 'FAILED');
   assert.equal(state.embedding, null);
   assert.match(state.failures[0].message, /AI_SERVICE_UNAVAILABLE/);
+  assert.equal(state.warningLogs.length, 1);
+  assert.equal(state.warningLogs[0].metadata.errorCode, 'AI_SERVICE_UNAVAILABLE');
+  assert.doesNotMatch(state.warningLogs[0].metadata.errorCode, /Embedding processing failed/);
+});
+
+test('a persisted embedding failure emits one Admin notification callback', async () => {
+  const failures = [];
+  const { lifecycle, state } = createHarness({
+    generateImageEmbedding: async () => {
+      throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', 'Unavailable.');
+    },
+    onFailure: async (event) => failures.push(event),
+  });
+
+  await lifecycle.startNewImageEmbedding({ productImageId: 'image-1' });
+  await lifecycle.waitForIdle();
+
+  assert.equal(state.imageStatus, 'FAILED');
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0].job.historyId, 'history-new');
+  assert.match(failures[0].errorCode, /AI_SERVICE_UNAVAILABLE/);
 });
 
 test('manual retry is scheduled with the Admin actor', async () => {
