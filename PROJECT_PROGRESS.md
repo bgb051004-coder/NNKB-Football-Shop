@@ -1,3 +1,10 @@
+### Giai đoạn 5 – Hoàn thiện xuất dữ liệu JSON/XML và giải thích cấu trúc dữ liệu (23/12/2026)
+
+- Đối chiếu lại `admin-product-import.controller.js`, `admin-product-import.service.js`, `product-data-format.js`, `xlsx-stream.js` và API Design: Backend vốn đã có parser Import XLSX/JSON/XML và exporter XLSX/JSON/XML; thiếu sót là giao diện chỉ cố định format XLSX.
+- Bổ sung lựa chọn định dạng xuất XLSX/JSON/XML tại trang Admin Products; giữ nguyên bộ lọc, thứ tự sắp xếp, giới hạn 5.000 sản phẩm và xác thực Admin hiện có.
+- Làm rõ mapping cột A–M của file XLSX và cấu trúc JSON/XML trong phần giải thích gửi người dùng. Import vẫn giới hạn 10 MB/5.000 bản ghi; ProductCode/status/stock từ file chỉ tham khảo, sản phẩm/biến thể nhập mới ACTIVE và tồn kho 0.
+- Không thay đổi schema, migration, hoặc chính sách xóa dữ liệu sản phẩm có lịch sử đơn hàng/kho.
+
 ### Giai đoạn 5 – Khắc phục giới hạn quản trị sản phẩm và cài đặt (23/12/2026)
 
 - Đối chiếu `docs/backend-acceptance-traceability.md`, `docs/design/api-design.md`, `docs/design/data-model.md` và mã nguồn. Xác nhận hai giới hạn Admin: thiếu thao tác thêm/xóa ProductVariant sau khi tạo Product và thiếu thao tác xóa cấu hình `shipping_fee`.

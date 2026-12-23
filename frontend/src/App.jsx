@@ -451,6 +451,7 @@ function ProductWorkspace({ account, onLogout }) {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorProductId, setEditorProductId] = useState(null);
   const [operationBusy, setOperationBusy] = useState(false);
+  const [exportFormat, setExportFormat] = useState('xlsx');
   const [operationMessage, setOperationMessage] = useState('');
   const importInputRef = useRef(null);
   const visibleColumns = useMemo(() => columns.filter((column) => column.visible), [columns]);
@@ -560,7 +561,7 @@ function ProductWorkspace({ account, onLogout }) {
   async function handleExportProducts() {
     setOperationBusy(true); setError(''); setOperationMessage('');
     try {
-      const file = await exportAdminProducts({ keyword: keyword.trim(), status, categoryId, teamId, seasonId, shirtType, sortBy, sortOrder, format: 'xlsx' });
+      const file = await exportAdminProducts({ keyword: keyword.trim(), status, categoryId, teamId, seasonId, shirtType, sortBy, sortOrder, format: exportFormat });
       const url = window.URL.createObjectURL(file.blob); const anchor = document.createElement('a');
       anchor.href = url; anchor.download = file.filename; document.body.appendChild(anchor); anchor.click(); anchor.remove();
       window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
@@ -622,7 +623,7 @@ function ProductWorkspace({ account, onLogout }) {
             <div className="heading-actions">
               <AdminRefreshButton loading={loading || operationBusy} onRefresh={handleRefresh} />
               <button className="btn btn-primary catalog-create" type="button" onClick={() => { setEditorProductId(null); setEditorOpen(true); }}>＋ Thêm sản phẩm</button>
-              <button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={handleExportProducts}>↓ Xuất</button>
+              <select className="form-select form-select-sm" aria-label="Định dạng xuất sản phẩm" value={exportFormat} onChange={(event) => setExportFormat(event.target.value)} disabled={operationBusy}><option value="xlsx">Excel (.xlsx)</option><option value="json">JSON (.json)</option><option value="xml">XML (.xml)</option></select><button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={handleExportProducts}>↓ Xuất {exportFormat.toUpperCase()}</button>
               <button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={() => importInputRef.current?.click()}>↑ Nhập</button>
               <input ref={importInputRef} type="file" accept=".xlsx,.json,.xml" hidden onChange={handleImportProducts} />
             </div>
