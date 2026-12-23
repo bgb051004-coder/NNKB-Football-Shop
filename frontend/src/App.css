@@ -759,7 +759,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 
 /* Admin system settings */
 .admin-shell .settings-summary{margin-top:0}
-.admin-shell .settings-panel{background:var(--admin-panel);border:1px solid var(--admin-line);padding:clamp(20px,3vw,34px);max-width:900px}
+.admin-shell .settings-panel{background:var(--admin-panel);border:1px solid var(--admin-line);padding:clamp(20px,3vw,34px);width:100%;max-width:none}
 .admin-shell .settings-panel-heading{align-items:flex-start;display:flex;justify-content:space-between;gap:20px}
 .admin-shell .settings-panel-heading h2{color:#fff;font-size:19px;font-weight:900;letter-spacing:-.04em;margin:7px 0}
 .admin-shell .settings-panel-heading p{color:#888;font-size:11px;line-height:1.7;margin:0;max-width:570px}
