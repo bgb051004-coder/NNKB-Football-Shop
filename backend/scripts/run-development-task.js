@@ -119,6 +119,9 @@ const tasks = {
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
   ],
+  'seed:admin-demo': [
+    'scripts/seed-admin-demo.js',
+  ],
 };
 
 const regressionTaskNames = [
