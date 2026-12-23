@@ -44,7 +44,7 @@ function LoginPage({ onLogin, busy, error, adminOnly = true }) {
   return (
     <main className="auth-page">
       <section className="auth-visual">
-        <Link className="auth-brand" to="/"><span className="brand-mark">N</span><span>12SPORT <small>FOOTBALL APPAREL</small></span></Link>
+        <Link className="auth-brand" to="/"><span>12SPORT <small>FOOTBALL APPAREL</small></span></Link>
         <div className="auth-visual-copy"><span className="auth-kicker">THE BEAUTIFUL GAME, WORN WITH PRIDE</span><h2>Mặc màu áo.<br/>Sống trọn đam mê.</h2><p>Không chỉ là một chiếc áo. Đó là câu chuyện của đội bóng bạn yêu.</p></div>
         <div className="auth-visual-foot"><span>EST. 2026</span><span>MADE FOR FOOTBALL FANS</span></div>
       </section>
@@ -149,7 +149,7 @@ function ProductWorkspace({ account, onLogout }) {
   return (
     <div className="admin-shell">
       <aside className="sidebar">
-        <div className="sidebar-brand"><span className="brand-mark small">N</span><span>12SPORT <b>ADMIN</b></span></div>
+        <div className="sidebar-brand"><span>12SPORT <b>ADMIN</b></span></div>
         <div className="sidebar-caption">QUẢN LÝ CỬA HÀNG</div>
         <button className="sidebar-link active" type="button"><span>▦</span> Sản phẩm</button>
         <div className="sidebar-foot">
@@ -251,9 +251,9 @@ function RequireAuth({ roles }) {
 function PublicLayout() {
   return <div className="public-layout">
     <header className="public-header">
-      <Link className="public-brand" to="/"><span className="brand-mark">N</span><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link>
+      <Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link>
       <nav className="main-nav" aria-label="Điều hướng chính"><a href="#collections">Bộ sưu tập</a><a href="#story">Câu chuyện</a><a href="#benefits">Dịch vụ</a></nav>
-      <div className="header-actions"><Link className="header-admin-link" to="/admin/login">Quản trị</Link><Link className="header-login" to="/login">Tài khoản <span>↗</span></Link></div>
+      <div className="header-actions"><Link className="header-login" to="/login">Đăng nhập <span>↗</span></Link></div>
     </header>
     <Outlet />
   </div>;
@@ -298,7 +298,7 @@ function PublicHomePage() {
     </section>
     <section className="manifesto-section" id="story"><div className="manifesto-mark">N.</div><div><span className="section-kicker">OUR FOOTBALL DNA / 02</span><h2>IT'S NOT JUST<br/>A <em>SHIRT.</em></h2><p>Đó là màu cờ sắc áo. Là những người xa lạ cùng ăn mừng một bàn thắng. Là cảm xúc không cần lời giải thích. 12SPORT dành cho những người sống cùng bóng đá — trên sân và ngoài sân cỏ.</p><Link to="/login" className="text-link">GIA NHẬP CỘNG ĐỒNG <span>↗</span></Link></div><div className="manifesto-side">EST. 2026<br/>BUILT FOR THE LOVE OF FOOTBALL</div></section>
     <section className="benefits-section" id="benefits"><div className="benefit-item"><span>01</span><strong>CHỌN ÁO DỄ DÀNG</strong><p>Tìm kiếm theo đội bóng, mùa giải và phong cách.</p></div><div className="benefit-item"><span>02</span><strong>ĐẶT HÀNG TIỆN LỢI</strong><p>Trải nghiệm mua sắm rõ ràng, thuận tiện.</p></div><div className="benefit-item"><span>03</span><strong>ĐỒNG HÀNH ĐAM MÊ</strong><p>Không gian dành riêng cho cộng đồng yêu bóng đá.</p></div></section>
-    <footer className="store-footer"><Link className="public-brand" to="/"><span className="brand-mark">N</span><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+    <footer className="store-footer"><Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
   </div>;
 }
 function CustomerAccountPage() { const { account } = useAuth(); return <section className="customer-welcome"><span className="section-kicker">YOUR 12SPORT / ACCOUNT</span><h1>Xin chào,<br/><em>{account.fullName || account.email}</em></h1><p className="muted">Bạn đã đăng nhập thành công. Không gian hồ sơ, địa chỉ, giỏ hàng và đơn hàng sẽ được hoàn thiện theo từng hạng mục Frontend.</p><div className="account-preview-grid"><div><span>01</span><strong>THÔNG TIN CÁ NHÂN</strong><small>Hồ sơ tài khoản</small></div><div><span>02</span><strong>ĐƠN HÀNG CỦA TÔI</strong><small>Lịch sử mua sắm</small></div><div><span>03</span><strong>ĐỊA CHỈ GIAO HÀNG</strong><small>Thông tin nhận hàng</small></div></div></section>; }

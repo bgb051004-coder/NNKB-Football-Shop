@@ -1700,3 +1700,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 
 - Sửa ticker để luôn chạy marquee vô hạn với tốc độ tuyến tính; bỏ cơ chế dừng khi hover và bỏ CSS tắt animation theo `prefers-reduced-motion`, tránh trường hợp ticker đứng yên do con trỏ hoặc thiết lập hệ điều hành.
 - Dùng `translate3d` và giữ hai nhóm nội dung lặp cùng cấu trúc để vòng lặp liền mạch.
+
+
+### Điều chỉnh Public Header và nhận diện logo – 23/12/2026
+
+- Gỡ liên kết **Quản trị** khỏi Public Header; route `/admin/login`, Admin Login và phân quyền Admin vẫn được giữ nguyên.
+- Đổi nhãn nút **Tài khoản** thành **Đăng nhập**, giữ nguyên đích `/login`.
+- Loại bỏ biểu tượng chữ **N** nền đỏ khỏi các vị trí nhận diện thương hiệu (Public Header, Footer, Login và Admin sidebar); giữ tên chữ **12SPORT** cùng dòng mô tả thương hiệu.
+- Chỉ thay đổi JSX giao diện và tài liệu tiến độ; không thay đổi API, session, CSRF hoặc role guard.
