@@ -162,7 +162,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 | 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
 | 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
 | 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock; `npm run test:admin-customer` PASS 5/5 trên Dev DB |
-| 4.10 | Admin Dashboard API | Read API và tích hợp Checkout/Order Lifecycle writers đã PASS kiểm thử hồi quy trên Dev DB: Dashboard 5/5, Checkout 7/7, Admin Order 4/4 |
+| 4.10 | Admin Dashboard API | Read API và tích hợp Checkout/Order Lifecycle writers đã PASS trong Full Regression: Dashboard 5/5, Checkout 7/7, Admin Order 6/6 |
 | 4.11 | Customer Cart, Checkout, Order Lifecycle, Inventory, COD và Coupon | Đã triển khai; Checkout E2E xác nhận idempotency, 3 Customer cạnh tranh tồn kho giới hạn, coupon tranh lượt cuối và replay không tiêu thụ lượt trùng; Checkout 7/7, Order 7/7, Cart 5/5 PASS trong Full Regression |
 | 4.12 | Customer Account, Profile, Address và Admin Customer Management | Đã triển khai; Auth 9/9 (bao gồm hai Admin login đồng thời, chỉ một session còn hiệu lực), Customer Profile 7/7 và Admin Customer 5/5 PASS trong Full Regression |
 | 4.13 | Admin/Customer Notification APIs và event producers | API CRUD/list/filter/read/delete, event retry/idempotency, Admin operational/security alerts và overdue-order scheduler đã được kiểm thử; Notifications 20/20 PASS trong Full Regression |
