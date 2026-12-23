@@ -505,7 +505,7 @@ function ProductWorkspace({ account, onLogout }) {
   }, []);
 
   function handleRefresh() {
-    if (refreshLockRef.current || loading) return;
+    if (refreshLockRef.current || loading || operationBusy) return;
     refreshLockRef.current = true;
     forceRefreshRef.current = true;
     setLoading(true);
@@ -526,6 +526,7 @@ function ProductWorkspace({ account, onLogout }) {
     finally { setOperationBusy(false); }
   }
   async function handleBulkCopy() {
+    if (selectedIds.length > 100) { setError('Chỉ có thể sao chép tối đa 100 sản phẩm mỗi lần.'); return; }
     if (!selectedIds.length || !window.confirm('Sao chép ' + selectedIds.length + ' sản phẩm đã chọn?')) return;
     setOperationBusy(true); setError(''); setOperationMessage('');
     try { const data = await bulkCopyAdminProducts(selectedIds); setOperationMessage('Sao chép hoàn tất: ' + data.summary.copiedCount + ' thành công, ' + data.summary.failedCount + ' thất bại.'); setSelectedIds([]); adminProductCache.clear(); setRefreshKey((value) => value + 1); }
@@ -533,6 +534,7 @@ function ProductWorkspace({ account, onLogout }) {
     finally { setOperationBusy(false); }
   }
   async function handleBulkDelete() {
+    if (selectedIds.length > 100) { setError('Chỉ có thể xóa tối đa 100 sản phẩm mỗi lần.'); return; }
     if (!selectedIds.length || !window.confirm('Xóa ' + selectedIds.length + ' sản phẩm? Sản phẩm có lịch sử đơn hàng hoặc điều chỉnh kho sẽ bị từ chối xóa.')) return;
     setOperationBusy(true); setError(''); setOperationMessage('');
     try { const data = await bulkDeleteAdminProducts(selectedIds); setOperationMessage('Xóa hoàn tất: ' + data.summary.deletedCount + ' đã xóa, ' + data.summary.failedCount + ' không thể xóa do ràng buộc dữ liệu.'); setSelectedIds([]); adminProductCache.clear(); setRefreshKey((value) => value + 1); }
@@ -602,7 +604,7 @@ function ProductWorkspace({ account, onLogout }) {
           <div className="page-heading">
             <div><p className="eyebrow">CATALOG / INVENTORY</p><h1>Quản lý sản phẩm</h1><p className="muted">Quản lý danh mục áo đấu, thông tin bán hàng và trạng thái kinh doanh.</p></div>
             <div className="heading-actions">
-              <AdminRefreshButton loading={loading} onRefresh={handleRefresh} />
+              <AdminRefreshButton loading={loading || operationBusy} onRefresh={handleRefresh} />
               <button className="btn btn-primary catalog-create" type="button" onClick={() => { setEditorProductId(null); setEditorOpen(true); }}>＋ Thêm sản phẩm</button>
               <button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={handleExportProducts}>↓ Xuất</button>
               <button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={() => importInputRef.current?.click()}>↑ Nhập</button>

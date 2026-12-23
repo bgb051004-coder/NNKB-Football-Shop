@@ -1876,3 +1876,15 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Có trạng thái tải, lỗi, lưu, thông báo cập nhật/no-op và nút làm mới dùng chung. Không thay đổi Backend, API contract, Database, migration hoặc phân quyền ADMIN.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
+### Admin Products – Hoàn thiện quản lý sản phẩm (23/12/2026)
+
+- Mở rộng `/admin/products` với bộ lọc theo trạng thái, danh mục, đội bóng, mùa giải và loại áo; giữ tìm kiếm, sắp xếp, phân trang, tùy chỉnh cột và cache danh sách.
+- Bổ sung tạo sản phẩm với metadata, 1–20 biến thể kích cỡ và tồn kho ban đầu, tối thiểu một ảnh chính; upload JPG/PNG theo giới hạn Backend. ProductCode tiếp tục do Backend sinh.
+- Bổ sung chỉnh sửa metadata theo đúng field thay đổi, thêm/xóa ảnh, chọn ảnh chính; không gửi lại các tham chiếu danh mục/đội bóng/mùa giải không đổi để tránh từ chối dữ liệu cũ đã INACTIVE.
+- Bổ sung quản lý biến thể hiện có: điều chỉnh tồn kho qua API InventoryAdjustment, bật/tắt trạng thái; không tự tạo/xóa kích cỡ vì Backend chưa cung cấp mutation tương ứng.
+- Bổ sung trạng thái Product, sao chép một sản phẩm, sao chép hàng loạt và xóa hàng loạt. UI nêu rõ bản sao mặc định INACTIVE/tồn kho 0; xóa có thể bị từ chối nếu có lịch sử Order hoặc Inventory.
+- Bổ sung lịch sử embedding và retry cho ảnh FAILED đủ điều kiện; giữ nguyên quy trình xử lý embedding và storage phía Backend.
+- Bổ sung import XLSX/JSON/XML (tối đa 10 MB), tải file JSON lỗi từng dòng; export XLSX theo bộ lọc (Backend giới hạn 5.000 sản phẩm/lần). Thông báo rõ import khởi tạo tồn kho biến thể bằng 0.
+- Dùng API/CSRF/session và quyền ADMIN hiện có; không thay đổi Backend, API contract, Database hoặc migration.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+
