@@ -54,7 +54,7 @@
 | NFR-AC-04 | 3 Customer cạnh tranh tồn kho 2: đúng 2 checkout thành công, 1 thất bại; không oversell; kiểm tra adjustment/transaction. | **PASS – HTTP E2E** |
 | NFR-AC-05 | AI Visual Search giới hạn tối đa 2 request đang xử lý; test concurrency và slot release. | **PASS – test** |
 | NFR-AC-06 | Đã chuyển việc đọc threshold vào cùng Prisma transaction với vector search; transaction maxWait/timeout và PostgreSQL statement_timeout được tính từ thời gian deadline còn lại. Đã thêm 2 unit tests kiểm tra threshold lookup nằm trong transaction có giới hạn và không mở transaction khi deadline đã hết. | **PASS – Backend unit/regression tests**. Full regression 147/147 xác nhận hai test deadline mới; chưa có full 30-second wall-clock E2E nếu cần kiểm chứng riêng thời gian request end-to-end. |
-| NFR-AC-07 | Đã rà soát 5 env template đang được track trên branch: chỉ có placeholder; `.gitignore` loại `.env`, `.env.*` và chỉ mở lại các file mẫu. Chưa chạy secret scanner trên toàn bộ Git history và chưa có bằng chứng scan mọi blob/commit cũ. | **OPEN – cần full Git history secret scan** |
+| NFR-AC-07 | Gitleaks 8.30.1 chạy `git` scan với `--log-opts="--all" --redact`; người dùng xác nhận 823 commits scanned (~2.59 MB), kết quả `no leaks found`. Báo cáo JSON lưu cục bộ trong TEMP, không commit. | **PASS – Git history secret scan** trong phạm vi refs local có sẵn tại thời điểm chạy; không phải bảo đảm tuyệt đối hoặc kiểm tra refs chưa fetch. |
 | NFR-AC-08 | Auth, role middleware, Admin/Customer/Guest authorization và CSRF Origin/Referer/token có test. | **PASS – Backend tests** |
 | NFR-AC-09 | Checkout idempotency, stock race, coupon race, Order reject/restore transaction và DB constraints có test. | **PASS – test theo luồng đã liệt kê** |
 | NFR-AC-10 | Error envelope, generic AI Health 503 và sanitized error/log metadata có regression test. | **PASS – Backend tests** |
@@ -83,12 +83,9 @@
 
 ## 5. Kết luận nghiệm thu Backend tại thời điểm cập nhật
 
-**Chưa đóng Giai đoạn 4.** Full regression mới nhất do người dùng xác nhận ngày 23/12/2026 đạt **16/16 nhóm, 147/147 tests PASS**. Hai test deadline Visual Search mới, hai negative assertions trong Admin Order và P3.4 image lifecycle tests trong Admin Product suite đều đã được chạy thành công. Checkpoint Development DB mới nhất cũng PASS: 6 migrations, schema up to date.
+**Các checkpoint Backend đã đạt; sẵn sàng tổng kết nghiệm thu Giai đoạn 4.** Full regression ngày 23/12/2026 đạt **16/16 nhóm, 147/147 tests PASS**. Hai test deadline Visual Search, hai negative assertions trong Admin Order và P3.4 image lifecycle tests trong Admin Product suite đều đã chạy thành công. Development DB có 6 migrations và schema up to date. NFR-AC-07 đã PASS sau khi Gitleaks 8.30.1 quét 823 commits (~2.59 MB) với `--all` và trả về `no leaks found`.
 
-Điểm còn lại trước khi chốt Backend:
-1. Chạy secret scan trên toàn Git history cho NFR-AC-07. Rà soát 5 env templates hiện tại chưa thay thế được full history scan.
-
-Không tính các mục UI/browser vào Giai đoạn 4: chúng thuộc Giai đoạn 5/7. Backup/restore và Backup notification vận hành thuộc Giai đoạn 8.
+Các giới hạn cần giữ đúng phạm vi: NFR-AC-06 có Backend unit/regression evidence nhưng chưa có full 30-second wall-clock E2E; UI/browser thuộc Giai đoạn 5/7; backup/restore và backup notification vận hành thuộc Giai đoạn 8. Những mục này không được diễn giải thành bằng chứng đã hoàn tất nếu chưa kiểm thử ở giai đoạn tương ứng.
 
 
 ### Cập nhật bằng chứng regression 147/147 (23/12/2026)
@@ -102,3 +99,12 @@ Người dùng đã xác nhận `npm run test:backend` PASS toàn bộ: 16/16 nh
 - P3.4 image lifecycle tests thuộc Admin Product suite; kết quả full regression do người dùng cung cấp: Admin Product **36/36 PASS**.
 - Giữ Prisma 7.10.1; không nâng cấp lên Prisma 8.0.0-rc.46 trong checkpoint nghiệm thu.
 - NFR-AC-07 vẫn OPEN cho tới khi hoàn thành secret scan toàn bộ Git history.
+
+
+### Bằng chứng Gitleaks – NFR-AC-07 (23/12/2026)
+
+- Phiên bản: **Gitleaks 8.30.1**.
+- Phạm vi lệnh: `gitleaks git --log-opts="--all" --redact ... .`.
+- Kết quả terminal do người dùng cung cấp: **823 commits scanned**, khoảng **2,586,237 bytes (2.59 MB)**, **`no leaks found`**.
+- Kết luận: **PASS** cho secret scan lịch sử Git trong phạm vi refs local có sẵn (`--all`) tại thời điểm chạy. Báo cáo JSON được lưu trong TEMP cục bộ, không đưa lên Git.
+- Giới hạn: Gitleaks không phải chứng nhận an toàn tuyệt đối; refs remotes/branches chưa fetch không nằm trong phạm vi scan local.
