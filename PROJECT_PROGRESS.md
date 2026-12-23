@@ -1452,3 +1452,8 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đã chuẩn hóa cả ba entrypoint: thông báo cố định, chỉ kèm `errorName` và `errorCode` qua cùng quy tắc allowlist `[A-Z0-9_]{1,80}`; không đưa raw error message/stack vào terminal.
 - Giữ nguyên Development Guard, xác nhận đúng database identity, xác nhận reset và cách gọi Prisma CLI; thay đổi chỉ tác động diagnostic output.
 - NFR-AC-12 vẫn mở: tiếp tục rà soát các logger còn lại trong request middleware, server shutdown, service nghiệp vụ và scripts kiểm thử/chẩn đoán; sau đó cần chạy test phù hợp trên máy local.
+### Rà soát tiếp error middleware – 23/12/2026
+
+- Kiểm tra `error.middleware.js`: các log không in raw error object/message; tuy nhiên `errorCode` của monitoring failure và unhandled error mới chỉ kiểm tra kiểu string, chưa giới hạn định dạng.
+- Đã bổ sung allowlist `[A-Z0-9_]{1,80}` cho cả hai nhánh; giá trị không hợp lệ chuyển thành `UNKNOWN`. AppError response vẫn giữ nguyên hợp đồng API, không thay đổi status/code/message trả cho client.
+- `server.js` đã được kiểm tra: shutdown logs chỉ ghi errorName/errorCode, không ghi raw error object/message. Tiếp tục audit các script test/seed và module nghiệp vụ còn lại trước khi kết luận NFR-AC-12.
