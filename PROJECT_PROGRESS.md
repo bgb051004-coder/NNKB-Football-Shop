@@ -1523,3 +1523,12 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Những output chẩn đoán vẫn giữ kết quả PASS/FAIL, mã HTTP, mã lỗi an toàn và định danh fixture cần thiết; không ghi connection string, stack trace, credential hoặc nội dung exception tùy ý.
 - NFR-AC-12 vẫn chưa đóng: source/test mới chưa được chạy local; tiếp tục rà soát callsites còn lại và sau đó yêu cầu xác nhận regression.
 - Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Bổ sung kiểm thử bảo vệ Technical Logging – 23/12/2026
+
+- Mở rộng `notification-events.service.test.js`: mô phỏng dependency trả về error name/code có newline, chuỗi credential và connection string; xác nhận logger chỉ nhận fallback `Error`/`UNKNOWN`, không lộ message và không ghi eventKey.
+- Mở rộng `security-events.service.test.js`: mô phỏng AuditLog/Notification writer ném lỗi chứa dữ liệu giả lập nhạy cảm; xác nhận cả hai nhánh log đều giới hạn error name/code và không phát tán nội dung exception.
+- Các test mới được đặt trong hai file vốn đã thuộc nhóm `test:notifications`, không cần thêm script mới.
+- Kết quả kiểm thử local chưa có; cần pull branch và chạy `npm run test:notifications`, `npm run test:ai-visual-search`, sau đó `npm run test:backend` để xác nhận toàn bộ thay đổi.
+- NFR-AC-12 vẫn mở cho đến khi xác nhận test và hoàn tất ma trận rà soát toàn repo.
