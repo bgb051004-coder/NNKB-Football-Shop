@@ -47,8 +47,7 @@ sessionPool.on('error', (error) => {
 
 adminLoginLockPool.on('error', (error) => {
   console.error('Admin login lock PostgreSQL pool error.', {
-    errorName: error?.name ?? 'Error',
-    errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+    ...getSafeErrorMetadata(error),
   });
 });
 
@@ -110,8 +109,7 @@ export async function withAdminLoginLock(callback) {
 
         if (operationError) {
           console.error('Failed to release Admin login advisory lock.', {
-            errorName: error?.name ?? 'Error',
-            errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+            ...getSafeErrorMetadata(error),
           });
         } else {
           unlockError = error;
