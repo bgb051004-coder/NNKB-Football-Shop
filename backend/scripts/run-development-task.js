@@ -20,6 +20,7 @@ const tasks = {
   'test:ai-visual-search': [
     '--test',
     'src/modules/ai/ai.controller.test.js',
+    'src/modules/ai/visual-search.service.test.js',
     'src/middlewares/visual-search-rate-limit.test.js',
     'test/ai-visual-search.http.e2e.test.js',
   ],
