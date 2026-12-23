@@ -1728,3 +1728,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Thêm điều hướng Tổng quan và Sản phẩm trong sidebar; route Dashboard nằm trong `RequireAuth roles=['ADMIN']`.
 - Giữ nguyên API và logic Product Workspace; không sửa Backend/Database.
 - Chưa chạy lint/build hoặc browser E2E tại máy local. Cần xác minh sau khi pull.
+
+
+### Điều chỉnh nút Làm mới trang Admin Dashboard – 23/12/2026
+
+- Nút Làm mới phản ánh trạng thái request: khóa khi dữ liệu đang tải, đổi nhãn thành “Đang làm mới…” và xoay biểu tượng.
+- Giữ nguyên API `GET /api/v1/admin/dashboard`, bộ lọc kỳ thống kê và cơ chế hủy request cũ bằng AbortController; sau khi request kết thúc hoặc lỗi, nút tự hoạt động lại.
+- Chỉ thay đổi trải nghiệm tương tác và CSS Frontend; không sửa Backend, API contract hoặc Database.
+- Chưa chạy lint/build hoặc kiểm thử trình duyệt local; cần xác minh tại máy phát triển sau khi pull.

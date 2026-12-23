@@ -167,7 +167,7 @@ function ProductWorkspace({ account, onLogout }) {
           <div className="page-heading">
             <div><p className="eyebrow">CATALOG / INVENTORY</p><h1>Quản lý sản phẩm</h1><p className="muted">Quản lý danh mục áo đấu, thông tin bán hàng và trạng thái kinh doanh.</p></div>
             <div className="heading-actions">
-              <button className="btn btn-outline-secondary admin-refresh" type="button" onClick={() => setRefreshKey((value) => value + 1)}><span aria-hidden="true">↻</span> Làm mới</button>
+              <button className={`btn btn-outline-secondary admin-refresh${loading ? " is-refreshing" : ""}`} type="button" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading} aria-busy={loading}><span className="admin-refresh-icon" aria-hidden="true">↻</span>{loading ? "Đang làm mới…" : "Làm mới"}</button>
             </div>
           </div>
           <div className="summary-strip">

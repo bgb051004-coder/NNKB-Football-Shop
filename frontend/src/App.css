@@ -441,9 +441,12 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .eyebrow{color:var(--admin-red);font-size:9px;letter-spacing:.2em;margin-bottom:12px}
 .admin-shell .page-heading h1{color:#fff;font-size:clamp(27px,3vw,36px);font-weight:900;letter-spacing:-.065em;margin-bottom:9px}
 .admin-shell .page-heading .muted{color:#858585;font-size:12px;line-height:1.7}
-.admin-shell .admin-refresh{background:transparent;border-color:#3b3b3b;color:#ddd;font-size:10px;font-weight:800;letter-spacing:.04em;padding:11px 15px}
-.admin-shell .admin-refresh:hover{background:var(--admin-red);border-color:var(--admin-red);color:#fff}
-.admin-shell .admin-refresh span{font-size:15px;margin-right:5px}
+.admin-shell .admin-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:112px;background:transparent;border-color:#3b3b3b;color:#ddd;font-size:10px;font-weight:800;letter-spacing:.04em;padding:11px 15px;transition:background .2s ease,border-color .2s ease,color .2s ease,opacity .2s ease}
+.admin-shell .admin-refresh:hover:not(:disabled){background:var(--admin-red);border-color:var(--admin-red);color:#fff}
+.admin-shell .admin-refresh:disabled{cursor:wait;opacity:.72}
+.admin-shell .admin-refresh-icon{display:inline-block;font-size:15px;line-height:1}
+.admin-shell .admin-refresh.is-refreshing .admin-refresh-icon{animation:admin-refresh-spin .8s linear infinite}
+@keyframes admin-refresh-spin{to{transform:rotate(360deg)}}
 .admin-shell .summary-strip{
   background:transparent;border:0;border-radius:0;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px;
 }
