@@ -6,8 +6,8 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Giai đoạn 4 – Backend có Full Regression 16/16 nhóm, 145/145 tests PASS; NFR load smoke PASS; Development DB có 6/6 migrations và schema up to date theo lần xác nhận gần nhất. Đã bổ sung ma trận truy vết AC ↔ API/test evidence; còn các mục OPEN/PARTIAL được liệt kê rõ trong `docs/backend-acceptance-traceability.md` trước khi nghiệm thu cuối. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
-- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (Full Regression 16/16 nhóm, 145/145 tests PASS; NFR smoke và migration status đã PASS; tiếp tục truy vết AC và kiểm toán cấu hình cho topology demo local). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
+- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Backend Full Regression baseline trước patch deadline AI: 16/16 nhóm, 145/145 tests PASS; NFR load smoke PASS; Development DB có 6/6 migrations và schema up to date theo lần xác nhận gần nhất. Đã bổ sung ma trận truy vết AC ↔ API/test evidence và thêm 2 test cho deadline AI Visual Search; hai test mới cùng full regression đang chờ người dùng chạy local. Các mục OPEN/PARTIAL còn lại được liệt kê trong `docs/backend-acceptance-traceability.md`. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (baseline regression 145/145 PASS; 2 test deadline AI mới đang chờ xác nhận local; tiếp tục xử lý NFR-AC-07 và checkpoint migration). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
 
 ## 2. Công nghệ đã thống nhất
 
