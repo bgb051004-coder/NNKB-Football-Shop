@@ -1677,3 +1677,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Commit: `352a3ae51cee49636e2d8346a23b9deafbd9b097` – `feat(frontend): redesign NNKB storefront experience`.
 - **Chưa xác nhận lint/build hoặc kiểm thử trình duyệt local**; cần chạy `npm run lint` và `npm run build` trong thư mục `frontend` trước khi nghiệm thu.
 - Lưu ý: các thẻ collection hiện là lối dẫn đến đăng nhập; chưa hiển thị sản phẩm thật vì Public Product Listing API chưa được tích hợp vào màn hình này.
+
+
+## Cập nhật Frontend – 12SPORT (23/12/2026)
+- Theo yêu cầu mới, thương hiệu hiển thị được đổi thành **12SPORT**; tên repository, mã dự án và kiến trúc kỹ thuật vẫn giữ NNKB-Football-Shop.
+- Bắt đầu thử nghiệm hướng thiết kế Premium Football Performance dựa trên prompt tham khảo: nền đen #0B0B0B, panel #151515, card #222222, đỏ #E53935, chữ trắng/xám và typography Manrope.
+- Đã cập nhật nhận diện ở Public Header, trang chủ, nội dung thương hiệu, Customer Account, Footer và metadata trình duyệt.
+- Hero được chuyển thông điệp sang “BUILT FOR THE GAME.”; các khu vực collection, manifesto, benefits, login và customer shell được đồng bộ dark/red.
+- Giữ React + Vite + JavaScript + Bootstrap 5, React Router, Auth/CSRF và Admin Product Workspace hiện có; không thay đổi Backend/API.
+- Đây là lát cắt thiết kế đầu tiên (Homepage/brand foundation), chưa phải toàn bộ Frontend. Product listing/detail, Cart/Checkout, Customer profile/order/address và responsive QA tiếp tục ở các bước sau.
+- Chưa chạy lint/build hoặc browser QA trong môi trường local của người dùng; cần xác minh sau khi pull branch.
