@@ -1490,3 +1490,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đã sửa `backend/src/modules/ai/ai.controller.js`: health endpoint luôn trả thông báo tổng quát `AI Service is unavailable.` khi dependency lỗi; không phản chiếu message từ exception.
 - Phân loại: xử lý trực tiếp NFR-AC-10 (không tiết lộ chi tiết nội bộ trong response) và giảm rủi ro log/diagnostic theo NFR-AC-12. Chưa đóng hai tiêu chí cho đến khi rà soát toàn repo và kiểm thử nhánh AI health lỗi.
 - Không thay đổi API success payload, nghiệp vụ Visual Search, schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Mở rộng audit NFR-AC-12 – chuẩn hóa error metadata ở Notification và Admin Provisioning – 23/12/2026
+
+- Kiểm tra trực tiếp các callsite log còn lại trong Notification/AuditLog writers, Security Event recorder và script cấp tài khoản Admin.
+- Phát hiện `notification-events.service.js` chỉ kiểm tra kiểu string đối với `errorCode`, còn `security-events.service.js` cũng ghi trực tiếp `error.code`; các giá trị bất thường có thể mang nội dung ngoài định dạng mã lỗi. Đã giới hạn error code theo `[A-Z0-9_]{1,80}`, tên lỗi theo `[A-Za-z][A-Za-z0-9_]{0,63}`, fallback an toàn.
+- Trong `provision-admin.js`, các mã lỗi từ nhánh lỗi không dự kiến và lỗi Prisma disconnect được in trực tiếp. Đã bổ sung helper lọc mã lỗi và áp dụng cho cả hai đường output. Các ProvisioningError do ứng dụng tự tạo vẫn giữ thông báo hướng dẫn có kiểm soát; output thành công vẫn cung cấp thông tin tài khoản cho người vận hành CLI.
+- Đã rà soát các log ở Product Image service/lifecycle: không thấy raw error message, stack hoặc storage key ở các callsite đã kiểm tra; metadata cleanup chỉ gồm error code/name và ID phục vụ đối soát.
+- Các thay đổi chưa được chạy test trên máy local. NFR-AC-12 tiếp tục mở cho đến khi hoàn tất audit và chạy regression liên quan.
+- Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
