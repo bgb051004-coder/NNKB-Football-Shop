@@ -11,8 +11,8 @@ try {
   console.log('AI Visual Search threshold:', threshold);
 } catch (error) {
   console.error('Could not read AI Visual Search configuration.', {
-    errorName: error?.name ?? 'Error',
-    errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+    errorName: typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name) ? error.name : 'Error',
+    errorCode: typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code) ? error.code : 'UNKNOWN',
   });
   process.exitCode = 1;
 } finally {
