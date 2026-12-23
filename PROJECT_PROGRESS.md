@@ -1798,3 +1798,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Trạng thái active được xác định theo URL hiện tại; khi chuyển trang chỉ đổi mục được tô sáng, không làm biến mất các mục còn lại.
 - Không thay đổi route, API, Backend, Database, xác thực hoặc phân quyền.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+
+
+### Admin Catalog – Quản lý mùa giải (23/12/2026)
+
+- Mở rộng màn hình `/admin/catalog` với tab Mùa giải, bên cạnh Danh mục áo và Đội bóng.
+- Kết nối các endpoint Admin Season đã có: `GET/POST /api/v1/admin/seasons`, `PATCH /:seasonId` và `PATCH /:seasonId/status`; giữ nguyên session, CSRF và phân quyền ADMIN.
+- Danh sách hỗ trợ tìm kiếm, lọc trạng thái, phân trang, hiển thị khoảng năm và trạng thái; hỗ trợ tạo/sửa tên, mô tả, năm bắt đầu và năm kết thúc, bật/tắt ACTIVE/INACTIVE.
+- Frontend kiểm tra năm hợp lệ và bảo đảm năm kết thúc không nhỏ hơn năm bắt đầu trước khi gửi; Backend vẫn là nguồn xác thực cuối cùng.
+- Tái sử dụng API client, AdminSidebar, AdminRefreshButton, bảng, hộp thoại và trạng thái giao diện sẵn có. Không thay đổi Backend, API contract, Database hoặc migration.
+- Chưa chạy lint/build hoặc browser QA trên máy local; cần xác minh sau khi pull.

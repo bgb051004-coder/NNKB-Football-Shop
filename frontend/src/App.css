@@ -606,3 +606,9 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .catalog-dialog-actions .btn{font-size:10px}
 .admin-shell .catalog-dialog-actions .btn-primary{background:var(--admin-red);border-color:var(--admin-red)}
 @media(max-width:640px){.admin-shell .catalog-toolbar{align-items:stretch}.admin-shell .catalog-toolbar .search-wrap{max-width:none}.admin-shell .catalog-dialog{padding:18px}.admin-shell .catalog-row-actions{gap:4px}.admin-shell .catalog-row-actions .btn{padding:5px 7px}}
+
+
+/* Admin season management */
+.admin-shell .season-year-range{color:#ddd;font-size:11px;font-weight:800;white-space:nowrap}
+.admin-shell .season-year-fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:420px){.admin-shell .season-year-fields{grid-template-columns:1fr}}
