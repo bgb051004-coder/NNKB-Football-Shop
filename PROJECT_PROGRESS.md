@@ -2031,3 +2031,6 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Giữ nguyên kiểm tra nghiêm ngặt với sản phẩm đã có ảnh, không cho phép tiếp tục nếu dữ liệu có nhiều ảnh chính hoặc thiếu ảnh chính bất thường.
 - Bổ sung HTTP E2E cho trường hợp tạo sản phẩm không có ảnh rồi PATCH upload ảnh đầu tiên; xác nhận ảnh được đặt `isPrimary=true`, `pendingIsPrimary=null`, `embeddingStatus=PENDING`. Test được đưa vào runner `npm run test:admin-product` hiện có.
 - Chưa chạy test trên Development DB trong môi trường local của người dùng; cần pull nhánh sửa lỗi và chạy `npm run test:admin-product`.
+
+
+- Sau lượt chạy kiểm thử đầu tiên, điều chỉnh payload của HTTP E2E PATCH theo đúng hợp đồng `imageMetadata` của API cập nhật ảnh (chỉ `clientId`, không gửi `displayOrder`; trường này chỉ thuộc API tạo sản phẩm). Không thay đổi API production.
