@@ -80,12 +80,14 @@ function LoginPage({ onLogin, busy, error, adminOnly = true }) {
 function AdminRefreshButton({ loading, onRefresh }) {
   const [locked, setLocked] = useState(false);
   const lockRef = useRef(false);
+  const wasLoadingRef = useRef(loading);
 
   useEffect(() => {
-    if (!loading) {
+    if (wasLoadingRef.current && !loading) {
       lockRef.current = false;
       setLocked(false);
     }
+    wasLoadingRef.current = loading;
   }, [loading]);
 
   function handleClick() {
@@ -328,19 +330,24 @@ function AdminDashboardWorkspace({ account, onLogout }) {
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    getAdminDashboard({ period }, { signal: controller.signal })
-      .then((data) => {
-        adminDashboardCache.set(period, data.dashboard);
-        setDashboard(data.dashboard);
-      })
-      .catch((loadError) => { if (loadError.name !== 'AbortError') setError(loadError.message); })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-          refreshLockRef.current = false;
-        }
-      });
-    return () => controller.abort();
+    const timer = window.setTimeout(() => {
+      getAdminDashboard({ period }, { signal: controller.signal })
+        .then((data) => {
+          adminDashboardCache.set(period, data.dashboard);
+          setDashboard(data.dashboard);
+        })
+        .catch((loadError) => { if (loadError.name !== 'AbortError') setError(loadError.message); })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setLoading(false);
+            refreshLockRef.current = false;
+          }
+        });
+    }, 250);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [period, refreshKey]);
 
   function handleRefresh() {

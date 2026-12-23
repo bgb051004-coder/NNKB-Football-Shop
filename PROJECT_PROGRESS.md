@@ -1764,3 +1764,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Cố định kích thước nút ở cả hai trang (136px), không đổi chiều rộng khi nhãn chuyển từ “Làm mới” sang “Đang làm mới…”.
 - Cố định select kỳ thống kê Dashboard ở 170px và ngăn flex co giãn nút/select khi trạng thái loading thay đổi; trên màn hình nhỏ các control giữ kích thước xác định và tự xuống dòng nếu thiếu chỗ.
 - Không thay đổi API/Backend/Database. Chưa chạy lint/build/browser QA tại máy local.
+
+
+### Sửa triệt để khóa nút Làm mới Dashboard – 23/12/2026
+
+- Sửa component dùng chung AdminRefreshButton: không còn tự nhả khóa chỉ vì nhận trạng thái loading=false ở lần render/effect ban đầu; chỉ mở khóa sau khi đã quan sát thấy tác vụ chuyển từ đang tải sang hoàn tất.
+- Đồng bộ vòng đời tải Dashboard với trang Sản phẩm: dùng cùng khoảng chờ 250ms, cleanup timer và abort request khi component đổi kỳ hoặc unmount; khóa được giữ trong suốt khoảng chờ và request.
+- Giữ khóa đồng bộ ở handler cấp trang và khóa tức thời trong component, ngăn nhiều lần click trước khi React kịp render.
+- Không thay đổi API/Backend/Database. Chưa chạy lint/build/browser QA tại máy local.
