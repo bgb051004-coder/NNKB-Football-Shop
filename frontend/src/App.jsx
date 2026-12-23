@@ -1976,6 +1976,7 @@ function ShopPage() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [error, setError] = useState('');
   const [catalogError, setCatalogError] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     setCatalogLoading(true);
@@ -2010,7 +2011,7 @@ function ShopPage() {
       if (requestError.name !== 'AbortError') setError(requestError.message);
     }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [page, appliedKeyword, filters.categoryId, filters.teamId, filters.seasonId, filters.shirtType, filters.sortBy, filters.sortOrder]);
+  }, [page, appliedKeyword, filters.categoryId, filters.teamId, filters.seasonId, filters.shirtType, filters.sortBy, filters.sortOrder, refreshKey]);
   function updateFilter(key, value) { setFilters((current) => ({ ...current, [key]: value })); }
   function resetFilters() { setFilters({ keyword: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' }); setPage(1); }
   return <div className="storefront shop-page">
@@ -2035,16 +2036,16 @@ function ShopPage() {
         </aside>
         <div className="shop-results">
           <div className="shop-sortbar"><span>{catalogLoading ? 'Đang đồng bộ bộ lọc…' : 'SẢN PHẨM ĐƯỢC CẬP NHẬT TỪ 12SPORT'}</span><select aria-label="Sắp xếp sản phẩm" value={filters.sortBy + ':' + filters.sortOrder} onChange={(event) => { const [sortBy, sortOrder] = event.target.value.split(':'); setFilters((current) => ({ ...current, sortBy, sortOrder })); }}><option value="createdAt:desc">Mới nhất</option><option value="price:asc">Giá: thấp đến cao</option><option value="price:desc">Giá: cao đến thấp</option><option value="name:asc">Tên: A đến Z</option></select></div>
-          {error && <div className="shop-empty" role="alert"><strong>KHÔNG THỂ TẢI SẢN PHẨM</strong><p>{error}</p><button type="button" onClick={() => setPage((current) => current)}>Thử lại</button></div>}
+          {error && <div className="shop-empty" role="alert"><strong>KHÔNG THỂ TẢI SẢN PHẨM</strong><p>{error}</p><button type="button" onClick={() => setRefreshKey((current) => current + 1)}>Thử lại</button></div>}
           {!error && loading && <div className="shop-product-grid">{Array.from({ length: 8 }, (_, index) => <div className="shop-product-skeleton" key={index}><div/><span/><span/></div>)}</div>}
           {!error && !loading && products.length === 0 && <div className="shop-empty"><strong>CHƯA TÌM THẤY SẢN PHẨM</strong><p>Thử thay đổi từ khóa hoặc bộ lọc để khám phá thêm.</p><button type="button" onClick={resetFilters}>XÓA BỘ LỌC</button></div>}
           {!error && !loading && products.length > 0 && <div className="shop-product-grid">{products.map((product, index) => {
             const imageUrl = product.primaryImage?.imageUrl ? resolveApiAssetUrl(product.primaryImage.imageUrl) : '';
-            return <Link className="shop-product-card" to={`/products/${product.id}`} key={product.id}>
+            return <article className="shop-product-card" key={product.id}>
               <div className="shop-product-visual">{imageUrl ? <img src={imageUrl} alt={product.name} loading={index > 3 ? 'lazy' : 'eager'} /> : <div className="shop-product-placeholder"><span>12SPORT</span><small>FOOTBALL APPAREL</small></div>}<span className="shop-product-type">{SHIRT_TYPE_LABELS[product.shirtType] || product.shirtType}</span><span className="shop-product-arrow">↗</span></div>
               <div className="shop-product-meta"><span>{product.team?.name || product.category?.name || '12SPORT COLLECTION'}</span><small>{product.productCode}</small></div>
               <h3>{product.name}</h3><div className="shop-product-bottom"><strong>{formatStorePrice(product.price)}</strong><span>{product.variants?.length || 0} SIZE</span></div>
-            </Link>;
+            </article>;
           })}</div>}
           {!error && pagination.totalPages > 1 && <div className="shop-pagination"><button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => current - 1)}>← TRƯỚC</button><span>TRANG {page} / {pagination.totalPages}</span><button type="button" disabled={page >= pagination.totalPages || loading} onClick={() => setPage((current) => current + 1)}>TIẾP THEO →</button></div>}
         </div>
