@@ -68,12 +68,15 @@ const plannedTests = [
 class E2EAbort extends Error {}
 
 function safeDiagnostic(error) {
-  const message = error instanceof Error ? error.message : String(error);
-  return message
-    .replace(/postgres(?:ql)?:\/\/[^\s"'`]+/gi, '[database URL redacted]')
-    .replace(/\b(password|passwd|secret|token|cookie)\s*[:=]\s*[^,\s;]+/gi, '$1=[redacted]')
-    .replace(/[\r\n\t]+/g, ' ')
-    .slice(0, 300);
+  const errorName = typeof error?.name === 'string'
+    && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+    ? error.name
+    : 'Error';
+  const errorCode = typeof error?.code === 'string'
+    && /^[A-Z0-9_]{1,80}$/.test(error.code)
+    ? error.code
+    : 'UNKNOWN';
+  return `${errorName} (${errorCode})`;
 }
 
 function responseCode(response) {
