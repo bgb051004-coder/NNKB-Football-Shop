@@ -342,6 +342,10 @@ function ProductWorkspace({ account, onLogout }) {
   const searchRef = useRef(null);
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [teamId, setTeamId] = useState('');
+  const [seasonId, setSeasonId] = useState('');
+  const [shirtType, setShirtType] = useState('');
   const [sortBy, setSortBy] = useState('createdAt');
   const [sortOrder, setSortOrder] = useState('desc');
   const [limit, setLimit] = useState(10);
@@ -350,18 +354,25 @@ function ProductWorkspace({ account, onLogout }) {
   const [showColumns, setShowColumns] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const initialQueryKey = JSON.stringify({ page: 1, limit: 10, keyword: '', status: '', sortBy: 'createdAt', sortOrder: 'desc' });
+  const initialQueryKey = JSON.stringify({ page: 1, limit: 10, keyword: '', status: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' });
   const [result, setResult] = useState(() => adminProductCache.get(initialQueryKey) || { items: [], pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 0 } });
   const [loading, setLoading] = useState(() => !adminProductCache.has(initialQueryKey));
   const refreshLockRef = useRef(false);
   const forceRefreshRef = useRef(false);
   const [error, setError] = useState('');
+  const [catalogOptions, setCatalogOptions] = useState({ categories: [], teams: [], seasons: [] });
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editorProductId, setEditorProductId] = useState(null);
+  const [operationBusy, setOperationBusy] = useState(false);
+  const [operationMessage, setOperationMessage] = useState('');
+  const importInputRef = useRef(null);
   const visibleColumns = useMemo(() => columns.filter((column) => column.visible), [columns]);
 
   const loadProducts = useCallback(async (signal) => {
     setLoading(true);
     setError('');
-    const query = { page, limit, keyword, status, sortBy, sortOrder };
+    const query = { page, limit, keyword, status, categoryId, teamId, seasonId, shirtType, sortBy, sortOrder };
     const cacheKey = JSON.stringify(query);
     try {
       const data = await listAdminProducts(query, { signal });
@@ -375,10 +386,18 @@ function ProductWorkspace({ account, onLogout }) {
         refreshLockRef.current = false;
       }
     }
-  }, [page, limit, keyword, status, sortBy, sortOrder]);
+  }, [page, limit, keyword, status, categoryId, teamId, seasonId, shirtType, sortBy, sortOrder]);
 
   useEffect(() => {
-    const query = { page, limit, keyword, status, sortBy, sortOrder };
+    let active = true;
+    Promise.all([listAdminCatalog('categories', { page: 1, limit: 100 }), listAdminCatalog('teams', { page: 1, limit: 100 }), listAdminCatalog('seasons', { page: 1, limit: 100 })])
+      .then(([categories, teams, seasons]) => { if (active) setCatalogOptions({ categories: categories.items || [], teams: teams.items || [], seasons: seasons.items || [] }); })
+      .catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const query = { page, limit, keyword, status, categoryId, teamId, seasonId, shirtType, sortBy, sortOrder };
     const cached = adminProductCache.get(JSON.stringify(query));
     if (cached && !forceRefreshRef.current) {
       setResult(cached);
