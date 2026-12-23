@@ -173,67 +173,6 @@ test('Admin AuditLog APIs enforce authorization, immutable detail reads, filteri
   assert.match(worksheet, /E2E_AUDIT_/);
   assert.match(worksheet, /Nguyên nhân thất bại/);
 
-
-  for (const format of ['json', 'xml']) {
-    const response = await fetch(
-      baseUrl + '/api/v1/admin/audit-logs/export?action=E2E_AUDIT_' + suffix.slice(0, 8) + '&format=' + format,
-      { headers: { Origin: origin, Cookie: adminSession.cookie } }
-    );
-    assert.equal(response.status, 200);
-    assert.match(response.headers.get('content-disposition') || '', new RegExp('\\\\.' + format + '"
-  for (let attempt = 0; attempt < 20 && !exportAudit; attempt += 1) {
-    exportAudit = await prisma.auditLog.findFirst({
-      where: {
-        actorAccountId: admin.id,
-        action: 'ADMIN_AUDIT_LOG_EXPORTED',
-        entityType: 'AUDIT_LOG',
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-    if (!exportAudit) await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  assert.ok(exportAudit);
-  assert.equal(exportAudit.result, 'SUCCESS');
-  assert.equal(exportAudit.metadata.recordCount, 1);
-});
-
-after(async () => {
-  try {
-    if (server) {
-      await new Promise((resolve) => {
-        server.close(resolve);
-        server.closeAllConnections?.();
-      });
-    }
-    if (ids.sessions.length) {
-      await querySessionStore(
-        'DELETE FROM public.user_sessions WHERE sid = ANY($1::text[])',
-        [ids.sessions]
-      );
-    }
-    if (ids.accounts?.length) {
-      await prisma.auditLog.deleteMany({ where: { actorAccountId: { in: ids.accounts } } });
-      await prisma.account.deleteMany({ where: { id: { in: ids.accounts } } });
-    }
-  } finally {
-    await closeSessionPool();
-    await prisma.$disconnect();
-  }
-});
-));
-    const body = await response.text();
-    if (format === 'json') {
-      const rows = JSON.parse(body);
-      assert.equal(rows.length, 1);
-      assert.equal(rows[0].action, 'E2E_AUDIT_' + suffix.slice(0, 8));
-    } else {
-      assert.match(response.headers.get('content-type') || '', /application\\/xml/);
-      assert.match(body, /<auditLogs>/);
-      assert.match(body, /<action>E2E_AUDIT_/);
-      assert.match(body, /<oldData>.*INACTIVE.*<\\/oldData>/);
-    }
-  }
-
   let exportAudit = null;
   for (let attempt = 0; attempt < 20 && !exportAudit; attempt += 1) {
     exportAudit = await prisma.auditLog.findFirst({

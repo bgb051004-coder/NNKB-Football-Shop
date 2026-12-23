@@ -1933,4 +1933,4 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Bổ sung lựa chọn định dạng XLSX, JSON và XML tại heading của trang Nhật ký hoạt động.
 - Mở rộng API export bằng query `format=xlsx|json|xml`; mặc định XLSX để tương thích ngược.
 - Backend stream JSON/XML từ cùng snapshot và bộ lọc AuditLog; XML escape nội dung, object fields được serialize JSON; giữ audit event export và giới hạn đồng thời hiện có.
-- Bổ sung E2E coverage cho JSON/XML bên cạnh XLSX; cần chạy `npm run test:admin-audit-log` và `npm run test:backend` tại local, sau đó lint/build frontend.
+- E2E regression XLSX hiện có được giữ nguyên; cần bổ sung/chạy kiểm thử HTTP JSON/XML tại local cùng `npm run test:admin-audit-log` và `npm run test:backend`, sau đó lint/build frontend.
