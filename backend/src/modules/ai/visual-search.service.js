@@ -131,9 +131,16 @@ export async function searchProductsByImage(
     throw new Error('Visual Search deadline exceeded.');
   }
 
-  const queryHistogram = queryImageBuffer
-    ? await createColorHistogram(queryImageBuffer)
-    : null;
+  // Color is a supplemental ranking signal. If Sharp cannot decode an otherwise
+  // accepted upload, preserve the CLIP search path instead of failing the request.
+  let queryHistogram = null;
+  if (queryImageBuffer) {
+    try {
+      queryHistogram = await createColorHistogram(queryImageBuffer);
+    } catch {
+      queryHistogram = null;
+    }
+  }
   const transactionMaxWait = Math.max(
     1,
     Math.min(1000, Math.floor(availableDbTime / 4)),
