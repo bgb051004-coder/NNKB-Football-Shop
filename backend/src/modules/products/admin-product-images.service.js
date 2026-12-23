@@ -18,6 +18,12 @@ import {
 
 const embeddingRepository = createProductImageEmbeddingRepository(prisma);
 
+function getSafeErrorName(error) {
+  return typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+    ? error.name
+    : 'Error';
+}
+
 function getSafeErrorCode(error) {
   return typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code)
     ? error.code
@@ -148,7 +154,7 @@ async function finalizeUploads(uploads) {
           await imageStorage.deleteStoredImage(key);
         }
       } catch (cleanupError) {
-        cleanupErrors.push(cleanupError?.name ?? 'Error');
+        cleanupErrors.push(getSafeErrorName(cleanupError));
       }
     }
 
@@ -181,7 +187,7 @@ async function cleanupFinalizedUploads(finalized, stagedKeys = []) {
         await imageStorage.deleteStoredImage(key);
       }
     } catch (error) {
-      errors.push(error?.name ?? 'Error');
+      errors.push(getSafeErrorName(error));
     }
   }
 
