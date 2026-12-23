@@ -3,6 +3,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDevelopmentEnvironment } from '../../config/development-environment.js';
 
+function safeErrorMetadata(error) {
+  return {
+    errorName: typeof error?.name === 'string' ? error.name : 'Error',
+    errorCode: typeof error?.code === 'string'
+      && /^[A-Z0-9_]{1,80}$/.test(error.code)
+      ? error.code
+      : 'UNKNOWN',
+  };
+}
+
 export function prepareNormalizedRows(entity, rows) {
   const normalizedRows = rows.map((row) => ({
     id: row.id,
@@ -107,7 +117,7 @@ async function main() {
     const result = await backfillNormalizedNames(database);
     console.log(JSON.stringify(result));
   } catch (error) {
-    console.error(error.message || 'Catalog backfill failed.');
+    console.error('Catalog backfill failed.', safeErrorMetadata(error));
     process.exitCode = 1;
   } finally {
     if (database) {
