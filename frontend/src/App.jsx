@@ -40,32 +40,35 @@ function formatDate(value) {
 function LoginPage({ onLogin, busy, error, adminOnly = true }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    onLogin({ email: email.trim(), password });
-  }
-
+  function handleSubmit(event) { event.preventDefault(); onLogin({ email: email.trim(), password }); }
   return (
-    <main className="login-shell">
-      <section className="login-card">
-        <div className="brand-mark">N</div>
-        <p className="eyebrow">NNKB FOOTBALL SHOP</p>
-        <h1>{adminOnly ? 'Đăng nhập quản trị' : 'Đăng nhập tài khoản'}</h1>
-        <p className="muted">{adminOnly ? 'Đăng nhập bằng tài khoản Admin được cấp.' : 'Đăng nhập để tiếp tục mua sắm và quản lý tài khoản.'}</p>
-        {error && <div className="alert alert-danger" role="alert">{error}</div>}
-        <form onSubmit={handleSubmit}>
-          <label className="form-label" htmlFor="email">Email</label>
-          <input className="form-control form-control-lg mb-3" id="email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
-          <label className="form-label" htmlFor="password">Mật khẩu</label>
-          <input className="form-control form-control-lg mb-4" id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-          <button className="btn btn-primary btn-lg w-100" type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
-        </form>
+    <main className="auth-page">
+      <section className="auth-visual">
+        <Link className="auth-brand" to="/"><span className="brand-mark">N</span><span>NNKB <small>FOOTBALL SHOP</small></span></Link>
+        <div className="auth-visual-copy"><span className="auth-kicker">THE BEAUTIFUL GAME, WORN WITH PRIDE</span><h2>Mặc màu áo.<br/>Sống trọn đam mê.</h2><p>Không chỉ là một chiếc áo. Đó là câu chuyện của đội bóng bạn yêu.</p></div>
+        <div className="auth-visual-foot"><span>EST. 2026</span><span>MADE FOR FOOTBALL FANS</span></div>
+      </section>
+      <section className="auth-form-side">
+        <div className="auth-form-wrap">
+          <Link className="auth-back" to="/">← Trở về cửa hàng</Link>
+          <span className="auth-overline">{adminOnly ? 'KHU VỰC QUẢN TRỊ' : 'CHÀO MỪNG TRỞ LẠI'}</span>
+          <h1>{adminOnly ? 'Đăng nhập Admin' : 'Đăng nhập'}</h1>
+          <p className="auth-subtitle">{adminOnly ? 'Đăng nhập bằng tài khoản quản trị được cấp.' : 'Tiếp tục hành trình cùng đội bóng bạn yêu thích.'}</p>
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
+          <form onSubmit={handleSubmit} className="auth-form">
+            <label htmlFor="email">Địa chỉ email</label>
+            <input className="form-control" id="email" type="email" autoComplete="username" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
+            <label htmlFor="password">Mật khẩu</label>
+            <input className="form-control" id="password" type="password" autoComplete="current-password" placeholder="Nhập mật khẩu" value={password} onChange={(event) => setPassword(event.target.value)} required />
+            <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'} <span>→</span></button>
+          </form>
+          {!adminOnly && <p className="auth-switch">Bạn chưa có tài khoản? <span>Đăng ký sẽ được bổ sung.</span></p>}
+          <p className="auth-legal">Bằng việc tiếp tục, bạn đồng ý với các điều khoản sử dụng của NNKB.</p>
+        </div>
       </section>
     </main>
   );
 }
-
 function ProductWorkspace({ account, onLogout }) {
   const searchRef = useRef(null);
   const [keyword, setKeyword] = useState('');
@@ -245,14 +248,44 @@ function RequireAuth({ roles }) {
   if (roles && !roles.includes(account.role)) return <Navigate to={account.role === 'ADMIN' ? '/admin/products' : '/account'} replace />;
   return <Outlet />;
 }
-function PublicLayout() { return <div className="public-layout"><header className="public-header"><Link className="public-brand" to="/">NNKB <span>FOOTBALL SHOP</span></Link><nav aria-label="Điều hướng chính"><Link to="/login">Đăng nhập</Link><Link to="/admin/login">Quản trị</Link></nav></header><main className="public-content"><Outlet /></main></div>; }
+function PublicLayout() {
+  return <div className="public-layout">
+    <div className="announcement-bar">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN HÀNG TỪ 799.000₫ <span>•</span> ĐỒNG HÀNH CÙNG ĐAM MÊ</div>
+    <header className="public-header">
+      <Link className="public-brand" to="/"><span className="brand-mark">N</span><span className="brand-word">NNKB<small>FOOTBALL CULTURE</small></span></Link>
+      <nav className="main-nav" aria-label="Điều hướng chính"><a href="#collections">Bộ sưu tập</a><a href="#story">Câu chuyện</a><a href="#benefits">Dịch vụ</a></nav>
+      <div className="header-actions"><Link className="header-admin-link" to="/admin/login">Quản trị</Link><Link className="header-login" to="/login">Tài khoản <span>↗</span></Link></div>
+    </header>
+    <Outlet />
+  </div>;
+}
 function CustomerLayout() {
   const { account, signOut } = useAuth(); const navigate = useNavigate();
   async function handleLogout() { await signOut(); navigate('/', { replace: true }); }
   return <div className="customer-layout"><header className="customer-header"><Link className="public-brand" to="/">NNKB <span>FOOTBALL SHOP</span></Link><div className="customer-account"><span>{account.fullName || account.email}</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={handleLogout}>Đăng xuất</button></div></header><main className="customer-content"><Outlet /></main></div>;
 }
-function PublicHomePage() { return <section className="public-hero"><p className="eyebrow">NNKB FOOTBALL SHOP</p><h1>Áo bóng đá dành cho người hâm mộ.</h1><p className="muted">Không gian mua sắm áo đấu theo đội bóng, mùa giải và phong cách của bạn.</p><Link className="btn btn-primary" to="/login">Đăng nhập / Mua sắm</Link></section>; }
-function CustomerAccountPage() { const { account } = useAuth(); return <section className="customer-welcome"><p className="eyebrow">TÀI KHOẢN KHÁCH HÀNG</p><h1>Xin chào, {account.fullName || account.email}</h1><p className="muted">Phiên đăng nhập Customer đã được xác thực. Hồ sơ, địa chỉ, giỏ hàng và đơn hàng sẽ được triển khai trong các hạng mục Frontend tiếp theo.</p></section>; }
+function PublicHomePage() {
+  return <div className="storefront">
+    <section className="hero-section">
+      <div className="hero-copy"><span className="hero-eyebrow"><i/> FOOTBALL IS MORE THAN A GAME</span><h1>WEAR YOUR<br/><em>PASSION.</em></h1><p>Mỗi màu áo là một niềm tin. Mỗi trận đấu là một ký ức. Chọn chiếc áo kể câu chuyện bóng đá của bạn.</p><div className="hero-actions"><a className="hero-cta" href="#collections">KHÁM PHÁ BỘ SƯU TẬP <span>↗</span></a><span className="hero-note">YOUR CLUB. YOUR COLORS. YOUR STORY.</span></div></div>
+      <div className="hero-art" aria-label="Sân bóng đá dưới ánh đèn"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-stadium-photo"/><div className="hero-stamp"><strong>90’</strong><span>MINUTES<br/>OF PASSION</span></div><div className="hero-art-caption">THE GAME NEVER STOPS <span>— NNKB</span></div></div>
+      <div className="hero-index"><span>01</span><span className="hero-index-line"/><span>03</span></div>
+    </section>
+    <section className="ticker-strip" aria-label="Thông điệp thương hiệu"><div>PLAY WITH HEART <b>✳</b> LIVE THE GAME <b>✳</b> REPRESENT YOUR CLUB <b>✳</b> PLAY WITH HEART <b>✳</b> LIVE THE GAME <b>✳</b></div></section>
+    <section className="collection-section" id="collections">
+      <div className="section-heading"><div><span className="section-kicker">FIND YOUR COLORS / 01</span><h2>THE GAME<br/><em>COLLECTIONS.</em></h2></div><p>Từ những sân cỏ huyền thoại đến từng trận cầu cuối tuần — tìm cảm hứng cho phong cách bóng đá của riêng bạn.</p></div>
+      <div className="collection-grid">
+        <a className="collection-card collection-club" href="/login"><div className="collection-image"/><span className="collection-number">01 / CLUB CULTURE</span><div className="collection-info"><div><h3>CLUB<br/>LEGENDS.</h3><p>Khoác lên màu áo bạn yêu.</p></div><span className="collection-arrow">↗</span></div></a>
+        <a className="collection-card collection-match" href="/login"><div className="collection-image"/><span className="collection-number">02 / MATCH DAY</span><div className="collection-info"><div><h3>MATCH<br/>DAY.</h3><p>Sẵn sàng cho ngày bóng lăn.</p></div><span className="collection-arrow">↗</span></div></a>
+        <a className="collection-card collection-training" href="/login"><div className="collection-image"/><span className="collection-number">03 / TRAINING GROUND</span><div className="collection-info"><div><h3>TRAINING<br/>MINDSET.</h3><p>Năng lượng trên mọi mặt sân.</p></div><span className="collection-arrow">↗</span></div></a>
+      </div>
+    </section>
+    <section className="manifesto-section" id="story"><div className="manifesto-mark">N.</div><div><span className="section-kicker">OUR FOOTBALL DNA / 02</span><h2>IT'S NOT JUST<br/>A <em>SHIRT.</em></h2><p>Đó là màu cờ sắc áo. Là những người xa lạ cùng ăn mừng một bàn thắng. Là cảm xúc không cần lời giải thích. NNKB dành cho những người sống cùng bóng đá — trên sân và ngoài sân cỏ.</p><Link to="/login" className="text-link">GIA NHẬP CỘNG ĐỒNG <span>↗</span></Link></div><div className="manifesto-side">EST. 2026<br/>BUILT FOR THE LOVE OF FOOTBALL</div></section>
+    <section className="benefits-section" id="benefits"><div className="benefit-item"><span>01</span><strong>CHỌN ÁO DỄ DÀNG</strong><p>Tìm kiếm theo đội bóng, mùa giải và phong cách.</p></div><div className="benefit-item"><span>02</span><strong>ĐẶT HÀNG TIỆN LỢI</strong><p>Trải nghiệm mua sắm rõ ràng, thuận tiện.</p></div><div className="benefit-item"><span>03</span><strong>ĐỒNG HÀNH ĐAM MÊ</strong><p>Không gian dành riêng cho cộng đồng yêu bóng đá.</p></div></section>
+    <footer className="store-footer"><Link className="public-brand" to="/"><span className="brand-mark">N</span><span className="brand-word">NNKB<small>FOOTBALL CULTURE</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 NNKB FOOTBALL SHOP</span></footer>
+  </div>;
+}
+function CustomerAccountPage() { const { account } = useAuth(); return <section className="customer-welcome"><span className="section-kicker">YOUR NNKB / ACCOUNT</span><h1>Xin chào,<br/><em>{account.fullName || account.email}</em></h1><p className="muted">Bạn đã đăng nhập thành công. Không gian hồ sơ, địa chỉ, giỏ hàng và đơn hàng sẽ được hoàn thiện theo từng hạng mục Frontend.</p><div className="account-preview-grid"><div><span>01</span><strong>THÔNG TIN CÁ NHÂN</strong><small>Hồ sơ tài khoản</small></div><div><span>02</span><strong>ĐƠN HÀNG CỦA TÔI</strong><small>Lịch sử mua sắm</small></div><div><span>03</span><strong>ĐỊA CHỈ GIAO HÀNG</strong><small>Thông tin nhận hàng</small></div></div></section>; }
 function RoutedLoginPage({ adminOnly = false }) {
   const { account, signIn, checkingSession } = useAuth(); const location = useLocation(); const navigate = useNavigate();
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
