@@ -1772,3 +1772,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đồng bộ vòng đời tải Dashboard với trang Sản phẩm: dùng cùng khoảng chờ 250ms, cleanup timer và abort request khi component đổi kỳ hoặc unmount; khóa được giữ trong suốt khoảng chờ và request.
 - Giữ khóa đồng bộ ở handler cấp trang và khóa tức thời trong component, ngăn nhiều lần click trước khi React kịp render.
 - Không thay đổi API/Backend/Database. Chưa chạy lint/build/browser QA tại máy local.
+
+
+### Admin Catalog Management – Danh mục và Đội bóng (23/12/2026)
+
+- Bổ sung màn hình quản trị dùng chung cho Category và Team tại `/admin/catalog`, tích hợp vào sidebar Admin.
+- Kết nối API Admin hiện có: danh sách có tìm kiếm/lọc trạng thái/phân trang; tạo mới; cập nhật tên/mô tả; bật/tắt ACTIVE/INACTIVE.
+- Các thao tác ghi sử dụng CSRF token và session hiện tại; giữ nguyên Backend, API contract, Database và phân quyền ADMIN.
+- Có trạng thái loading, lỗi API, danh sách rỗng, trạng thái lưu và hộp thoại tạo/sửa; không sử dụng dữ liệu giả.
+- Chưa triển khai Season trong lát cắt này; sẽ bổ sung sau khi rà soát riêng hợp đồng Season API.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.

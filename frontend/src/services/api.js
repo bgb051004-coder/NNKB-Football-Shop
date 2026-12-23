@@ -77,6 +77,27 @@ export async function listAdminProducts(params, { signal } = {}) {
 }
 
 
+
+export async function listAdminCatalog(entity, params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request(`/v1/admin/${entity}?${query.toString()}`, { signal });
+}
+
+export async function createAdminCatalogEntry(entity, body) {
+  return request(`/v1/admin/${entity}`, { method: 'POST', csrf: true, body: JSON.stringify(body) });
+}
+
+export async function updateAdminCatalogEntry(entity, id, body) {
+  return request(`/v1/admin/${entity}/${id}`, { method: 'PATCH', csrf: true, body: JSON.stringify(body) });
+}
+
+export async function updateAdminCatalogStatus(entity, id, status) {
+  return request(`/v1/admin/${entity}/${id}/status`, { method: 'PATCH', csrf: true, body: JSON.stringify({ status }) });
+}
+
 export async function getAdminDashboard(params = {}, { signal } = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { getAdminDashboard, getCurrentAccount, listAdminProducts, login, logout } from './services/api';
+import { createAdminCatalogEntry, getAdminDashboard, getCurrentAccount, listAdminCatalog, listAdminProducts, login, logout, updateAdminCatalogEntry, updateAdminCatalogStatus } from './services/api';
 import './App.css';
 
 const DEFAULT_COLUMNS = [
@@ -306,6 +306,108 @@ function ProductWorkspace({ account, onLogout }) {
 }
 
 
+
+function AdminCatalogWorkspace({ account, onLogout }) {
+  const location = useLocation();
+  const [entity, setEntity] = useState('categories');
+  const [keyword, setKeyword] = useState('');
+  const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [result, setResult] = useState({ items: [], pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 0 } });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState({ name: '', description: '' });
+  const [formError, setFormError] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      setError('');
+      listAdminCatalog(entity, { page, limit: 10, keyword, status }, { signal: controller.signal })
+        .then(setResult)
+        .catch((loadError) => { if (loadError.name !== 'AbortError') setError(loadError.message); })
+        .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    }, 220);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [entity, page, keyword, status, refreshKey]);
+
+  function openCreate() {
+    setEditing({ id: null });
+    setForm({ name: '', description: '' });
+    setFormError('');
+  }
+  function openEdit(item) {
+    setEditing(item);
+    setForm({ name: item.name, description: item.description || '' });
+    setFormError('');
+  }
+  async function saveEntry(event) {
+    event.preventDefault();
+    if (!form.name.trim()) { setFormError('Vui lòng nhập tên.'); return; }
+    setSaving(true);
+    setFormError('');
+    try {
+      if (editing.id) await updateAdminCatalogEntry(entity, editing.id, { name: form.name.trim(), description: form.description.trim() || null });
+      else await createAdminCatalogEntry(entity, { name: form.name.trim(), description: form.description.trim() || null });
+      setEditing(null);
+      setRefreshKey((value) => value + 1);
+    } catch (saveError) {
+      setFormError(saveError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function toggleStatus(item) {
+    const nextStatus = item.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    try {
+      await updateAdminCatalogStatus(entity, item.id, nextStatus);
+      setResult((current) => ({ ...current, items: current.items.map((entry) => entry.id === item.id ? { ...entry, status: nextStatus } : entry) }));
+    } catch (statusError) {
+      setError(statusError.message);
+    }
+  }
+  const isCategory = entity === 'categories';
+  const title = isCategory ? 'Danh mục áo' : 'Đội bóng';
+  return (
+    <div className="admin-shell">
+      <aside className="sidebar">
+        <div className="sidebar-brand"><span className="admin-wordmark">12SPORT <b>CONTROL</b><small>FOOTBALL COMMERCE</small></span></div>
+        <div className="sidebar-caption">WORKSPACE</div>
+        <Link className={location.pathname === '/admin' ? 'sidebar-link' : 'sidebar-link'} to="/admin"><span aria-hidden="true">▤</span> Tổng quan</Link>
+        <Link className={location.pathname.startsWith('/admin/products') ? 'sidebar-link' : 'sidebar-link'} to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
+        <Link className="sidebar-link active" to="/admin/catalog"><span aria-hidden="true">◇</span> Danh mục &amp; đội bóng</Link>
+        <div className="sidebar-foot"><div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div><div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div></div>
+      </aside>
+      <main className="workspace">
+        <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>{title}</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
+        <section className="page-content">
+          <div className="page-heading"><div><p className="eyebrow">CATALOG MANAGEMENT</p><h1>{title}</h1><p className="muted">Quản lý dữ liệu nền được sử dụng khi tạo và phân loại sản phẩm.</p></div><div className="heading-actions"><button className="btn btn-outline-secondary admin-refresh" type="button" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading}>{loading ? 'Đang tải…' : '↻ Làm mới'}</button><button className="btn btn-primary catalog-create" type="button" onClick={openCreate}>＋ Thêm mới</button></div></div>
+          <div className="catalog-tabs" role="tablist" aria-label="Loại dữ liệu">
+            <button type="button" className={isCategory ? 'active' : ''} onClick={() => { setEntity('categories'); setPage(1); }}>Danh mục áo</button>
+            <button type="button" className={!isCategory ? 'active' : ''} onClick={() => { setEntity('teams'); setPage(1); }}>Đội bóng</button>
+          </div>
+          <div className="summary-strip catalog-summary"><div><span>TỔNG BẢN GHI</span><strong>{result.pagination.totalItems.toLocaleString('vi-VN')}</strong><small>{title} theo điều kiện hiện tại</small></div><div><span>TRANG HIỆN TẠI</span><strong>{result.pagination.page} <i>/ {Math.max(result.pagination.totalPages, 1)}</i></strong><small>Phân trang dữ liệu</small></div><div><span>ĐANG HIỂN THỊ</span><strong>{result.items.length}</strong><small>Bản ghi trên trang này</small></div></div>
+          <section className="table-panel">
+            <div className="toolbar catalog-toolbar"><div className="search-wrap"><span aria-hidden="true">⌕</span><input value={keyword} onChange={(event) => { setKeyword(event.target.value); setPage(1); }} placeholder={isCategory ? 'Tìm tên danh mục…' : 'Tìm tên đội bóng…'} aria-label="Tìm kiếm" /></div><select className="form-select filter-select" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Lọc trạng thái"><option value="">Tất cả trạng thái</option><option value="ACTIVE">Đang hoạt động</option><option value="INACTIVE">Ngừng hoạt động</option></select></div>
+            {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
+            <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>TÊN</th><th>MÔ TẢ</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th className="text-end">THAO TÁC</th></tr></thead><tbody>
+              {loading && result.items.length === 0 && <tr><td colSpan="5" className="empty-state">Đang tải dữ liệu…</td></tr>}
+              {!loading && result.items.length === 0 && <tr><td colSpan="5" className="empty-state">Chưa có dữ liệu phù hợp.</td></tr>}
+              {result.items.map((item) => <tr key={item.id}><td><span className="product-name">{item.name}</span></td><td className="catalog-description">{item.description || '—'}</td><td><span className={`status-pill ${item.status === 'ACTIVE' ? 'is-active' : 'is-inactive'}`}>{item.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}</span></td><td>{formatDate(item.updatedAt)}</td><td><div className="catalog-row-actions"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openEdit(item)}>Sửa</button><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => toggleStatus(item)}>{item.status === 'ACTIVE' ? 'Ngừng' : 'Kích hoạt'}</button></div></td></tr>)}
+            </tbody></table></div>
+            <footer className="table-footer"><span>Hiển thị {result.items.length} / {result.pagination.totalItems} bản ghi</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Trước</button><span className="page-number">{page}</span><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page >= result.pagination.totalPages || loading} onClick={() => setPage((value) => value + 1)}>Sau</button></div></footer>
+          </section>
+        </section>
+      </main>
+      {editing && <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && setEditing(null)}><section className="catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalog-dialog-title" onClick={(event) => event.stopPropagation()}><div className="dialog-heading"><h2 id="catalog-dialog-title">{editing.id ? 'Chỉnh sửa' : 'Thêm'} {isCategory ? 'danh mục' : 'đội bóng'}</h2><button type="button" className="btn-close" onClick={() => setEditing(null)} aria-label="Đóng" disabled={saving} /></div><form onSubmit={saveEntry}><label htmlFor="catalog-name">Tên</label><input id="catalog-name" className="form-control" maxLength="100" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} autoFocus required /><label htmlFor="catalog-description">Mô tả</label><textarea id="catalog-description" className="form-control" rows="4" maxLength="2000" value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />{formError && <div className="alert alert-danger mt-3" role="alert">{formError}</div>}<div className="catalog-dialog-actions"><button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)} disabled={saving}>Hủy</button><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button></div></form></section></div>}
+    </div>
+  );
+}
+
 function formatCompactNumber(value) {
   return new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value || 0));
 }
@@ -375,6 +477,8 @@ function AdminDashboardWorkspace({ account, onLogout }) {
         <div className="sidebar-caption">WORKSPACE</div>
         <Link className="sidebar-link active" to="/admin"><span aria-hidden="true">▤</span> Tổng quan</Link>
         <Link className="sidebar-link" to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
+        <Link className="sidebar-link" to="/admin/catalog"><span aria-hidden="true">◇</span> Danh mục &amp; đội bóng</Link>
+        <Link className={window.location.pathname.startsWith('/admin/catalog') ? 'sidebar-link active' : 'sidebar-link'} to="/admin/catalog"><span aria-hidden="true">◇</span> Danh mục &amp; đội bóng</Link>
         <div className="sidebar-foot">
           <div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div>
           <div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div>
@@ -520,10 +624,12 @@ function RoutedLoginPage({ adminOnly = false }) {
 }
 function AdminDashboardRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminDashboardWorkspace account={account} onLogout={handleLogout} />; }
 function AdminWorkspaceRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <ProductWorkspace account={account} onLogout={handleLogout} />; }
+function AdminCatalogRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminCatalogWorkspace account={account} onLogout={handleLogout} />; }
 function AppRoutes() { return <Routes>
   <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
   <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route element={<CustomerLayout />}><Route path="account" element={<CustomerAccountPage />} /></Route></Route>
-  <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} /></Route></Route>
+  <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
+      <Route path="catalog" element={<AdminCatalogRoute />} /></Route></Route>
   <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>; }
 function App() { return <BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter>; }
