@@ -1511,3 +1511,15 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Bổ sung `backend/src/modules/ai/ai.controller.test.js` để kiểm tra khi Axios ném lỗi chứa URL nội bộ và chuỗi giả lập credential, endpoint AI health vẫn trả 503 với thông điệp tổng quát; thêm test này vào nhóm `test:ai-visual-search` để chạy trong full backend regression.
 - Các thay đổi source/test vừa nêu chưa được chạy trên máy local. NFR-AC-10/12 chưa đóng cho đến khi người dùng pull branch, chạy nhóm AI và full regression; tiếp tục rà soát các callsite còn lại trước nghiệm thu.
 - Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Rà soát tiếp các script E2E/chẩn đoán Backend – 23/12/2026
+
+- Mở rộng tìm kiếm các callsite `console.*` và `logger.*` trong Backend, đối chiếu nội dung thực tế trên đúng feature branch.
+- Đã thay diagnostic message có thể chứa nội dung từ dependency bằng metadata giới hạn trong các script `team-http-e2e.js`, `season-http-e2e.js` và `test-product-image-embedding.integration.js`; không còn in nguyên `error.message` hoặc chuỗi lỗi đã lọc chưa đầy đủ.
+- Chuẩn hóa thêm lỗi trong `prepare-product-image-e2e.js` và `seed-p1-products.js`; tên lỗi và mã lỗi đều qua allowlist.
+- Các script `ai-embedding.test.js`, `image-storage.test.js` và `test-visual-search.mjs` đã được rà soát/sửa để không in raw error message hoặc error object khi thất bại.
+- Session PostgreSQL pool và Admin login advisory-lock logs đã dùng metadata tên/mã lỗi có giới hạn. Security Event recorder đã chuẩn hóa cả hai nhánh lỗi AuditLog và notification writer.
+- Những output chẩn đoán vẫn giữ kết quả PASS/FAIL, mã HTTP, mã lỗi an toàn và định danh fixture cần thiết; không ghi connection string, stack trace, credential hoặc nội dung exception tùy ý.
+- NFR-AC-12 vẫn chưa đóng: source/test mới chưa được chạy local; tiếp tục rà soát callsites còn lại và sau đó yêu cầu xác nhận regression.
+- Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
