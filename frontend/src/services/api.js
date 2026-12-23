@@ -25,7 +25,7 @@ async function request(path, options = {}) {
 
   const payload = await response.json().catch(() => null);
   if (!response.ok || payload?.success === false) {
-    const error = new Error(payload?.error?.message || 'Không thể xử lý yêu cầu.');
+    const error = new Error(payload?.error?.message || payload?.message || 'Không thể xử lý yêu cầu.');
     error.status = response.status;
     error.code = payload?.error?.code;
     error.details = payload?.error?.details || [];
@@ -68,6 +68,12 @@ export async function logout() {
   }
 }
 
+
+export async function searchPublicProductsByImage(file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  return request('/v1/ai/visual-search', { method: 'POST', body: formData });
+}
 
 export async function listPublicProducts(params = {}, { signal } = {}) {
   const query = new URLSearchParams();
