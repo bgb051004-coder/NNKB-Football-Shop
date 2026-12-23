@@ -1532,3 +1532,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Các test mới được đặt trong hai file vốn đã thuộc nhóm `test:notifications`, không cần thêm script mới.
 - Kết quả kiểm thử local chưa có; cần pull branch và chạy `npm run test:notifications`, `npm run test:ai-visual-search`, sau đó `npm run test:backend` để xác nhận toàn bộ thay đổi.
 - NFR-AC-12 vẫn mở cho đến khi xác nhận test và hoàn tất ma trận rà soát toàn repo.
+
+
+### Hoàn thiện vòng rà soát metadata các entrypoint và diagnostic scripts – 23/12/2026
+
+- Kiểm tra lại các helper metadata ở `run-development.js`, `run-development-task.js`, `run-production.js`, `prisma-development.js`, `backfill-normalized-names.js`, `prepare-product-image-e2e.js`, `seed-p1-products.js`, `check-config.mjs`, `check-visual-search-data.mjs` và `config/test-db.js`.
+- Chuẩn hóa `errorName` theo `[A-Za-z][A-Za-z0-9_]{0,63}` và `errorCode` theo `[A-Z0-9_]{1,80}`; metadata không hợp lệ chuyển về giá trị fallback. Không log raw error message, stack hoặc error object.
+- Đã đối chiếu các điểm `console.error` còn lại được tìm thấy qua code search: error middleware, AI controller, session pool, Backend shutdown, Product Image lifecycle/Admin service, Notification/Security event writers và các script E2E/chẩn đoán. Các callsite đã kiểm tra chỉ ghi thông điệp cố định và metadata giới hạn; các test file dùng error message cho assertion không phát ra nội dung đó như log.
+- Các thao tác vừa thực hiện là source/test/documentation commits trên feature branch. Chưa có xác nhận chạy local sau toàn bộ đợt chỉnh sửa; NFR-AC-12 chưa được đóng.
+- Tiếp tục cần: kiểm tra diff/tính nhất quán cuối, cập nhật branch tại máy phát triển và chạy các nhóm test liên quan cùng full regression; sau đó mới lập kết luận nghiệm thu NFR-AC-12.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
