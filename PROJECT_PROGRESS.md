@@ -2115,3 +2115,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Người dùng chạy lại evaluator sau lần sửa image projection và phát hiện `model.get_text_features()` trên phiên bản Transformers hiện tại cũng trả về model-output wrapper thay vì Tensor.
 - Chuyển sang gọi trực tiếp `model.text_model()`, lấy `pooler_output` và chiếu qua `model.text_projection()`; đồng bộ cách triển khai tường minh cho cả image/text encoder, không phụ thuộc kiểu trả về của hai helper `get_*_features()`.
 - Không thay đổi prompt, model, preprocessing, embedding DB, API production hoặc ngưỡng tìm kiếm. Chưa xác minh GPU; cần pull commit mới và chạy lại evaluator.
+
+
+### 2026-12-24 – AI Visual Search: đánh giá fixture qua pipeline API thực tế
+
+- Bổ sung `npm run evaluate:visual-search:fixtures` để chạy 8 ảnh query trong bộ fixture qua đúng luồng: đọc ảnh từ fixture, gọi AI Service tạo embedding CLIP, sau đó gọi trực tiếp `searchProductsByImage()` với buffer ảnh để áp dụng ranking CLIP/HSV, candidate cap, score-gap và giới hạn Top-3 production.
+- Báo cáo riêng positive controls, áo bóng đá ngoài catalog và ảnh unrelated; in mã/tên các sản phẩm được API trả về để kiểm tra nhầm lẫn.
+- Script yêu cầu xác nhận chính xác Development DB, xác minh database/user sau kết nối và chỉ thực hiện truy vấn đọc; không lưu ảnh fixture, không tạo embedding DB, không thay đổi sản phẩm hoặc cấu hình.
+- Do fixture A/B chưa có mapping ground-truth đã xác minh tới productCode trong catalog Development, kết quả positive chỉ là candidate diagnostics, không tự tính accuracy. Candidate được trả về cho hard-negative/unrelated cũng cần người dùng kiểm tra trước khi kết luận false positive.
+- Chưa chạy script trên máy local/GPU/Development DB của người dùng; cần pull nhánh và chạy `npm run evaluate:visual-search:fixtures` khi AI Service và PostgreSQL Development đang hoạt động.
