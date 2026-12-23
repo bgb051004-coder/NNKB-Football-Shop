@@ -35,7 +35,6 @@ export function createProductImageEmbeddingLifecycle({
 
     for (const { storageKey, error } of errors) {
       logger.error('Product image file cleanup failed.', {
-        storageKey,
         errorName: error?.name ?? 'Error',
       });
     }
@@ -57,7 +56,6 @@ export function createProductImageEmbeddingLifecycle({
       }
     } catch (error) {
       logger.error('Could not verify promoted product image references.', {
-        storageKey,
         errorName: error?.name ?? 'Error',
       });
     }
