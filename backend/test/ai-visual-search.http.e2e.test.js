@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHmac, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import test, { after } from 'node:test';
+import sharp from 'sharp';
 import { loadDevelopmentEnvironment } from '../src/config/development-environment.js';
 
 loadDevelopmentEnvironment();
@@ -22,10 +23,14 @@ const internalKey = process.env.AI_SERVICE_INTERNAL_KEY;
 const ids = { sessions: [] };
 const thresholdConfigKey = 'AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD';
 const queryVector = Array.from({ length: 512 }, (_, index) => index === 0 ? 1 : 0);
-const pngBuffer = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
-  'base64',
-);
+const pngBuffer = await sharp({
+  create: {
+    width: 32,
+    height: 32,
+    channels: 3,
+    background: { r: 220, g: 25, b: 35 },
+  },
+}).png().toBuffer();
 
 let backendServer;
 let aiServer;
