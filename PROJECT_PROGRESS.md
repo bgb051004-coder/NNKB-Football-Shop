@@ -2066,3 +2066,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Mỗi ảnh truy vấn so khớp tối đa 60 ảnh catalog có embedding hợp lệ; gộp điểm tốt nhất theo Product, loại các kết quả cách quá 0.16 so với điểm tốt nhất và chỉ trả tối đa 3 Product. Nếu file catalog không đọc được, candidate đó fallback về CLIP score; không làm hỏng toàn bộ request.
 - Frontend/API response shape không đổi; ảnh truy vấn chỉ được xử lý trong bộ nhớ, không lưu. Không đổi model, threshold cấu hình, schema hoặc migration.
 - Bổ sung unit tests cho khả năng phân biệt đỏ/xanh và đen/trắng; đăng ký vào runner `npm run test:ai-visual-search`. Cập nhật `npm run evaluate:visual-search` để mô phỏng đúng công thức rerank màu, giới hạn candidate, score gap và top-3 của API. Chưa chạy test/build trên máy local; cần kiểm tra với Development DB và ảnh chụp thực tế trước khi đánh giá mức chính xác 70–80%.
+
+
+### 2026-12-24 – AI Visual Search: sửa HTTP E2E cho color reranking
+
+- Sau khi người dùng chạy `npm run test:ai-visual-search`, 7/8 tests PASS; HTTP E2E lỗi 500 ở request Guest đầu tiên khi bổ sung trích xuất histogram màu.
+- Củng cố Backend: histogram màu là tín hiệu bổ trợ; nếu Sharp không giải mã được ảnh truy vấn thì fallback về CLIP-only, không làm hỏng toàn bộ chức năng tìm kiếm. Lỗi đọc ảnh catalog đã có fallback riêng.
+- Thay ảnh PNG 1×1 hard-code trong HTTP E2E bằng PNG 32×32 được tạo bằng Sharp để fixture hợp lệ và thực sự đi qua nhánh trích xuất màu.
+- Không thay đổi API response, threshold, schema hoặc migration. Đã cập nhật mã nguồn trên nhánh `fix/visual-search-color-ranking`; chưa chạy lại test tại máy local nên chưa xác nhận lỗi đã hết.
