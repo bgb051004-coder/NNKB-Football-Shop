@@ -1446,3 +1446,9 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Rà soát backend/scripts/run-production.js: phát hiện catch startup in trực tiếp error.message, có thể làm lộ chi tiết cấu hình/kết nối từ lỗi khởi động. Đã thay bằng thông điệp cố định cùng errorName và errorCode đã giới hạn; không in raw message hoặc stack.
 - **Trạng thái NFR-AC-12:** đã xử lý thêm hai điểm logging/diagnostic. Chưa đóng tiêu chí vì cần tiếp tục audit toàn bộ callsites, đặc biệt các log chứa storage key, request/account metadata và lỗi được chuyển tiếp từ dependency.
 - Các thay đổi không sửa nghiệp vụ, schema/migration hoặc dữ liệu DB. Chưa chạy migration/reset, không thao tác Official DB và không merge vào main.
+### Mở rộng audit NFR-AC-12 – launcher Backend/Prisma development – 23/12/2026
+
+- Rà soát thêm các entrypoint `run-development.js`, `run-development-task.js` và `prisma-development.js`; cả ba đều in trực tiếp `error.message` khi khởi động hoặc xác thực môi trường thất bại.
+- Đã chuẩn hóa cả ba entrypoint: thông báo cố định, chỉ kèm `errorName` và `errorCode` qua cùng quy tắc allowlist `[A-Z0-9_]{1,80}`; không đưa raw error message/stack vào terminal.
+- Giữ nguyên Development Guard, xác nhận đúng database identity, xác nhận reset và cách gọi Prisma CLI; thay đổi chỉ tác động diagnostic output.
+- NFR-AC-12 vẫn mở: tiếp tục rà soát các logger còn lại trong request middleware, server shutdown, service nghiệp vụ và scripts kiểm thử/chẩn đoán; sau đó cần chạy test phù hợp trên máy local.
