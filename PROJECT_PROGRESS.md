@@ -6,7 +6,7 @@
 - **Mã dự án:** NNKB-Football-Shop
 - **Loại dự án:** Website thương mại điện tử
 - **Số lượng thành viên:** 3
-- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Giai đoạn 4 – Backend đã triển khai các module nghiệp vụ chính; xác nhận mới nhất: Backend Full Regression 16/16 nhóm, 145/145 tests PASS; NFR load smoke PASS và Prisma migration status PASS (6/6 migrations, Development DB up to date). Đang tiếp tục truy vết Acceptance Criteria và rà soát cấu hình trước khi nghiệm thu Backend. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
+- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Giai đoạn 4 – Backend có Full Regression 16/16 nhóm, 145/145 tests PASS; NFR load smoke PASS; Development DB có 6/6 migrations và schema up to date theo lần xác nhận gần nhất. Đã bổ sung ma trận truy vết AC ↔ API/test evidence; còn các mục OPEN/PARTIAL được liệt kê rõ trong `docs/backend-acceptance-traceability.md` trước khi nghiệm thu cuối. Giai đoạn 5 – Frontend đã bắt đầu độc lập, không thuộc phạm vi nghiệm thu Giai đoạn 4.
 - **Giai đoạn hiện tại:** Giai đoạn 4 – Rà soát cuối Backend (Full Regression 16/16 nhóm, 145/145 tests PASS; NFR smoke và migration status đã PASS; tiếp tục truy vết AC và kiểm toán cấu hình cho topology demo local). Giai đoạn 5 – Frontend đã khởi động song song ở mức nền tảng Admin Login/Product Workspace; chưa xem là hoàn thành.
 
 ## 2. Công nghệ đã thống nhất
@@ -149,7 +149,7 @@ Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử 
 
 ### Giai đoạn 4 – Phát triển Backend
 
-**Trạng thái:** Các module Backend nghiệp vụ chính đã được triển khai; đang hoàn thiện kiểm toán Acceptance Criteria, bổ sung event handling/observability và chờ xác nhận hồi quy sau đợt chỉnh sửa cuối. Không dùng trạng thái Frontend để đánh giá Giai đoạn 4.
+**Trạng thái:** Các module Backend nghiệp vụ chính đã triển khai; Full Regression 16/16 nhóm, 145/145 tests PASS theo kết quả người dùng xác nhận ngày 23/12/2026. Đang xử lý các mục OPEN/PARTIAL của ma trận `docs/backend-acceptance-traceability.md`; không dùng trạng thái Frontend để đánh giá Giai đoạn 4.
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
@@ -1583,3 +1583,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Tổng test Backend hiện xác nhận là 145, tăng từ 143 do 2 test bổ sung (AI Health và Security Event logging). Không dùng số lượng test làm bằng chứng thay thế truy vết Acceptance Criteria.
 - Việc tiếp theo của Giai đoạn 4: hoàn tất ma trận truy vết Backend Acceptance Criteria đến API/module/test evidence; kiểm tra topology cookie/CSRF/CORS/reverse proxy theo demo local; đối chiếu migration status trên Development DB bằng wrapper an toàn khi cần. Không kéo tiêu chí Frontend (Giai đoạn 5), tích hợp toàn hệ thống (Giai đoạn 7) hoặc backup/restore vận hành (Giai đoạn 8) vào phạm vi nghiệm thu riêng Backend.
 - Không thay đổi schema/migration hoặc dữ liệu DB trong đợt xác nhận này; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Cập nhật rà soát nghiệm thu Backend (23/12/2026)
+
+- Đã tạo `docs/backend-acceptance-traceability.md` để nối nhóm Acceptance Criteria với module/API, test suite và bằng chứng thực thi. Ma trận phân biệt rõ PASS ở cấp suite, PARTIAL, OPEN và các tiêu chí DEFERRED sang Giai đoạn 5/7/8; không tuyên bố mọi AC đều có assertion riêng.
+- Đã xác định các khoảng trống cần xử lý trước khi đóng Giai đoạn 4: CUS-AC-50–58 (Customer self-delete), COD-AC-01–06, các nhánh Order delivery-failure/COD chưa có bằng chứng E2E đầy đủ, NFR-AC-06 (30-second deadline chưa bao trùm DB threshold lookup và chưa có timeout test deterministic), NFR-AC-07 (chưa secret-scan toàn Git history).
+- Rà soát cấu hình demo local: cookie HttpOnly/SameSite=Lax/Secure=false ở development/HTTP; CORS allowlist theo FRONTEND_URL và credentials; CSRF kiểm tra Origin/Referer và session-bound token bằng timingSafeEqual. Không cần trust proxy trong topology localhost trực tiếp.
+- Đã làm rõ `backend/.env.example` là template production placeholder, không thể kết nối nhầm database nếu chưa thay placeholder; demo local chỉ dùng `backend/.env.development.example` → `backend/.env.development` với `nnkb_dev_user` và `nnkb_football_shop_dev`. README đã được đồng bộ.
+- Prisma evidence gần nhất vẫn là 6 migrations up-to-date trên Development DB. Không chạy migration/reset trong đợt cập nhật tài liệu này; không truy cập Official DB.
+- Giai đoạn 4 chưa được đóng cho đến khi các mục OPEN/PARTIAL trong ma trận được giải quyết hoặc có biên bản chuyển đúng giai đoạn. Regression 145/145 là bằng chứng test suite, không thay thế việc xác minh từng tiêu chí chưa có test cụ thể.
