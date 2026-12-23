@@ -442,6 +442,65 @@ function ProductWorkspace({ account, onLogout }) {
     setRefreshKey((value) => value + 1);
   }
 
+
+  async function handleProductStatus(product) {
+    setOperationBusy(true); setError(''); setOperationMessage('');
+    try { await updateAdminProductStatus(product.id, product.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'); adminProductCache.clear(); setRefreshKey((value) => value + 1); }
+    catch (e) { setError(e.message); }
+    finally { setOperationBusy(false); }
+  }
+  async function handleCopyProduct(product) {
+    setOperationBusy(true); setError(''); setOperationMessage('');
+    try { await copyAdminProduct(product.id); adminProductCache.clear(); setOperationMessage('Đã tạo bản sao sản phẩm ' + product.productCode + '. Bản sao ở trạng thái ngừng bán, tồn kho bằng 0.'); setRefreshKey((value) => value + 1); }
+    catch (e) { setError(e.message); }
+    finally { setOperationBusy(false); }
+  }
+  async function handleBulkCopy() {
+    if (!selectedIds.length || !window.confirm('Sao chép ' + selectedIds.length + ' sản phẩm đã chọn?')) return;
+    setOperationBusy(true); setError(''); setOperationMessage('');
+    try { const data = await bulkCopyAdminProducts(selectedIds); setOperationMessage('Sao chép hoàn tất: ' + data.summary.copiedCount + ' thành công, ' + data.summary.failedCount + ' thất bại.'); setSelectedIds([]); adminProductCache.clear(); setRefreshKey((value) => value + 1); }
+    catch (e) { setError(e.message); }
+    finally { setOperationBusy(false); }
+  }
+  async function handleBulkDelete() {
+    if (!selectedIds.length || !window.confirm('Xóa ' + selectedIds.length + ' sản phẩm? Sản phẩm có lịch sử đơn hàng hoặc điều chỉnh kho sẽ bị từ chối xóa.')) return;
+    setOperationBusy(true); setError(''); setOperationMessage('');
+    try { const data = await bulkDeleteAdminProducts(selectedIds); setOperationMessage('Xóa hoàn tất: ' + data.summary.deletedCount + ' đã xóa, ' + data.summary.failedCount + ' không thể xóa do ràng buộc dữ liệu.'); setSelectedIds([]); adminProductCache.clear(); setRefreshKey((value) => value + 1); }
+    catch (e) { setError(e.message); }
+    finally { setOperationBusy(false); }
+  }
+  async function handleExportProducts() {
+    setOperationBusy(true); setError(''); setOperationMessage('');
+    try {
+      const file = await exportAdminProducts({ keyword: keyword.trim(), status, categoryId, teamId, seasonId, shirtType, sortBy, sortOrder, format: 'xlsx' });
+      const url = window.URL.createObjectURL(file.blob); const anchor = document.createElement('a');
+      anchor.href = url; anchor.download = file.filename; document.body.appendChild(anchor); anchor.click(); anchor.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+      setOperationMessage('Đã xuất ' + file.filename + '. Giới hạn 5.000 sản phẩm mỗi lần xuất.');
+    } catch (e) { setError(e.message); }
+    finally { setOperationBusy(false); }
+  }
+  async function handleImportProducts(event) {
+    const file = event.target.files?.[0]; event.target.value = '';
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { setError('File nhập không được vượt quá 10 MB.'); return; }
+    setOperationBusy(true); setError(''); setOperationMessage('');
+    try {
+      const form = new FormData(); form.append('file', file);
+      const data = await importAdminProducts(form);
+      setOperationMessage('Nhập hoàn tất: ' + data.summary.importedCount + '/' + data.summary.totalRecords + ' thành công, ' + data.summary.failedCount + ' thất bại. Biến thể nhập vào được khởi tạo tồn kho 0.');
+      if (data.failedRecordsDownload?.content) {
+        const blob = new Blob([data.failedRecordsDownload.content], { type: data.failedRecordsDownload.contentType || 'application/json' });
+        const url = window.URL.createObjectURL(blob); const anchor = document.createElement('a');
+        anchor.href = url; anchor.download = data.failedRecordsDownload.fileName || 'product-import-errors.json';
+        document.body.appendChild(anchor); anchor.click(); anchor.remove();
+        window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+      }
+      adminProductCache.clear(); setRefreshKey((value) => value + 1);
+    } catch (e) { setError(e.message); }
+    finally { setOperationBusy(false); }
+  }
+
   function toggleColumn(key) {
     setColumns((current) => current.map((column) => column.key === key ? { ...column, visible: !column.visible } : column));
   }
