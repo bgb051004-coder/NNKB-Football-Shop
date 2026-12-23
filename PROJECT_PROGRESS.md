@@ -1423,3 +1423,16 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - **Kết luận:** NFR-AC-22 đã có bằng chứng local cho cấu hình khóa, khởi động AI Service, health check hai chiều và yêu cầu embedding thực tế. Đóng phần xác minh cấu hình/khả năng giao tiếp Backend–AI Service của NFR-AC-22.
 - Giới hạn: lần gọi này chưa chứng minh chất lượng tìm kiếm/độ chính xác semantic vì không có sản phẩm tương đồng trong dữ liệu; tiêu chí chất lượng AI cần được đánh giá riêng bằng bộ fixture/đánh giá đã có.
 - Không thay đổi source runtime, Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không truy cập Official DB và không merge vào `main`.
+
+
+### Tiếp tục audit NFR-AC-12 – chuẩn hóa log trong script chẩn đoán – 23/12/2026
+
+- Tiếp tục rà soát mã nguồn trên branch `feature/admin-customer-management`, tập trung các đường log lỗi ngoài request lifecycle.
+- Phát hiện ba điểm chẩn đoán còn in trực tiếp đối tượng lỗi, có khả năng đưa thông tin nội bộ từ Prisma/PostgreSQL ra terminal:
+  - `backend/check-config.mjs` – lỗi đọc cấu hình ngưỡng AI Visual Search.
+  - `backend/check-visual-search-data.mjs` – lỗi truy vấn thống kê dữ liệu Visual Search.
+  - `backend/src/config/test-db.js` – lỗi kiểm tra kết nối PostgreSQL.
+- Đã sửa cả ba: chỉ ghi thông điệp cố định cùng `errorName` và `errorCode` đã giới hạn kiểu; không in stack, message nguyên bản, connection string, query params hoặc đối tượng lỗi đầy đủ. Script kiểm tra DB cũng bỏ in kết quả query không cần thiết.
+- Đã rà soát lại các điểm log quan trọng đã biết trong Backend: error middleware chỉ ghi metadata an toàn; AI Visual Search chỉ ghi tên lỗi/mã lỗi/status; session pool và shutdown chỉ ghi tên lỗi/mã lỗi; notification/security event writer chỉ ghi metadata giới hạn. Product image lifecycle vẫn ghi storage key cùng mã/tên lỗi để điều tra cleanup; cần đánh giá thêm storage key có được xem là dữ liệu nội bộ cần che trong môi trường triển khai hay không.
+- **Trạng thái NFR-AC-12: đang xử lý, chưa đóng.** Đã xử lý ba điểm lộ raw error trong script chẩn đoán; vẫn cần hoàn tất rà soát toàn bộ scripts/modules và kiểm tra các log có thể chứa dữ liệu cá nhân hoặc bí mật, sau đó chạy regression tại máy phát triển.
+- Các thay đổi chỉ liên quan logging/diagnostic output; không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không chạy migration/reset, không truy cập Official DB, không xóa file local và không merge vào `main`.
