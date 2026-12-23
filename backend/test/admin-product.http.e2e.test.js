@@ -456,6 +456,20 @@ test('Admin Product API validates authorization, stock transactions, and statuse
     ),
     false
   );
+  const variantFixture = await createProductFixture('Variant CRUD fixture', 0);
+  const variantsPath = `/api/v1/admin/products/${variantFixture.productId}/variants`;
+  let variantResult = await request(variantsPath, { method: 'POST', body: { size: 'xxl' }, session: adminSession, csrfToken: adminSession.csrfToken });
+  assert.equal(variantResult.response.status, 201, JSON.stringify(variantResult.data));
+  assert.equal(variantResult.data.data.variant.size, 'XXL');
+  assert.equal(variantResult.data.data.variant.stockQuantity, 0);
+  const createdVariantId = variantResult.data.data.variant.id;
+  variantResult = await request(variantsPath, { method: 'POST', body: { size: 'XXL' }, session: adminSession, csrfToken: adminSession.csrfToken });
+  assert.equal(variantResult.response.status, 409);
+  variantResult = await request(`${variantsPath}/${createdVariantId}`, { method: 'DELETE', session: adminSession, csrfToken: adminSession.csrfToken });
+  assert.equal(variantResult.response.status, 200, JSON.stringify(variantResult.data));
+  assert.equal(variantResult.data.data.deleted, true);
+  variantResult = await request(`${variantsPath}/${variantFixture.variant.id}`, { method: 'DELETE', session: adminSession, csrfToken: adminSession.csrfToken });
+  assert.equal(variantResult.response.status, 409);
 });
 
 after(async () => {
