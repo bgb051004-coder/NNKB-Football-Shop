@@ -213,3 +213,58 @@ export async function getAdminSettings({ signal } = {}) {
 export async function updateAdminSettings(body) {
   return request('/v1/admin/settings', { method: 'PATCH', csrf: true, body: JSON.stringify(body) });
 }
+
+export async function getAdminProduct(id) {
+  return request('/v1/admin/products/' + id);
+}
+export async function createAdminProduct(formData) {
+  return request('/v1/admin/products', { method: 'POST', csrf: true, body: formData });
+}
+export async function updateAdminProduct(id, body) {
+  return request('/v1/admin/products/' + id, { method: 'PATCH', csrf: true, body });
+}
+export async function updateAdminProductStatus(id, status) {
+  return request('/v1/admin/products/' + id + '/status', { method: 'PATCH', csrf: true, body: JSON.stringify({ status }) });
+}
+export async function updateAdminVariantStatus(productId, variantId, status) {
+  return request('/v1/admin/products/' + productId + '/variants/' + variantId + '/status', { method: 'PATCH', csrf: true, body: JSON.stringify({ status }) });
+}
+export async function copyAdminProduct(id) {
+  return request('/v1/admin/products/' + id + '/copy', { method: 'POST', csrf: true });
+}
+export async function bulkCopyAdminProducts(productIds) {
+  return request('/v1/admin/products/bulk-copy', { method: 'POST', csrf: true, body: JSON.stringify({ productIds }) });
+}
+export async function bulkDeleteAdminProducts(productIds) {
+  return request('/v1/admin/products/bulk-delete', { method: 'POST', csrf: true, body: JSON.stringify({ productIds }) });
+}
+export async function getAdminProductImageHistory(productId, imageId, params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request('/v1/admin/products/' + productId + '/images/' + imageId + '/embedding-history?' + query.toString(), { signal });
+}
+export async function retryAdminProductImageEmbedding(productId, imageId) {
+  return request('/v1/admin/products/' + productId + '/images/' + imageId + '/embedding-retry', { method: 'POST', csrf: true });
+}
+export async function importAdminProducts(formData) {
+  return request('/v1/admin/products/import', { method: 'POST', csrf: true, body: formData });
+}
+export async function exportAdminProducts(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  const response = await fetch(API_BASE_URL + '/v1/admin/products/export?' + query.toString(), { credentials: 'include' });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new Error(payload?.error?.message || 'Không thể xuất danh sách sản phẩm.');
+  }
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="([^"]+)"/i);
+  return { blob: await response.blob(), filename: match?.[1] || 'products.xlsx' };
+}
+export function resolveApiAssetUrl(path) {
+  return new URL(path, API_BASE_URL).toString();
+}
