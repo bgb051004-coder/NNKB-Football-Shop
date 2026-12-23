@@ -1982,3 +1982,13 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Bổ sung ảnh sân vận động làm nền cho `.shop-intro`, sử dụng lớp phủ tối và hiệu ứng blur nhẹ để tạo chiều sâu nhưng vẫn ưu tiên độ tương phản của tiêu đề và mô tả.
 - Giữ nguyên cấu trúc JSX, nội dung, bố cục desktop/mobile và toàn bộ luồng tải dữ liệu Shop; không thay đổi API.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần kiểm tra độ rõ chữ và vị trí ảnh trên desktop/mobile sau khi pull.
+
+
+### 2026-12-24 – Giai đoạn 5 Frontend: triển khai trang chi tiết sản phẩm
+
+- Bổ sung route công khai `/products/:productId` và API client `GET /v1/products/:productId`, sử dụng đúng Public Product API hiện có; không thay đổi Backend hoặc API contract.
+- Trang chi tiết hiển thị ảnh sản phẩm và gallery thumbnail, mã sản phẩm, tên, giá, đội bóng/danh mục, loại áo, mùa giải và mô tả; danh sách kích cỡ lấy từ các Variant ACTIVE do Backend trả về.
+- Bổ sung chọn size, điều chỉnh số lượng (1–99) và thêm vào giỏ qua `POST /v1/cart/items` với CSRF; yêu cầu đăng nhập CUSTOMER. Backend tiếp tục chịu trách nhiệm xác thực trạng thái Variant/Product và xử lý tồn kho; giao diện không tự suy đoán tồn kho vì Public Product API không trả stockQuantity.
+- Chuyển thẻ sản phẩm ở Shop và sản phẩm liên quan thành liên kết tới trang chi tiết; bổ sung sản phẩm liên quan theo đội bóng hoặc danh mục khi có dữ liệu tham chiếu.
+- Bổ sung trạng thái tải/lỗi/không tìm thấy, phản hồi thêm giỏ thành công/thất bại và CSS responsive desktop/mobile theo nhận diện 12SPORT.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần pull nhánh, kiểm tra với Development DB và xác minh luồng thêm giỏ bằng tài khoản CUSTOMER.
