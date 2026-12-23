@@ -1,0 +1,95 @@
+# Ma trận truy vết nghiệm thu Backend – Giai đoạn 4
+
+> Cập nhật: 23/12/2026  
+> Nhánh kiểm tra: `feature/admin-customer-management`  
+> Phạm vi: Backend API, nghiệp vụ, bảo mật, transaction, persistence và kiểm thử tự động.  
+> Tài liệu yêu cầu gốc: [acceptance-criteria.md](acceptance-criteria.md).
+
+## 1. Cách đọc trạng thái
+
+| Trạng thái | Ý nghĩa |
+|---|---|
+| **PASS – suite** | Nhóm kiểm thử tương ứng đã nằm trong `npm run test:backend` và có kết quả tổng thể 145/145 PASS do người dùng xác nhận ngày 23/12/2026. Đây là bằng chứng ở cấp test suite, không có nghĩa mọi câu chữ trong dải AC đều đã có một assertion riêng. |
+| **PARTIAL – Backend** | Backend đã có API/test cho phần nghiệp vụ; tiêu chí giao diện hoặc tình huống chưa có bằng chứng độc lập vẫn để mở cho giai đoạn tương ứng. |
+| **OPEN – cần xác minh** | Chưa có bằng chứng kiểm thử cụ thể trong regression hiện tại; không tự đánh dấu đạt chỉ vì có module cùng tên. |
+| **DEFERRED – giai đoạn khác** | Thuộc Frontend (Giai đoạn 5), tích hợp toàn hệ thống (Giai đoạn 7) hoặc vận hành backup/restore (Giai đoạn 8), không dùng làm lỗi hoàn thành Backend Giai đoạn 4. |
+
+## 2. Truy vết Acceptance Criteria chức năng
+
+| Nhóm AC | Phạm vi Backend cần nghiệm thu | Mã kiểm thử / bằng chứng | Trạng thái và giới hạn |
+|---|---|---|---|
+| ADM-AC-01, 02, 36, 73–76 | Admin authentication, role enforcement, single Admin session, profile/password | `npm run test:auth` – 9/9; `test/auth.http.e2e.test.js`; `test/csrf.test.js` | **PASS – suite**. E2E xác nhận hai Admin login đồng thời, chỉ một session còn hiệu lực. |
+| ADM-AC-03 | Category, Team, Season và ràng buộc danh mục | `npm run test:catalog` – 17/17; `test/catalog.integration.test.js`; `test/catalog.http.e2e.test.js` | **PASS – suite**. |
+| ADM-AC-04, 16–20, 22–32 | Product CRUD, detail, validation, image, variant, bulk delete/copy, import/export | `npm run test:admin-product` – 36/36 trong regression; các file `test/admin-product*.http.e2e.test.js`; validation và embedding lifecycle tests | **PASS – Backend suite**. Các thao tác checkbox, xác nhận và trình bày bảng thuộc UI cần kiểm tra ở Giai đoạn 5. |
+| ADM-AC-21, 33–35 | Chọn nhiều dòng, ẩn/hiện cột, lưu tùy chọn cột, keyboard shortcuts | API Product có test ở `test:admin-product`; không có browser/UI test trong regression Backend | **DEFERRED – Giai đoạn 5** đối với tương tác giao diện; không tuyên bố UI đã đạt. |
+| ADM-AC-05, 06, 07 | Điều chỉnh stock, cảnh báo low-stock và ngưỡng cấu hình | `npm run test:admin-product` – 36/36; `npm run test:admin-inventory` – 4/4; `npm run test:admin-settings` – 3/3; `npm run test:notifications` – 20/20 | **PASS – suite** cho API/logic được kiểm thử. |
+| ADM-AC-08–10, 68–72 | Admin Order list/filter, status lifecycle và COD | `npm run test:admin-order` – 6/6; `test/admin-order.http.e2e.test.js`; Customer Order 7/7 | **PARTIAL – Backend**. Rejection/hoàn kho được xác nhận; cần kiểm tra riêng bằng chứng cho mọi chuyển trạng thái, delivery-failure và COD, không suy diễn từ test reject. |
+| ADM-AC-11 | Admin Coupon lifecycle | `npm run test:coupons` – 6/6; `test/coupon.http.e2e.test.js` | **PASS – suite** cho API/logic Coupon được kiểm thử. |
+| ADM-AC-12, 15, 37–40 | Admin Customer list/detail/order history/lock-unlock, thu hồi session và event | `npm run test:admin-customer` – 5/5; `test/admin-customer.http.e2e.test.js`; Notifications 20/20 | **PASS – suite** cho luồng Admin Customer được kiểm thử. |
+| ADM-AC-13 | Dashboard 6 nhóm số liệu | `npm run test:admin-dashboard` – 5/5; `test/admin-dashboard.http.e2e.test.js` | **PASS – suite**. |
+| ADM-AC-14 | Shipping fee và low-stock threshold settings | `npm run test:admin-settings` – 3/3; `test/admin-settings.http.e2e.test.js` | **PASS – suite**. |
+| ADM-AC-41–67 | Admin/Customer notifications, ownership, read/delete/filter, retry/idempotency và security events | `npm run test:notifications` – 20/20; `test/notification.http.e2e.test.js`; notification/security-event service tests | **PASS – suite** cho các hành vi đã được test. Backup producer/scheduler vận hành được tách sang Giai đoạn 8. |
+| CUS-AC-01–20 | Customer registration/login/logout, password policy, session revoke, locked account | `npm run test:auth` – 9/9; `test/auth.http.e2e.test.js`; `test/auth-validation.test.js` | **PASS – suite** cho Auth lifecycle. |
+| CUS-AC-21–49 | Customer profile, phone, address CRUD, ownership, default address, address limit | `npm run test:customer-profile` – 7/7; `test/customer-profile-address.http.e2e.test.js` | **PASS – suite** cho profile/address APIs. |
+| CUS-AC-50–58 | Customer self-delete, xác minh mật khẩu, chặn theo trạng thái Order, transaction all-or-nothing và xóa session | Không có test suite độc lập trong danh sách regression hiện tại chứng minh trọn bộ tiêu chí này | **OPEN – cần xác minh riêng**. Không đánh dấu đạt dựa trên Customer Profile suite. |
+| CUS-AC-59–67 | Customer notification sau Order/Account event, quyền sở hữu và idempotency | `npm run test:notifications` – 20/20; `test/notification.http.e2e.test.js` | **PASS – suite** cho các event và API notification có trong test. |
+| CART-AC-01–16 | Guest/Customer Cart, merge/idempotency, quantity, ownership, checkout snapshot và clear cart | `npm run test:customer-cart` – 5/5; `test/customer-cart.http.e2e.test.js` | **PASS – suite** cho Cart API được kiểm thử; UI localStorage/merge interaction cần E2E trình duyệt ở giai đoạn tích hợp. |
+| ORDER-AC-01–16 | Checkout, price/fee/coupon validation, idempotency, transaction và stock deduction | `npm run test:customer-checkout` – 7/7; `test/customer-checkout.http.e2e.test.js` | **PASS – suite**. Đã có cạnh tranh tồn kho giới hạn và replay idempotency. |
+| ORDER-AC-17–37 | Customer/Admin Order lifecycle, cancel/reject, stock/coupon restoration, delivery attempts và history | `npm run test:customer-order` – 7/7; `npm run test:admin-order` – 6/6; `test/customer-order.http.e2e.test.js`; `test/admin-order.http.e2e.test.js` | **PARTIAL – Backend**. Customer cancel và Admin reject/restore đã có bằng chứng; cần xác minh riêng toàn bộ delivery-failure/3 lần giao/COD trước khi khẳng định tất cả AC đạt. |
+| INV-AC-01–11 | Stock invariants, adjustment history, concurrency và stock restoration | `npm run test:admin-inventory` – 4/4; `npm run test:customer-checkout` – 7/7; `npm run test:admin-order` – 6/6 | **PASS – suite** cho điều chỉnh kho, checkout race và Admin rejection restore. |
+| COD-AC-01–06 | COD state độc lập, xác nhận đã thu, số tiền snapshot và idempotency | Không có test suite COD độc lập được liệt kê trong regression hiện tại | **OPEN – cần xác minh riêng**. |
+| COUPON-AC-01–12 | Coupon validation, usage limits, concurrency, restore khi Order hủy/từ chối | `npm run test:coupons` – 6/6; `npm run test:customer-checkout` – 7/7; `npm run test:admin-order` – 6/6 | **PASS – suite** cho Admin Coupon, checkout race và restore khi reject được kiểm thử. |
+| AI-AC-01, 02, 05–08, 12, 15, 16, 18 | Backend image validation, Guest/Customer quota, concurrency cap, timeout/error isolation, result filtering và temporary resource cleanup | `npm run test:ai-visual-search` – 4/4; `test/ai-visual-search.http.e2e.test.js`; `src/modules/ai/ai.controller.test.js`; `src/middlewares/visual-search-rate-limit.test.js` | **PARTIAL – Backend**. 30-second deadline được kiểm tra code; chưa có test chờ đủ 30 giây chứng minh end-to-end timeout. |
+| AI-AC-03, 04, 09–11, 13, 14, 17 | Camera/upload preview, button/loading states, Product Cards, empty state và thay ảnh tìm kiếm | Không thuộc Backend API regression | **DEFERRED – Giai đoạn 5/7**. |
+| AI-AC-19–31 | Product image embedding lifecycle, retry, recovery, race protection, history, notification and access control | P3.4 tests trước đó: image validation 8, AI client 3, storage 14, lifecycle 10, repository 4, lifecycle integration 9 (48 checks); `test:admin-product` còn chạy lifecycle unit test | **PARTIAL – Backend**. Cần chạy lại nhóm kiểm thử P3.4 khi nghiệm thu cuối nếu code liên quan thay đổi; không gộp 48 checks lịch sử vào 145 regression tests. |
+| AUD-AC-01–24 | AuditLog creation, immutable read, filter/pagination, XLSX streaming/export, safe logging and retry | `npm run test:audit-logs` – 4/4; `test/admin-audit-log.http.e2e.test.js`; `npm run test:notifications` – 20/20 cho security-event logging | **PASS – suite** cho AuditLog API/export và logging behavior đã test. |
+
+## 3. Truy vết Non-functional Acceptance Criteria
+
+| NFR AC | Kết quả hiện có | Trạng thái |
+|---|---|---|
+| NFR-AC-01 | Local load smoke: API thông thường tối đa 493 ms trong bộ đo gần nhất; dưới ngưỡng 2 giây. | **PASS – local smoke** |
+| NFR-AC-02 | Admin Dashboard tối đa 36,8 ms trong bộ đo gần nhất; dưới ngưỡng 3 giây. | **PASS – local smoke** |
+| NFR-AC-03 | Smoke test mô phỏng 20 users và 10 request thông thường đồng thời; request thành công, độ trễ tối đa 126,5 ms trong bộ đo đã ghi. | **PASS – local smoke** |
+| NFR-AC-04 | 3 Customer cạnh tranh tồn kho 2: đúng 2 checkout thành công, 1 thất bại; không oversell; kiểm tra adjustment/transaction. | **PASS – HTTP E2E** |
+| NFR-AC-05 | AI Visual Search giới hạn tối đa 2 request đang xử lý; test concurrency và slot release. | **PASS – test** |
+| NFR-AC-06 | Controller có AbortController deadline 30 giây và AI client có timeout; chưa có test chạy đủ 30 giây. Đọc cấu hình threshold DB chưa nằm trong AbortSignal deadline. | **PARTIAL – cần harden/verify** |
+| NFR-AC-07 | File mẫu và ignore rules không thay thế được kiểm tra toàn bộ Git history. Chưa có bằng chứng secret scan toàn lịch sử repository. | **OPEN – security audit** |
+| NFR-AC-08 | Auth, role middleware, Admin/Customer/Guest authorization và CSRF Origin/Referer/token có test. | **PASS – Backend tests** |
+| NFR-AC-09 | Checkout idempotency, stock race, coupon race, Order reject/restore transaction và DB constraints có test. | **PASS – test theo luồng đã liệt kê** |
+| NFR-AC-10 | Error envelope, generic AI Health 503 và sanitized error/log metadata có regression test. | **PASS – Backend tests** |
+| NFR-AC-11 | AI failure isolation đã có test/code path; cần giữ trong regression khi thay đổi AI client/controller. | **PASS – Backend evidence** |
+| NFR-AC-12 | Logging hardening, Security Event và Notification tests không cho phép log raw exception details/secrets. | **PASS – Backend code/tests**; deployment log retention/rotation chưa thuộc bằng chứng local. |
+| NFR-AC-13–17 | Browser compatibility, responsive layout, camera permission, interaction feedback và form usability. | **DEFERRED – Giai đoạn 5/7** |
+| NFR-AC-18 | Architecture mô tả ranh giới Frontend, Backend, PostgreSQL/pgvector và AI Service; chỉ Backend truy cập DB. | **PASS – tài liệu/code review**; chưa thay thế full dependency/security audit. |
+| NFR-AC-19 | Có test scripts độc lập theo domain và `npm run test:backend` chạy 16 nhóm. | **PASS – testability** |
+| NFR-AC-20 | Backup/restore PostgreSQL thực tế và retention. | **DEFERRED – Giai đoạn 8** |
+| NFR-AC-21 | README có hướng dẫn Docker, Backend, AI Service, Frontend, env và health endpoints. | **PASS – tài liệu**; cần xác minh lại sau khi cập nhật env example. |
+| NFR-AC-22 | Development Guard/startup validation và sanitized startup errors có test. | **PASS – Backend tests** |
+
+## 4. Cấu hình và Database – bằng chứng hiện có
+
+### Demo localhost
+- Frontend: `http://localhost:5173`; Backend: `http://localhost:5000`; AI Service: `http://localhost:8000`; PostgreSQL host port: `5433`.
+- Session: `HttpOnly=true`, `SameSite=Lax`, `Secure=false` trong development HTTP, `maxAge=24h`.
+- CORS: chỉ cho phép origin lấy từ `FRONTEND_URL`, `credentials=true`.
+- CSRF: yêu cầu Origin hoặc Referer có origin đúng; kiểm tra `X-CSRF-Token` theo session bằng `timingSafeEqual`.
+- Không cấu hình `trust proxy` cho demo localhost trực tiếp. Khi triển khai HTTPS sau reverse proxy phải rà soát riêng cookie Secure và proxy trust theo hạ tầng thực tế.
+
+### Prisma / PostgreSQL
+- Bằng chứng gần nhất do người dùng xác nhận: `npm run prisma:dev:status` tìm thấy 6 migrations và Development DB báo schema up to date.
+- Identity được phép: `localhost:5433/nnkb_football_shop_dev`, user `nnkb_dev_user`; shadow: `localhost:5433/nnkb_football_shop_dev_shadow`.
+- Không chạy lại migration/reset hoặc truy vấn ghi trong đợt rà soát tài liệu này. Official DB `nnkb_football_shop` / `nnkb_user` nằm ngoài phạm vi và không được chạm tới.
+
+## 5. Kết luận nghiệm thu Backend tại thời điểm cập nhật
+
+**Chưa đóng Giai đoạn 4.** Regression hiện tại rất tốt (16/16 nhóm, 145/145 tests PASS), nhưng ma trận chỉ cho phép kết luận theo bằng chứng suite và chỉ ra các tiêu chí cần xác minh riêng.
+
+Các điểm cần xử lý trước khi chốt Backend:
+1. Xác minh và bổ sung test/bằng chứng cho CUS-AC-50–58 (Customer self-delete) và COD-AC-01–06.
+2. Rà soát đầy đủ Order lifecycle/delivery-failure để xác nhận ORDER-AC-23–36, không suy diễn từ test Admin reject.
+3. Hoàn thiện NFR-AC-06: deadline 30 giây bao trùm cả bước đọc threshold và có test timeout phù hợp; tránh tạo test chờ 30 giây nếu có cách test fake timer/abort deterministic.
+4. Chạy secret scan trên toàn Git history cho NFR-AC-07.
+5. Rà soát P3.4 image lifecycle tests và Dev DB migration status lại ở checkpoint nghiệm thu cuối bằng Development Guard; tuyệt đối không dùng Official DB.
+
+Không tính các mục UI/browser vào Giai đoạn 4: chúng thuộc Giai đoạn 5/7. Backup/restore và Backup notification vận hành thuộc Giai đoạn 8.
