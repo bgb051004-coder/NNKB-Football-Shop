@@ -10,6 +10,12 @@ import {
 } from '../src/config/development-environment.js';
 
 const BCRYPT_ROUNDS = 12;
+function getSafeErrorCode(error) {
+  return typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code)
+    ? error.code
+    : 'UNKNOWN';
+}
+
 export const CONFIRMATION_FLAG = '--confirm-admin-provision';
 
 export class ProvisioningError extends Error {
@@ -398,7 +404,7 @@ export async function runProvisioning({
               : 'Prisma could not close its connection.'
           );
         }
-        failure.disconnectCode = error?.code;
+        failure.disconnectCode = getSafeErrorCode(error);
       }
     }
   }
@@ -437,11 +443,11 @@ async function runCli() {
     } else {
       console.error('Admin provisioning failed.');
       if (error?.code) {
-        console.error(`Error code: ${error.code}`);
+        console.error(`Error code: ${getSafeErrorCode(error)}`);
       }
     }
     if (error?.disconnectCode) {
-      console.error(`Prisma disconnect error code: ${error.disconnectCode}`);
+      console.error(`Prisma disconnect error code: ${getSafeErrorCode({ code: error.disconnectCode })}`);
     }
     process.exitCode = 1;
   }
