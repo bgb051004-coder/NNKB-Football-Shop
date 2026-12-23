@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { getCurrentAccount, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { getCurrentAccount, getPublicProductById, addCustomerCartItem, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 
 const DEFAULT_COLUMNS = [
@@ -2055,6 +2055,96 @@ function ShopPage() {
   </div>;
 }
 
+
+function ProductDetailPage() {
+  const { productId } = useParams();
+  const { account, checkingSession } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [product, setProduct] = useState(null);
+  const [related, setRelated] = useState([]);
+  const [activeImage, setActiveImage] = useState(0);
+  const [selectedVariant, setSelectedVariant] = useState('');
+  const [quantity, setQuantity] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState('');
+  const [cartMessage, setCartMessage] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true); setError(''); setProduct(null); setRelated([]);
+    getPublicProductById(productId, { signal: controller.signal }).then(async (result) => {
+      const current = result.product || result;
+      setProduct(current);
+      const variants = current.variants || [];
+      setSelectedVariant(variants[0]?.id || '');
+      const relatedFilter = current.team?.id ? { teamId: current.team.id } : (current.category?.id ? { categoryId: current.category.id } : {});
+      if (Object.keys(relatedFilter).length) {
+        try {
+          const relatedResult = await listPublicProducts({ ...relatedFilter, limit: 5, page: 1, sortBy: 'createdAt', sortOrder: 'desc' }, { signal: controller.signal });
+          setRelated((relatedResult.items || []).filter((item) => item.id !== current.id).slice(0, 4));
+        } catch (relatedError) {
+          if (relatedError.name !== 'AbortError') setRelated([]);
+        }
+      }
+    }).catch((requestError) => {
+      if (requestError.name !== 'AbortError') setError(requestError.status === 404 ? 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.' : requestError.message);
+    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [productId]);
+  async function handleAddToCart() {
+    setCartMessage('');
+    if (!selectedVariant) { setError('Sản phẩm hiện chưa có kích cỡ khả dụng.'); return; }
+    if (checkingSession) return;
+    if (!account || account.role !== 'CUSTOMER') {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+    setAdding(true); setError('');
+    try {
+      await addCustomerCartItem(selectedVariant, quantity);
+      setCartMessage('ĐÃ THÊM SẢN PHẨM VÀO GIỎ HÀNG.');
+    } catch (requestError) {
+      setError(requestError.message || 'Không thể thêm sản phẩm vào giỏ hàng.');
+    } finally {
+      setAdding(false);
+    }
+  }
+  if (loading) return <main className="product-detail-shell"><div className="product-detail-loading"><span/>ĐANG TẢI THÔNG TIN SẢN PHẨM…</div></main>;
+  if (error && !product) return <main className="product-detail-shell"><div className="product-detail-state"><strong>KHÔNG THỂ MỞ SẢN PHẨM</strong><p>{error}</p><Link to="/shop">← QUAY LẠI CỬA HÀNG</Link></div></main>;
+  if (!product) return null;
+  const images = product.images?.length ? product.images : (product.primaryImage ? [product.primaryImage] : []);
+  const selectedImage = images[activeImage] || images[0];
+  const imageUrl = selectedImage?.imageUrl ? resolveApiAssetUrl(selectedImage.imageUrl) : '';
+  const variants = product.variants || [];
+  const relatedProducts = related;
+  return <main className="product-detail-shell">
+    <div className="product-detail-breadcrumb"><Link to="/">TRANG CHỦ</Link><span>/</span><Link to="/shop">CỬA HÀNG</Link><span>/</span><strong>{product.productCode}</strong></div>
+    <section className="product-detail-grid">
+      <div className="product-gallery">
+        <div className="product-gallery-main">{imageUrl ? <img src={imageUrl} alt={product.name} /> : <div className="product-gallery-placeholder"><strong>12SPORT</strong><span>FOOTBALL APPAREL</span></div>}<span className="product-gallery-mark">12 / MATCHDAY</span></div>
+        {images.length > 1 && <div className="product-gallery-thumbs">{images.map((image, index) => <button type="button" key={image.id || image.imageUrl} className={index === activeImage ? 'is-active' : ''} onClick={() => setActiveImage(index)} aria-label={`Xem ảnh ${index + 1}`}><img src={resolveApiAssetUrl(image.imageUrl)} alt={`${product.name} - ảnh ${index + 1}`} /></button>)}</div>}
+      </div>
+      <div className="product-detail-info">
+        <div className="product-detail-kicker"><span>{product.team?.name || product.category?.name || '12SPORT COLLECTION'}</span><span>{SHIRT_TYPE_LABELS[product.shirtType] || product.shirtType}</span></div>
+        <span className="product-detail-code">PRODUCT / {product.productCode}</span>
+        <h1>{product.name}</h1>
+        <strong className="product-detail-price">{formatStorePrice(product.price)}</strong>
+        <div className="product-detail-rule"/>
+        <div className="product-detail-meta"><span>MÙA GIẢI</span><strong>{product.season?.name || 'FOOTBALL COLLECTION'}</strong></div>
+        {product.description && <div className="product-detail-description"><span>MÔ TẢ SẢN PHẨM</span><p>{product.description}</p></div>}
+        <div className="product-size-block"><div><span>CHỌN KÍCH CỠ</span><small>Vui lòng chọn size trước khi thêm vào giỏ.</small></div><div className="product-size-options">{variants.map((variant) => <button type="button" key={variant.id} className={selectedVariant === variant.id ? 'is-selected' : ''} onClick={() => { setSelectedVariant(variant.id); setError(''); }}>{variant.size}</button>)}</div>{variants.length === 0 && <p className="product-no-size">Hiện chưa có kích cỡ khả dụng.</p>}</div>
+        <div className="product-buy-row"><div className="product-quantity"><button type="button" aria-label="Giảm số lượng" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button><span>{quantity}</span><button type="button" aria-label="Tăng số lượng" disabled={quantity >= 99} onClick={() => setQuantity((value) => Math.min(99, value + 1))}>+</button></div><button className="product-add-button" type="button" disabled={adding || checkingSession || variants.length === 0} onClick={handleAddToCart}>{adding ? 'ĐANG THÊM…' : 'THÊM VÀO GIỎ HÀNG ↗'}</button></div>
+        {error && <p className="product-detail-error" role="alert">{error}</p>}
+        {cartMessage && <p className="product-detail-success" role="status">{cartMessage}</p>}
+        <div className="product-detail-footnote"><span>01 / 12SPORT FOOTBALL APPAREL</span><span>YOUR CLUB. YOUR COLORS.</span></div>
+      </div>
+    </section>
+    {relatedProducts.length > 0 && <section className="product-related"><div className="shop-heading"><div><span className="section-kicker">KEEP EXPLORING</span><h2>SẢN PHẨM LIÊN QUAN</h2></div><Link to="/shop">XEM TẤT CẢ ↗</Link></div><div className="shop-product-grid">{relatedProducts.map((item) => { const relatedImage = item.primaryImage?.imageUrl ? resolveApiAssetUrl(item.primaryImage.imageUrl) : ''; return <Link className="shop-product-card" key={item.id} to={`/products/${item.id}`}><div className="shop-product-visual">{relatedImage ? <img src={relatedImage} alt={item.name} loading="lazy"/> : <div className="shop-product-placeholder"><span>12SPORT</span><small>FOOTBALL APPAREL</small></div>}<span className="shop-product-type">{SHIRT_TYPE_LABELS[item.shirtType] || item.shirtType}</span><span className="shop-product-arrow">↗</span></div><div className="shop-product-meta"><span>{item.team?.name || item.category?.name || '12SPORT COLLECTION'}</span><small>{item.productCode}</small></div><h3>{item.name}</h3><div className="shop-product-bottom"><strong>{formatStorePrice(item.price)}</strong><span>{item.variants?.length || 0} SIZE</span></div></Link>; })}</div></section>}
+    <div className="product-detail-back"><Link to="/shop">← TIẾP TỤC KHÁM PHÁ CỬA HÀNG</Link></div>
+  </main>;
+}
+
 function CustomerAccountPage() { const { account } = useAuth(); return <section className="customer-welcome"><span className="section-kicker">YOUR 12SPORT / ACCOUNT</span><h1>Xin chào,<br/><em>{account.fullName || account.email}</em></h1><p className="muted">Bạn đã đăng nhập thành công. Không gian hồ sơ, địa chỉ, giỏ hàng và đơn hàng sẽ được hoàn thiện theo từng hạng mục Frontend.</p><div className="account-preview-grid"><div><span>01</span><strong>THÔNG TIN CÁ NHÂN</strong><small>Hồ sơ tài khoản</small></div><div><span>02</span><strong>ĐƠN HÀNG CỦA TÔI</strong><small>Lịch sử mua sắm</small></div><div><span>03</span><strong>ĐỊA CHỈ GIAO HÀNG</strong><small>Thông tin nhận hàng</small></div></div></section>; }
 function RoutedLoginPage({ adminOnly = false }) {
   const { account, signIn, checkingSession } = useAuth(); const location = useLocation(); const navigate = useNavigate();
@@ -2074,7 +2164,7 @@ function AdminCouponsRoute() { const { account, signOut } = useAuth(); const nav
 function AdminAuditLogsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminAuditLogsWorkspace account={account} onLogout={handleLogout} />; }
 function AdminSettingsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminSettingsWorkspace account={account} onLogout={handleLogout} />; }
 function AppRoutes() { return <Routes>
-  <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
+  <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
   <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route element={<CustomerLayout />}><Route path="account" element={<CustomerAccountPage />} /></Route></Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
       <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>
