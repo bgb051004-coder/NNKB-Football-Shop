@@ -13,6 +13,17 @@ import {
 
 const VISUAL_SEARCH_TIMEOUT = 30_000;
 
+function getSafeErrorMetadata(error) {
+  return {
+    errorName: typeof error?.name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)
+      ? error.name
+      : 'Error',
+    errorCode: typeof error?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code)
+      ? error.code
+      : 'UNKNOWN',
+  };
+}
+
 export async function getAIHealth(req, res) {
   try {
     const data = await checkAIService();
@@ -107,8 +118,7 @@ export async function visualSearch(req, res) {
     }
 
     console.error('Visual Search request failed.', {
-      errorName: error?.name ?? 'Error',
-      errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+      ...getSafeErrorMetadata(error),
       status: Number.isInteger(error?.status) ? error.status : 500,
     });
 
