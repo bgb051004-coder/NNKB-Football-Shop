@@ -21,6 +21,7 @@ function createHarness({
     deletedImages: [],
     completed: [],
     failures: [],
+    warningLogs: [],
     nextPendingId: 0,
     reservedReplacement: false,
     imageDeleted: false,
@@ -166,7 +167,9 @@ function createHarness({
     onFailure,
     logger: {
       error() {},
-      warn() {},
+      warn(message, metadata) {
+        state.warningLogs.push({ message, metadata });
+      },
     },
   });
 
@@ -211,6 +214,9 @@ test('failed new image processing marks the image failed without an embedding', 
   assert.equal(state.historyStatus, 'FAILED');
   assert.equal(state.embedding, null);
   assert.match(state.failures[0].message, /AI_SERVICE_UNAVAILABLE/);
+  assert.equal(state.warningLogs.length, 1);
+  assert.equal(state.warningLogs[0].metadata.errorCode, 'AI_SERVICE_UNAVAILABLE');
+  assert.doesNotMatch(state.warningLogs[0].metadata.errorCode, /Embedding processing failed/);
 });
 
 test('a persisted embedding failure emits one Admin notification callback', async () => {
