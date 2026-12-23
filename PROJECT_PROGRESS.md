@@ -2101,3 +2101,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Giữ riêng hai mục tiêu: lọc ảnh không phải áo bóng đá và từ chối áo bóng đá không có trong catalog. Hard-negative jersey vẫn được kỳ vọng vượt qua bước nhận diện loại ảnh; bước catalog mới quyết định có sản phẩm phù hợp hay không.
 - Chỉ là chẩn đoán offline, chưa thay đổi API production hoặc ngưỡng tìm kiếm. Điểm CLIP text cosine không phải xác suất và cần được đánh giá trên kết quả GPU trước khi bật gate.
 - Nhánh: `fix/visual-search-negative-fixture-evaluation`.
+
+
+### 2026-12-24 – AI Visual Search: sửa lỗi tương thích CLIP zero-shot scoring
+
+- Người dùng chạy evaluator trên GPU và gặp lỗi vì `model.get_image_features()` ở phiên bản Transformers đang cài trả về `BaseModelOutputWithPooling`, không phải Tensor; thao tác chuẩn hóa bằng `.norm()` vì vậy thất bại.
+- Sửa hàm `score_image_text_prompts()` dùng trực tiếp `model.vision_model(...).pooler_output` rồi `model.visual_projection(...)`, thống nhất với đường trích xuất embedding ảnh hiện có của hệ thống. Bổ sung kiểm tra/giải nén kiểu kết quả text feature để tránh lỗi tương tự.
+- Không đổi model, preprocessing, embedding 512 chiều lưu DB, API production hoặc ngưỡng tìm kiếm. Chưa chạy xác minh trên GPU của người dùng; cần pull commit và chạy lại `python evaluate_visual_search.py` trong `ai-service`.
