@@ -871,6 +871,7 @@ function AdminCouponsWorkspace({ account, onLogout }) {
   const [formError, setFormError] = useState('');
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
   const [statusBusyId, setStatusBusyId] = useState(null);
 
   const loadCoupons = useCallback(async (signal) => {
@@ -908,7 +909,7 @@ function AdminCouponsWorkspace({ account, onLogout }) {
     setDialogOpen(true);
   }
   async function openEdit(id) {
-    setDetailLoading(true);
+    setEditLoading(true);
     setFormError('');
     try {
       const data = await getAdminCoupon(id);
@@ -929,11 +930,11 @@ function AdminCouponsWorkspace({ account, onLogout }) {
     } catch (e) {
       setError(e.message);
     } finally {
-      setDetailLoading(false);
+      setEditLoading(false);
     }
   }
   function updateDraft(field, value) {
-    setDraft((current) => ({ ...current, [field]: value }));
+    setDraft((current) => ({ ...current, [field]: value, ...(field === 'discountType' && value === 'FIXED_AMOUNT' ? { maxDiscountAmount: '' } : {}) }));
   }
   async function submitCoupon(event) {
     event.preventDefault();
@@ -1050,7 +1051,7 @@ function AdminCouponsWorkspace({ account, onLogout }) {
                 <td><strong>{coupon.usedCount}</strong><small className="coupon-subline">{coupon.usageLimit == null ? 'Không giới hạn' : 'Tối đa ' + coupon.usageLimit}</small></td>
                 <td><span>{formatDate(coupon.startAt)}</span><small className="coupon-subline">Đến {formatDate(coupon.endAt)}</small></td>
                 <td><span className={'status-pill ' + (coupon.status === 'ACTIVE' ? 'is-active' : 'is-inactive')}>{COUPON_STATUS_LABELS[coupon.status]}</span></td>
-                <td><div className="coupon-row-actions"><button className="btn btn-sm btn-outline-secondary" type="button" onClick={() => showDetail(coupon.id)}>Chi tiết</button><button className="btn btn-sm btn-outline-secondary" type="button" disabled={detailLoading} onClick={() => openEdit(coupon.id)}>Sửa</button><button className={'btn btn-sm ' + (coupon.status === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success')} type="button" disabled={statusBusyId === coupon.id} onClick={() => toggleStatus(coupon)}>{statusBusyId === coupon.id ? 'Đang lưu…' : coupon.status === 'ACTIVE' ? 'Tắt' : 'Bật'}</button></div></td>
+                <td><div className="coupon-row-actions"><button className="btn btn-sm btn-outline-secondary" type="button" onClick={() => showDetail(coupon.id)}>Chi tiết</button><button className="btn btn-sm btn-outline-secondary" type="button" disabled={editLoading} onClick={() => openEdit(coupon.id)}>Sửa</button><button className={'btn btn-sm ' + (coupon.status === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success')} type="button" disabled={statusBusyId === coupon.id} onClick={() => toggleStatus(coupon)}>{statusBusyId === coupon.id ? 'Đang lưu…' : coupon.status === 'ACTIVE' ? 'Tắt' : 'Bật'}</button></div></td>
               </tr>)}
             </tbody></table></div>
             <footer className="table-footer"><span>Hiển thị {result.items.length} / {pagination.totalItems} mã giảm giá</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Trước</button><span className="page-number">{page}</span><button className="btn btn-sm btn-outline-secondary" disabled={page >= pagination.totalPages || loading} onClick={() => setPage((value) => value + 1)}>Sau</button></div></footer>
