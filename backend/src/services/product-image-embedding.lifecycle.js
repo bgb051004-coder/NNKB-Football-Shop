@@ -180,7 +180,7 @@ export function createProductImageEmbeddingLifecycle({
       logger.warn('Product image embedding failed.', {
         productImageId: job.productImageId,
         historyId: job.historyId,
-        errorCode: getSafeFailureMessage(error),
+        errorCode: getSafeFailureCode(error),
       });
       return;
     }
