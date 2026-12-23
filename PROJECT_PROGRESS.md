@@ -1975,3 +1975,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Bß╗ò sung trß║íng th├íi tß║úi, lß╗ùi, danh s├ích trß╗æng, ß║únh sß║ún phß║⌐m ch├¡nh v├á responsive desktop/mobile. ─Éiß╗üu h╞░ß╗¢ng tß╗½ Header v├á CTA trang chß╗º sang Shop.
 - Bß╗ò sung API client c├┤ng khai d├╣ng endpoint `GET /v1/products`, `GET /v1/categories`, `GET /v1/teams`, `GET /v1/seasons`; kh├┤ng thay ─æß╗òi Backend/API contract.
 - Ch╞░a x├íc minh lint/build hoß║╖c chß║íy tr├¼nh duyß╗çt tr├¬n m├íy local; b╞░ß╗¢c tiß║┐p theo l├á kiß╗âm tra UI vß╗¢i Development DB ─æ├ú seed DEMO, sau ─æ├│ triß╗ân khai Product Detail.
+
+
+### 2026-12-24 – Shop: bổ sung ảnh nền mờ cho khu vực giới thiệu
+
+- Bổ sung ảnh sân vận động làm nền cho `.shop-intro`, sử dụng lớp phủ tối và hiệu ứng blur nhẹ để tạo chiều sâu nhưng vẫn ưu tiên độ tương phản của tiêu đề và mô tả.
+- Giữ nguyên cấu trúc JSX, nội dung, bố cục desktop/mobile và toàn bộ luồng tải dữ liệu Shop; không thay đổi API.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần kiểm tra độ rõ chữ và vị trí ảnh trên desktop/mobile sau khi pull.
