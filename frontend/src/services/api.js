@@ -192,7 +192,7 @@ export async function listAdminAuditLogs(params = {}, { signal } = {}) {
 export async function getAdminAuditLog(id) {
   return request('/v1/admin/audit-logs/' + id);
 }
-export async function exportAdminAuditLogs(params = {}) {
+export async function exportAdminAuditLogs(params = {}, format = 'xlsx') {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') query.set(key, String(value));

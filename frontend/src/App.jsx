@@ -1564,7 +1564,7 @@ function AdminAuditLogsWorkspace({ account, onLogout }) {
     setExporting(true);
     setExportError('');
     try {
-      const file = await exportAdminAuditLogs(appliedFilters);
+      const file = await exportAdminAuditLogs(appliedFilters, exportFormat);
       const url = window.URL.createObjectURL(file.blob);
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -1589,7 +1589,7 @@ function AdminAuditLogsWorkspace({ account, onLogout }) {
       <main className="workspace">
         <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Nhật ký hoạt động</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
         <section className="page-content">
-          <div className="page-heading"><div><p className="eyebrow">SECURITY / AUDIT TRAIL</p><h1>Nhật ký hoạt động</h1><p className="muted">Theo dõi thao tác quản trị, kết quả xử lý và dữ liệu thay đổi.</p></div><div className="heading-actions audit-heading-actions"><AdminRefreshButton loading={loading} onRefresh={handleRefresh} /><div className="audit-export-tools"><span className="audit-export-label">XUẤT DỮ LIỆU</span><button className="btn btn-primary catalog-create audit-export-button" type="button" disabled={exporting} onClick={exportLogs}>{exporting ? 'Đang xuất…' : '↓ Xuất Excel'}</button></div></div></div>
+          <div className="page-heading"><div><p className="eyebrow">SECURITY / AUDIT TRAIL</p><h1>Nhật ký hoạt động</h1><p className="muted">Theo dõi thao tác quản trị, kết quả xử lý và dữ liệu thay đổi.</p></div><div className="heading-actions audit-heading-actions"><AdminRefreshButton loading={loading} onRefresh={handleRefresh} /><div className="audit-export-tools"><span className="audit-export-label">XUẤT DỮ LIỆU</span><select className="form-select audit-export-format" aria-label="Định dạng xuất nhật ký" value={exportFormat} onChange={(event) => setExportFormat(event.target.value)} disabled={exporting}><option value="xlsx">Excel (.xlsx)</option><option value="json">JSON (.json)</option><option value="xml">XML (.xml)</option></select><button className="btn btn-primary catalog-create audit-export-button" type="button" disabled={exporting} onClick={exportLogs}>{exporting ? 'Đang xuất…' : '↓ Xuất file'}</button></div></div></div>
           <div className="summary-strip audit-summary"><div><span>TỔNG BẢN GHI PHÙ HỢP</span><strong>{pagination.totalItems.toLocaleString('vi-VN')}</strong><small>Theo bộ lọc đã áp dụng</small></div><div><span>THÀNH CÔNG TRÊN TRANG</span><strong>{successCount}</strong><small>Trong {result.items.length} bản ghi hiện tại</small></div><div><span>LỖI / TỪ CHỐI TRÊN TRANG</span><strong>{failureCount}</strong><small>Trong {result.items.length} bản ghi hiện tại</small></div></div>
           <section className="table-panel">
             <form className="toolbar audit-toolbar" onSubmit={applyFilters}>

@@ -1926,3 +1926,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đặt nút Làm mới độc lập; gom nút Xuất Excel trong một vùng công cụ có nhãn XUẤT DỮ LIỆU.
 - Bổ sung responsive cho tablet/mobile, giữ nguyên trạng thái exporting, handler exportLogs và API xuất nhật ký.
 - Chỉ thay đổi JSX/CSS và tài liệu tiến độ; chưa chạy lint/build hoặc browser QA tại máy local.
+
+
+### Admin Audit Logs – Bổ sung xuất JSON/XML (23/12/2026)
+
+- Bổ sung lựa chọn định dạng XLSX, JSON và XML tại heading của trang Nhật ký hoạt động.
+- Mở rộng API export bằng query `format=xlsx|json|xml`; mặc định XLSX để tương thích ngược.
+- Backend stream JSON/XML từ cùng snapshot và bộ lọc AuditLog; XML escape nội dung, object fields được serialize JSON; giữ audit event export và giới hạn đồng thời hiện có.
+- Bổ sung E2E coverage cho JSON/XML bên cạnh XLSX; cần chạy `npm run test:admin-audit-log` và `npm run test:backend` tại local, sau đó lint/build frontend.

@@ -12,6 +12,7 @@ export const auditLogParamsSchema = z.object({
 }).strict();
 
 export const auditLogQuerySchema = z.object({
+  format: z.enum(['xlsx', 'json', 'xml']).default('xlsx'),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().refine((value) => value === 10 || value === 15).default(10),
   action: z.string().trim().min(1).max(100).optional(),

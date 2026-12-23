@@ -182,7 +182,7 @@ Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh m
 | GET | `/admin/audit-logs` | Admin |
 | GET | `/admin/audit-logs/:auditLogId` | Admin |
 | GET | `/admin/audit-logs/export` | Admin |
-Notification list filter/pagination; list không mark read; mở detail mark read; không mark unread. Delete unread cần xác nhận Frontend; bulk delete partial success. Admin 6 nhóm Order/Inventory/AI/System/Security/Backup; Customer nhóm Order/Account. Admin Notification giữ snapshot khi dữ liệu liên quan bị xóa; Customer Notification xóa theo Customer. Không WebSocket/Email/SMS/Push. AuditLog export Excel theo toàn bộ filter, stream trực tiếp, không file tạm/public URL. Field theo Data Model: actorAccountId, actorNameSnapshot, action, entityType, entityId, entityLabelSnapshot, result, oldData, newData, metadata, reason, createdAt. Immutable; không audit thao tác đọc/lọc/xem Notification. Export tự ghi AuditLog sau khi kết thúc; không xuất chính record đó. Không có Backup API/BackupLog/BackupHistory entity.
+Notification list filter/pagination; list không mark read; mở detail mark read; không mark unread. Delete unread cần xác nhận Frontend; bulk delete partial success. Admin 6 nhóm Order/Inventory/AI/System/Security/Backup; Customer nhóm Order/Account. Admin Notification giữ snapshot khi dữ liệu liên quan bị xóa; Customer Notification xóa theo Customer. Không WebSocket/Email/SMS/Push. AuditLog export XLSX/JSON/XML theo toàn bộ filter, stream trực tiếp, không file tạm/public URL. Field theo Data Model: actorAccountId, actorNameSnapshot, action, entityType, entityId, entityLabelSnapshot, result, oldData, newData, metadata, reason, createdAt. Immutable; không audit thao tác đọc/lọc/xem Notification. Export tự ghi AuditLog sau khi kết thúc; không xuất chính record đó. Không có Backup API/BackupLog/BackupHistory entity.
 
 ## 12. AI Visual Search
 | Method | Endpoint | Actor | Mục đích |
@@ -797,6 +797,7 @@ Trả một bản ghi đầy đủ theo snapshot đã lưu. AuditLog bất biế
 - Tên file: `admin-audit-log_YYYYMMDD_HHmmss.xlsx` theo UTC+7; cột gồm STT, Admin thực hiện, Hành động, Đối tượng liên quan, Thời điểm, Kết quả, Nguyên nhân thất bại.
 - Escape nội dung có nguy cơ Formula Injection trong file, không thay đổi dữ liệu Database.
 - Chỉ xác định thành công khi file tạo xong và gửi hết qua kết nối mà không phát hiện lỗi; không khẳng định người dùng đã lưu/mở file.
+- Endpoint export hỗ trợ `format=xlsx|json|xml` (mặc định xlsx); JSON là mảng record, XML là `<auditLogs>` gồm các `<auditLog>`, dữ liệu object được serialize JSON trong node tương ứng. Tất cả định dạng stream trực tiếp theo snapshot filter.
 - Sau khi export kết thúc, ghi AuditLog cho chính thao tác export, gồm kết quả, số lượng record và lý do thất bại nếu có. Record này không xuất hiện trong file vừa tạo.
 - AuditLog write retry tối đa 3 lần rồi ghi Technical Log; không rollback export/nghiệp vụ đã thành công, không tự chạy export lại chỉ vì lỗi ghi log.
 
