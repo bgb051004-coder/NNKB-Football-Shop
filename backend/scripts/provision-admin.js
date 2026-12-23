@@ -435,7 +435,7 @@ async function runCli() {
 
     const { account, databaseIdentity } = result;
     console.log(
-      `Created ${account.role} account ${account.email} (${account.id}) with status ${account.status} on ${databaseIdentity}.`
+      `Created ${account.role} account successfully with status ${account.status} on ${databaseIdentity}.`
     );
   } catch (error) {
     if (error instanceof ProvisioningError) {
