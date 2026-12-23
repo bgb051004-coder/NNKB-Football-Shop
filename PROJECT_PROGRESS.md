@@ -1607,3 +1607,9 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đã bổ sung vào `test/admin-order.http.e2e.test.js` kiểm tra Admin không thể hủy Order Shipping trước khi đủ 3 lần giao thất bại (`DELIVERY_FAILURE_COUNT_INVALID`), trạng thái vẫn giữ SHIPPING.
 - Đã bổ sung kiểm tra không thể xác nhận thu COD khi Order còn SHIPPING (`COD_PAYMENT_NOT_ELIGIBLE`); không tạo CODPayment và paymentStatus vẫn UNPAID.
 - Đây là hai assertion mới trong E2E hiện có, không tăng số lượng test case của suite; `npm run test:admin-order` cần được chạy lại trên Dev DB để xác nhận. Ma trận đánh dấu hai nhóm AC này PARTIAL cho đến khi có kết quả mới.
+
+### Kiểm tra snapshot cấu hình bí mật (23/12/2026)
+
+- Đã liệt kê tree của branch và rà soát 5 file env template đang được track: root `.env.example`, `ai-service/.env.example`, `backend/.env.development.example`, `backend/.env.example`, `frontend/.env.example`. Các giá trị credential/key là placeholder; `backend/.env.example` hiện dùng URL placeholder không thể kết nối trực tiếp.
+- `.gitignore` có `.env`, `.env.*`, chỉ mở lại `.env.example` và `backend/.env.development.example`; các file env thực tế bị ignore.
+- Đây chỉ là rà soát snapshot hiện tại, không phải full Git history secret scan. NFR-AC-07 vẫn OPEN cho đến khi chạy secret scanner trên toàn lịch sử Git.
