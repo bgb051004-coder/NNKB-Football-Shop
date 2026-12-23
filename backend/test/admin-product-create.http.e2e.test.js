@@ -169,7 +169,7 @@ test('Admin Product create stores product, variants, initial stock history and p
 
   const firstImageForm = new FormData();
   firstImageForm.set('imageMetadata', JSON.stringify([
-    { clientId: 'first-image', displayOrder: 0 },
+    { clientId: 'first-image' },
   ]));
   firstImageForm.set('primaryImageId', 'first-image');
   firstImageForm.append(
