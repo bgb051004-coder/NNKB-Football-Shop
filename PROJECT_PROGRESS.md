@@ -1790,3 +1790,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Catalog áp dụng khóa đồng bộ trong lúc request đang chạy, bật trạng thái loading ngay khi nhấn, bỏ qua click lặp và chỉ mở khóa sau khi request hoàn tất.
 - Quy ước cho các màn hình Admin mới: bắt buộc dùng `<AdminRefreshButton loading={loading} onRefresh={handleRefresh} />`; không tạo nút refresh riêng. Component dùng chung quản lý trạng thái khóa/disabled/nhãn/icon; trang chỉ cung cấp callback làm mới dữ liệu.
 - Đã kiểm tra cấu trúc nguồn và các call-site trên branch; chưa chạy lint/build hoặc browser QA trên máy local.
+
+### Đồng bộ sidebar giữa các trang Admin – 23/12/2026
+
+- Tách sidebar Admin thành component dùng chung AdminSidebar, được sử dụng trên Tổng quan, Sản phẩm và Danh mục/Đội bóng.
+- Cả ba trang luôn hiển thị đầy đủ ba mục điều hướng: Tổng quan, Sản phẩm, Danh mục & Đội bóng; không còn khai báo menu riêng gây thiếu hoặc trùng mục.
+- Trạng thái active được xác định theo URL hiện tại; khi chuyển trang chỉ đổi mục được tô sáng, không làm biến mất các mục còn lại.
+- Không thay đổi route, API, Backend, Database, xác thực hoặc phân quyền.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.

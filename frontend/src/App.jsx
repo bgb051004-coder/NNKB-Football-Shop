@@ -118,6 +118,26 @@ function AdminRefreshButton({ loading, onRefresh }) {
   );
 }
 
+function AdminSidebar({ account }) {
+  const location = useLocation();
+  const isActive = (path) => path === '/admin'
+    ? location.pathname === path
+    : location.pathname.startsWith(path);
+
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-brand"><span className="admin-wordmark">12SPORT <b>CONTROL</b><small>FOOTBALL COMMERCE</small></span></div>
+      <div className="sidebar-caption">WORKSPACE</div>
+      <Link className={`sidebar-link ${isActive('/admin') ? 'active' : ''}`} to="/admin"><span aria-hidden="true">▤</span> Tổng quan</Link>
+      <Link className={`sidebar-link ${isActive('/admin/products') ? 'active' : ''}`} to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
+      <Link className={`sidebar-link ${isActive('/admin/catalog') ? 'active' : ''}`} to="/admin/catalog"><span aria-hidden="true">◇</span> Danh mục &amp; đội bóng</Link>
+      <div className="sidebar-foot">
+        <div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div>
+        <div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div>
+      </div>
+    </aside>
+  );
+}
 function ProductWorkspace({ account, onLogout }) {
   const searchRef = useRef(null);
   const [keyword, setKeyword] = useState('');
@@ -224,16 +244,7 @@ function ProductWorkspace({ account, onLogout }) {
 
   return (
     <div className="admin-shell">
-      <aside className="sidebar">
-        <div className="sidebar-brand"><span className="admin-wordmark">12SPORT <b>CONTROL</b><small>FOOTBALL COMMERCE</small></span></div>
-        <div className="sidebar-caption">WORKSPACE</div>
-        <Link className={`sidebar-link ${window.location.pathname === '/admin' ? 'active' : ''}`} to="/admin"><span aria-hidden="true">▤</span> Tổng quan</Link>
-        <Link className={`sidebar-link ${window.location.pathname.startsWith('/admin/products') ? 'active' : ''}`} to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
-        <div className="sidebar-foot">
-          <div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div>
-          <div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div>
-        </div>
-      </aside>
+      <AdminSidebar account={account} />
       <main className="workspace">
         <header className="topbar">
           <div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Sản phẩm</strong></div>
@@ -387,14 +398,7 @@ function AdminCatalogWorkspace({ account, onLogout }) {
   const title = isCategory ? 'Danh mục áo' : 'Đội bóng';
   return (
     <div className="admin-shell">
-      <aside className="sidebar">
-        <div className="sidebar-brand"><span className="admin-wordmark">12SPORT <b>CONTROL</b><small>FOOTBALL COMMERCE</small></span></div>
-        <div className="sidebar-caption">WORKSPACE</div>
-        <Link className={location.pathname === '/admin' ? 'sidebar-link' : 'sidebar-link'} to="/admin"><span aria-hidden="true">▤</span> Tổng quan</Link>
-        <Link className={location.pathname.startsWith('/admin/products') ? 'sidebar-link' : 'sidebar-link'} to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
-        <Link className="sidebar-link active" to="/admin/catalog"><span aria-hidden="true">◇</span> Danh mục &amp; đội bóng</Link>
-        <div className="sidebar-foot"><div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div><div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div></div>
-      </aside>
+      <AdminSidebar account={account} />
       <main className="workspace">
         <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>{title}</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
         <section className="page-content">
@@ -485,18 +489,7 @@ function AdminDashboardWorkspace({ account, onLogout }) {
   const statusTotal = Object.values(statusCounts).reduce((sum, value) => sum + Number(value || 0), 0);
   return (
     <div className="admin-shell">
-      <aside className="sidebar">
-        <div className="sidebar-brand"><span className="admin-wordmark">12SPORT <b>CONTROL</b><small>FOOTBALL COMMERCE</small></span></div>
-        <div className="sidebar-caption">WORKSPACE</div>
-        <Link className="sidebar-link active" to="/admin"><span aria-hidden="true">▤</span> Tổng quan</Link>
-        <Link className="sidebar-link" to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
-        <Link className="sidebar-link" to="/admin/catalog"><span aria-hidden="true">◇</span> Danh mục &amp; đội bóng</Link>
-        <Link className={window.location.pathname.startsWith('/admin/catalog') ? 'sidebar-link active' : 'sidebar-link'} to="/admin/catalog"><span aria-hidden="true">◇</span> Danh mục &amp; đội bóng</Link>
-        <div className="sidebar-foot">
-          <div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div>
-          <div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div>
-        </div>
-      </aside>
+      <AdminSidebar account={account} />
       <main className="workspace">
         <header className="topbar">
           <div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Tổng quan</strong></div>
