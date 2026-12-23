@@ -177,7 +177,7 @@ def main():
         "Observed overlap: "
         + ("yes" if negative_maximum[3] >= positive_minimum else "no")
     )
-    print("\\nThreshold sweep (diagnostic only; no threshold is selected)")
+    print("\nThreshold sweep (diagnostic only; no threshold is selected)")
     print("threshold | TP | FP | FN | TN | precision | recall | false-positive-rate")
     same_rows = [row for row in rows if row[2] == "same product"]
     negative_rows = [row for row in rows if row[2] != "same product"]
