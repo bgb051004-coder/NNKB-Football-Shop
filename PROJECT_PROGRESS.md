@@ -2084,3 +2084,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Đã đạt mục tiêu thử nghiệm 70–80% Top-1 trên tập query ảnh nội bộ hiện có; chưa được xem là độ chính xác thực tế trên ảnh khách hàng do dữ liệu nhỏ, truy vấn lấy từ ảnh catalog và DEMO-004 chỉ có một ảnh.
 - Các nhầm lẫn cần ưu tiên kiểm tra tiếp: Real Madrid sân khách 2026 có một query xếp Real Madrid sân nhà 2025 ở hạng 1; Chelsea 2021–2022 có một query xếp áo tập Manchester City ở hạng 1. Không tự ý tăng trọng số màu chỉ dựa trên hai trường hợp; cần bổ sung ảnh thực tế/đa góc và kiểm tra histogram trước khi tinh chỉnh.
 - Không thay đổi schema, migration, threshold cấu hình hoặc dữ liệu Development trong quá trình đánh giá (script read-only).
+
+### 2026-12-24 – AI Visual Search: bổ sung đánh giá từ chối ảnh ngoài catalog
+
+- Tận dụng trực tiếp fixture đã có trên Git: 2 query positive (productA/B), 4 ảnh áo bóng đá hard-negative, 1 ảnh unrelated và productC làm đối chứng áo bóng đá ngoài tập positive.
+- Bổ sung báo cáo query-level: mỗi ảnh upload được so với ảnh tham chiếu của catalog mục tiêu A/B, lấy maximum CLIP cosine similarity, sau đó tính TP/FP/FN/TN, recall và false-positive-rate theo nhiều ngưỡng tuyệt đối.
+- ProductC được giữ làm hard-negative control và loại khỏi tập ảnh tham chiếu của catalog A/B; tránh tự chấm một ảnh ngoài catalog là positive chỉ vì có ảnh tham chiếu cùng Product C.
+- Thêm README giải thích nhãn fixture hiện tại. Các thư mục cũ vẫn giữ nguyên đường dẫn để không phá script/fixture đang dùng.
+- Chưa đặt ngưỡng mới trong Backend vì evaluator chưa được chạy trên GPU/fixture ở máy phát triển. Tự chọn ngưỡng khi chưa có phân phối positive/negative có nguy cơ từ chối nhầm áo hợp lệ hoặc tiếp tục nhận ảnh sai.
+- Nhánh triển khai: `fix/visual-search-negative-fixture-evaluation`, tạo từ HEAD của PR #19; chưa merge vào nhánh nền hoặc `main`.
