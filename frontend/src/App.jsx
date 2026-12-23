@@ -975,7 +975,7 @@ function AdminInventoryWorkspace({ account, onLogout }) {
           {view === 'stock' ? <>
             <div className="summary-strip inventory-summary">
               <div><span>TỔNG BIẾN THỂ</span><strong>{stockPagination.totalItems.toLocaleString('vi-VN')}</strong><small>Theo điều kiện lọc hiện tại</small></div>
-              <div><span>NGƯỠNG SẮP HẾT</span><strong>{threshold}</strong><small>Bộ lọc gồm tồn kho từ 1 đến 4</small></div>
+              <div><span>SẮP HẾT HÀNG</span><strong>1–4</strong><small>Số lượng tồn của mỗi biến thể</small></div>
               <div><span>ĐANG HIỂN THỊ</span><strong>{stockResult.items.length}</strong><small>Biến thể trên trang này</small></div>
             </div>
             <section className="table-panel">
