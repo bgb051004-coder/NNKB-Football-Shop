@@ -197,6 +197,7 @@ export async function exportAdminAuditLogs(params = {}, format = 'xlsx') {
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
   });
+  query.set('format', format);
   const response = await fetch(API_BASE_URL + '/v1/admin/audit-logs/export?' + query.toString(), { credentials: 'include' });
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
