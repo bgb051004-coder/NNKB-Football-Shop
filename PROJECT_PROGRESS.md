@@ -2015,3 +2015,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Hiển thị trạng thái đang xử lý, lỗi định dạng/dung lượng, lỗi giới hạn lượt hoặc AI timeout; giữ ảnh đầu vào khi request thất bại và không tự động retry.
 - Hiển thị các sản phẩm Backend trả về dưới dạng Product Cards, không hiển thị similarity score; nhấn card mở trang chi tiết. Kết quả mới thay thế kết quả cũ; không có kết quả thì hiển thị trạng thái rỗng.
 - Không lưu ảnh hoặc lịch sử tìm kiếm; không thay đổi Backend, AI Service, Database hay API contract. Chưa chạy lint/build/browser QA tại máy local; cần kiểm tra upload/camera, giới hạn 10 MB, Guest/Customer và các trạng thái API sau khi pull.
+
+### 2026-12-24 – AI Visual Search: chẩn đoán đối chiếu embedding dữ liệu Development
+
+- Bổ sung `npm run diagnose:visual-search` (read-only): bắt buộc xác nhận đúng `localhost:5433/nnkb_football_shop_dev`, xác minh database/user sau kết nối, đọc tối đa 200 ảnh sản phẩm ACTIVE và so sánh embedding đang lưu với embedding tạo lại từ đúng file ảnh trên storage qua AI Service.
+- Báo cáo trạng thái embedding, model name, ảnh primary, timestamp, cosine stored-vs-fresh; không cập nhật/xóa vector, không chạy migration, không thay đổi cấu hình.
+- Mở rộng `ai-service/evaluate_visual_search.py` với threshold sweep (TP/FP/FN/TN, precision, recall, false-positive-rate) cho bộ fixture hiện có; chỉ mang tính chẩn đoán, không tự chọn hoặc phê duyệt threshold vì fixture còn nhỏ và đang có overlap.
+- Chưa chạy được diagnostic trên Development DB của người dùng trong phiên này. Sau khi pull, cần chạy diagnostic để xác định dữ liệu embedding có khớp file ảnh gốc trước khi quyết định thay model hoặc preprocessing.
