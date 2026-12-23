@@ -1570,3 +1570,16 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Commit: `02ff2a81fd1f76f06f0f2ab30e57cba46317ff25` (`test(notifications): handle safe logs without metadata`).
 - Chưa có kết quả chạy lại trên máy local. Cần pull feature branch và chạy lại `npm run test:notifications`; nếu PASS thì tiếp tục `npm run test:ai-visual-search` và `npm run test:backend`. NFR-AC-12 và NFR-AC-10 vẫn chưa đóng cho đến khi regression xác nhận.
 - Chỉ sửa assertion test và tài liệu tiến độ; không thay đổi runtime nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Xác nhận Backend Full Regression sau đợt hardening Technical Logging – 23/12/2026
+
+- Người dùng xác nhận chạy `npm run test:backend` thành công sau khi pull commit sửa assertion Security Event logging.
+- Kết quả thực tế: **16/16 nhóm, 145/145 tests PASS**, không có test fail/cancel/skip.
+- Chi tiết theo nhóm: AI Visual Search 4; Catalog 17; Auth 9; Admin Product 36; Admin Inventory 4; Admin Order 6; Customer Checkout 7; Customer Order 7; Customer Cart 5; Customer Profile 7; Admin Customer 5; Admin Dashboard 5; Coupons 6; Notifications 20; Audit Logs 4; Admin Settings 3.
+- Kết quả xác nhận hai kiểm thử mới: AI Health không phản chiếu lỗi dependency chứa URL/credential; Security Event logging giới hạn metadata lỗi và không lộ nội dung exception. Notification writer regression cũng PASS trong nhóm Notifications.
+- **NFR-AC-10:** đã có bằng chứng test AI Health error response (503, thông điệp tổng quát), kết hợp error middleware/API error tests và AI Visual Search HTTP E2E. Có thể đánh dấu đạt ở phạm vi Backend code/test; kiểm thử xuyên Frontend và môi trường triển khai vẫn thuộc Giai đoạn 7.
+- **NFR-AC-12:** regression mới PASS; kết hợp code audit callsites logger/console, chuẩn hóa error metadata, loại bỏ raw error message/stack/credential/storage key và giảm dữ liệu định danh thừa trong output. Đánh dấu đạt ở phạm vi Backend source/scripts đã rà soát; tiếp tục giữ checklist kiểm tra cấu hình log thực tế khi triển khai.
+- Tổng test Backend hiện xác nhận là 145, tăng từ 143 do 2 test bổ sung (AI Health và Security Event logging). Không dùng số lượng test làm bằng chứng thay thế truy vết Acceptance Criteria.
+- Việc tiếp theo của Giai đoạn 4: hoàn tất ma trận truy vết Backend Acceptance Criteria đến API/module/test evidence; kiểm tra topology cookie/CSRF/CORS/reverse proxy theo demo local; đối chiếu migration status trên Development DB bằng wrapper an toàn khi cần. Không kéo tiêu chí Frontend (Giai đoạn 5), tích hợp toàn hệ thống (Giai đoạn 7) hoặc backup/restore vận hành (Giai đoạn 8) vào phạm vi nghiệm thu riêng Backend.
+- Không thay đổi schema/migration hoặc dữ liệu DB trong đợt xác nhận này; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
