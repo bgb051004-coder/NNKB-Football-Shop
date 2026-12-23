@@ -15,6 +15,14 @@ const DEFAULT_COLUMNS = [
   { key: 'updatedAt', label: 'Cập nhật', visible: false },
 ];
 const COLUMN_STORAGE_KEY = 'nnkb.admin.products.columns';
+const adminProductCache = new Map();
+const adminDashboardCache = new Map();
+function rememberAdminProductResult(key, value) {
+  if (adminProductCache.size >= 20 && !adminProductCache.has(key)) {
+    adminProductCache.delete(adminProductCache.keys().next().value);
+  }
+  adminProductCache.set(key, value);
+}
 
 function readColumns() {
   try {
@@ -81,25 +89,43 @@ function ProductWorkspace({ account, onLogout }) {
   const [showColumns, setShowColumns] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [result, setResult] = useState({ items: [], pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 0 } });
-  const [loading, setLoading] = useState(true);
+  const initialQueryKey = JSON.stringify({ page: 1, limit: 10, keyword: '', status: '', sortBy: 'createdAt', sortOrder: 'desc' });
+  const [result, setResult] = useState(() => adminProductCache.get(initialQueryKey) || { items: [], pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 0 } });
+  const [loading, setLoading] = useState(() => !adminProductCache.has(initialQueryKey));
+  const refreshLockRef = useRef(false);
+  const forceRefreshRef = useRef(false);
   const [error, setError] = useState('');
   const visibleColumns = useMemo(() => columns.filter((column) => column.visible), [columns]);
 
   const loadProducts = useCallback(async (signal) => {
     setLoading(true);
     setError('');
+    const query = { page, limit, keyword, status, sortBy, sortOrder };
+    const cacheKey = JSON.stringify(query);
     try {
-      const data = await listAdminProducts({ page, limit, keyword, status, sortBy, sortOrder }, { signal });
+      const data = await listAdminProducts(query, { signal });
+      rememberAdminProductResult(cacheKey, data);
       setResult(data);
     } catch (loadError) {
       if (loadError.name !== 'AbortError') setError(loadError.message);
     } finally {
-      if (!signal?.aborted) setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+        refreshLockRef.current = false;
+      }
     }
   }, [page, limit, keyword, status, sortBy, sortOrder]);
 
   useEffect(() => {
+    const query = { page, limit, keyword, status, sortBy, sortOrder };
+    const cached = adminProductCache.get(JSON.stringify(query));
+    if (cached && !forceRefreshRef.current) {
+      setResult(cached);
+      setError('');
+      setLoading(false);
+      return undefined;
+    }
+    forceRefreshRef.current = false;
     const controller = new AbortController();
     const timer = window.setTimeout(() => loadProducts(controller.signal), 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
@@ -126,6 +152,14 @@ function ProductWorkspace({ account, onLogout }) {
     window.addEventListener('keydown', handleShortcut);
     return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
+
+  function handleRefresh() {
+    if (refreshLockRef.current || loading) return;
+    refreshLockRef.current = true;
+    forceRefreshRef.current = true;
+    setLoading(true);
+    setRefreshKey((value) => value + 1);
+  }
 
   function toggleColumn(key) {
     setColumns((current) => current.map((column) => column.key === key ? { ...column, visible: !column.visible } : column));
@@ -167,7 +201,7 @@ function ProductWorkspace({ account, onLogout }) {
           <div className="page-heading">
             <div><p className="eyebrow">CATALOG / INVENTORY</p><h1>Quản lý sản phẩm</h1><p className="muted">Quản lý danh mục áo đấu, thông tin bán hàng và trạng thái kinh doanh.</p></div>
             <div className="heading-actions">
-              <button className={`btn btn-outline-secondary admin-refresh${loading ? " is-refreshing" : ""}`} type="button" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading} aria-busy={loading}><span className="admin-refresh-icon" aria-hidden="true">↻</span>{loading ? "Đang làm mới…" : "Làm mới"}</button>
+              <button className={`btn btn-outline-secondary admin-refresh${loading ? " is-refreshing" : ""}`} type="button" onClick={handleRefresh} disabled={loading} aria-busy={loading}><span className="admin-refresh-icon" aria-hidden="true">↻</span>{loading ? "Đang làm mới…" : "Làm mới"}</button>
             </div>
           </div>
           <div className="summary-strip">
@@ -198,9 +232,9 @@ function ProductWorkspace({ account, onLogout }) {
               <table className="table product-table align-middle mb-0">
                 <thead><tr>{visibleColumns.map((column) => <th key={column.key}>{column.label}</th>)}</tr></thead>
                 <tbody>
-                  {loading && <tr><td colSpan={visibleColumns.length} className="empty-state">Đang tải dữ liệu sản phẩm…</td></tr>}
+                  {loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length} className="empty-state">Đang tải dữ liệu sản phẩm…</td></tr>}
                   {!loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length} className="empty-state">Không tìm thấy sản phẩm phù hợp.</td></tr>}
-                  {!loading && result.items.map((product) => <tr key={product.id}>{visibleColumns.map((column) => <td key={column.key}>{renderCell(product, column.key)}</td>)}</tr>)}
+                  {result.items.map((product) => <tr key={product.id}>{visibleColumns.map((column) => <td key={column.key}>{renderCell(product, column.key)}</td>)}</tr>)}
                 </tbody>
               </table>
             </div>
@@ -236,18 +270,45 @@ function formatCompactNumber(value) {
 function AdminDashboardWorkspace({ account, onLogout }) {
   const [period, setPeriod] = useState('day');
   const [refreshKey, setRefreshKey] = useState(0);
-  const [dashboard, setDashboard] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [dashboard, setDashboard] = useState(() => adminDashboardCache.get('day') || null);
+  const [loading, setLoading] = useState(() => !adminDashboardCache.has('day'));
   const [error, setError] = useState('');
+  const refreshLockRef = useRef(false);
+  const forceRefreshRef = useRef(false);
   useEffect(() => {
+    const cached = adminDashboardCache.get(period);
+    if (cached && !forceRefreshRef.current) {
+      setDashboard(cached);
+      setError('');
+      setLoading(false);
+      return undefined;
+    }
+    forceRefreshRef.current = false;
     const controller = new AbortController();
-    setLoading(true); setError('');
+    setLoading(true);
+    setError('');
     getAdminDashboard({ period }, { signal: controller.signal })
-      .then((data) => setDashboard(data.dashboard))
+      .then((data) => {
+        adminDashboardCache.set(period, data.dashboard);
+        setDashboard(data.dashboard);
+      })
       .catch((loadError) => { if (loadError.name !== 'AbortError') setError(loadError.message); })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          refreshLockRef.current = false;
+        }
+      });
     return () => controller.abort();
   }, [period, refreshKey]);
+
+  function handleRefresh() {
+    if (refreshLockRef.current || loading) return;
+    refreshLockRef.current = true;
+    forceRefreshRef.current = true;
+    setLoading(true);
+    setRefreshKey((value) => value + 1);
+  }
   const trends = dashboard?.trends || [];
   const maxRevenue = Math.max(1, ...trends.map((item) => Number(item.revenue || 0)));
   const totalRevenue = trends.reduce((sum, item) => sum + Number(item.revenue || 0), 0);
@@ -283,7 +344,7 @@ function AdminDashboardWorkspace({ account, onLogout }) {
               <select className="form-select dashboard-period" value={period} onChange={(event) => setPeriod(event.target.value)} aria-label="Khoảng thời gian">
                 <option value="day">7 ngày gần nhất</option><option value="month">6 tháng gần nhất</option>
               </select>
-              <button className={`btn btn-outline-secondary admin-refresh${loading ? " is-refreshing" : ""}`} type="button" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading} aria-busy={loading}><span className="admin-refresh-icon" aria-hidden="true">↻</span>{loading ? "Đang làm mới…" : "Làm mới"}</button>
+              <button className={`btn btn-outline-secondary admin-refresh${loading ? " is-refreshing" : ""}`} type="button" onClick={handleRefresh} disabled={loading} aria-busy={loading}><span className="admin-refresh-icon" aria-hidden="true">↻</span>{loading ? "Đang làm mới…" : "Làm mới"}</button>
             </div>
           </div>
           {error && <div className="alert alert-danger" role="alert">{error}</div>}

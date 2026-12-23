@@ -1744,3 +1744,14 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Cả hai trang cùng có chiều rộng tối thiểu, icon xoay khi tải, nhãn “Đang làm mới…”, trạng thái disabled và `aria-busy` trong thời gian request.
 - Không thay đổi bộ lọc, API, logic tải dữ liệu hoặc các chức năng khác của hai trang.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
+
+
+### Khắc phục giật khi chuyển Admin và khóa thao tác Làm mới – 23/12/2026
+
+- Bổ sung cache dữ liệu Frontend trong bộ nhớ cho danh sách sản phẩm theo bộ lọc/phân trang và Dashboard theo kỳ thống kê; khi quay lại trang đã tải, giao diện hiển thị dữ liệu đã có ngay thay vì chờ request rồi dựng lại toàn bộ nội dung.
+- Giới hạn cache danh sách sản phẩm tối đa 20 bộ lọc gần nhất để tránh tăng bộ nhớ không kiểm soát.
+- Khi danh sách sản phẩm đang tải lại, giữ nguyên các dòng dữ liệu hiện có; chỉ dùng trạng thái “Đang tải” khi chưa có dữ liệu, tránh bảng co lại rồi bung ra gây giật bố cục.
+- Thêm khóa đồng bộ bằng useRef cho nút Làm mới trên cả Dashboard và Sản phẩm. Khóa được đặt ngay trong click handler, trước khi React render; các lần nhấn tiếp theo bị bỏ qua cho đến khi request hoàn tất.
+- Nút vẫn dùng chung markup/CSS, disabled và aria-busy; lỗi request cũng kết thúc trạng thái làm mới và mở khóa nút.
+- Không thay đổi API, Backend, Database, Auth hoặc phân quyền. Dữ liệu cache chỉ tồn tại trong phiên tab hiện tại; người dùng có thể chủ động tải mới bằng nút Làm mới.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
