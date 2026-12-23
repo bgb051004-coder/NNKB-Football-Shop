@@ -6,9 +6,10 @@ const VISUAL_SEARCH_THRESHOLD_KEY =
 
 /**
  * Get the configured similarity threshold for AI Visual Search.
+ * A transaction client can be supplied so the read shares the caller's deadline.
  */
-export async function getVisualSearchSimilarityThreshold() {
-  const configuration = await prisma.systemConfiguration.findUnique({
+export async function getVisualSearchSimilarityThreshold(client = prisma) {
+  const configuration = await client.systemConfiguration.findUnique({
     where: {
       configKey: VISUAL_SEARCH_THRESHOLD_KEY,
     },
