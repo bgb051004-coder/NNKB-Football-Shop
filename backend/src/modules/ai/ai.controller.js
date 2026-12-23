@@ -25,7 +25,7 @@ export async function getAIHealth(req, res) {
   } catch (error) {
     res.status(503).json({
       success: false,
-      message: error.message,
+      message: 'AI Service is unavailable.',
     });
   }
 }
