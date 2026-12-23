@@ -1190,7 +1190,7 @@ function AdminAuditLogsWorkspace({ account, onLogout }) {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      window.URL.revokeObjectURL(url);
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     } catch (e) {
       setExportError(e.message);
     } finally {
