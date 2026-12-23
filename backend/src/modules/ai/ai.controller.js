@@ -84,7 +84,9 @@ export async function visualSearch(req, res) {
 
     const products = await searchProductsByImage(
       embedding.embedding,
-      deadlineAt
+      deadlineAt,
+      undefined,
+      { queryImageBuffer: req.file.buffer }
     );
 
     if (abortController.signal.aborted) {
