@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminSettings, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus } from './services/api';
+import { adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus } from './services/api';
 import './App.css';
 
 const DEFAULT_COLUMNS = [
@@ -159,6 +159,10 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
   const [newFiles, setNewFiles] = useState([]);
   const [removeImageIds, setRemoveImageIds] = useState([]);
   const [primaryImageId, setPrimaryImageId] = useState('');
+  const [stockDrafts, setStockDrafts] = useState({});
+  const [variantBusyId, setVariantBusyId] = useState(null);
+  const [imageHistory, setImageHistory] = useState(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   useEffect(() => {
     if (!productId) return undefined;
@@ -177,6 +181,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
         price: String(product.price)
       });
       setVariants(data.variants || []);
+      setStockDrafts(Object.fromEntries((data.variants || []).map((variant) => [variant.id, String(variant.stockQuantity)])));
       setExistingImages(data.images || []);
       setPrimaryImageId(data.images?.find((image) => image.isPrimary)?.id || '');
     }).catch((e) => { if (active) setError(e.message); })
@@ -187,6 +192,47 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
   function setField(key, value) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
+
+  async function saveVariantStock(variant) {
+    const quantity = Number(stockDrafts[variant.id]);
+    if (!Number.isSafeInteger(quantity) || quantity < 0 || quantity > 2147483647) {
+      setError('Tồn kho phải là số nguyên từ 0 đến 2.147.483.647.');
+      return;
+    }
+    if (quantity === variant.stockQuantity) return;
+    setVariantBusyId(variant.id); setError('');
+    try {
+      await adjustAdminVariantStock(productId, variant.id, quantity);
+      setVariants((current) => current.map((item) => item.id === variant.id ? { ...item, stockQuantity: quantity } : item));
+    } catch (e) { setError(e.message); }
+    finally { setVariantBusyId(null); }
+  }
+  async function toggleVariantStatus(variant) {
+    setVariantBusyId(variant.id); setError('');
+    try {
+      const next = variant.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      await updateAdminVariantStatus(productId, variant.id, next);
+      setVariants((current) => current.map((item) => item.id === variant.id ? { ...item, status: next } : item));
+    } catch (e) { setError(e.message); }
+    finally { setVariantBusyId(null); }
+  }
+  async function openImageHistory(image) {
+    setHistoryLoading(true); setImageHistory(null); setError('');
+    try {
+      const data = await getAdminProductImageHistory(productId, image.id, { page: 1, limit: 10 });
+      setImageHistory({ image, ...data });
+    } catch (e) { setError(e.message); }
+    finally { setHistoryLoading(false); }
+  }
+  async function retryImageEmbedding(image) {
+    setVariantBusyId(image.id); setError('');
+    try {
+      await retryAdminProductImageEmbedding(productId, image.id);
+      setExistingImages((current) => current.map((item) => item.id === image.id ? { ...item, embeddingStatus: 'PROCESSING' } : item));
+    } catch (e) { setError(e.message); }
+    finally { setVariantBusyId(null); }
+  }
+
   function addVariant() {
     if (variants.length >= 20) return;
     setVariants((current) => [...current, { size: '', stockQuantity: '0' }]);
@@ -312,7 +358,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
           {!productId && <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Biến thể kích cỡ và tồn kho</h3><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variants.length >= 20} onClick={addVariant}>＋ Thêm kích cỡ</button></div>
             {variants.map((variant, index) => <div className="product-variant-row" key={index}><input className="form-control" aria-label="Kích cỡ" maxLength="10" placeholder="Size" value={variant.size} onChange={(e) => updateVariant(index, 'size', e.target.value)} /><input className="form-control" aria-label="Số lượng tồn" type="number" min="0" max="2147483647" step="1" value={variant.stockQuantity} onChange={(e) => updateVariant(index, 'stockQuantity', e.target.value)} /><button className="btn btn-sm btn-outline-danger" type="button" disabled={variants.length <= 1} onClick={() => removeVariant(index)}>Xóa</button></div>)}
           </div>}
-          {productId && <div className="product-editor-section"><h3>Biến thể hiện có</h3><p className="product-editor-note">Kích cỡ không thể thêm/xóa sau khi tạo theo API hiện tại. Điều chỉnh tồn kho tại trang Kho hàng; bật/tắt từng biến thể trong chi tiết sản phẩm.</p><div className="product-variant-chips">{variants.map((variant) => <span key={variant.id}>{variant.size} · {variant.stockQuantity} tồn · {variant.status === 'ACTIVE' ? 'Hoạt động' : 'Ngừng'}</span>)}</div></div>}
+          {productId && <div className="product-editor-section"><h3>Biến thể hiện có</h3><p className="product-editor-note">API hiện tại không hỗ trợ thêm/xóa kích cỡ sau khi tạo. Tại đây có thể điều chỉnh tồn kho và bật/tắt từng biến thể; mọi thay đổi tồn kho được ghi lịch sử điều chỉnh.</p><div className="product-variant-management">{variants.map((variant) => <div className="product-variant-manage-row" key={variant.id}><strong>{variant.size}</strong><input className="form-control" type="number" min="0" max="2147483647" step="1" aria-label={'Tồn kho '+variant.size} value={stockDrafts[variant.id] ?? String(variant.stockQuantity)} onChange={(e) => setStockDrafts((current) => ({ ...current, [variant.id]: e.target.value }))} /><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variantBusyId===variant.id} onClick={() => saveVariantStock(variant)}>Lưu tồn</button><button className={'btn btn-sm '+(variant.status==='ACTIVE'?'btn-outline-danger':'btn-outline-success')} type="button" disabled={variantBusyId===variant.id} onClick={() => toggleVariantStatus(variant)}>{variant.status==='ACTIVE'?'Tắt':'Bật'}</button></div>)}</div></div>}
           <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Hình ảnh sản phẩm</h3><label className="btn btn-sm btn-outline-secondary product-file-label">＋ Thêm ảnh<input type="file" accept="image/jpeg,image/png" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} /></label></div>
             <p className="product-editor-note">JPG/PNG, tối đa 10 MB mỗi ảnh và tối đa 10 ảnh/sản phẩm. Ảnh mới sẽ được tạo embedding tự động sau khi lưu.</p>
             <div className="product-image-editor-grid">
@@ -321,6 +367,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
                 <div><strong>{image.isPrimary ? 'Ảnh chính hiện tại' : 'Ảnh sản phẩm'}</strong><small>{image.embeddingStatus}{image.pendingReplacement ? ' · Đang thay ảnh' : ''}</small></div>
                 <label><input type="radio" name="product-primary-image" checked={primaryImageId === image.id} disabled={removeImageIds.includes(image.id)} onChange={() => setPrimaryImageId(image.id)} /> Ảnh chính</label>
                 <label><input type="checkbox" checked={removeImageIds.includes(image.id)} onChange={() => toggleRemoveImage(image)} /> Xóa ảnh</label>
+                <div className="product-image-card-actions"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openImageHistory(image)}>Lịch sử</button>{image.embeddingStatus === 'FAILED' && !image.pendingReplacement && <button type="button" className="btn btn-sm btn-outline-warning" disabled={variantBusyId===image.id} onClick={() => retryImageEmbedding(image)}>Thử lại embedding</button>}</div>
               </div>)}
               {newFiles.map((item) => <div className="product-image-editor-card is-new" key={item.clientId}>
                 <div className="product-image-file-icon">IMG</div><div><strong>{item.file.name}</strong><small>{(item.file.size / 1024 / 1024).toFixed(1)} MB · Ảnh mới</small></div>
@@ -329,6 +376,8 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
               </div>)}
               {!existingImages.length && !newFiles.length && <p className="muted">Chưa có ảnh. Tải lên ít nhất một ảnh.</p>}
             </div>
+            {historyLoading && <p className="product-editor-note">Đang tải lịch sử embedding…</p>}
+            {imageHistory && <div className="product-embedding-history"><div><strong>LỊCH SỬ EMBEDDING · {imageHistory.image.id.slice(0,8)}…</strong><button type="button" className="btn btn-sm btn-link" onClick={() => setImageHistory(null)}>Đóng</button></div>{imageHistory.items.length ? imageHistory.items.map((entry) => <section key={entry.id}><span>{entry.status} · {entry.source}</span><small>Bắt đầu {formatDate(entry.startedAt)} · Hoàn tất {formatDate(entry.completedAt)}</small>{entry.errorMessage && <p>{entry.errorMessage}</p>}</section>) : <small>Chưa có lịch sử xử lý.</small>}</div>}
           </div>
           {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
           <div className="catalog-dialog-actions"><button className="btn btn-outline-secondary" type="button" disabled={saving} onClick={onClose}>Hủy</button><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Đang lưu…' : productId ? 'Lưu sản phẩm' : 'Tạo sản phẩm'}</button></div>
