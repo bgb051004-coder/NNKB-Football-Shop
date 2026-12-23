@@ -154,6 +154,8 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [draft, setDraft] = useState({ name: '', description: '', categoryId: '', teamId: '', seasonId: '', shirtType: 'HOME', price: '0' });
+  const [originalProduct, setOriginalProduct] = useState(null);
+  const [originalPrimaryImageId, setOriginalPrimaryImageId] = useState('');
   const [variants, setVariants] = useState([{ size: 'S', stockQuantity: '0' }, { size: 'M', stockQuantity: '0' }, { size: 'L', stockQuantity: '0' }, { size: 'XL', stockQuantity: '0' }]);
   const [existingImages, setExistingImages] = useState([]);
   const [newFiles, setNewFiles] = useState([]);
@@ -171,6 +173,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
     getAdminProduct(productId).then((data) => {
       if (!active) return;
       const product = data.product;
+      setOriginalProduct(product);
       setDraft({
         name: product.name || '',
         description: product.description || '',
@@ -183,7 +186,9 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
       setVariants(data.variants || []);
       setStockDrafts(Object.fromEntries((data.variants || []).map((variant) => [variant.id, String(variant.stockQuantity)])));
       setExistingImages(data.images || []);
-      setPrimaryImageId(data.images?.find((image) => image.isPrimary)?.id || '');
+      const primaryId = data.images?.find((image) => image.isPrimary)?.id || '';
+      setPrimaryImageId(primaryId);
+      setOriginalPrimaryImageId(primaryId);
     }).catch((e) => { if (active) setError(e.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -279,6 +284,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
       setPrimaryImageId(nextFile?.clientId || nextImage?.id || '');
     }
   }
+
   async function submit(event) {
     event.preventDefault();
     setError('');
@@ -292,19 +298,19 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
       return;
     }
     const form = new FormData();
-    form.append('name', draft.name.trim());
-    form.append('description', draft.description);
-    form.append('categoryId', draft.categoryId);
-    form.append('teamId', draft.teamId);
-    form.append('seasonId', draft.seasonId);
-    form.append('shirtType', draft.shirtType);
-    form.append('price', String(price));
     if (!productId) {
+      form.append('name', draft.name.trim());
+      form.append('description', draft.description);
+      form.append('categoryId', draft.categoryId);
+      form.append('teamId', draft.teamId);
+      form.append('seasonId', draft.seasonId);
+      form.append('shirtType', draft.shirtType);
+      form.append('price', String(price));
       if (!newFiles.length) { setError('Cần tải lên ít nhất một ảnh sản phẩm.'); return; }
       if (!variants.length || variants.length > 20) { setError('Sản phẩm cần từ 1 đến 20 biến thể kích cỡ.'); return; }
       const normalizedVariants = variants.map((variant) => ({
         size: String(variant.size || '').trim().toUpperCase(),
-        stockQuantity: Number(variant.stockQuantity)
+        stockQuantity: variant.stockQuantity === '' ? Number.NaN : Number(variant.stockQuantity)
       }));
       if (normalizedVariants.some((variant) => !variant.size || variant.size.length > 10 || !Number.isSafeInteger(variant.stockQuantity) || variant.stockQuantity < 0 || variant.stockQuantity > 2147483647)
         || new Set(normalizedVariants.map((variant) => variant.size)).size !== normalizedVariants.length) {
@@ -317,13 +323,28 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
         clientId: item.clientId, displayOrder: index, isPrimary: item.clientId === selectedPrimary
       }))));
     } else {
+      if (!originalProduct) { setError('Chưa tải được dữ liệu sản phẩm để cập nhật.'); return; }
+      const changed = [];
+      if (draft.name.trim() !== originalProduct.name) changed.push(['name', draft.name.trim()]);
+      if (draft.description !== (originalProduct.description || '')) changed.push(['description', draft.description]);
+      if (draft.categoryId !== originalProduct.categoryId) changed.push(['categoryId', draft.categoryId]);
+      if (draft.teamId !== originalProduct.teamId) changed.push(['teamId', draft.teamId]);
+      if (draft.seasonId !== (originalProduct.seasonId || '')) changed.push(['seasonId', draft.seasonId]);
+      if (draft.shirtType !== originalProduct.shirtType) changed.push(['shirtType', draft.shirtType]);
+      if (price !== Number(originalProduct.price)) changed.push(['price', String(price)]);
+      changed.forEach(([key, value]) => form.append(key, value));
       const remainingCount = existingImages.length - removeImageIds.length + newFiles.length;
       if (remainingCount < 1) { setError('Sản phẩm phải còn ít nhất một ảnh.'); return; }
+      const primaryChanged = primaryImageId !== originalPrimaryImageId;
+      if (!changed.length && !newFiles.length && !removeImageIds.length && !primaryChanged) {
+        setError('Không có thay đổi nào để lưu.');
+        return;
+      }
       form.append('removeImageIds', JSON.stringify(removeImageIds));
       if (newFiles.length) {
         form.append('imageMetadata', JSON.stringify(newFiles.map((item) => ({ clientId: item.clientId }))));
       }
-      if (primaryImageId) form.append('primaryImageId', primaryImageId);
+      if (primaryChanged && primaryImageId) form.append('primaryImageId', primaryImageId);
     }
     newFiles.forEach((item) => form.append('images', item.file));
     setSaving(true);
@@ -338,9 +359,9 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
     }
   }
 
-  const activeCategories = catalogOptions.categories.filter((item) => item.status === 'ACTIVE');
-  const activeTeams = catalogOptions.teams.filter((item) => item.status === 'ACTIVE');
-  const activeSeasons = catalogOptions.seasons.filter((item) => item.status === 'ACTIVE');
+  const activeCategories = catalogOptions.categories.filter((item) => item.status === 'ACTIVE' || item.id === draft.categoryId);
+  const activeTeams = catalogOptions.teams.filter((item) => item.status === 'ACTIVE' || item.id === draft.teamId);
+  const activeSeasons = catalogOptions.seasons.filter((item) => item.status === 'ACTIVE' || item.id === draft.seasonId);
   return (
     <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && onClose()}>
       <section className="catalog-dialog product-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="product-editor-title" onClick={(e) => e.stopPropagation()}>
@@ -348,7 +369,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
         {loading ? <div className="dashboard-loading">Đang tải dữ liệu sản phẩm…</div> : <form onSubmit={submit}>
           <div className="product-editor-grid">
             <div className="product-editor-wide"><label htmlFor="product-edit-name">Tên sản phẩm</label><input id="product-edit-name" className="form-control" maxLength="200" required value={draft.name} onChange={(e) => setField('name', e.target.value)} /></div>
-            <div><label htmlFor="product-edit-category">Danh mục</label><select id="product-edit-category" className="form-select" required value={draft.categoryId} onChange={(e) => setField('categoryId', e.target.value)}><option value="">Chọn danh mục</option>{activeCategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+            <div><label htmlFor="product-edit-category">Danh mục</label><select id="product-edit-category" className="form-select" required value={draft.categoryId} onChange={(e) => setField('categoryId', e.target.value)}><option value="">Chọn danh mục</option>{activeCategories.map((item) => <option key={item.id} value={item.id}>{item.name}{item.status === 'INACTIVE' ? ' (đã ngừng)' : ''}</option>)}</select></div>
             <div><label htmlFor="product-edit-team">Đội bóng</label><select id="product-edit-team" className="form-select" required value={draft.teamId} onChange={(e) => setField('teamId', e.target.value)}><option value="">Chọn đội bóng</option>{activeTeams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
             <div><label htmlFor="product-edit-season">Mùa giải</label><select id="product-edit-season" className="form-select" value={draft.seasonId} onChange={(e) => setField('seasonId', e.target.value)}><option value="">Không chọn</option>{activeSeasons.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
             <div><label htmlFor="product-edit-shirt">Loại áo</label><select id="product-edit-shirt" className="form-select" value={draft.shirtType} onChange={(e) => setField('shirtType', e.target.value)}><option value="HOME">Sân nhà</option><option value="AWAY">Sân khách</option><option value="THIRD">Áo thứ ba</option><option value="GOALKEEPER">Thủ môn</option><option value="TRAINING">Tập luyện</option></select></div>
