@@ -1500,3 +1500,14 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đã rà soát các log ở Product Image service/lifecycle: không thấy raw error message, stack hoặc storage key ở các callsite đã kiểm tra; metadata cleanup chỉ gồm error code/name và ID phục vụ đối soát.
 - Các thay đổi chưa được chạy test trên máy local. NFR-AC-12 tiếp tục mở cho đến khi hoàn tất audit và chạy regression liên quan.
 - Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Tiếp tục hardening NFR-AC-12 – middleware, shutdown và Product Image metadata – 23/12/2026
+
+- Mở rộng kiểm tra metadata ở error middleware: chuẩn hóa cả `errorName` và `errorCode` theo allowlist trước khi ghi log, bao gồm AppError, lỗi monitoring và lỗi không xử lý. API error envelope và thông điệp nghiệp vụ không bị thay đổi.
+- Rà soát shutdown flow của Backend: thay các trường error name/code lấy trực tiếp từ dependency bằng helper lọc metadata; worker shutdown không còn ghi trực tiếp tên lỗi tùy ý.
+- Rà soát Product Image Admin service và embedding lifecycle: giới hạn tên lỗi trong cleanup/scheduling/worker logs; giữ mã lỗi đã chuẩn hóa và UUID cần thiết để liên kết lịch sử xử lý; không ghi storage key hoặc raw message/stack.
+- Notification event logs đã bỏ eventKey nội bộ (có thể chứa ID tài khoản/đối tượng), giữ type/action, entity type, attempt và metadata lỗi đã lọc. Notification/AuditLog error metadata và Security Event error metadata đều giới hạn tên/mã lỗi.
+- Bổ sung `backend/src/modules/ai/ai.controller.test.js` để kiểm tra khi Axios ném lỗi chứa URL nội bộ và chuỗi giả lập credential, endpoint AI health vẫn trả 503 với thông điệp tổng quát; thêm test này vào nhóm `test:ai-visual-search` để chạy trong full backend regression.
+- Các thay đổi source/test vừa nêu chưa được chạy trên máy local. NFR-AC-10/12 chưa đóng cho đến khi người dùng pull branch, chạy nhóm AI và full regression; tiếp tục rà soát các callsite còn lại trước nghiệm thu.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
