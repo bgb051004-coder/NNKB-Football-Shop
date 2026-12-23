@@ -6,13 +6,13 @@ async function testDatabaseConnection() {
   const prisma = (await import('./prisma.js')).default;
 
   try {
-    const result = await prisma.$queryRaw`SELECT 1 AS connected`;
-
+    await prisma.$queryRaw`SELECT 1 AS connected`;
     console.log('PostgreSQL connection successful!');
-    console.log('Query result:', result);
   } catch (error) {
-    console.error('PostgreSQL connection failed!');
-    console.error(error);
+    console.error('PostgreSQL connection failed.', {
+      errorName: error?.name ?? 'Error',
+      errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+    });
     process.exitCode = 1;
   } finally {
     await prisma.$disconnect();
