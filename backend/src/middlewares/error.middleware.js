@@ -16,6 +16,7 @@ export async function errorHandler(error, req, res, next) {
       console.error('Critical failure monitoring could not complete.', {
         errorName: monitoringError?.name ?? 'Error',
         errorCode: typeof monitoringError?.code === 'string'
+          && /^[A-Z0-9_]{1,80}$/.test(monitoringError.code)
           ? monitoringError.code
           : 'UNKNOWN',
       });
@@ -121,7 +122,10 @@ export async function errorHandler(error, req, res, next) {
   }
   console.error('Unhandled backend error.', {
     errorName: error?.name ?? 'Error',
-    errorCode: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+    errorCode: typeof error?.code === 'string'
+      && /^[A-Z0-9_]{1,80}$/.test(error.code)
+      ? error.code
+      : 'UNKNOWN',
     status: errorStatus,
   });
 
