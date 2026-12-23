@@ -844,3 +844,13 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 @media(max-width:980px){.admin-shell .product-heading-actions{align-items:flex-start;width:100%}.admin-shell .product-heading-primary,.admin-shell .product-heading-tools{justify-content:flex-start}}
 @media(max-width:700px){.admin-shell .product-heading-actions{align-items:stretch}.admin-shell .product-heading-primary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.admin-shell .product-heading-primary>*{width:100%;min-width:0}.admin-shell .product-heading-primary .admin-refresh{flex:1 1 auto;min-width:0;width:100%}.admin-shell .product-heading-tools{align-items:stretch;display:grid;grid-template-columns:1fr;justify-content:stretch;width:100%}.admin-shell .product-heading-tools-label{padding:2px 1px}.admin-shell .product-heading-tool-group{display:grid;grid-template-columns:minmax(0,1fr) auto}.admin-shell .product-heading-tools .form-select{min-width:0;width:100%}.admin-shell .product-heading-tools-divider{display:none}.admin-shell .product-heading-tools .product-import-button{width:100%}}
 @media(max-width:390px){.admin-shell .product-heading-primary{grid-template-columns:1fr}.admin-shell .product-heading-tool-group{grid-template-columns:1fr}.admin-shell .product-heading-tools .btn{width:100%}}
+
+
+/* Admin audit heading export action */
+.admin-shell .audit-heading-actions{align-items:center;display:flex;flex:0 0 auto;gap:10px}
+.admin-shell .audit-export-tools{align-items:center;background:#141414;border:1px solid #303030;border-radius:4px;display:flex;gap:12px;padding:7px 8px 7px 12px}
+.admin-shell .audit-export-label{color:#777;font-size:8px;font-weight:900;letter-spacing:.16em;white-space:nowrap}
+.admin-shell .audit-export-button{min-height:34px;padding:8px 14px}
+@media(max-width:980px){.admin-shell .audit-heading-actions{justify-content:flex-start}}
+@media(max-width:700px){.admin-shell .audit-heading-actions{align-items:stretch;display:grid;grid-template-columns:auto minmax(0,1fr);width:100%}.admin-shell .audit-heading-actions>.admin-refresh{width:136px;min-width:136px}.admin-shell .audit-export-tools{justify-content:space-between;min-width:0}.admin-shell .audit-export-button{flex:0 0 auto}}
+@media(max-width:420px){.admin-shell .audit-heading-actions{grid-template-columns:1fr}.admin-shell .audit-heading-actions>.admin-refresh{width:100%;min-width:0}.admin-shell .audit-export-tools{align-items:stretch;flex-direction:column;gap:7px}.admin-shell .audit-export-button{width:100%}}

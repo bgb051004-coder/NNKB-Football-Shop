@@ -1918,3 +1918,11 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Tối ưu responsive: tự xuống dòng ở màn hình trung bình, chuyển công cụ nhập/xuất thành bố cục dọc trên mobile và tránh tràn ở màn hình hẹp.
 - Chỉ thay đổi markup và CSS của khu vực heading actions; giữ nguyên handler, state, API, định dạng XLSX/JSON/XML và luồng import hiện tại.
 - Chưa chạy lint/build hoặc browser QA tại máy local; cần pull và xác minh hiển thị trên desktop/mobile.
+
+
+### Admin Audit Logs – Đồng bộ bố cục nút xuất file (23/12/2026)
+
+- Tổ chức lại heading actions của trang Nhật ký hoạt động theo cùng ngôn ngữ giao diện với trang Quản lý sản phẩm.
+- Đặt nút Làm mới độc lập; gom nút Xuất Excel trong một vùng công cụ có nhãn XUẤT DỮ LIỆU.
+- Bổ sung responsive cho tablet/mobile, giữ nguyên trạng thái exporting, handler exportLogs và API xuất nhật ký.
+- Chỉ thay đổi JSX/CSS và tài liệu tiến độ; chưa chạy lint/build hoặc browser QA tại máy local.
