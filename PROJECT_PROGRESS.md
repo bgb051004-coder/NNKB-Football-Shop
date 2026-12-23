@@ -1964,3 +1964,7 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Sửa preflight delegate và lệnh tạo COD payment trong `backend/scripts/seed-admin-demo.js` từ `codPayment` thành `cODPayment`.
 - Chưa xác nhận seed thành công trên máy phát triển; cần chạy lại `npm run seed:admin-demo` sau khi pull commit.
 - Rà soát thêm tính toàn vẹn dữ liệu: đọc tồn kho mới nhất trong transaction trước mỗi đơn để tránh dùng số tồn cũ; chỉ tạo thống kê mẫu khi khóa duy nhất chưa tồn tại, không ghi đè số liệu thật.
+
+### 2026-12-24 – Căn chiều rộng khung Checkout trong Cài đặt
+- Bỏ giới hạn `max-width: 900px` của `.settings-panel`; đặt `width: 100%; max-width: none` để khung Checkout/Vận chuyển rộng bằng khung thống kê phía trên trong cùng vùng nội dung.
+- Chỉ thay đổi CSS trình bày, không ảnh hưởng API hoặc dữ liệu cài đặt.
