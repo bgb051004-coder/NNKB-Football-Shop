@@ -3,6 +3,16 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { loadDevelopmentEnvironment } from '../src/config/development-environment.js';
 
+function safeStartupErrorMetadata(error) {
+  return {
+    errorName: typeof error?.name === 'string' ? error.name : 'Error',
+    errorCode: typeof error?.code === 'string'
+      && /^[A-Z0-9_]{1,80}$/.test(error.code)
+      ? error.code
+      : 'UNKNOWN',
+  };
+}
+
 const backendDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tasks = {
   'test:ai-visual-search': [
@@ -164,7 +174,7 @@ if (
       }
     }
   } catch (error) {
-    console.error(error.message || 'Development task could not start safely.');
+    console.error('Development task startup failed.', safeStartupErrorMetadata(error));
     process.exitCode = 1;
   }
 }
