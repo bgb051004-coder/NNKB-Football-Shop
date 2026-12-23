@@ -23,6 +23,9 @@ const tasks = {
   'evaluate:visual-search': [
     'scripts/evaluate-visual-search-db.js',
   ],
+  'evaluate:visual-search:fixtures': [
+    'scripts/evaluate-visual-search-fixtures.js',
+  ],
   'test:ai-visual-search': [
     '--test',
     'src/modules/ai/ai.controller.test.js',
