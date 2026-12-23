@@ -1601,3 +1601,9 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Phát hiện NFR-AC-06: trước đây việc đọc `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD` diễn ra ngoài transaction timeout của vector search. Đã sửa `getVisualSearchSimilarityThreshold(client)` nhận Prisma transaction client; Visual Search hiện thiết lập PostgreSQL `statement_timeout`, đọc threshold và truy vấn pgvector trong cùng transaction có `maxWait`/`timeout` tính theo deadline còn lại.
 - Đã thêm `backend/src/modules/ai/visual-search.service.test.js` với 2 test: threshold lookup nằm trong transaction có giới hạn thời gian; nếu deadline gần hết thì không mở transaction. Đã đăng ký test mới vào `test:ai-visual-search` và `test:backend`.
 - **Chưa có kết quả chạy local cho thay đổi timeout mới.** Baseline 145/145 PASS được xác nhận trước các commit sửa timeout và thêm 2 test; sau khi pull, số lượng regression dự kiến tăng lên 147 tests nếu các nhóm còn lại không đổi. Chỉ đánh dấu NFR-AC-06 PASS sau khi người dùng chạy test và cung cấp output.
+
+### Bổ sung kiểm thử âm cho Order/COD (23/12/2026)
+
+- Đã bổ sung vào `test/admin-order.http.e2e.test.js` kiểm tra Admin không thể hủy Order Shipping trước khi đủ 3 lần giao thất bại (`DELIVERY_FAILURE_COUNT_INVALID`), trạng thái vẫn giữ SHIPPING.
+- Đã bổ sung kiểm tra không thể xác nhận thu COD khi Order còn SHIPPING (`COD_PAYMENT_NOT_ELIGIBLE`); không tạo CODPayment và paymentStatus vẫn UNPAID.
+- Đây là hai assertion mới trong E2E hiện có, không tăng số lượng test case của suite; `npm run test:admin-order` cần được chạy lại trên Dev DB để xác nhận. Ma trận đánh dấu hai nhóm AC này PARTIAL cho đến khi có kết quả mới.
