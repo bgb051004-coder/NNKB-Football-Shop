@@ -13,7 +13,7 @@ test('visual search reads its threshold inside the deadline-bounded transaction'
     transactionOptions = options;
     const tx = {
       async $queryRaw(strings) {
-        statements.push(strings.join(' ').replace(/\\s+/g, ' ').trim());
+        statements.push(strings.join(' ').replace(/\s+/g, ' ').trim());
         return statements.length === 1 ? [] : expectedProducts;
       },
       systemConfiguration: {
