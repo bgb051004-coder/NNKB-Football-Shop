@@ -1,3 +1,11 @@
+
+
+### Giai đoạn 5 – Điều chỉnh bộ lọc kho và chuẩn hóa nhập tiền (23/12/2026)
+
+- Trang Admin Inventory khi bật bộ lọc “Sắp hết” chỉ lấy biến thể có tồn kho từ 1 đến 4 (stockQuantity > 0 và < 5); biến thể tồn kho 0 thuộc bộ lọc “Hết hàng”, không bị tính trùng vào “Sắp hết”. Điều kiện được áp dụng ở truy vấn Backend trước khi đếm và phân trang.
+- Bổ sung HTTP E2E kiểm tra các biên tồn kho 0, 1, 2, 4, 5 và 20.
+- Chuẩn hóa các ô nhập tiền trên Admin Product, Coupon và Settings theo bội số 1.000 VND bằng bước nhập 1000 và kiểm tra trước khi gửi; trường giảm giá theo phần trăm vẫn dùng bước 1%.
+- Không thay đổi schema, migration, API payload hoặc giá trị tiền đã lưu; cần chạy npm run test:admin-inventory, kiểm tra lint/build và xác nhận thao tác trên trình duyệt local.
 ### Giai đoạn 5 – Hoàn thiện xuất dữ liệu JSON/XML và giải thích cấu trúc dữ liệu (23/12/2026)
 
 - Đối chiếu lại `admin-product-import.controller.js`, `admin-product-import.service.js`, `product-data-format.js`, `xlsx-stream.js` và API Design: Backend vốn đã có parser Import XLSX/JSON/XML và exporter XLSX/JSON/XML; thiếu sót là giao diện chỉ cố định format XLSX.
