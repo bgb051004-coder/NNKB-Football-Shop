@@ -91,6 +91,8 @@ Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đ
 |---|---|---|---|
 | GET/POST | `/admin/products` | Admin | Danh sách/tạo |
 | GET/PATCH | `/admin/products/:productId` | Admin | Chi tiết/cập nhật |
+| POST | `/admin/products/:productId/variants` | Admin | Thêm size mới, stock khởi tạo 0 |
+| DELETE | `/admin/products/:productId/variants/:variantId` | Admin | Xóa Variant chưa có tham chiếu/lịch sử |
 | PATCH | `/admin/products/:productId/variants/:variantId/stock` | Admin | Điều chỉnh stock |
 | PATCH | `/admin/products/:productId/status` | Admin | ACTIVE/INACTIVE |
 | PATCH | `/admin/products/:productId/variants/:variantId/status` | Admin | ACTIVE/INACTIVE Variant |
@@ -102,7 +104,7 @@ Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đ
 | GET/POST | `/admin/categories`, `/admin/teams`, `/admin/seasons` | Admin | Danh sách/tạo catalog |
 | GET/PATCH | `/admin/categories/:id`, `/admin/teams/:id`, `/admin/seasons/:id` | Admin | Chi tiết/cập nhật |
 | PATCH | `/admin/categories/:id/status`, `/admin/teams/:id/status`, `/admin/seasons/:id/status` | Admin | ACTIVE/INACTIVE |
-ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Create yêu cầu Category/Team ACTIVE; Season nếu có phải ACTIVE. Product/Variant mặc định ACTIVE. PATCH không sửa id, ProductCode, stock, status hoặc embedding qua endpoint metadata. Thay ảnh dùng `images` (metadata của ảnh thay thế có `replaceImageId`), `removeImageIds` và `primaryImageId`; không cần upload lại ảnh giữ nguyên; sau cập nhật phải còn tối thiểu một ảnh và đúng một ảnh chính. Product chỉ hard-delete nếu chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc Variant; nếu không chuyển INACTIVE. Copy tạo ProductCode mới, stock 0, INACTIVE. Import xử lý từng dòng, trả lỗi; không tạo ImportHistory entity. Catalog được Product tham chiếu không hard-delete.
+ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Admin có thể thêm Variant sau khi tạo Product (size chuẩn hóa uppercase, stock khởi tạo 0, tối đa 20 Variant/Product). Chỉ xóa cứng Variant khi stock = 0 và chưa được OrderItem, CartItem hoặc InventoryAdjustment tham chiếu; nếu đã có lịch sử thì chỉ được chuyển INACTIVE để bảo toàn dữ liệu. Create yêu cầu Category/Team ACTIVE; Season nếu có phải ACTIVE. Product/Variant mặc định ACTIVE. PATCH không sửa id, ProductCode, stock, status hoặc embedding qua endpoint metadata. Thay ảnh dùng `images` (metadata của ảnh thay thế có `replaceImageId`), `removeImageIds` và `primaryImageId`; không cần upload lại ảnh giữ nguyên; sau cập nhật phải còn tối thiểu một ảnh và đúng một ảnh chính. Product chỉ hard-delete nếu chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc Variant; nếu không chuyển INACTIVE. Copy tạo ProductCode mới, stock 0, INACTIVE. Import xử lý từng dòng, trả lỗi; không tạo ImportHistory entity. Catalog được Product tham chiếu không hard-delete.
 
 ### 8.1. Import/Export Product
 - POST `/admin/products/import` nhận multipart/form-data với field `file`, hỗ trợ `.xlsx`, `.json`, `.xml`; tối đa 10 MB và 5.000 bản ghi mỗi lần.
@@ -127,7 +129,8 @@ Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh m
 | GET | `/admin/inventory` | Admin | Tồn kho theo mọi Variant |
 | GET | `/admin/inventory/adjustments` | Admin | Lịch sử InventoryAdjustment |
 | GET/PATCH | `/admin/settings` | Admin | Đọc/cập nhật shippingFee, lowStockThreshold |
-Điều chỉnh stock dùng PATCH Variant stock; không endpoint riêng. Body stockQuantity mới; Backend tính delta và ghi InventoryAdjustment MANUAL cùng transaction; không reason; không đổi quantity thì không tạo Adjustment. MANUAL: adminId NOT NULL/orderId NULL. Nguồn Order: adminId NULL/orderId NOT NULL lúc tạo; có thể SET NULL khi Order bị xóa hợp lệ. Lịch sử dùng quantityBefore/quantityAfter. lowStockThreshold toàn cục mặc định 5; shippingFee chỉ áp dụng Order mới.
+| DELETE | `/admin/settings/shipping-fee` | Admin | Xóa cấu hình phí vận chuyển mặc định |
+Điều chỉnh stock dùng PATCH Variant stock; không endpoint riêng. Body stockQuantity mới; Backend tính delta và ghi InventoryAdjustment MANUAL cùng transaction; không reason; không đổi quantity thì không tạo Adjustment. MANUAL: adminId NOT NULL/orderId NULL. Nguồn Order: adminId NULL/orderId NOT NULL lúc tạo; có thể SET NULL khi Order bị xóa hợp lệ. Lịch sử dùng quantityBefore/quantityAfter. lowStockThreshold toàn cục mặc định 5; shippingFee chỉ áp dụng Order mới. DELETE /admin/settings/shipping-fee yêu cầu CSRF, xóa riêng SystemConfiguration.shipping_fee, trả shippingFee=null và ghi AuditLog; Order đã tạo không đổi vì phí đã được snapshot. Nếu chưa có cấu hình, thao tác idempotent.
 
 ## 10. Customer Management và Dashboard
 | Method | Endpoint | Actor | Mục đích |

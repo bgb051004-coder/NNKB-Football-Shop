@@ -213,6 +213,9 @@ export async function getAdminSettings({ signal } = {}) {
 export async function updateAdminSettings(body) {
   return request('/v1/admin/settings', { method: 'PATCH', csrf: true, body: JSON.stringify(body) });
 }
+export async function clearAdminShippingFee() {
+  return request('/v1/admin/settings/shipping-fee', { method: 'DELETE', csrf: true });
+}
 
 export async function getAdminProduct(id) {
   return request('/v1/admin/products/' + id);
@@ -228,6 +231,12 @@ export async function updateAdminProductStatus(id, status) {
 }
 export async function updateAdminVariantStatus(productId, variantId, status) {
   return request('/v1/admin/products/' + productId + '/variants/' + variantId + '/status', { method: 'PATCH', csrf: true, body: JSON.stringify({ status }) });
+}
+export async function createAdminVariant(productId, size) {
+  return request('/v1/admin/products/' + productId + '/variants', { method: 'POST', csrf: true, body: JSON.stringify({ size }) });
+}
+export async function deleteAdminVariant(productId, variantId) {
+  return request('/v1/admin/products/' + productId + '/variants/' + variantId, { method: 'DELETE', csrf: true });
 }
 export async function copyAdminProduct(id) {
   return request('/v1/admin/products/' + id + '/copy', { method: 'POST', csrf: true });

@@ -6,6 +6,7 @@ import {
   adminProductStatusSchema,
   adminProductStockSchema,
   adminProductVariantParamsSchema,
+  adminProductVariantCreateSchema,
   adminProductBulkDeleteSchema,
   adminProductCreateSchema,
   adminProductBulkCopySchema,
@@ -122,4 +123,10 @@ test('bulk copy validation requires 1-100 unique Product UUIDs', () => {
   ]) {
     assert.equal(adminProductBulkCopySchema.safeParse(input).success, false);
   }
+});
+
+
+test('variant creation normalizes size and rejects invalid or extra fields', () => {
+  assert.deepEqual(adminProductVariantCreateSchema.parse({ size: ' xl ' }), { size: 'XL' });
+  for (const value of [{ size: '' }, { size: 'ABCDEFGHIJK' }, { size: 'M', stockQuantity: 4 }, { size: 42 }]) assert.equal(adminProductVariantCreateSchema.safeParse(value).success, false);
 });

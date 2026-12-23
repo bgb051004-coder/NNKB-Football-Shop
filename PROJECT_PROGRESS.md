@@ -1,3 +1,11 @@
+### Giai đoạn 5 – Khắc phục giới hạn quản trị sản phẩm và cài đặt (23/12/2026)
+
+- Đối chiếu `docs/backend-acceptance-traceability.md`, `docs/design/api-design.md`, `docs/design/data-model.md` và mã nguồn. Xác nhận hai giới hạn Admin: thiếu thao tác thêm/xóa ProductVariant sau khi tạo Product và thiếu thao tác xóa cấu hình `shipping_fee`.
+- Bổ sung API Admin tạo Variant (size uppercase, stock khởi tạo 0, tối đa 20 biến thể) và xóa Variant có điều kiện. Backend khóa Product/Variant trong transaction; không xóa biến thể cuối cùng, biến thể còn tồn kho hoặc có tham chiếu OrderItem/CartItem/InventoryAdjustment. Biến thể có lịch sử phải chuyển INACTIVE để bảo toàn dữ liệu. Ghi AuditLog cho thao tác tạo/xóa.
+- Bổ sung `DELETE /api/v1/admin/settings/shipping-fee` có ADMIN + CSRF, advisory lock, xóa cấu hình và ghi AuditLog; phí vận chuyển snapshot của đơn hàng đã tạo không thay đổi. Xóa khi chưa có cấu hình là idempotent.
+- Nối hai chức năng vào Admin Product editor và Admin Settings. Không thay đổi Prisma schema/migration hoặc hợp đồng Checkout/Order hiện có.
+- Đã bổ sung validation tests cho tạo Variant. Cần chạy `npm run test:admin-product`, `npm run test:admin-settings`, `npm run test:backend`, lint/build và browser QA trên local trước khi nghiệm thu. Chưa có kết quả chạy local tại thời điểm commit.
+
 # TIẾN ĐỘ DỰ ÁN – NNKB FOOTBALL SHOP
 ### Frontend – Khắc phục lỗi khởi tạo AuthProvider (23/12/2026)
 

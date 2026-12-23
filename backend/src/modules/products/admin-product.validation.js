@@ -49,6 +49,8 @@ export const adminProductVariantParamsSchema = z.object({
   variantId: uuidSchema,
 }).strict();
 
+export const adminProductVariantCreateSchema = z.object({ size: z.string().trim().min(1).max(10).transform((value) => value.toUpperCase()) }).strict();
+
 export const adminProductStockSchema = z.object({
   stockQuantity: z.number()
     .int('Stock quantity must be an integer.')

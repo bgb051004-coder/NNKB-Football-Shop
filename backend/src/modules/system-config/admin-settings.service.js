@@ -119,3 +119,20 @@ export async function updateAdminSettings(adminId, input) {
   const { auditData, ...response } = result;
   return response;
 }
+
+
+export async function clearAdminShippingFee(adminId) {
+  const result = await prisma.$transaction(async (tx) => {
+    const admin = await tx.account.findFirst({ where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' }, select: { id: true, fullName: true } });
+    if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('nnkb:system-config:shipping_fee')::bigint)`;
+    const existing = await tx.systemConfiguration.findUnique({ where: { configKey: CONFIG_KEYS.shippingFee }, select: { configValue: true } });
+    if (!existing) return { settings: mapSettings(await tx.systemConfiguration.findMany({ where: { configKey: { in: Object.values(CONFIG_KEYS) } }, select: { configKey: true, configValue: true } })), changed: false, auditData: null };
+    await tx.systemConfiguration.delete({ where: { configKey: CONFIG_KEYS.shippingFee } });
+    const rows = await tx.systemConfiguration.findMany({ where: { configKey: { in: Object.values(CONFIG_KEYS) } }, select: { configKey: true, configValue: true } });
+    return { settings: mapSettings(rows), changed: true, auditData: { actorAccountId: admin.id, actorNameSnapshot: admin.fullName, action: 'ADMIN_SETTINGS_UPDATED', entityType: 'SYSTEM_CONFIGURATION', entityLabelSnapshot: 'Shipping fee', result: 'SUCCESS', oldData: { shippingFee: readNonNegativeInteger(existing.configValue, CONFIG_KEYS.shippingFee) }, newData: { shippingFee: null }, metadata: { changedKeys: ['shippingFee'], operation: 'CLEAR' } } };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+  if (result.auditData) await notificationEvents.writeAuditLog(result.auditData);
+  const { auditData, ...response } = result;
+  return response;
+}

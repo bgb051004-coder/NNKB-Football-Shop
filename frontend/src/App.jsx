@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { getCurrentAccount, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus } from './services/api';
+import { getCurrentAccount, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 
 const DEFAULT_COLUMNS = [
@@ -163,6 +163,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
   const [primaryImageId, setPrimaryImageId] = useState('');
   const [stockDrafts, setStockDrafts] = useState({});
   const [variantBusyId, setVariantBusyId] = useState(null);
+  const [newVariantSize, setNewVariantSize] = useState('');
   const [imageHistory, setImageHistory] = useState(null);
   const [historyLoading, setHistoryLoading] = useState(false);
 
@@ -211,6 +212,21 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
       setVariants((current) => current.map((item) => item.id === variant.id ? { ...item, stockQuantity: quantity } : item));
     } catch (e) { setError(e.message); }
     finally { setVariantBusyId(null); }
+  }
+  async function addExistingProductVariant() {
+    const size = newVariantSize.trim().toUpperCase();
+    if (!size || size.length > 10) { setError('Kích cỡ phải có từ 1 đến 10 ký tự.'); return; }
+    if (variants.some((item) => item.size.toUpperCase() === size)) { setError('Kích cỡ này đã tồn tại.'); return; }
+    if (variants.length >= 20) { setError('Mỗi sản phẩm được tối đa 20 biến thể.'); return; }
+    setVariantBusyId('create'); setError('');
+    try { const result = await createAdminVariant(productId, size); setVariants((current) => [...current, result.variant].sort((a, b) => a.size.localeCompare(b.size))); setStockDrafts((current) => ({ ...current, [result.variant.id]: '0' })); setNewVariantSize(''); }
+    catch (e) { setError(e.message); } finally { setVariantBusyId(null); }
+  }
+  async function removeExistingProductVariant(variant) {
+    if (!window.confirm(`Xóa biến thể size ${variant.size}? Chỉ xóa được biến thể chưa có lịch sử kho, giỏ hàng hoặc đơn hàng và tồn kho bằng 0.`)) return;
+    setVariantBusyId(variant.id); setError('');
+    try { await deleteAdminVariant(productId, variant.id); setVariants((current) => current.filter((item) => item.id !== variant.id)); setStockDrafts((current) => { const next = { ...current }; delete next[variant.id]; return next; }); }
+    catch (e) { setError(e.message); } finally { setVariantBusyId(null); }
   }
   async function toggleVariantStatus(variant) {
     setVariantBusyId(variant.id); setError('');
@@ -379,7 +395,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
           {!productId && <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Biến thể kích cỡ và tồn kho</h3><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variants.length >= 20} onClick={addVariant}>＋ Thêm kích cỡ</button></div>
             {variants.map((variant, index) => <div className="product-variant-row" key={index}><input className="form-control" aria-label="Kích cỡ" maxLength="10" placeholder="Size" value={variant.size} onChange={(e) => updateVariant(index, 'size', e.target.value)} /><input className="form-control" aria-label="Số lượng tồn" type="number" min="0" max="2147483647" step="1" value={variant.stockQuantity} onChange={(e) => updateVariant(index, 'stockQuantity', e.target.value)} /><button className="btn btn-sm btn-outline-danger" type="button" disabled={variants.length <= 1} onClick={() => removeVariant(index)}>Xóa</button></div>)}
           </div>}
-          {productId && <div className="product-editor-section"><h3>Biến thể hiện có</h3><p className="product-editor-note">API hiện tại không hỗ trợ thêm/xóa kích cỡ sau khi tạo. Tại đây có thể điều chỉnh tồn kho và bật/tắt từng biến thể; mọi thay đổi tồn kho được ghi lịch sử điều chỉnh.</p><div className="product-variant-management">{variants.map((variant) => <div className="product-variant-manage-row" key={variant.id}><strong>{variant.size}</strong><input className="form-control" type="number" min="0" max="2147483647" step="1" aria-label={'Tồn kho '+variant.size} value={stockDrafts[variant.id] ?? String(variant.stockQuantity)} onChange={(e) => setStockDrafts((current) => ({ ...current, [variant.id]: e.target.value }))} /><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variantBusyId===variant.id} onClick={() => saveVariantStock(variant)}>Lưu tồn</button><button className={'btn btn-sm '+(variant.status==='ACTIVE'?'btn-outline-danger':'btn-outline-success')} type="button" disabled={variantBusyId===variant.id} onClick={() => toggleVariantStatus(variant)}>{variant.status==='ACTIVE'?'Tắt':'Bật'}</button></div>)}</div></div>}
+          {productId && <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Biến thể hiện có</h3><span className="product-editor-note">{variants.length}/20 biến thể</span></div><p className="product-editor-note">Có thể thêm size mới. Chỉ xóa cứng biến thể chưa có đơn hàng, giỏ hàng hoặc lịch sử tồn kho và đang có tồn kho bằng 0; biến thể đã phát sinh dữ liệu chỉ có thể tắt để bảo toàn lịch sử.</p><div className="product-variant-row"><input className="form-control" maxLength="10" value={newVariantSize} onChange={(e) => setNewVariantSize(e.target.value)} placeholder="Size mới (VD: XXL)" aria-label="Kích cỡ mới" disabled={variantBusyId==='create' || variants.length>=20} /><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variantBusyId==='create' || variants.length>=20 || !newVariantSize.trim()} onClick={addExistingProductVariant}>{variantBusyId==='create'?'Đang thêm…':'＋ Thêm size'}</button></div><div className="product-variant-management">{variants.map((variant) => <div className="product-variant-manage-row" key={variant.id}><strong>{variant.size}</strong><input className="form-control" type="number" min="0" max="2147483647" step="1" aria-label={'Tồn kho '+variant.size} value={stockDrafts[variant.id] ?? String(variant.stockQuantity)} onChange={(e) => setStockDrafts((current) => ({ ...current, [variant.id]: e.target.value }))} /><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variantBusyId===variant.id} onClick={() => saveVariantStock(variant)}>Lưu tồn</button><button className={'btn btn-sm '+(variant.status==='ACTIVE'?'btn-outline-danger':'btn-outline-success')} type="button" disabled={variantBusyId===variant.id} onClick={() => toggleVariantStatus(variant)}>{variant.status==='ACTIVE'?'Tắt':'Bật'}</button><button className="btn btn-sm btn-outline-danger" type="button" disabled={variantBusyId===variant.id} onClick={() => removeExistingProductVariant(variant)}>Xóa</button></div>)}</div></div>}
           <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Hình ảnh sản phẩm</h3><label className="btn btn-sm btn-outline-secondary product-file-label">＋ Thêm ảnh<input type="file" accept="image/jpeg,image/png" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} /></label></div>
             <p className="product-editor-note">JPG/PNG, tối đa 10 MB mỗi ảnh và tối đa 10 ảnh/sản phẩm. Ảnh mới sẽ được tạo embedding tự động sau khi lưu.</p>
             <div className="product-image-editor-grid">
@@ -1618,6 +1634,7 @@ function AdminSettingsWorkspace({ account, onLogout }) {
   const [message, setMessage] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
   const refreshLockRef = useRef(false);
+  const [clearingShipping, setClearingShipping] = useState(false);
 
   const loadSettings = useCallback(async (signal) => {
     setLoading(true);
@@ -1652,6 +1669,13 @@ function AdminSettingsWorkspace({ account, onLogout }) {
     setLoading(true);
     setMessage('');
     setRefreshKey((value) => value + 1);
+  }
+  async function clearShippingFee() {
+    if (settings.shippingFee == null || clearingShipping || saving || loading) return;
+    if (!window.confirm('Xóa cấu hình phí vận chuyển mặc định? Đơn hàng đã tạo sẽ giữ nguyên phí vận chuyển snapshot.')) return;
+    setClearingShipping(true); setError(''); setMessage('');
+    try { const result = await clearAdminShippingFee(); setSettings(result.settings); setDraft((current) => ({ ...current, shippingFee: '' })); setMessage(result.changed ? 'Đã xóa cấu hình phí vận chuyển. Đơn hàng đã tạo không bị thay đổi.' : 'Phí vận chuyển hiện chưa được cấu hình.'); }
+    catch (e) { setError(e.message); } finally { setClearingShipping(false); }
   }
   async function saveSettings(event) {
     event.preventDefault();
@@ -1707,7 +1731,7 @@ function AdminSettingsWorkspace({ account, onLogout }) {
             <div className="settings-field">
               <label htmlFor="admin-shipping-fee">Phí vận chuyển mặc định (VND)</label>
               <div className="settings-input-wrap"><input id="admin-shipping-fee" className="form-control" type="number" min="0" max={Number.MAX_SAFE_INTEGER} step="1" value={draft.shippingFee} onChange={(e) => setDraft((current) => ({ ...current, shippingFee: e.target.value }))} placeholder="Chưa cấu hình" disabled={loading || saving} /><span>VND</span></div>
-              <small>Chỉ nhập số nguyên không âm. Để trống nếu chưa muốn thay đổi giá trị hiện tại; Backend hiện không hỗ trợ xóa cấu hình phí đã lưu.</small>
+              <small>Chỉ nhập số nguyên không âm. Dùng thao tác bên dưới để xóa cấu hình phí đã lưu.</small><div className="mt-2"><button className="btn btn-sm btn-outline-danger" type="button" onClick={clearShippingFee} disabled={settings.shippingFee == null || loading || saving || clearingShipping}>{clearingShipping ? 'Đang xóa…' : 'Xóa cấu hình phí vận chuyển'}</button></div>
             </div>
             <div className="settings-divider" />
             <div className="settings-panel-heading"><div><span className="dashboard-overline">INVENTORY</span><h2>Cảnh báo tồn kho</h2><p>Ngưỡng dùng để xác định biến thể sắp hết hàng trong khu vực quản trị.</p></div><span className="settings-index">02</span></div>
@@ -1716,7 +1740,7 @@ function AdminSettingsWorkspace({ account, onLogout }) {
               <div className="settings-input-wrap"><input id="admin-low-stock" className="form-control" type="number" min="0" max="2147483647" step="1" required value={draft.lowStockThreshold} onChange={(e) => setDraft((current) => ({ ...current, lowStockThreshold: e.target.value }))} disabled={loading || saving} /><span>đơn vị</span></div>
               <small>Giá trị 0 tắt cảnh báo theo ngưỡng; giới hạn tối đa 2.147.483.647.</small>
             </div>
-            <div className="settings-actions"><span>Thay đổi thành công sẽ được ghi vào Audit Log.</span><button className="btn btn-primary" type="submit" disabled={loading || saving}>{saving ? 'Đang lưu…' : 'Lưu cấu hình'}</button></div>
+            <div className="settings-actions"><span>Thay đổi thành công sẽ được ghi vào Audit Log.</span><button className="btn btn-primary" type="submit" disabled={loading || saving || clearingShipping}>{saving ? 'Đang lưu…' : 'Lưu cấu hình'}</button></div>
           </form>
         </section>
       </main>

@@ -20,6 +20,7 @@ import {
   adminProductIdParamsSchema,
   adminProductStockSchema,
   adminProductVariantParamsSchema,
+  adminProductVariantCreateSchema,
 } from './admin-product.validation.js';
 import {
   adminEmbeddingHistoryQuerySchema,
@@ -36,6 +37,8 @@ import {
   adjustAdminProductVariantStockController,
   updateAdminProductStatusController,
   updateAdminProductVariantStatusController,
+  createAdminProductVariantController,
+  deleteAdminProductVariantController,
   listAdminProductImagesController,
   getAdminProductImageHistoryController,
   retryAdminProductImageEmbeddingController,
@@ -102,6 +105,9 @@ router.get(
   validateQuery(adminProductImagesQuerySchema),
   listAdminProductImagesController
 );
+
+router.post('/:productId/variants', csrfProtection, validateParams(adminProductIdParamsSchema), validateBody(adminProductVariantCreateSchema), createAdminProductVariantController);
+router.delete('/:productId/variants/:variantId', csrfProtection, validateParams(adminProductVariantParamsSchema), deleteAdminProductVariantController);
 
 router.patch(
   '/:productId/variants/:variantId/stock',
