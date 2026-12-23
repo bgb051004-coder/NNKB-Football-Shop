@@ -64,10 +64,10 @@ async function rankCandidateImages(candidateImages, queryHistogram) {
         }
       }
 
-      const combinedSimilarity = colorSimilarity === null
-        ? candidate.similarity
-        : candidate.similarity * CLIP_WEIGHT
-          + colorSimilarity * COLOR_WEIGHT;
+      const combinedSimilarity = queryHistogram
+        ? candidate.similarity * CLIP_WEIGHT
+          + (colorSimilarity ?? 0.5) * COLOR_WEIGHT
+        : candidate.similarity;
 
       return {
         ...candidate,
