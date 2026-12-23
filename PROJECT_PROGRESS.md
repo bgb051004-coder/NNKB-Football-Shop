@@ -1950,3 +1950,10 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Giữ nguyên trạng thái mặc định INACTIVE, tồn kho 0, biến thể, metadata và cơ chế nhân bản ảnh độc lập; chỉ thay đổi tên của bản sao.
 - Bảo đảm hậu tố `_COPY` vẫn được giữ nếu tên gốc đạt giới hạn 200 ký tự bằng cách giới hạn phần tên trước hậu tố.
 - Cập nhật HTTP E2E assertion cho tên sản phẩm sau khi copy. Chưa chạy kiểm thử tại máy local; cần pull và chạy `npm run test:admin-product-copy` (nếu script được khai báo) hoặc runner tương ứng, sau đó `npm run test:backend`.
+
+### 2026-12-24 – Giai đoạn 5 Frontend: bắt đầu giao diện khách hàng / Shop
+- Chuyển trọng tâm sau khi hoàn thiện phạm vi giao diện Admin sang storefront khách hàng 12SPORT.
+- Hoàn thiện trang Shop tại `/shop`: lấy danh sách sản phẩm đang ACTIVE từ Public Product API; đồng bộ danh mục, đội bóng, mùa giải; tìm kiếm theo từ khóa/mã sản phẩm; lọc loại áo; sắp xếp theo mới nhất/giá/tên; phân trang 12 sản phẩm.
+- Bổ sung trạng thái tải, lỗi, danh sách trống, ảnh sản phẩm chính và responsive desktop/mobile. Điều hướng từ Header và CTA trang chủ sang Shop.
+- Bổ sung API client công khai dùng endpoint `GET /v1/products`, `GET /v1/categories`, `GET /v1/teams`, `GET /v1/seasons`; không thay đổi Backend/API contract.
+- Chưa xác minh lint/build hoặc chạy trình duyệt trên máy local; bước tiếp theo là kiểm tra UI với Development DB đã seed DEMO, sau đó triển khai Product Detail.
