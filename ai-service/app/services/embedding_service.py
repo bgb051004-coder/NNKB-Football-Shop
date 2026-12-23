@@ -79,11 +79,23 @@ def score_image_text_prompts(
     attention_mask = text_inputs["attention_mask"].to(device)
 
     with torch.inference_mode():
-        image_features = model.get_image_features(pixel_values=pixel_values)
+        # Use the same explicit vision projection path as
+        # generate_image_embedding(). This is compatible with Transformers
+        # versions where get_image_features() may return a model output object.
+        vision_outputs = model.vision_model(pixel_values=pixel_values)
+        image_features = model.visual_projection(vision_outputs.pooler_output)
+
         text_features = model.get_text_features(
             input_ids=input_ids,
             attention_mask=attention_mask,
         )
+
+        # Some Transformers releases return a model-output wrapper from
+        # get_text_features(); unwrap the projected text tensor when needed.
+        if not isinstance(text_features, torch.Tensor):
+            text_features = getattr(text_features, "text_embeds", None)
+            if text_features is None:
+                raise TypeError("CLIP text feature extraction did not return a tensor.")
 
         image_features = image_features / image_features.norm(dim=-1, keepdim=True)
         text_features = text_features / text_features.norm(dim=-1, keepdim=True)
