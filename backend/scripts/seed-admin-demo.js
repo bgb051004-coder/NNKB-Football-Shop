@@ -48,6 +48,30 @@ async function ensureSeason(tx, name, startYear, endYear) {
 }
 
 async function main() {
+  const requiredDelegates = {
+    category: ['upsert'],
+    team: ['upsert'],
+    season: ['findFirst', 'create', 'update'],
+    product: ['upsert'],
+    productVariant: ['findUnique', 'create', 'update'],
+    account: ['upsert', 'findFirst'],
+    address: ['findFirst', 'create'],
+    order: ['findUnique', 'create'],
+    inventoryAdjustment: ['create'],
+    codPayment: ['create'],
+    businessStatistic: ['upsert'],
+  };
+  for (const [delegateName, methods] of Object.entries(requiredDelegates)) {
+    const delegate = prisma[delegateName];
+    const missingMethods = methods.filter((method) => typeof delegate?.[method] !== 'function');
+    if (missingMethods.length > 0) {
+      throw new Error(
+        `Prisma Client thiếu delegate ${delegateName} hoặc phương thức ${missingMethods.join(', ')}. `
+        + 'Hãy chạy npm run prisma:dev:generate rồi thử lại.'
+      );
+    }
+  }
+
   const passwordHash = await bcrypt.hash(randomUUID(), 10);
   const result = await prisma.$transaction(async (tx) => {
     const categories = await ensureCatalog(tx.category, [
@@ -358,7 +382,7 @@ async function main() {
 
 main()
   .catch((error) => {
-    console.error('Không thể tạo dữ liệu DEMO:', error?.message ?? 'Unknown error');
+    console.error('Không thể tạo dữ liệu DEMO:', error?.stack ?? error?.message ?? 'Unknown error');
     process.exitCode = 1;
   })
   .finally(async () => {
