@@ -199,10 +199,11 @@ test('Admin Product create stores product, variants, initial stock history and p
     },
   });
   assert.equal(firstImageRows.length, 1);
+  assert.equal(firstImageRows[0].isPrimary, true);
+  assert.equal(firstImageRows[0].pendingIsPrimary, null);
   assert.equal(
-    firstImageRows[0].isPrimary || firstImageRows[0].pendingIsPrimary === true,
-    true,
-    'The first uploaded image must become primary immediately or remain pending primary until embedding succeeds.'
+    firstImageRows[0].embeddingStatus,
+    'PENDING'
   );
 
   const adjustments = await prisma.inventoryAdjustment.findMany({
