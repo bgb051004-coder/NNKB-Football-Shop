@@ -123,6 +123,7 @@ function ProductWorkspace({ account, onLogout }) {
       setResult(cached);
       setError('');
       setLoading(false);
+      refreshLockRef.current = false;
       return undefined;
     }
     forceRefreshRef.current = false;
@@ -281,6 +282,7 @@ function AdminDashboardWorkspace({ account, onLogout }) {
       setDashboard(cached);
       setError('');
       setLoading(false);
+      refreshLockRef.current = false;
       return undefined;
     }
     forceRefreshRef.current = false;
