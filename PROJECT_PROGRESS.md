@@ -1550,3 +1550,13 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đã đổi thông báo thành công chỉ xác nhận role, trạng thái và Database identity; không in email hoặc Account ID. Thông tin này vẫn có thể được kiểm tra qua luồng đăng nhập/tra cứu Admin có phân quyền.
 - Các lỗi provisioning do ứng dụng chủ động tạo vẫn trả hướng dẫn cụ thể; lỗi ngoài dự kiến chỉ hiển thị mã lỗi đã lọc.
 - NFR-AC-12 tiếp tục chờ xác nhận test local sau toàn bộ đợt hardening.
+
+
+### Trạng thái bàn giao kiểm thử sau đợt audit logging – 23/12/2026
+
+- Đã rà soát các callsite log kỹ thuật Backend được tìm thấy trong source, middleware, services, runtime scripts, E2E/diagnostic scripts và notification/security writers. Các đường log đã kiểm tra không ghi mật khẩu, token, Session ID, API Key, raw error message, stack trace, connection string hoặc storage key; metadata lỗi được giới hạn bằng allowlist. AuditLog vẫn là luồng lưu trữ riêng và có thể ghi IP/User-Agent cơ bản theo tiêu chí AUD-AC-03.
+- Đã giảm định danh không cần thiết trong log/output: bỏ Notification eventKey và email/Account ID khỏi provisioning success output. UUID Product Image vẫn giữ ở log worker để liên kết job/history, không phải dữ liệu cá nhân; không ghi storage path.
+- Đã thêm 2 test mới vào nhóm regression hiện có: AI health error response sanitization và Security Event log metadata sanitization. Đã mở rộng Notification event writer test để xác nhận không lộ error message/credential/eventKey. Tổng số test dự kiến tăng từ 143 lên 145; đây là số dự kiến, chưa được xác nhận chạy local.
+- **NFR-AC-12: code audit đã xử lý các phát hiện hiện có, nhưng chưa được nghiệm thu/đóng** cho đến khi local regression xác nhận toàn bộ source/test mới. NFR-AC-10 cũng cần xác nhận nhóm AI health test.
+- Lệnh xác nhận sau khi pull: `npm run test:ai-visual-search`, `npm run test:notifications`, rồi `npm run test:backend`. Kỳ vọng 16 nhóm và 145 test nếu không có test khác được thêm/bỏ; cần căn cứ output thực tế để kết luận.
+- Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
