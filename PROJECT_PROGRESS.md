@@ -1613,3 +1613,10 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Đã liệt kê tree của branch và rà soát 5 file env template đang được track: root `.env.example`, `ai-service/.env.example`, `backend/.env.development.example`, `backend/.env.example`, `frontend/.env.example`. Các giá trị credential/key là placeholder; `backend/.env.example` hiện dùng URL placeholder không thể kết nối trực tiếp.
 - `.gitignore` có `.env`, `.env.*`, chỉ mở lại `.env.example` và `backend/.env.development.example`; các file env thực tế bị ignore.
 - Đây chỉ là rà soát snapshot hiện tại, không phải full Git history secret scan. NFR-AC-07 vẫn OPEN cho đến khi chạy secret scanner trên toàn lịch sử Git.
+
+### Sửa lỗi test AI Visual Search sau lần chạy local (23/12/2026)
+
+- Người dùng chạy `npm run test:ai-visual-search`: 4/6 PASS, 2 unit tests lỗi ngay ở `t.mock.method(prisma, '$transaction', ...)` vì Prisma client import không expose method theo cách Node Test MockTracker yêu cầu; chưa phải lỗi logic deadline.
+- Đã sửa `searchProductsByImage(queryEmbedding, deadlineAt, database = prisma)` để inject database client; production vẫn dùng Prisma singleton mặc định, test dùng database stub độc lập, không mock global Prisma.
+- Viết lại 2 unit tests để xác nhận threshold lookup và vector query chạy trong cùng transaction, transaction options có giới hạn, và deadline hết thì không mở transaction. Không thay đổi HTTP contract hay cấu hình DB.
+- Đã đăng ký test mới trong runner; chờ người dùng pull và chạy lại `npm run test:ai-visual-search`; sau đó mới chạy Admin Order và full backend regression.
