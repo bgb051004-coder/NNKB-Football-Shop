@@ -127,7 +127,7 @@ export function createNotificationEventWriter({
         if (attempt === MAX_NOTIFICATION_ATTEMPTS) {
           logger.error('Active Admin recipients could not be loaded after retries.', {
             type,
-                        attempt,
+            attempt,
             ...safeErrorMetadata(error),
           });
           return { createdCount: 0, failed: true };
