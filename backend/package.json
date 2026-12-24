@@ -21,6 +21,7 @@
     "prisma:dev:status": "node scripts/prisma-development.js status",
     "provision:admin": "node scripts/provision-admin.js",
     "provision:customer-test": "node scripts/provision-customer-test.js --confirm-customer-provision",
+    "seed:customer-test-notifications": "node scripts/seed-customer-test-notifications.js --confirm-dev-notification-seed",
     "test:admin-order": "node scripts/run-development-task.js test:admin-order",
     "test:customer-checkout": "node scripts/run-development-task.js test:customer-checkout",
     "test:customer-order": "node scripts/run-development-task.js test:customer-order",
