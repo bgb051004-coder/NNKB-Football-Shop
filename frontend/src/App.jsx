@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getCurrentAccount, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { getCurrentAccount, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
 import CustomerAccountPage from './pages/CustomerAccountPage';
@@ -1956,6 +1956,82 @@ function RequireAuth({ roles }) {
   if (roles && !roles.includes(account.role)) return <Navigate to={account.role === 'ADMIN' ? '/admin/products' : '/account'} replace />;
   return <Outlet />;
 }
+
+function NotificationMenu() {
+  const [open, setOpen] = useState(false);
+  const [items, setItems] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState('');
+
+  const loadNotifications = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const result = await listCustomerNotifications({ page: 1, limit: 5 });
+      setItems(result.items || []);
+      setUnreadCount(result.unreadCount || 0);
+    } catch (requestError) {
+      setError(requestError.message || 'Không thể tải thông báo.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (open) loadNotifications();
+  }, [open, loadNotifications]);
+
+  async function markRead(notification) {
+    if (notification.isRead || busyId) return;
+    setBusyId(notification.id);
+    try {
+      await markCustomerNotificationRead(notification.id);
+      setItems((current) => current.map((item) => item.id === notification.id ? { ...item, isRead: true } : item));
+      setUnreadCount((count) => Math.max(0, count - 1));
+    } catch (requestError) {
+      setError(requestError.message || 'Không thể cập nhật trạng thái thông báo.');
+    } finally {
+      setBusyId('');
+    }
+  }
+
+  async function markAllRead() {
+    if (!unreadCount || busyId) return;
+    setBusyId('all');
+    try {
+      await markCustomerNotificationsRead();
+      setItems((current) => current.map((item) => ({ ...item, isRead: true })));
+      setUnreadCount(0);
+    } catch (requestError) {
+      setError(requestError.message || 'Không thể đánh dấu đã đọc.');
+    } finally {
+      setBusyId('');
+    }
+  }
+
+  return <div className="notification-menu">
+    <button className="header-notification-button" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-haspopup="dialog">
+      <span aria-hidden="true">♧</span> Thông báo
+      {unreadCount > 0 && <span className="notification-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
+    </button>
+    {open && <section className="notification-popover" role="dialog" aria-label="Thông báo của bạn">
+      <div className="notification-popover-heading"><strong>THÔNG BÁO</strong><button type="button" onClick={() => setOpen(false)} aria-label="Đóng thông báo">×</button></div>
+      {unreadCount > 0 && <button className="notification-mark-all" type="button" onClick={markAllRead} disabled={busyId !== ''}>ĐÁNH DẤU TẤT CẢ ĐÃ ĐỌC</button>}
+      {error && <p className="notification-error" role="alert">{error}</p>}
+      {loading ? <p className="notification-empty">ĐANG TẢI THÔNG BÁO…</p>
+        : items.length === 0 ? <p className="notification-empty">Bạn chưa có thông báo nào.</p>
+          : <div className="notification-list">{items.map((item) => <button className={'notification-item' + (item.isRead ? '' : ' is-unread')} type="button" key={item.id} onClick={() => markRead(item)} disabled={busyId !== ''}>
+            <span className="notification-item-title">{item.title}</span>
+            <span className="notification-item-content">{item.content}</span>
+            <time>{new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(item.createdAt))}</time>
+          </button>)}</div>}
+      <button className="notification-refresh" type="button" onClick={loadNotifications} disabled={loading}>LÀM MỚI</button>
+    </section>}
+  </div>;
+}
+
 function PublicLayout() {
   const { account } = useAuth();
   const customer = account?.role === 'CUSTOMER';
@@ -1965,11 +2041,11 @@ function PublicLayout() {
       <nav className="main-nav" aria-label="Điều hướng chính">
         <Link to="/shop">Cửa hàng</Link>
         <Link to="/cart">Giỏ hàng</Link>
-        {customer ? <Link to="/account">Tài khoản</Link> : <a href="/home#story">Câu chuyện</a>}
+        {!customer && <a href="/home#story">Câu chuyện</a>}
       </nav>
       <div className="header-actions">
         {customer
-          ? <Link className="header-login customer-name-link" to="/account">{account.fullName || account.email}</Link>
+          ? <><Link className="header-login customer-name-link" to="/account" aria-label="Mở tài khoản">{account.fullName || account.email}</Link><NotificationMenu /></>
           : <Link className="header-login" to="/login">Đăng nhập <span>↗</span></Link>}
       </div>
     </header>
