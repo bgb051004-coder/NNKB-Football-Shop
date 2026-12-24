@@ -162,7 +162,7 @@ export default function CheckoutPage() {
       <p>Đơn hàng của bạn đã được ghi nhận và đang chờ 12SPORT xác nhận.</p>
       <div className="checkout-success-code"><span>MÃ ĐƠN HÀNG</span><strong>{createdOrder.orderCode}</strong></div>
       <div className="checkout-success-meta"><span>THANH TOÁN</span><strong>Thanh toán khi nhận hàng (COD)</strong><span>TRẠNG THÁI</span><strong>Chờ xác nhận</strong></div>
-      <div className="checkout-success-actions"><button type="button" onClick={() => navigate('/account')}>XEM ĐƠN HÀNG ↗</button><Link to="/shop">TIẾP TỤC MUA SẮM</Link></div>
+      <div className="checkout-success-actions"><button type="button" onClick={() => navigate('/account')}>QUẢN LÝ TÀI KHOẢN ↗</button><Link to="/shop">TIẾP TỤC MUA SẮM</Link></div>
     </section>
   </main>;
 
@@ -174,7 +174,11 @@ export default function CheckoutPage() {
     <div className="checkout-rule" />
     {error && <div className="checkout-feedback error" role="alert">{error}<button type="button" onClick={() => window.location.reload()}>TẢI LẠI</button></div>}
     {notice && <div className="checkout-feedback success" role="status">{notice}</div>}
-    {!addresses.length ? <section className="checkout-no-address">
+    {!cart.items.length ? <section className="checkout-no-address">
+      <h2>GIỎ HÀNG ĐANG TRỐNG.</h2>
+      <p>Hãy chọn sản phẩm trước khi bắt đầu Checkout.</p>
+      <Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link>
+    </section> : !addresses.length ? <section className="checkout-no-address">
       <h2>BẠN CHƯA CÓ ĐỊA CHỈ GIAO HÀNG.</h2>
       <p>Hãy thêm địa chỉ trong khu vực Tài khoản trước khi đặt hàng.</p>
       <Link to="/account">QUẢN LÝ ĐỊA CHỈ ↗</Link>
