@@ -1900,12 +1900,14 @@ function AuthProvider({ children }) {
       const guestCart = readGuestCart();
       if (!guestCart.items.length) return '';
       if (!guestCart.syncKey) return 'Giỏ hàng tạm chưa có mã đồng bộ. Hãy mở giỏ hàng và thử đăng nhập lại.';
-      await syncCustomerCart(
+      const syncResult = await syncCustomerCart(
         guestCart.items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
         guestCart.syncKey
       );
       clearGuestCart();
-      return '';
+      return syncResult?.warnings?.length
+        ? 'Đã đồng bộ giỏ hàng; một số kích cỡ không còn hợp lệ nên đã được bỏ qua. Vui lòng kiểm tra lại giỏ hàng.'
+        : '';
     } catch (syncError) {
       return 'Đăng nhập thành công nhưng giỏ hàng tạm chưa đồng bộ. Dữ liệu vẫn được giữ trên trình duyệt; hãy thử lại sau. ' + (syncError.message || '');
     }
