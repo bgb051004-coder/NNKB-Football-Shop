@@ -1,6 +1,6 @@
 /*
- * Theme 12SPORT: nguồn duy nhất cho màu, cỡ chữ và bo góc.
- * Bộ màu trung tính + một màu nhấn đỏ (--brand). Quy ước dùng: frontend/STYLE_NOTES.md.
+ * Theme 12SPORT: nguồn duy nhất cho màu, cỡ chữ, bo góc và đổ bóng.
+ * Quy định dùng: docs/design-brief.md.
  */
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -8,47 +8,41 @@
 :root {
   /* Nền và chữ */
   --background: #ffffff;
-  --foreground: #1c1c21;
-  --card: #ffffff;
-  --card-foreground: #1c1c21;
+  --foreground: #17201b;
   --popover: #ffffff;
-  --popover-foreground: #1c1c21;
-  --muted: #f7f7f8;
-  --muted-foreground: #63636e;
-  --accent: #f1f1f3;
-  --accent-foreground: #1c1c21;
+  --popover-foreground: #17201b;
+  --muted: #f3f5f1;
+  --muted-foreground: #59635c;
+  --accent: #e9ede7;
+  --accent-foreground: #17201b;
 
-  /* Nút chính gần đen, nút phụ xám nhạt */
-  --primary: #1c1c21;
-  --primary-hover: #3a3a42;
+  /* Nút chính */
+  --primary: #17201b;
+  --primary-hover: #38433c;
   --primary-foreground: #ffffff;
-  --secondary: #f1f1f3;
-  --secondary-foreground: #1c1c21;
 
-  /* Màu nhấn duy nhất: logo, mục đang chọn, chỗ cần chú ý */
-  --brand: #d32f2c;
+  /* Màu nhấn duy nhất: xanh sân cỏ */
+  --brand: #0b7a41;
   --brand-foreground: #ffffff;
 
   /* Trạng thái: luôn đi kèm chữ */
-  --success: #00705f;
-  --success-subtle: #e2f5f1;
-  --success-border: #b5ddd5;
-  --warning: #855400;
-  --warning-subtle: #fdf2d9;
-  --warning-border: #ecd39b;
-  --destructive: #b3261e;
+  --success: #0b6b3a;
+  --success-subtle: #e6f3ea;
+  --success-border: #b7dac4;
+  --warning: #7d5200;
+  --warning-subtle: #fbf1d8;
+  --warning-border: #e4cc90;
+  --destructive: #b42318;
   --destructive-subtle: #fdecea;
-  --destructive-border: #f3c5c0;
-  --info: #1b5e96;
-  --info-subtle: #e5f0fa;
+  --destructive-border: #efc1bc;
+  --info: #1f5a8c;
+  --info-subtle: #e7f0f8;
+  --info-border: #bed4e7;
 
-  /* Viền, ô nhập, vòng focus */
-  --border: #e4e4e8;
-  --input: #c9c9d0;
-  --ring: #1c1c21;
-
-  /* Nút và ô nhập 8px, thẻ và hộp thoại 12px (rounded-xl) */
-  --radius: 0.625rem;
+  /* Đường kẻ, viền ô nhập, vòng focus */
+  --border: #dde2db;
+  --input: #7f8981;
+  --ring: #17201b;
 
   color-scheme: light;
 }
@@ -56,8 +50,6 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-muted: var(--muted);
@@ -67,8 +59,6 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-success: var(--success);
@@ -82,20 +72,23 @@
   --color-destructive-border: var(--destructive-border);
   --color-info: var(--info);
   --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 2px);
 }
 
 @theme {
-  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
 
-  /* Thang cỡ chữ cố định: 12, 14, 16, 18, 20, 24, 30, 36. Không dùng cỡ khác. */
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 16px 40px -12px rgb(23 32 27 / 0.22), 0 2px 8px rgb(23 32 27 / 0.06);
+
+  /* Thang cỡ chữ: 12, 14, 16, 18, 22, 28, 36, 48, 64. Không dùng cỡ khác. */
   --text-*: initial;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
@@ -105,29 +98,69 @@
   --text-base--line-height: 1.5rem;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.75rem;
-  --text-xl: 1.25rem;
-  --text-xl--line-height: 1.75rem;
-  --text-2xl: 1.5rem;
-  --text-2xl--line-height: 2rem;
-  --text-3xl: 1.875rem;
-  --text-3xl--line-height: 2.375rem;
-  --text-4xl: 2.25rem;
-  --text-4xl--line-height: 2.75rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-2xl--letter-spacing: -0.02em;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.75rem;
+  --text-3xl--letter-spacing: -0.02em;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.5rem;
+  --text-4xl--letter-spacing: -0.02em;
+  --text-5xl: 4rem;
+  --text-5xl--line-height: 4.5rem;
+  --text-5xl--letter-spacing: -0.02em;
+}
+
+/* Khung ngang chung của cửa hàng: header, nội dung và chân trang thẳng một lề. */
+@utility store-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant md {
+    padding-inline: 2rem;
+  }
+  @variant lg {
+    padding-inline: 3rem;
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   button:not(:disabled),
+  summary,
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 /* Nằm sau lớp legacy nên quyết định nền, chữ và font của toàn trang. */
 @layer components {
   body {
-    @apply bg-background font-sans text-foreground antialiased;
+    @apply bg-background font-sans text-base text-foreground antialiased;
   }
 }

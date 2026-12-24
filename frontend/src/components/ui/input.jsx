@@ -1,23 +1,12 @@
-import { cn } from "cn"
+import { cn } from '@/lib/utils';
 
-function Input({
-  className,
-  type,
-  ...props
-}) {
-  return (
-    <input
-      type={type}
-      data-slot="input"
-      className={cn(
-        "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
-        className
-      )}
-      {...props}
-    />
-  )
+/** Kiểu chung của mọi ô nhập. Chữ 16px trên điện thoại để iOS không tự phóng to. */
+const controlClass = 'w-full min-w-0 rounded-md border border-input bg-background text-base text-foreground transition-colors placeholder:text-muted-foreground hover:border-foreground focus-visible:border-foreground disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:outline-destructive';
+
+const controlSize = { default: 'h-10 px-3 md:text-sm', lg: 'h-12 px-4', sm: 'h-8 px-2 md:text-sm' };
+
+function Input({ className, type = 'text', controlSize: size = 'default', ...props }) {
+  return <input type={type} data-slot="input" className={cn(controlClass, controlSize[size], className)} {...props} />;
 }
 
-export { Input }
+export { Input, controlClass, controlSize };

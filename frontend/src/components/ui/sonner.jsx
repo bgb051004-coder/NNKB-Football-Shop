@@ -1,37 +1,16 @@
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-} from "lucide-react"
-import { Toaster as Sonner } from "sonner";
+import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
+import { Toaster as Sonner } from 'sonner';
 
-const Toaster = ({
-  ...props
-}) => {
+/** Thông báo ngắn ở góc màn hình sau khi một thao tác xong. Gọi bằng toast() của sonner. */
+export function Toaster(props) {
   return (
     <Sonner
       theme="light"
-      className="toaster group"
-      icons={{
-        success: <CircleCheckIcon className="size-4" />,
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
-      }}
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)"
-        }
-      }
+      position="bottom-right"
+      icons={{ success: <CircleCheckIcon className="size-4" />, error: <CircleAlertIcon className="size-4" /> }}
+      style={{ '--normal-bg': 'var(--primary)', '--normal-text': 'var(--primary-foreground)', '--normal-border': 'var(--primary)', '--border-radius': '2px', fontFamily: 'inherit' }}
+      toastOptions={{ classNames: { actionButton: 'bg-background! text-foreground!' } }}
       {...props}
     />
   );
 }
-
-export { Toaster }

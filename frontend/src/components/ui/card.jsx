@@ -1,111 +1,16 @@
-import { cn } from "cn"
+import { cn } from '@/lib/utils';
 
-function Card({
-  className,
-  ...props
-}) {
+/** Khung có viền cho một nhóm nội dung. flush: nội dung chạm viền, dùng cho bảng. */
+export function Card({ title, description, action, flush = false, className, children, ...props }) {
   return (
-    <div
-      data-slot="card"
-      className={cn(
-        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
-        className
+    <section data-slot="card" className={cn('min-w-0 border bg-background', className)} {...props}>
+      {(title || action) && (
+        <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 pt-4 lg:px-6 lg:pt-6">
+          <div className="flex min-w-0 flex-col gap-1">{title && <h2 className="text-lg">{title}</h2>}{description && <p className="text-sm text-muted-foreground">{description}</p>}</div>
+          {action}
+        </header>
       )}
-      {...props}
-    />
-  )
-}
-
-function CardHeader({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-header"
-      className={cn(
-        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function CardTitle({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
-      {...props}
-    />
-  )
-}
-
-function CardDescription({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  )
-}
-
-function CardAction({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-action"
-      className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function CardContent({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn("px-6", className)}
-      {...props}
-    />
-  )
-}
-
-function CardFooter({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn("flex items-center px-6 [.border-t]:pt-6", className)}
-      {...props}
-    />
-  )
-}
-
-export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardAction,
-  CardDescription,
-  CardContent,
+      <div className={cn(flush ? (title ? 'pt-4' : '') : 'p-4 lg:p-6')}>{children}</div>
+    </section>
+  );
 }

@@ -1,3 +1,5 @@
+import { errorMessage } from '../utils/error-messages';
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '');
 
 let csrfToken = null;
@@ -29,7 +31,7 @@ async function request(path, options = {}) {
 
   const payload = await response.json().catch(() => null);
   if (!response.ok || payload?.success === false) {
-    const error = new Error(payload?.error?.message || payload?.message || 'Không thể xử lý yêu cầu.');
+    const error = new Error(errorMessage(payload?.error?.code, payload?.error?.message || payload?.message));
     error.status = response.status;
     error.code = payload?.error?.code;
     error.details = payload?.error?.details || [];
@@ -344,7 +346,7 @@ export async function exportAdminAuditLogs(params = {}, format = 'xlsx') {
   const response = await fetch(API_BASE_URL + '/v1/admin/audit-logs/export?' + query.toString(), { credentials: 'include' });
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
-    throw new Error(payload?.error?.message || 'Không thể xuất nhật ký hoạt động.');
+    throw new Error(errorMessage(payload?.error?.code, payload?.error?.message || 'Không thể xuất nhật ký hoạt động.'));
   }
   const disposition = response.headers.get('Content-Disposition') || '';
   const match = disposition.match(/filename="([^"]+)"/i);
@@ -412,7 +414,7 @@ export async function exportAdminProducts(params = {}) {
   const response = await fetch(API_BASE_URL + '/v1/admin/products/export?' + query.toString(), { credentials: 'include' });
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
-    throw new Error(payload?.error?.message || 'Không thể xuất danh sách sản phẩm.');
+    throw new Error(errorMessage(payload?.error?.code, payload?.error?.message || 'Không thể xuất danh sách sản phẩm.'));
   }
   const disposition = response.headers.get('Content-Disposition') || '';
   const match = disposition.match(/filename="([^"]+)"/i);
