@@ -1956,12 +1956,17 @@ function RequireAuth({ roles }) {
   return <Outlet />;
 }
 function PublicLayout() {
-  const { account } = useAuth();
+  const { account, signOut } = useAuth();
+  const navigate = useNavigate();
+  async function handleLogout() {
+    await signOut();
+    navigate('/', { replace: true });
+  }
   return <div className="public-layout">
     <header className="public-header">
       <Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link>
       <nav className="main-nav" aria-label="Điều hướng chính"><Link to="/shop">Cửa hàng</Link><a href="/#story">Câu chuyện</a><a href="/#benefits">Dịch vụ</a></nav>
-      <div className="header-actions"><Link className="header-login" to="/cart">Giỏ hàng <span>↗</span></Link>{account?.role === 'CUSTOMER' ? <Link className="header-login" to="/account">Tài khoản</Link> : <Link className="header-login" to="/login">Đăng nhập <span>↗</span></Link>}</div>
+      <div className="header-actions"><Link className="header-login" to="/cart">Giỏ hàng <span>↗</span></Link>{account?.role === 'CUSTOMER' ? <><Link className="header-login" to="/account">Tài khoản</Link><button className="header-login" type="button" onClick={handleLogout}>Đăng xuất</button></> : <Link className="header-login" to="/login">Đăng nhập <span>↗</span></Link>}</div>
     </header>
     <Outlet />
   </div>;
