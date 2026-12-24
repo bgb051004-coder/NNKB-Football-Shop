@@ -63,13 +63,13 @@ function LoginPage({ onLogin, busy, error, adminOnly = true }) {
   return (
     <main className="auth-page">
       <section className="auth-visual">
-        <Link className="auth-brand" to="/"><span>12SPORT <small>FOOTBALL APPAREL</small></span></Link>
+        <Link className="auth-brand" to="/home"><span>12SPORT <small>FOOTBALL APPAREL</small></span></Link>
         <div className="auth-visual-copy"><span className="auth-kicker">THE BEAUTIFUL GAME, WORN WITH PRIDE</span><h2>Mặc màu áo.<br/>Sống trọn đam mê.</h2><p>Không chỉ là một chiếc áo. Đó là câu chuyện của đội bóng bạn yêu.</p></div>
         <div className="auth-visual-foot"><span>EST. 2026</span><span>MADE FOR FOOTBALL FANS</span></div>
       </section>
       <section className="auth-form-side">
         <div className="auth-form-wrap">
-          <Link className="auth-back" to="/">← Trở về cửa hàng</Link>
+          <Link className="auth-back" to="/home">← Trở về cửa hàng</Link>
           <span className="auth-overline">{adminOnly ? 'KHU VỰC QUẢN TRỊ' : 'CHÀO MỪNG TRỞ LẠI'}</span>
           <h1>{adminOnly ? 'Đăng nhập Admin' : 'Đăng nhập'}</h1>
           <p className="auth-subtitle">{adminOnly ? 'Đăng nhập bằng tài khoản quản trị được cấp.' : 'Tiếp tục hành trình cùng đội bóng bạn yêu thích.'}</p>
@@ -1956,25 +1956,29 @@ function RequireAuth({ roles }) {
   return <Outlet />;
 }
 function PublicLayout() {
-  const { account, signOut } = useAuth();
-  const navigate = useNavigate();
-  async function handleLogout() {
-    await signOut();
-    navigate('/', { replace: true });
-  }
+  const { account } = useAuth();
+  const customer = account?.role === 'CUSTOMER';
   return <div className="public-layout">
     <header className="public-header">
-      <Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link>
-      <nav className="main-nav" aria-label="Điều hướng chính"><Link to="/shop">Cửa hàng</Link><a href="/#story">Câu chuyện</a><a href="/#benefits">Dịch vụ</a></nav>
-      <div className="header-actions"><Link className="header-login" to="/cart">Giỏ hàng <span>↗</span></Link>{account?.role === 'CUSTOMER' ? <><Link className="header-login" to="/account">Tài khoản</Link><button className="header-login" type="button" onClick={handleLogout}>Đăng xuất</button></> : <Link className="header-login" to="/login">Đăng nhập <span>↗</span></Link>}</div>
+      <Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link>
+      <nav className="main-nav" aria-label="Điều hướng chính">
+        <Link to="/shop">Cửa hàng</Link>
+        <Link to="/cart">Giỏ hàng</Link>
+        {customer ? <Link to="/account">Tài khoản</Link> : <a href="/home#story">Câu chuyện</a>}
+      </nav>
+      <div className="header-actions">
+        {customer
+          ? <Link className="header-login customer-name-link" to="/account">{account.fullName || account.email}</Link>
+          : <Link className="header-login" to="/login">Đăng nhập <span>↗</span></Link>}
+      </div>
     </header>
     <Outlet />
   </div>;
 }
 function CustomerLayout() {
   const { account, signOut } = useAuth(); const navigate = useNavigate();
-  async function handleLogout() { await signOut(); navigate('/', { replace: true }); }
-  return <div className="customer-layout"><header className="customer-header"><Link className="public-brand" to="/">12SPORT <span>FOOTBALL APPAREL</span></Link><div className="customer-account"><Link className="customer-cart-link" to="/cart">GIỎ HÀNG <span>↗</span></Link><Link className="customer-account-link" to="/account">TÀI KHOẢN</Link><span>{account.fullName || account.email}</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={handleLogout}>Đăng xuất</button></div></header><main className="customer-content"><Outlet /></main></div>;
+  async function handleLogout() { await signOut(); navigate('/home', { replace: true }); }
+  return <div className="customer-layout"><header className="customer-header"><Link className="public-brand" to="/home">12SPORT <span>FOOTBALL APPAREL</span></Link><div className="customer-account"><Link className="customer-cart-link" to="/cart">GIỎ HÀNG <span>↗</span></Link><Link className="customer-account-link" to="/account">TÀI KHOẢN</Link><span>{account.fullName || account.email}</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={handleLogout}>Đăng xuất</button></div></header><main className="customer-content"><Outlet /></main></div>;
 }
 function PublicHomePage() {
   return <div className="storefront">
@@ -2009,9 +2013,9 @@ function PublicHomePage() {
         <a className="collection-card collection-training" href="/login"><div className="collection-image"/><span className="collection-number">03 / TRAINING GROUND</span><div className="collection-info"><div><h3>TRAINING<br/>MINDSET.</h3><p>Năng lượng trên mọi mặt sân.</p></div><span className="collection-arrow">↗</span></div></a>
       </div>
     </section>
-    <section className="manifesto-section" id="story"><div className="manifesto-mark">N.</div><div><span className="section-kicker">OUR FOOTBALL DNA / 02</span><h2>IT'S NOT JUST<br/>A <em>SHIRT.</em></h2><p>Đó là màu cờ sắc áo. Là những người xa lạ cùng ăn mừng một bàn thắng. Là cảm xúc không cần lời giải thích. 12SPORT dành cho những người sống cùng bóng đá — trên sân và ngoài sân cỏ.</p><Link to="/login" className="text-link">GIA NHẬP CỘNG ĐỒNG <span>↗</span></Link></div><div className="manifesto-side">EST. 2026<br/>BUILT FOR THE LOVE OF FOOTBALL</div></section>
-    <section className="benefits-section" id="benefits"><div className="benefit-item"><span>01</span><strong>CHỌN ÁO DỄ DÀNG</strong><p>Tìm kiếm theo đội bóng, mùa giải và phong cách.</p></div><div className="benefit-item"><span>02</span><strong>ĐẶT HÀNG TIỆN LỢI</strong><p>Trải nghiệm mua sắm rõ ràng, thuận tiện.</p></div><div className="benefit-item"><span>03</span><strong>ĐỒNG HÀNH ĐAM MÊ</strong><p>Không gian dành riêng cho cộng đồng yêu bóng đá.</p></div></section>
-    <footer className="store-footer"><Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+    <section className="manifesto-section" id="story"><div className="manifesto-mark">N.</div><div><span className="section-kicker">OUR FOOTBALL DNA / 02</span><h2>IT'S NOT JUST<br/>A <em>SHIRT.</em></h2><p>Đó là màu cờ sắc áo. Là những người xa lạ cùng ăn mừng một bàn thắng. Là cảm xúc không cần lời giải thích. 12SPORT dành cho những người sống cùng bóng đá — trên sân và ngoài sân cỏ.</p><div className="story-benefits"><div className="story-benefit"><span>01 / DISCOVER</span><strong>CHỌN ÁO DỄ DÀNG</strong><p>Tìm kiếm theo đội bóng, mùa giải và phong cách.</p></div><div className="story-benefit"><span>02 / SHOP</span><strong>MUA SẮM THUẬN TIỆN</strong><p>Trải nghiệm chọn áo và quản lý giỏ hàng rõ ràng.</p></div><div className="story-benefit"><span>03 / COMMUNITY</span><strong>ĐỒNG HÀNH ĐAM MÊ</strong><p>Không gian dành riêng cho cộng đồng yêu bóng đá.</p></div></div><Link to="/shop" className="text-link">KHÁM PHÁ BỘ SƯU TẬP <span>↗</span></Link></div><div className="manifesto-side">EST. 2026<br/>BUILT FOR THE LOVE OF FOOTBALL</div></section>
+
+    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
   </div>;
 }
 
@@ -2166,7 +2170,7 @@ function ShopPage() {
         </div>
       </div>
     </section>
-    <footer className="store-footer"><Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
   </div>;
 }
 
@@ -2261,7 +2265,7 @@ function ProductDetailPage() {
   const variants = sortProductVariants(product.variants || []);
   const relatedProducts = related;
   return <main className="product-detail-shell">
-    <div className="product-detail-breadcrumb"><Link to="/">TRANG CHỦ</Link><span>/</span><Link to="/shop">CỬA HÀNG</Link><span>/</span><strong>{product.productCode}</strong></div>
+    <div className="product-detail-breadcrumb"><Link to="/home">TRANG CHỦ</Link><span>/</span><Link to="/shop">CỬA HÀNG</Link><span>/</span><strong>{product.productCode}</strong></div>
     <section className="product-detail-grid">
       <div className="product-gallery">
         <div className="product-gallery-main">{imageUrl ? <img src={imageUrl} alt={product.name} /> : <div className="product-gallery-placeholder"><strong>12SPORT</strong><span>FOOTBALL APPAREL</span></div>}<span className="product-gallery-mark">12 / MATCHDAY</span></div>
@@ -2406,16 +2410,34 @@ function CartPage() {
         </aside>
       </div>
     </>}
-    <footer className="store-footer"><Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
   </main>;
 }
 
-function CustomerAccountPage() { const { account } = useAuth(); return <section className="customer-welcome"><span className="section-kicker">YOUR 12SPORT / ACCOUNT</span><h1>Xin chào,<br/><em>{account.fullName || account.email}</em></h1><p className="muted">Bạn đã đăng nhập thành công. Không gian hồ sơ, địa chỉ, giỏ hàng và đơn hàng sẽ được hoàn thiện theo từng hạng mục Frontend.</p><div className="account-preview-grid"><div><span>01</span><strong>THÔNG TIN CÁ NHÂN</strong><small>Hồ sơ tài khoản</small></div><div><span>02</span><strong>ĐƠN HÀNG CỦA TÔI</strong><small>Lịch sử mua sắm</small></div><div><span>03</span><strong>ĐỊA CHỈ GIAO HÀNG</strong><small>Thông tin nhận hàng</small></div></div></section>; }
+function CustomerAccountPage() {
+  const { account, signOut } = useAuth();
+  const navigate = useNavigate();
+  async function handleLogout() {
+    await signOut();
+    navigate('/home', { replace: true });
+  }
+  return <section className="customer-welcome">
+    <span className="section-kicker">YOUR 12SPORT / ACCOUNT</span>
+    <h1>Xin chào,<br/><em>{account.fullName || account.email}</em></h1>
+    <p className="muted">Quản lý thông tin tài khoản và theo dõi hành trình mua sắm của bạn tại 12SPORT.</p>
+    <div className="account-preview-grid">
+      <div><span>01</span><strong>THÔNG TIN CÁ NHÂN</strong><small>{account.fullName || 'Hồ sơ tài khoản'}</small></div>
+      <div><span>02</span><strong>ĐƠN HÀNG CỦA TÔI</strong><small>Lịch sử mua sắm</small></div>
+      <div><span>03</span><strong>ĐỊA CHỈ GIAO HÀNG</strong><small>Thông tin nhận hàng</small></div>
+    </div>
+    <button className="account-logout-button" type="button" onClick={handleLogout}>ĐĂNG XUẤT <span>↗</span></button>
+  </section>;
+}
 function RoutedLoginPage({ adminOnly = false }) {
-  const { account, signIn, checkingSession } = useAuth(); const location = useLocation(); const navigate = useNavigate();
+  const { account, signIn, checkingSession } = useAuth(); const navigate = useNavigate();
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
-  useEffect(() => { if (!checkingSession && account) navigate(account.role === 'ADMIN' ? '/admin' : '/account', { replace: true }); }, [account, checkingSession, navigate]);
-  async function handleLogin(credentials) { setBusy(true); setError(''); try { const current = await signIn(credentials, adminOnly ? ['ADMIN'] : undefined); const requestedPath = location.state?.from?.pathname; navigate(adminOnly ? '/admin' : (requestedPath || (current.role === 'ADMIN' ? '/admin' : '/account')), { replace: true }); } catch (loginError) { setError(loginError.message); } finally { setBusy(false); } }
+  useEffect(() => { if (!checkingSession && account) navigate(account.role === 'ADMIN' ? '/admin' : '/home', { replace: true }); }, [account, checkingSession, navigate]);
+  async function handleLogin(credentials) { setBusy(true); setError(''); try { const current = await signIn(credentials, adminOnly ? ['ADMIN'] : undefined); const requestedPath = location.state?.from?.pathname; navigate(adminOnly || current.role === 'ADMIN' ? '/admin' : '/home', { replace: true }); } catch (loginError) { setError(loginError.message); } finally { setBusy(false); } }
   if (checkingSession) return <SessionLoading />;
   return <LoginPage onLogin={handleLogin} busy={busy} error={error} adminOnly={adminOnly} />;
 }
@@ -2438,11 +2460,13 @@ function ScrollToTop() {
 function AppRoutes() { return <>
   <ScrollToTop />
   <Routes>
-  <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
-  <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route element={<CustomerLayout />}><Route path="account" element={<CustomerAccountPage />} /></Route></Route>
+  <Route path="/" element={<Navigate to="/home" replace />} />
+  <Route element={<PublicLayout />}><Route path="home" element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} />
+    <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountPage />} /></Route>
+  </Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
       <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>
-  <Route path="*" element={<Navigate to="/" replace />} />
+  <Route path="*" element={<Navigate to="/home" replace />} />
   </Routes>
 </>; }
 function App() { return <BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter>; }
