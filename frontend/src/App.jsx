@@ -69,36 +69,47 @@ function CustomerRegisterPage({ onRegister, busy, error }) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [validationError, setValidationError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState('');
   const submitLockRef = useRef(false);
-  const errorRef = useRef(null);
 
   useEffect(() => {
-    if (validationError || error) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      errorRef.current?.focus({ preventScroll: true });
-    }
     if (!busy) submitLockRef.current = false;
-  }, [validationError, error, busy]);
+  }, [busy]);
+
+  useEffect(() => {
+    if (!error) return;
+    const message = String(error);
+    const normalized = message.toLocaleLowerCase('vi');
+    if (/email|e-mail|địa chỉ/.test(normalized)) setFieldErrors((current) => ({ ...current, email: message }));
+    else if (/mật khẩu|password/.test(normalized)) setFieldErrors((current) => ({ ...current, password: message }));
+    else if (/điện thoại|phone/.test(normalized)) setFieldErrors((current) => ({ ...current, phone: message }));
+    else if (/họ tên|họ và tên|name/.test(normalized)) setFieldErrors((current) => ({ ...current, fullName: message }));
+    else setFormError(message);
+  }, [error]);
+
+  function updateField(field, value, setter) {
+    setter(value);
+    setFieldErrors((current) => ({ ...current, [field]: '' }));
+    setFormError('');
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
     if (busy || submitLockRef.current) return;
-    setValidationError('');
-    if (fullName.trim().length < 1 || fullName.trim().length > 100) {
-      setValidationError('Họ và tên phải có từ 1 đến 100 ký tự.');
-      return;
-    }
-    if (phone && !/^0\d{9}$/.test(phone.trim())) {
-      setValidationError('Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0.');
-      return;
-    }
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-      setValidationError('Mật khẩu cần ít nhất 8 ký tự, gồm cả chữ cái và chữ số.');
-      return;
-    }
-    if (password !== confirmPassword) {
-      setValidationError('Mật khẩu xác nhận không khớp.');
+    const nextErrors = {};
+    if (!fullName.trim() || fullName.trim().length > 100) nextErrors.fullName = 'Họ và tên phải có từ 1 đến 100 ký tự.';
+    if (!email.trim()) nextErrors.email = 'Vui lòng nhập địa chỉ email.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) nextErrors.email = 'Địa chỉ email không hợp lệ.';
+    if (phone && !/^0\d{9}$/.test(phone.trim())) nextErrors.phone = 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0.';
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) nextErrors.password = 'Mật khẩu cần ít nhất 8 ký tự, gồm cả chữ cái và chữ số.';
+    if (password !== confirmPassword) nextErrors.confirmPassword = 'Mật khẩu xác nhận không khớp.';
+    setFieldErrors(nextErrors);
+    setFormError('');
+    if (Object.values(nextErrors).some(Boolean)) {
+      const firstInvalid = Object.keys(nextErrors).find((field) => nextErrors[field]);
+      const inputId = firstInvalid === 'fullName' ? 'register-full-name' : firstInvalid === 'confirmPassword' ? 'register-confirm-password' : 'register-' + firstInvalid;
+      document.getElementById(inputId)?.focus();
       return;
     }
     submitLockRef.current = true;
@@ -119,18 +130,23 @@ function CustomerRegisterPage({ onRegister, busy, error }) {
           <span className="auth-overline">THÀNH VIÊN 12SPORT</span>
           <h1>Tạo tài khoản</h1>
           <p className="auth-subtitle">Đăng ký tài khoản khách hàng hoàn toàn miễn phí.</p>
-          {(error || validationError) && <div ref={errorRef} className="auth-form-error auth-form-error-fixed" role="alert" aria-live="assertive" aria-atomic="true" tabIndex={-1}><strong>CHƯA THỂ ĐĂNG KÝ</strong><span>{validationError || error}</span></div>}
-          <form onSubmit={handleSubmit} className="auth-form">
+          {formError && <div className="auth-form-error" role="alert" aria-live="assertive">{formError}</div>}
+          <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <label htmlFor="register-full-name">Họ và tên</label>
-            <input className="form-control" id="register-full-name" type="text" autoComplete="name" maxLength="100" placeholder="Nguyễn Văn A" value={fullName} onChange={(event) => setFullName(event.target.value)} required />
+            <input className={'form-control' + (fieldErrors.fullName ? ' is-invalid' : '')} id="register-full-name" type="text" autoComplete="name" maxLength="100" placeholder="Nguyễn Văn A" value={fullName} onChange={(event) => updateField('fullName', event.target.value, setFullName)} aria-invalid={Boolean(fieldErrors.fullName)} aria-describedby={fieldErrors.fullName ? 'register-fullName-error' : undefined} required />
+            {fieldErrors.fullName && <p className="register-field-error" id="register-fullName-error" role="alert">{fieldErrors.fullName}</p>}
             <label htmlFor="register-email">Địa chỉ email</label>
-            <input className="form-control" id="register-email" type="email" autoComplete="email" maxLength="254" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
+            <input className={'form-control' + (fieldErrors.email ? ' is-invalid' : '')} id="register-email" type="email" autoComplete="email" maxLength="254" placeholder="you@example.com" value={email} onChange={(event) => updateField('email', event.target.value, setEmail)} aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'register-email-error' : undefined} required />
+            {fieldErrors.email && <p className="register-field-error" id="register-email-error" role="alert">{fieldErrors.email}</p>}
             <label htmlFor="register-phone">Số điện thoại <span>(không bắt buộc)</span></label>
-            <input className="form-control" id="register-phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength="10" placeholder="0912345678" value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))} />
+            <input className={'form-control' + (fieldErrors.phone ? ' is-invalid' : '')} id="register-phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength="10" placeholder="0912345678" value={phone} onChange={(event) => updateField('phone', event.target.value.replace(/\D/g, '').slice(0, 10), setPhone)} aria-invalid={Boolean(fieldErrors.phone)} aria-describedby={fieldErrors.phone ? 'register-phone-error' : undefined} />
+            {fieldErrors.phone && <p className="register-field-error" id="register-phone-error" role="alert">{fieldErrors.phone}</p>}
             <label htmlFor="register-password">Mật khẩu</label>
-            <input className="form-control" id="register-password" type="password" autoComplete="new-password" placeholder="Tối thiểu 8 ký tự, gồm chữ và số" value={password} onChange={(event) => setPassword(event.target.value)} required />
+            <input className={'form-control' + (fieldErrors.password ? ' is-invalid' : '')} id="register-password" type="password" autoComplete="new-password" placeholder="Tối thiểu 8 ký tự, gồm chữ và số" value={password} onChange={(event) => updateField('password', event.target.value, setPassword)} aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? 'register-password-error' : undefined} required />
+            {fieldErrors.password && <p className="register-field-error" id="register-password-error" role="alert">{fieldErrors.password}</p>}
             <label htmlFor="register-confirm-password">Xác nhận mật khẩu</label>
-            <input className="form-control" id="register-confirm-password" type="password" autoComplete="new-password" placeholder="Nhập lại mật khẩu" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+            <input className={'form-control' + (fieldErrors.confirmPassword ? ' is-invalid' : '')} id="register-confirm-password" type="password" autoComplete="new-password" placeholder="Nhập lại mật khẩu" value={confirmPassword} onChange={(event) => updateField('confirmPassword', event.target.value, setConfirmPassword)} aria-invalid={Boolean(fieldErrors.confirmPassword)} aria-describedby={fieldErrors.confirmPassword ? 'register-confirm-password-error' : undefined} required />
+            {fieldErrors.confirmPassword && <p className="register-field-error" id="register-confirm-password-error" role="alert">{fieldErrors.confirmPassword}</p>}
             <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>{busy ? 'ĐANG TẠO TÀI KHOẢN…' : 'ĐĂNG KÝ TÀI KHOẢN'} <span>→</span></button>
           </form>
           <p className="auth-switch">Đã có tài khoản? <Link to="/login">Đăng nhập</Link></p>
