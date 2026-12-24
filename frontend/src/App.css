@@ -1407,3 +1407,10 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .auth-page-register .auth-form .form-control{margin-bottom:15px}
 .auth-page-register .auth-legal{margin-top:28px}
 @media(max-width:900px){.auth-page{grid-template-columns:1fr}.auth-visual{min-height:360px;padding:28px}.auth-visual-copy h2{font-size:clamp(48px,10vw,76px)}.auth-visual-foot{margin-top:38px}.auth-form-side{padding:38px 24px}.auth-page-register .auth-visual{min-height:320px}}
+
+
+/* Keep registration feedback visible regardless of form scroll position. */
+.auth-form-error-fixed{position:fixed;z-index:1200;top:16px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));max-height:min(35vh,220px);overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin:0;padding:14px 18px;box-shadow:0 12px 36px #000b;border-left:4px solid #e53935;outline:none}
+.auth-form-error-fixed strong{font-size:10px;letter-spacing:.12em;color:#fff}
+.auth-form-error-fixed span{font-size:12px;line-height:1.55}
+.auth-page-register .auth-submit:disabled{cursor:wait;opacity:.65}
