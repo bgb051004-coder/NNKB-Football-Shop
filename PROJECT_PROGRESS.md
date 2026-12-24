@@ -1,3 +1,9 @@
+### 2026-12-24 – Backend: đồng bộ test mặc định Audit Logs
+
+- Cập nhật hai object kỳ vọng trong `backend/src/modules/audit-logs/audit-log.validation.test.js` để bao gồm `format: 'xlsx'`, đúng với giá trị mặc định của `auditLogQuerySchema`.
+- Không thay đổi schema, controller, API contract hoặc logic export; đây là sửa sai lệch trong test expectation.
+- Đã tạo nhánh `fix/audit-log-validation-test` từ `main`. Chưa chạy được bộ test trên môi trường Windows/PostgreSQL của dự án trong phiên này; cần pull nhánh và chạy `node --test src/modules/audit-logs/audit-log.validation.test.js` cùng `npm run test:audit-logs` tại máy phát triển.
+
 ### 2026-12-24 – Frontend: tối ưu tải JavaScript theo trang
 
 - Chuyển `CustomerAccountPage` và `CheckoutPage` từ static import sang `React.lazy()`; hai module chỉ được tải khi người dùng mở đúng route.
