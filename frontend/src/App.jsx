@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useN
 import { getCurrentAccount, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
+import CustomerAccountPage from './pages/CustomerAccountPage';
 
 const DEFAULT_COLUMNS = [
   { key: 'productCode', label: 'Mã sản phẩm', visible: true },
@@ -2409,24 +2410,9 @@ function CartPage() {
   </main>;
 }
 
-function CustomerAccountPage() {
+function CustomerAccountRoute() {
   const { account, signOut } = useAuth();
-  const navigate = useNavigate();
-  async function handleLogout() {
-    await signOut();
-    navigate('/home', { replace: true });
-  }
-  return <section className="customer-welcome">
-    <span className="section-kicker">YOUR 12SPORT / ACCOUNT</span>
-    <h1>Xin chào,<br/><em>{account.fullName || account.email}</em></h1>
-    <p className="muted">Quản lý thông tin tài khoản và theo dõi hành trình mua sắm của bạn tại 12SPORT.</p>
-    <div className="account-preview-grid">
-      <div><span>01</span><strong>THÔNG TIN CÁ NHÂN</strong><small>{account.fullName || 'Hồ sơ tài khoản'}</small></div>
-      <div><span>02</span><strong>ĐƠN HÀNG CỦA TÔI</strong><small>Lịch sử mua sắm</small></div>
-      <div><span>03</span><strong>ĐỊA CHỈ GIAO HÀNG</strong><small>Thông tin nhận hàng</small></div>
-    </div>
-    <button className="account-logout-button" type="button" onClick={handleLogout}>ĐĂNG XUẤT <span>↗</span></button>
-  </section>;
+  return <CustomerAccountPage account={account} signOut={signOut} />;
 }
 function RoutedLoginPage({ adminOnly = false }) {
   const { account, signIn, checkingSession } = useAuth(); const navigate = useNavigate();
@@ -2457,7 +2443,7 @@ function AppRoutes() { return <>
   <Routes>
   <Route path="/" element={<Navigate to="/home" replace />} />
   <Route element={<PublicLayout />}><Route path="home" element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} />
-    <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountPage />} /></Route>
+    <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountRoute />} /></Route>
   </Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
       <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>
