@@ -1,11 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getCurrentAccount, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
-import CustomerAccountPage from './pages/CustomerAccountPage';
 import StoreFooter from './components/StoreFooter';
-import CheckoutPage from './pages/CheckoutPage';
+
+const CustomerAccountPage = lazy(() => import('./pages/CustomerAccountPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 
 function emitCartUpdated() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('12sport:cart-updated'));
@@ -2055,6 +2056,7 @@ function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 function SessionLoading() { return <main className="loading-shell"><div className="spinner-border text-primary" role="status"><span className="visually-hidden">Đang tải</span></div><p>Đang kiểm tra phiên đăng nhập…</p></main>; }
+function LazyPageLoading() { return <main className="loading-shell"><div className="spinner-border text-primary" role="status"><span className="visually-hidden">Đang tải</span></div><p>Đang tải trang…</p></main>; }
 function RequireAuth({ roles }) {
   const { account, checkingSession } = useAuth(); const location = useLocation();
   if (checkingSession) return <SessionLoading />;
@@ -2711,6 +2713,7 @@ function ScrollToTop() {
 }
 function AppRoutes() { return <>
   <ScrollToTop />
+  <Suspense fallback={<LazyPageLoading />}>
   <Routes>
   <Route path="/" element={<Navigate to="/home" replace />} />
   <Route element={<PublicLayout />}><Route path="home" element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="register" element={<RoutedRegisterPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} />
@@ -2720,6 +2723,7 @@ function AppRoutes() { return <>
       <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>
   <Route path="*" element={<Navigate to="/home" replace />} />
   </Routes>
+  </Suspense>
 </>; }
 function App() { return <BrowserRouter><AuthProvider><AppRoutes /></AuthProvider></BrowserRouter>; }
 export default App;
