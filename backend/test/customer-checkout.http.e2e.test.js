@@ -58,6 +58,10 @@ test('checkout creates an order once, checks price and deducts inventory', async
 
   previousShipping = await prisma.systemConfiguration.findUnique({ where: { configKey: 'shipping_fee' } });
   await prisma.systemConfiguration.upsert({ where: { configKey: 'shipping_fee' }, create: { configKey: 'shipping_fee', configValue: 30000 }, update: { configValue: 30000 } });
+  const publicConfigResponse = await fetch(baseUrl + '/api/v1/checkout/config');
+  const publicConfigPayload = await publicConfigResponse.json();
+  assert.equal(publicConfigResponse.status, 200, JSON.stringify(publicConfigPayload));
+  assert.equal(publicConfigPayload.data.shippingFee, 30000);
   statisticDate = new Date();
   statisticDate.setUTCHours(0, 0, 0, 0);
   previousDailyCount = await prisma.businessStatistic.findUnique({ where: { statisticDate_metricType_dimensionType_dimensionKey: { statisticDate, metricType: 'DAILY_ORDER_COUNT', dimensionType: 'ALL', dimensionKey: 'ALL' } } });
