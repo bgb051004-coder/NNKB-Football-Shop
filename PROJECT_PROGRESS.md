@@ -2216,3 +2216,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Bảng được tạo theo chuẩn tham khảo chung cho áo bóng đá, không lấy từ thông số riêng của nhà sản xuất. Hiển thị lưu ý về khác biệt form và sai số đo.
 - Hộp thoại có nút đóng, nút “ĐÃ HIỂU” và đóng khi nhấn vùng nền bên ngoài. Không thay đổi dữ liệu sản phẩm, Variant, tồn kho, API hoặc quy trình thêm vào giỏ.
 - Chưa chạy lint/build hoặc browser QA local; cần kiểm tra giao diện desktop/mobile và đối chiếu số đo thực tế với từng mẫu áo nếu có thông số nhà sản xuất.
+
+### 2026-12-24 – Frontend: chuyển thông tin đội bóng và loại áo vào nhóm thông tin mùa giải
+
+- Bỏ hai nhãn đội bóng và loại áo khỏi hàng đầu phía trên mã sản phẩm.
+- Đưa thông tin đội bóng, loại áo và mùa giải vào cùng một nhóm metadata bên dưới giá sản phẩm; mỗi thông tin hiển thị thành một hàng nhãn – giá trị thống nhất.
+- Giữ nguyên dữ liệu lấy từ API, nhãn loại áo, mô tả sản phẩm, bảng kích cỡ và toàn bộ hành vi mua hàng.
+- Chưa chạy lint/build hoặc browser QA local.
