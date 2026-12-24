@@ -1335,3 +1335,10 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 @media(max-width:980px){.checkout-grid{grid-template-columns:minmax(0,1fr) 310px;gap:24px}.checkout-address-list{grid-template-columns:1fr}}
 @media(max-width:760px){.checkout-page{padding-top:42px}.checkout-grid{grid-template-columns:1fr}.checkout-summary{position:static;order:-1}.checkout-top{align-items:flex-start;flex-direction:column}.checkout-top>a{padding:0}.checkout-section-heading h2{font-size:19px}}
 @media(max-width:480px){.checkout-top h1{font-size:48px}.checkout-summary{padding:20px 16px}.checkout-success{margin:20px auto 60px;padding:30px 18px}.checkout-success-meta{grid-template-columns:1fr 1fr}.checkout-item{align-items:flex-start}.checkout-feedback{align-items:flex-start;flex-direction:column}}
+
+
+/* Checkout success: keep the footer at the bottom without an oversized trailing gap. */
+.checkout-page-success{display:flex;flex-direction:column}
+.checkout-page-success .checkout-success{margin-bottom:42px}
+.checkout-page-success .store-footer{margin-top:auto}
+.checkout-cod-selected{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;background:var(--sport-red);color:var(--sport-white);font-size:8px;font-weight:900;letter-spacing:.1em}
