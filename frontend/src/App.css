@@ -1342,3 +1342,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .checkout-page-success .checkout-success{margin-bottom:42px}
 .checkout-page-success .store-footer{margin-top:auto}
 .checkout-cod-selected{color:var(--sport-red);font-size:8px;font-weight:900;letter-spacing:.1em}
+
+
+/* Keep the shared storefront footer full-bleed inside the padded checkout shell. */
+.checkout-page > .store-footer{margin-inline:calc(-1 * clamp(20px,6vw,90px))}
