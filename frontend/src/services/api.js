@@ -124,6 +124,20 @@ export async function clearCustomerCart() {
   return request('/v1/cart', { method: 'DELETE', csrf: true });
 }
 
+export async function listCustomerNotifications(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request('/v1/notifications?' + query.toString(), { signal });
+}
+export async function markCustomerNotificationRead(notificationId) {
+  return request('/v1/notifications/' + encodeURIComponent(notificationId) + '/read', { method: 'PATCH', csrf: true });
+}
+export async function markCustomerNotificationsRead() {
+  return request('/v1/notifications/read-all', { method: 'PATCH', csrf: true });
+}
+
 export async function getCustomerProfile({ signal } = {}) { return request('/v1/customers/me', { signal }); }
 export async function updateCustomerProfile(body) { return request('/v1/customers/me', { method: 'PATCH', csrf: true, body: JSON.stringify(body) }); }
 export async function listCustomerAddresses({ signal } = {}) { return request('/v1/customers/me/addresses', { signal }); }
