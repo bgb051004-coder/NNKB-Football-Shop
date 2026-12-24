@@ -186,7 +186,7 @@ a{color:inherit}
 .collection-arrow{width:39px;height:39px;border:1px solid #ffffff80;border-radius:50%;display:grid;place-items:center;font-size:19px;transition:background .2s,color .2s}
 .collection-card:hover .collection-arrow{background:var(--nnkb-green);color:#111}
 .manifesto-section{background:#151e18;color:#f5f5ed;padding:92px clamp(22px,12vw,190px);display:grid;grid-template-columns:110px 1fr auto;gap:40px;align-items:start}
-.manifesto-mark{width:70px;height:70px;border-radius:50%;background:var(--nnkb-green);color:#142016;display:grid;place-items:center;font-size:33px;font-weight:950}
+
 .manifesto-section .section-kicker{color:#a6b19e}
 .manifesto-section h2{font-size:clamp(55px,7vw,94px);margin:20px 0 24px}
 .manifesto-section h2 em{color:var(--nnkb-green)}
@@ -293,7 +293,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .collection-arrow{background:var(--sport-red);color:#fff}
 .collection-card:hover{border-color:var(--sport-red)}
 .manifesto-section{background:#0B0B0B;color:#fff;border-top:1px solid var(--sport-line);border-bottom:1px solid var(--sport-line)}
-.manifesto-mark{color:var(--sport-red)}
+
 .manifesto-section h2{color:#fff;font-family:'Manrope',sans-serif;font-weight:900}
 .manifesto-section p{color:#aaa}
 .manifesto-side{color:#777}
@@ -1454,8 +1454,8 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .collection-number{color:#eee}
 .collection-info p{color:#ddd}
 .collection-card:hover .collection-arrow{background:var(--sport-red);border-color:var(--sport-red);color:#fff}
-.manifesto-section{background:#151515;color:#fff}
-.manifesto-mark{background:var(--sport-red);color:#fff}
+.manifesto-section{background:#151515;color:#fff;grid-template-columns:minmax(0,1fr) auto;gap:40px}
+
 .manifesto-section .section-kicker{color:#aaa}
 .manifesto-section p,.story-benefit p{color:#aaa}
 .story-benefits{border-color:#383838}
@@ -1471,8 +1471,8 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
   .collection-section{padding:78px clamp(22px,5vw,64px) 84px}
   .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .collection-card:first-child{grid-row:span 1}
-  .manifesto-section{grid-template-columns:76px minmax(0,1fr);gap:26px;padding-inline:clamp(24px,7vw,90px)}
-  .manifesto-side{grid-column:2;text-align:left}
+  .manifesto-section{grid-template-columns:minmax(0,1fr) auto;gap:40px;padding-inline:clamp(24px,7vw,90px)}
+  .manifesto-side{grid-column:auto;text-align:right}
 }
 @media(max-width:760px){
   .hero-section{grid-template-columns:1fr;min-height:0;padding:58px 24px 70px;gap:32px}
@@ -1487,9 +1487,9 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
   .collection-card{height:340px;padding:18px}
   .collection-info h3{font-size:clamp(29px,5vw,38px)}
   .manifesto-section{grid-template-columns:1fr;gap:20px;padding:62px 24px}
-  .manifesto-mark{width:58px;height:58px;font-size:27px}
+
   .manifesto-section h2{font-size:clamp(52px,11vw,78px)}
-  .manifesto-side{grid-column:auto}
+  .manifesto-side{grid-column:auto;text-align:left}
   .story-benefits{grid-template-columns:1fr;gap:18px}
   .story-benefit{padding-bottom:15px;border-bottom:1px solid #303030}
   .benefits-section{grid-template-columns:1fr;gap:22px;padding:36px 24px}
