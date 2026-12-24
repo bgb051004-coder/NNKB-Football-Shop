@@ -124,6 +124,23 @@ export async function clearCustomerCart() {
   return request('/v1/cart', { method: 'DELETE', csrf: true });
 }
 
+export async function getCustomerProfile({ signal } = {}) { return request('/v1/customers/me', { signal }); }
+export async function updateCustomerProfile(body) { return request('/v1/customers/me', { method: 'PATCH', csrf: true, body: JSON.stringify(body) }); }
+export async function listCustomerAddresses({ signal } = {}) { return request('/v1/customers/me/addresses', { signal }); }
+export async function createCustomerAddress(body) { return request('/v1/customers/me/addresses', { method: 'POST', csrf: true, body: JSON.stringify(body) }); }
+export async function updateCustomerAddress(addressId, body) { return request('/v1/customers/me/addresses/' + encodeURIComponent(addressId), { method: 'PATCH', csrf: true, body: JSON.stringify(body) }); }
+export async function deleteCustomerAddress(addressId) { return request('/v1/customers/me/addresses/' + encodeURIComponent(addressId), { method: 'DELETE', csrf: true }); }
+export async function listCustomerOrders(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => { if (value !== undefined && value !== null && value !== '') query.set(key, String(value)); });
+  return request('/v1/orders?' + query.toString(), { signal });
+}
+export async function getCustomerOrder(orderId, { signal } = {}) { return request('/v1/orders/' + encodeURIComponent(orderId), { signal }); }
+export async function getCustomerOrderStatusHistory(orderId, { signal } = {}) { return request('/v1/orders/' + encodeURIComponent(orderId) + '/status-history', { signal }); }
+export async function cancelCustomerOrder(orderId, reason) {
+  return request('/v1/orders/' + encodeURIComponent(orderId) + '/cancel', { method: 'POST', csrf: true, body: JSON.stringify({ reason }) });
+}
+
 export async function listPublicCatalog(entity, { signal } = {}) {
   const allowed = new Set(['categories', 'teams', 'seasons']);
   if (!allowed.has(entity)) throw new Error('Danh mục không hợp lệ.');
