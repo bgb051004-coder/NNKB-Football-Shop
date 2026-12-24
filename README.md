@@ -250,6 +250,7 @@ Các mốc tích hợp xuyên Frontend/Backend/AI và nghiệm thu NFR toàn h�
 - `docs/design/erd-logic.md` – ERD Logic.
 - `docs/design/data-model.md` – mô hình dữ liệu vật lý.
 - `docs/design/api-design.md` – thiết kế API.
+- `SETUP_GUIDE.md` – hướng dẫn cài đặt môi trường Windows/PowerShell cho thành viên mới.
 - `PROJECT_PROGRESS.md` – tiến độ, quyết định và lộ trình dự án.
 
 ## 10. Nhóm thực hiện
