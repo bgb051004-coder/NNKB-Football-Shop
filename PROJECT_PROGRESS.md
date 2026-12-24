@@ -2141,3 +2141,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Gate này chỉ xử lý ảnh không phải áo bóng đá. Áo bóng đá hợp lệ nhưng không có sản phẩm tương ứng trong catalog vẫn cần bộ dữ liệu ground-truth có productCode và điểm truy hồi thực tế để hiệu chuẩn ngưỡng từ chối catalog; không tự ý tăng CLIP threshold vì phân phối positive/hard-negative đang chồng lấn.
 - Chưa chạy được test trong môi trường local của người dùng trong phiên này; cần pull nhánh và chạy `npm run test:ai-visual-search`, sau đó `npm run evaluate:visual-search:fixtures` để xác nhận AI Service/GPU và Development DB.
 
+
+
+### 2026-12-24 – Tạm hoãn hoàn thiện AI Visual Search, ưu tiên hoàn thiện giao diện Frontend
+
+- Theo thống nhất, tạm dừng phần nghiên cứu và hoàn thiện chất lượng AI Visual Search để tập trung hoàn thiện các giao diện còn lại của website trước.
+- Các nội dung AI Visual Search cần quay lại xử lý sau khi hoàn thiện giao diện: mở rộng và chuẩn hóa bộ dữ liệu áo bóng đá qua nhiều mùa giải/đội bóng/loại áo (sân nhà, sân khách, sân thứ ba và các phiên bản); kiểm tra nguồn dữ liệu và quyền sử dụng ảnh; xây dựng tập query có nhãn ground-truth đủ tin cậy; đánh giá riêng nhận diện loại ảnh và truy hồi đúng sản phẩm/đúng mùa giải/đúng phiên bản; kiểm tra khả năng từ chối khi catalog không có sản phẩm phù hợp.
+- Dataset Jersey Recognizer mới chỉ được xem là nguồn tham khảo/ứng viên cho bước đánh giá sau này; chưa tích hợp vào hệ thống và chưa kết luận dữ liệu đáp ứng nhận diện chính xác mùa giải/phiên bản áo.
+- Giữ nguyên cấu hình và logic AI Visual Search hiện tại trong thời gian ưu tiên Frontend; không tự ý điều chỉnh threshold, trọng số CLIP/HSV, model hoặc API chỉ để cải thiện kết quả trên fixture nhỏ.
+- **Ưu tiên hiện tại:** tiếp tục hoàn thiện các giao diện Frontend còn thiếu, đồng bộ với API và luồng nghiệp vụ Backend hiện có; sau khi hoàn tất giao diện sẽ quay lại đánh giá, bổ sung dữ liệu và hoàn thiện AI Visual Search.
