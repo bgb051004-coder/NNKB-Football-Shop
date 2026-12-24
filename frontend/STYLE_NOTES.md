@@ -1,6 +1,6 @@
 # STYLE NOTES – 12SPORT v2
 
-Mô tả phong cách bằng lời, dùng chung cho cả phương án A và B (xem `PROJECT_PROGRESS.md` mục 2.1). Không chứa và không chép code từ dự án khác. Giá trị cụ thể (mã màu, biến CSS) sẽ đặt trong một file theme duy nhất ở Giai đoạn 3.
+Mô tả phong cách bằng lời cho giao diện Tailwind CSS + shadcn/ui (`PROJECT_PROGRESS.md` mục 2.1). Mã màu, cỡ chữ và bo góc nằm ở một nơi duy nhất: `frontend/src/styles/theme.css`.
 
 ## 1. Tinh thần chung
 

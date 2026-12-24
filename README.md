@@ -10,7 +10,7 @@ NNKB Football Shop hỗ trợ một cửa hàng quản lý sản phẩm, danh m�
 
 | Thành phần | Công nghệ |
 |---|---|
-| Frontend | React, Vite, JavaScript, Bootstrap 5 |
+| Frontend | React, Vite, JavaScript, Tailwind CSS 4, shadcn/ui |
 | Backend | Node.js, Express.js, JavaScript, Prisma 7 |
 | Database | PostgreSQL 17, pgvector |
 | AI Service | Python 3.11, FastAPI, CLIP pretrained ViT-B/32 |
@@ -257,3 +257,7 @@ Các mốc tích hợp xuyên Frontend/Backend/AI và nghiệm thu NFR toàn h�
 
 Dự án được thực hiện bởi nhóm 3 thành viên. Chi tiết phân công được quản lý trong `PROJECT_PROGRESS.md`.
 
+## 11. Bản quyền thư viện giao diện
+
+- Các file trong `frontend/src/components/ui/` lấy từ [shadcn/ui](https://github.com/shadcn-ui/ui), Copyright (c) 2023 shadcn, giấy phép MIT. Toàn văn: `frontend/src/components/ui/LICENSE.md`. Nhóm có sửa nhãn tiếng Việt, màu và thêm biến thể.
+- `frontend/src/styles/legacy-bootstrap.css` trích một phần từ [Bootstrap](https://github.com/twbs/bootstrap) 5.3.9, Copyright 2011-2025 The Bootstrap Authors, giấy phép MIT. File này sẽ bỏ khi mọi trang chuyển xong sang shadcn/ui.

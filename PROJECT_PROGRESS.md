@@ -1,3 +1,13 @@
+### 2026-12-24 – V2 Giai đoạn 3: nền thiết kế (nhánh `feat/v2-design-foundation`)
+
+- Nhóm chọn phương án A. Cài Tailwind CSS 4 và 18 component shadcn/ui; gỡ gói `bootstrap`.
+- Màu, cỡ chữ và bo góc nằm trong một file: `frontend/src/styles/theme.css`.
+- Thêm `StoreLayout`, `AdminLayout` và component dùng chung: `ProductCard`, `PriceText`, `EmptyState`, `ErrorState`, `Skeletons`, thông báo góc màn hình (Sonner).
+- Mọi trang có trạng thái tải, trống và lỗi kèm nút thử lại. Không đổi API backend, route hay phân quyền.
+- CSS cũ nằm trong lớp `legacy` (`legacy-bootstrap.css`, `App.css`, `store-theme.css`), xóa dần ở Giai đoạn 4 và 5.
+- Kiểm tra: lint và build PASS; đã mở 18 màn hình ở 375, 768 và 1280px, không trang nào cuộn ngang. Ảnh: `docs/screenshots/`.
+- **Giới hạn:** API công khai không trả số lượng tồn, nên `ProductCard` chưa hiện được "Chỉ còn N" ở cửa hàng; "Hết hàng" chỉ hiện khi sản phẩm không còn size nào đang bán.
+
 ### 2026-12-24 – V2 Giai đoạn 0: baseline và mở rộng phạm vi (nhánh `chore/v2-baseline`)
 
 **Baseline trên code của `main` (`a67f0cd`), Development DB, WSL2:**
@@ -85,7 +95,7 @@
 
 | Thành phần | Công nghệ |
 |---|---|
-| Giao diện người dùng | React + Vite + Bootstrap 5 |
+| Giao diện người dùng | React + Vite + Tailwind CSS 4 + shadcn/ui (từ v2, xem mục 2.1) |
 | Backend | Node.js + Express.js |
 | Ngôn ngữ lập trình | JavaScript |
 | Cơ sở dữ liệu | PostgreSQL |
@@ -97,9 +107,9 @@
 | Kiểu API | REST API – `/api/v1` |
 | Kiến trúc | Modular Monolith kết hợp dịch vụ AI riêng biệt |
 
-### 2.1. Phương án giao diện v2 – CHỜ NHÓM CHỌN
+### 2.1. Phương án giao diện v2 – ĐÃ CHỌN PHƯƠNG ÁN A
 
-**Trạng thái: chưa quyết định.** Giai đoạn 3 trở đi (giao diện) chỉ bắt đầu sau khi nhóm ghi lựa chọn vào đây.
+**Trạng thái: đã chọn phương án A (Tailwind CSS + shadcn/ui) ngày 24/12/2026.**
 
 | | Phương án A: Tailwind CSS + shadcn/ui | Phương án B: giữ Bootstrap 5 + theme CSS riêng |
 |---|---|---|
@@ -109,8 +119,8 @@
 | Điểm yếu | Khối lượng lớn; trong lúc chuyển đổi, class của Bootstrap và Tailwind có thể xung đột; cả nhóm phải học cách dùng mới | Phải tự viết hành vi bàn phím cho hộp thoại, menu, gợi ý tìm kiếm |
 | Phần dùng lại được | Bố cục và nội dung trang | Theme nền sáng cho mọi trang đã có trên nhánh `wip/local-before-v2` |
 
-- **Đề xuất:** phương án B, vì không đổi công nghệ và đã có sẵn phần lớn theme.
-- **Quyết định của nhóm:** _(ghi A hoặc B, ngày và tên người đồng ý)_
+- **Đề xuất ban đầu:** phương án B, vì không đổi công nghệ và đã có sẵn phần lớn theme.
+- **Quyết định của nhóm:** phương án A, 24/12/2026. Người đồng ý: _(ba thành viên tự ghi tên)_
 
 ## 3. Phạm vi dự án
 

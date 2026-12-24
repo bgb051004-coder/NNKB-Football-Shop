@@ -31,7 +31,7 @@ Website bán và quản lý áo bóng đá, có tìm kiếm sản phẩm bằng 
 
 | Phần | Dependency chính |
 |---|---|
-| Frontend | React 19, React Router 7, Bootstrap 5.3, Vite 8, ESLint 10 (JavaScript) |
+| Frontend | React 19, React Router 7, Tailwind CSS 4, shadcn/ui, Vite 8, ESLint 10 (JavaScript) |
 | Backend | Express 5, Prisma 7 + adapter-pg, pg, express-session + connect-pg-simple, bcrypt, zod 4, multer, sharp, file-type, axios, cors, express-rate-limit, nodemon |
 | AI Service | FastAPI, uvicorn, torch 2.14.1, torchvision 0.29.1, transformers 5.27.1, Pillow 13; model `openai/clip-vit-base-patch32` |
 | Database | Docker `pgvector/pgvector:pg17`, container `nnkb_postgres`, cổng host 5433 |
