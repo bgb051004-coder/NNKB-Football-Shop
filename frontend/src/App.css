@@ -1426,6 +1426,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .auth-page-register .auth-form label{margin-top:4px}
 
 
-/* Add breathing room between the back link and auth section eyebrow. */
-.auth-form-wrap .auth-back{display:inline-block;margin-bottom:22px}
-.auth-form-wrap .auth-overline{display:block;margin-top:8px;margin-bottom:8px}
+/* Keep the back link and auth eyebrow on the same row with horizontal spacing. */
+.auth-form-wrap .auth-back{display:inline-block;margin:0 22px 8px 0;vertical-align:middle}
+.auth-form-wrap .auth-overline{display:inline-block;margin:0 0 8px;vertical-align:middle}
+.auth-page-register .auth-form-wrap .auth-back{margin-bottom:8px}
