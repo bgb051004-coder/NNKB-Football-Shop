@@ -2207,3 +2207,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Khắc phục sai lệch chiều rộng do trước đó chỉ áp dụng bù padding riêng cho Checkout, khiến Footer dùng chung hiển thị khác nhau tùy wrapper của từng trang.
 - Chuyển quy tắc full-width vào selector chung `.store-footer`: Footer dùng cùng chiều rộng viewport trên mọi trang, không phụ thuộc container/padding của Home, Shop, Cart hay Checkout; bỏ override chỉ dành cho Checkout.
 - Không thay đổi nội dung component Footer hoặc nghiệp vụ. Chưa chạy lint/build và browser QA local.
+
+
+### 2026-12-24 – Frontend: bổ sung bảng kích cỡ tại trang Chi tiết sản phẩm
+
+- Thêm liên kết “XEM BẢNG KÍCH CỠ” ngay bên dưới các nút chọn size tại trang Chi tiết sản phẩm.
+- Khi nhấn, mở hộp thoại bảng size S/M/L/XL với các thông số tham khảo: chiều cao, vòng ngực cơ thể, ngang áo khi đặt phẳng và chiều dài áo; hỗ trợ cuộn ngang trên màn hình nhỏ.
+- Bảng được tạo theo chuẩn tham khảo chung cho áo bóng đá, không lấy từ thông số riêng của nhà sản xuất. Hiển thị lưu ý về khác biệt form và sai số đo.
+- Hộp thoại có nút đóng, nút “ĐÃ HIỂU” và đóng khi nhấn vùng nền bên ngoài. Không thay đổi dữ liệu sản phẩm, Variant, tồn kho, API hoặc quy trình thêm vào giỏ.
+- Chưa chạy lint/build hoặc browser QA local; cần kiểm tra giao diện desktop/mobile và đối chiếu số đo thực tế với từng mẫu áo nếu có thông số nhà sản xuất.
