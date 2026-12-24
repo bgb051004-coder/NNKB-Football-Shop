@@ -1376,3 +1376,34 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .size-guide-done{width:100%;min-height:44px;margin-top:20px;border:1px solid var(--sport-red);background:var(--sport-red);color:#fff;font-size:9px;font-weight:900;letter-spacing:.12em;cursor:pointer}
 .size-guide-done:hover{background:#c92e2a}
 @media(max-width:520px){.size-guide-overlay{padding:12px}.size-guide-dialog{padding:20px 14px}.size-guide-heading{margin-bottom:18px}.size-guide-note{grid-template-columns:1fr;gap:7px}.size-guide-table th,.size-guide-table td{padding:13px 10px}}
+
+
+/* 12SPORT customer registration */
+.auth-page{background:#0b0b0b;color:#f4f4f4}
+.auth-visual{background:#0b0b0b}
+.auth-visual:before{background:linear-gradient(120deg,#080808e8,#171717cc),url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1300&q=80') center/cover;opacity:.8}
+.auth-kicker,.auth-overline{color:#e53935}
+.auth-brand small{color:#aaa}
+.auth-visual-copy p{color:#c4c4c4}
+.auth-visual-foot{color:#aaa}
+.auth-form-side{background:#0b0b0b}
+.auth-back{color:#999}
+.auth-form-wrap h1{color:#fff}
+.auth-subtitle,.auth-switch{color:#999}
+.auth-form label{color:#ddd}
+.auth-form label span{color:#777;font-size:9px;font-weight:500}
+.auth-form .form-control{background:#141414;border-color:#383838;color:#fff}
+.auth-form .form-control::placeholder{color:#686868}
+.auth-form .form-control:focus{border-color:#e53935;box-shadow:0 0 0 3px #e5393530}
+.auth-submit{background:#e53935;color:#fff}
+.auth-submit:hover{background:#c92e2b}
+.auth-submit span{color:#fff}
+.auth-switch a{color:#e53935;font-weight:900;text-decoration:none}
+.auth-switch a:hover,.auth-back:hover{color:#fff}
+.auth-legal{color:#777}
+.auth-form-error{background:#2a1111;border:1px solid #71302e;color:#ffaaa5;font-size:11px;line-height:1.6;margin-bottom:18px;padding:12px 14px}
+.auth-page-register .auth-form-wrap{width:min(460px,100%)}
+.auth-page-register .auth-back{margin-bottom:30px}
+.auth-page-register .auth-form .form-control{margin-bottom:15px}
+.auth-page-register .auth-legal{margin-top:28px}
+@media(max-width:900px){.auth-page{grid-template-columns:1fr}.auth-visual{min-height:360px;padding:28px}.auth-visual-copy h2{font-size:clamp(48px,10vw,76px)}.auth-visual-foot{margin-top:38px}.auth-form-side{padding:38px 24px}.auth-page-register .auth-visual{min-height:320px}}
