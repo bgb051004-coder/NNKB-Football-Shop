@@ -4,6 +4,7 @@ import { getCurrentAccount, listCustomerNotifications, markCustomerNotificationR
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
 import CustomerAccountPage from './pages/CustomerAccountPage';
+import CheckoutPage from './pages/CheckoutPage';
 
 function emitCartUpdated() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('12sport:cart-updated'));
@@ -2399,6 +2400,7 @@ function ProductDetailPage() {
 
 
 function CartPage() {
+  const navigate = useNavigate();
   const { account, checkingSession, cartSyncWarning } = useAuth();
   const isCustomer = account?.role === 'CUSTOMER';
   const [cart, setCart] = useState({ items: [], subtotal: 0, warnings: [] });
@@ -2491,7 +2493,11 @@ function CartPage() {
       setNotice('Để tiếp tục đặt hàng, bạn cần đăng nhập hoặc tạo tài khoản. Giỏ hàng tạm vẫn được giữ nguyên.');
       return;
     }
-    setNotice('Chức năng đặt hàng sẽ được hoàn thiện ở bước tiếp theo.');
+    if (hasBlockedItems) {
+      setNotice('Vui lòng xử lý các sản phẩm chưa khả dụng trước khi đặt hàng.');
+      return;
+    }
+    navigate('/checkout');
   }
 
   const itemCount = cart.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
@@ -2522,8 +2528,8 @@ function CartPage() {
           <div className="cart-summary-line"><span>Phí vận chuyển</span><strong>Được tính ở bước tiếp theo</strong></div>
           <div className="cart-summary-total"><span>TỔNG TẠM TÍNH</span><strong>{formatStorePrice(cart.subtotal)}</strong></div>
           {hasBlockedItems && <p className="cart-summary-warning">Có sản phẩm không còn khả dụng hoặc vượt tồn kho. Hãy điều chỉnh giỏ hàng trước khi đặt hàng.</p>}
-          <button className="cart-checkout-button" type="button" disabled={Boolean(account)} onClick={handleCheckout}>{account ? 'TIẾP TỤC ĐẶT HÀNG · SẮP HOÀN THIỆN' : 'TIẾP TỤC ĐẶT HÀNG'}</button>
-          <p className="cart-summary-note">{account ? 'Chức năng đặt hàng sẽ được mở khi quy trình Checkout hoàn thiện.' : 'Bạn có thể thêm sản phẩm vào giỏ hàng mà chưa cần đăng nhập. Đăng nhập chỉ bắt buộc khi đặt hàng.'}</p>
+          <button className="cart-checkout-button" type="button" disabled={Boolean(account) && hasBlockedItems} onClick={handleCheckout}>TIẾP TỤC ĐẶT HÀNG</button>
+          <p className="cart-summary-note">{account ? 'Thanh toán khi nhận hàng (COD). Kiểm tra địa chỉ và tổng tiền ở bước xác nhận.' : 'Bạn có thể thêm sản phẩm vào giỏ hàng mà chưa cần đăng nhập. Đăng nhập chỉ bắt buộc khi đặt hàng.'}</p>
         </aside>
       </div>
     </>}
@@ -2564,7 +2570,7 @@ function AppRoutes() { return <>
   <Routes>
   <Route path="/" element={<Navigate to="/home" replace />} />
   <Route element={<PublicLayout />}><Route path="home" element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} />
-    <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountRoute />} /></Route>
+    <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountRoute />} /><Route path="checkout" element={<CheckoutPage />} /></Route>
   </Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
       <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>
