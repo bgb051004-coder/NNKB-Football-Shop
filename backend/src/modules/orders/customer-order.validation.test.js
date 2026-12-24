@@ -68,5 +68,9 @@ test('customer order ID and cancellation reason validation are strict', () => {
   assert.equal(customerOrderIdParamsSchema.safeParse({ orderId: 'not-a-uuid' }).success, false);
   assert.equal(cancelCustomerOrderSchema.safeParse({ reason: '  Changed my mind  ' }).data.reason, 'Changed my mind');
   assert.equal(cancelCustomerOrderSchema.safeParse({ reason: '   ' }).success, false);
-  assert.equal(cancelCustomerOrderSchema.safeParse({ reason: 'x'.repeat(1001) }).success, false);
+  assert.equal(cancelCustomerOrderSchema.safeParse({}).success, false);
+  assert.equal(cancelCustomerOrderSchema.safeParse({ reason: ' abcd ' }).success, false);
+  assert.equal(cancelCustomerOrderSchema.safeParse({ reason: 'abcde' }).success, true);
+  assert.equal(cancelCustomerOrderSchema.safeParse({ reason: 'x'.repeat(300) }).success, true);
+  assert.equal(cancelCustomerOrderSchema.safeParse({ reason: 'x'.repeat(301) }).success, false);
 });

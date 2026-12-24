@@ -34,5 +34,5 @@ export const listCustomerOrdersQuerySchema = z.object({
 }).strict();
 
 export const cancelCustomerOrderSchema = z.object({
-  reason: z.string().trim().min(1).max(1000),
+  reason: z.string().trim().min(5).max(300),
 }).strict();
