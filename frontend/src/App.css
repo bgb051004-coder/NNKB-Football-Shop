@@ -142,6 +142,7 @@ a{color:inherit}
 .main-nav a:hover,.header-admin-link:hover{color:#659d20}
 .header-actions{display:flex;align-items:center;gap:24px}
 .header-login{display:flex;align-items:center;gap:18px;background:var(--nnkb-ink);color:#fff;text-decoration:none;padding:14px 17px;font-size:10px;font-weight:800;letter-spacing:.1em;transition:background .2s}
+.header-actions button.header-login{border:0;cursor:pointer;font-family:inherit}
 .header-login:hover{background:#3d5830;color:white}.header-login span{color:var(--nnkb-green);font-size:15px}
 .storefront{overflow:hidden}
 .hero-section{min-height:570px;padding:62px clamp(22px,8vw,130px) 74px;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;position:relative;background:var(--nnkb-paper)}
