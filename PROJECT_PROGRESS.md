@@ -2164,3 +2164,15 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Bổ sung script `backend/scripts/seed-customer-test-notifications.js` và npm command `seed:customer-test-notifications` để tạo tối đa 2 thông báo mẫu cho `customer.test@nnkb.test`. Script chỉ chấp nhận DB dev `localhost:5433/nnkb_football_shop_dev`, kiểm tra đúng tài khoản CUSTOMER, yêu cầu nhập xác nhận database chính xác và dùng eventKey cố định để chạy lại không tạo trùng.
 - Chưa thực thi seed trên máy người dùng vì phiên làm việc hiện tại không có kết nối trực tiếp tới PostgreSQL local. Cần chạy lệnh seed trong môi trường backend local; script sẽ báo số bản ghi thực sự được tạo.
 - Chưa chạy lint/build/backend runtime sau các thay đổi này.
+
+
+### 2026-12-24 – Giai đoạn 5 Frontend: triển khai Checkout Customer và đặt hàng COD
+
+- Bổ sung trang Checkout /checkout, chỉ cho phép tài khoản CUSTOMER truy cập; kết nối từ nút “TIẾP TỤC ĐẶT HÀNG” tại Customer Cart. Guest vẫn giữ nguyên giỏ hàng và được yêu cầu đăng nhập trước khi đặt hàng.
+- Checkout tải độc lập Customer Cart, danh sách địa chỉ giao hàng và cấu hình phí vận chuyển; tự chọn địa chỉ mặc định (nếu có), cho phép đổi địa chỉ và dẫn đến trang Tài khoản để quản lý địa chỉ.
+- Bổ sung API public GET /v1/checkout/config chỉ trả phí vận chuyển hiện hành từ system_configurations.shipping_fee; không tự giả định phí bằng 0. Nếu cấu hình thiếu/sai, Backend trả lỗi SHIPPING_FEE_UNAVAILABLE và Frontend không cho tạo đơn.
+- Mở rộng Customer Cart response với cartItemUpdatedAt lấy từ CartItem.updatedAt, phục vụ optimistic concurrency của API tạo đơn. Checkout gửi đồng thời cartItemId và timestamp này theo đúng schema hiện có; không xóa toàn bộ giỏ hàng một cách mù quáng.
+- Bổ sung API client cho xác thực coupon (POST /v1/coupons/validate) và tạo đơn (POST /v1/orders). Giao diện hỗ trợ nhập/bỏ mã giảm giá, hiển thị tạm tính/giảm giá/phí vận chuyển/tổng thanh toán và phương thức COD.
+- Khi xác nhận, Frontend gửi expectedUnitPrice, expectedShippingFee, địa chỉ, coupon và từng dòng giỏ hàng kèm timestamp; dùng Idempotency-Key ổn định cho lần retry cùng payload để tránh tạo đơn trùng khi response bị mất. Backend tiếp tục chịu trách nhiệm kiểm tra giá/tồn kho/coupon/phí ship và trừ tồn kho trong transaction.
+- Sau khi tạo đơn thành công, hiển thị mã đơn hàng, trạng thái chờ xác nhận và phương thức COD; phát sự kiện cập nhật badge giỏ hàng.
+- Không thay đổi Prisma schema, migration, quy tắc tính giá, logic trừ tồn kho hoặc API tạo đơn hiện có. Chưa chạy npm run lint, npm run build, Backend test hoặc browser QA trên Development DB của người dùng; cần pull nhánh và kiểm thử Checkout với Customer session, địa chỉ, coupon (nếu có), phí vận chuyển đã cấu hình và đơn COD.
