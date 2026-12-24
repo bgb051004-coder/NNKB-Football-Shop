@@ -2137,3 +2137,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Giữ nguyên luồng Customer Cart (đọc qua API), Guest Cart (đọc snapshot localStorage), xử lý lỗi lưu trữ và trạng thái loading.
 - Không tắt rule ESLint và không thay đổi API/backend.
 - Đã push thay đổi lên `feature/frontend-foundation`; cần chạy lại `npm run lint` và `npm run build` tại máy local để xác nhận.
+
+
+### 2026-12-24 – Frontend: kiểm tra số điện thoại và bổ sung thông báo trên Customer Header
+
+- Trang Tài khoản kiểm tra số điện thoại theo đúng hợp đồng Backend: đúng 10 chữ số, bắt đầu bằng 0; số điện thoại ở hồ sơ được phép để trống, số điện thoại người nhận tại địa chỉ là bắt buộc.
+- Khi nhập sai hoặc lưu dữ liệu không hợp lệ, hiển thị lỗi ngay dưới trường số điện thoại với ví dụ định dạng hợp lệ; viền trường chuyển sang màu đỏ và tự cập nhật lỗi khi người dùng sửa.
+- Customer Header bỏ mục điều hướng “Tài khoản” trùng lặp; tên đăng nhập/tên khách hàng vẫn là liên kết mở trang /account.
+- Thay nút tài khoản bằng nút “Thông báo”; tích hợp API Notification Customer sẵn có để hiển thị 5 thông báo mới nhất, số lượng chưa đọc, đánh dấu từng thông báo đã đọc và đánh dấu tất cả đã đọc. Phạm vi này không thêm WebSocket/push notification.
+- Chưa chạy lint/build hoặc browser QA trên máy local; cần pull nhánh và kiểm thử định dạng điện thoại, dropdown thông báo, số lượng chưa đọc và thao tác đánh dấu đã đọc.
