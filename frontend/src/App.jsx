@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getCurrentAccount, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { getCurrentAccount, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
 import CustomerAccountPage from './pages/CustomerAccountPage';
@@ -63,6 +63,71 @@ function formatDate(value) {
   return value ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : '—';
 }
 
+function CustomerRegisterPage({ onRegister, busy, error }) {
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [validationError, setValidationError] = useState('');
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    setValidationError('');
+    if (fullName.trim().length < 1 || fullName.trim().length > 100) {
+      setValidationError('Họ và tên phải có từ 1 đến 100 ký tự.');
+      return;
+    }
+    if (phone && !/^0\d{9}$/.test(phone.trim())) {
+      setValidationError('Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng 0.');
+      return;
+    }
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+      setValidationError('Mật khẩu cần ít nhất 8 ký tự, gồm cả chữ cái và chữ số.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setValidationError('Mật khẩu xác nhận không khớp.');
+      return;
+    }
+    onRegister({ fullName: fullName.trim(), email: email.trim(), password, ...(phone.trim() ? { phone: phone.trim() } : {}) });
+  }
+
+  return (
+    <main className="auth-page auth-page-register">
+      <section className="auth-visual">
+        <Link className="auth-brand" to="/home"><span>12SPORT <small>FOOTBALL APPAREL</small></span></Link>
+        <div className="auth-visual-copy"><span className="auth-kicker">THE BEAUTIFUL GAME, WORN WITH PRIDE</span><h2>Mặc màu áo.<br/>Sống trọn đam mê.</h2><p>Tạo tài khoản để lưu giỏ hàng, theo dõi đơn hàng và tiếp tục hành trình cùng đội bóng bạn yêu thích.</p></div>
+        <div className="auth-visual-foot"><span>EST. 2026</span><span>MADE FOR FOOTBALL FANS</span></div>
+      </section>
+      <section className="auth-form-side">
+        <div className="auth-form-wrap">
+          <Link className="auth-back" to="/home">← Trở về cửa hàng</Link>
+          <span className="auth-overline">THÀNH VIÊN 12SPORT</span>
+          <h1>Tạo tài khoản</h1>
+          <p className="auth-subtitle">Đăng ký tài khoản khách hàng hoàn toàn miễn phí.</p>
+          {(error || validationError) && <div className="auth-form-error" role="alert">{validationError || error}</div>}
+          <form onSubmit={handleSubmit} className="auth-form">
+            <label htmlFor="register-full-name">Họ và tên</label>
+            <input className="form-control" id="register-full-name" type="text" autoComplete="name" maxLength="100" placeholder="Nguyễn Văn A" value={fullName} onChange={(event) => setFullName(event.target.value)} required />
+            <label htmlFor="register-email">Địa chỉ email</label>
+            <input className="form-control" id="register-email" type="email" autoComplete="email" maxLength="254" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
+            <label htmlFor="register-phone">Số điện thoại <span>(không bắt buộc)</span></label>
+            <input className="form-control" id="register-phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength="10" placeholder="0912345678" value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))} />
+            <label htmlFor="register-password">Mật khẩu</label>
+            <input className="form-control" id="register-password" type="password" autoComplete="new-password" placeholder="Tối thiểu 8 ký tự, gồm chữ và số" value={password} onChange={(event) => setPassword(event.target.value)} required />
+            <label htmlFor="register-confirm-password">Xác nhận mật khẩu</label>
+            <input className="form-control" id="register-confirm-password" type="password" autoComplete="new-password" placeholder="Nhập lại mật khẩu" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+            <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>{busy ? 'ĐANG TẠO TÀI KHOẢN…' : 'ĐĂNG KÝ TÀI KHOẢN'} <span>→</span></button>
+          </form>
+          <p className="auth-switch">Đã có tài khoản? <Link to="/login">Đăng nhập</Link></p>
+          <p className="auth-legal">Thông tin được sử dụng để quản lý tài khoản và hỗ trợ đơn hàng của bạn.</p>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 function LoginPage({ onLogin, busy, error, adminOnly = true }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -88,7 +153,7 @@ function LoginPage({ onLogin, busy, error, adminOnly = true }) {
             <input className="form-control" id="password" type="password" autoComplete="current-password" placeholder="Nhập mật khẩu" value={password} onChange={(event) => setPassword(event.target.value)} required />
             <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'} <span>→</span></button>
           </form>
-          {!adminOnly && <p className="auth-switch">Bạn chưa có tài khoản? <span>Đăng ký sẽ được bổ sung.</span></p>}
+          {!adminOnly && <p className="auth-switch">Bạn chưa có tài khoản? <Link to="/register">Đăng ký ngay</Link></p>}
           <p className="auth-legal">Bằng việc tiếp tục, bạn đồng ý với các điều khoản sử dụng của 12SPORT.</p>
         </div>
       </section>
@@ -1952,7 +2017,14 @@ function AuthProvider({ children }) {
   const signOut = useCallback(async () => {
     try { await logout(); } finally { setAccount(null); }
   }, []);
-  const value = useMemo(() => ({ account, checkingSession, signIn, signOut, cartSyncWarning }), [account, checkingSession, signIn, signOut, cartSyncWarning]);
+  const signUp = useCallback(async (details) => {
+    const current = await registerCustomer(details);
+    if (current.role !== 'CUSTOMER') throw new Error('Không thể tạo tài khoản khách hàng.');
+    setCartSyncWarning(await syncPendingGuestCart());
+    setAccount(current);
+    return current;
+  }, [syncPendingGuestCart]);
+  const value = useMemo(() => ({ account, checkingSession, signIn, signUp, signOut, cartSyncWarning }), [account, checkingSession, signIn, signUp, signOut, cartSyncWarning]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 function SessionLoading() { return <main className="loading-shell"><div className="spinner-border text-primary" role="status"><span className="visually-hidden">Đang tải</span></div><p>Đang kiểm tra phiên đăng nhập…</p></main>; }
@@ -2563,6 +2635,29 @@ function CustomerAccountRoute() {
   const { account, signOut } = useAuth();
   return <CustomerAccountPage account={account} signOut={signOut} />;
 }
+function RoutedRegisterPage() {
+  const { account, signUp, checkingSession } = useAuth();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!checkingSession && account) navigate(account.role === 'ADMIN' ? '/admin' : '/home', { replace: true });
+  }, [account, checkingSession, navigate]);
+  async function handleRegister(details) {
+    setBusy(true);
+    setError('');
+    try {
+      const current = await signUp(details);
+      navigate(current.role === 'ADMIN' ? '/admin' : '/home', { replace: true });
+    } catch (registerError) {
+      setError(registerError.message || 'Không thể tạo tài khoản. Vui lòng thử lại.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (checkingSession) return <SessionLoading />;
+  return <CustomerRegisterPage onRegister={handleRegister} busy={busy} error={error} />;
+}
 function RoutedLoginPage({ adminOnly = false }) {
   const { account, signIn, checkingSession } = useAuth(); const navigate = useNavigate();
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
@@ -2591,7 +2686,7 @@ function AppRoutes() { return <>
   <ScrollToTop />
   <Routes>
   <Route path="/" element={<Navigate to="/home" replace />} />
-  <Route element={<PublicLayout />}><Route path="home" element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} />
+  <Route element={<PublicLayout />}><Route path="home" element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="register" element={<RoutedRegisterPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} />
     <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountRoute />} /><Route path="checkout" element={<CheckoutPage />} /></Route>
   </Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
