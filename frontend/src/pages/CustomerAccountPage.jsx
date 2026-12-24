@@ -82,7 +82,7 @@ export default function CustomerAccountPage({ account, signOut }) {
   function validatePhone(value, required = false) {
     const phone = String(value || '').trim();
     if (!phone && !required) return '';
-    if (!/^0\\d{9}$/.test(phone)) return 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0 (ví dụ: 0912345678).';
+    if (!/^0\d{9}$/.test(phone)) return 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0 (ví dụ: 0912345678).';
     return '';
   }
 
