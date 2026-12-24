@@ -178,7 +178,6 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
   useEffect(() => {
     if (!productId) return undefined;
     let active = true;
-    setLoading(true);
     getAdminProduct(productId).then((data) => {
       if (!active) return;
       const product = data.product;
@@ -1199,8 +1198,9 @@ function AdminCustomersWorkspace({account,onLogout}){
  useEffect(()=>{const c=new AbortController(),t=window.setTimeout(()=>loadCustomers(c.signal),220);return()=>{window.clearTimeout(t);c.abort();};},[loadCustomers,refreshKey]);
  function handleRefresh(){if(refreshLockRef.current||loading)return;refreshLockRef.current=true;setLoading(true);setRefreshKey(v=>v+1);}
  async function openCustomer(id){setSelected(null);setDetailError('');setDetailLoading(true);setOrders({items:[],pagination:{page:1,limit:10,totalItems:0,totalPages:0}});setOrderStatus('');setPaymentStatus('');setOrderPage(1);try{setSelected((await getAdminCustomer(id)).customer);}catch(e){setDetailError(e.message);}finally{setDetailLoading(false);}}
- const loadOrders=useCallback(async()=>{if(!selected?.id)return;setOrdersLoading(true);try{setOrders(await listAdminCustomerOrders(selected.id,{page:orderPage,limit:10,status:orderStatus,paymentStatus}));}catch(e){setDetailError(e.message);}finally{setOrdersLoading(false);}},[selected?.id,orderPage,orderStatus,paymentStatus]);
- useEffect(()=>{if(selected?.id)loadOrders();},[loadOrders,selected?.id]);
+ const selectedCustomerId=selected?.id;
+ const loadOrders=useCallback(async()=>{if(!selectedCustomerId)return;setOrdersLoading(true);try{setOrders(await listAdminCustomerOrders(selectedCustomerId,{page:orderPage,limit:10,status:orderStatus,paymentStatus}));}catch(e){setDetailError(e.message);}finally{setOrdersLoading(false);}},[selectedCustomerId,orderPage,orderStatus,paymentStatus]);
+ useEffect(()=>{if(!selectedCustomerId)return undefined;const timer=window.setTimeout(()=>loadOrders(),0);return()=>window.clearTimeout(timer);},[loadOrders,selectedCustomerId]);
  function startStatusChange(next){setStatusDraft(next);setReason('');setStatusError('');}
  async function submitStatusChange(e){e.preventDefault();if(!selected||!statusDraft)return;if(statusDraft==='LOCKED'&&!reason.trim()){setStatusError('Vui lòng nhập lý do khóa tài khoản.');return;}setStatusBusy(true);setStatusError('');try{await updateAdminCustomerStatus(selected.id,statusDraft,statusDraft==='LOCKED'?reason.trim():undefined);setSelected((await getAdminCustomer(selected.id)).customer);setStatusDraft(null);setReason('');setRefreshKey(v=>v+1);}catch(err){setStatusError(err.message);}finally{setStatusBusy(false);}}
  const p=result.pagination,c=selected,counts=c?.orderCountsByStatus||{};
@@ -2043,7 +2043,6 @@ function ShopPage() {
   }, [visualPreview]);
   useEffect(() => {
     const controller = new AbortController();
-    setCatalogLoading(true);
     Promise.all([
       listPublicCatalog('categories', { signal: controller.signal }),
       listPublicCatalog('teams', { signal: controller.signal }),
@@ -2060,10 +2059,8 @@ function ShopPage() {
     const timer = window.setTimeout(() => setAppliedKeyword(filters.keyword.trim()), 280);
     return () => window.clearTimeout(timer);
   }, [filters.keyword]);
-  useEffect(() => { setPage(1); }, [appliedKeyword, filters.categoryId, filters.teamId, filters.seasonId, filters.shirtType, filters.sortBy, filters.sortOrder]);
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setError('');
     listPublicProducts({
       page, limit: PRODUCT_PAGE_SIZE, keyword: appliedKeyword,
       categoryId: filters.categoryId, teamId: filters.teamId, seasonId: filters.seasonId,
@@ -2114,7 +2111,7 @@ function ShopPage() {
     setVisualError('');
     if (visualInputRef.current) visualInputRef.current.value = '';
   }
-  function updateFilter(key, value) { setFilters((current) => ({ ...current, [key]: value })); }
+  function updateFilter(key, value) { setFilters((current) => ({ ...current, [key]: value })); setPage(1); }
   function resetFilters() { setFilters({ keyword: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' }); setPage(1); }
   return <div className="storefront shop-page">
     <section className="shop-intro"><div><span className="section-kicker">12SPORT STORE / THE COLLECTION</span><h1>FIND YOUR<br/><em>COLORS.</em></h1><p>Khám phá những chiếc áo mang màu sắc và tinh thần của đội bóng bạn yêu.</p></div><div className="shop-intro-index"><strong>01</strong><span>OFFICIAL<br/>STORE EXPERIENCE</span></div></section>
@@ -2150,7 +2147,7 @@ function ShopPage() {
           <div className="shop-filter-note">BỘ LỌC ĐƯỢC ĐỒNG BỘ TRỰC TIẾP VỚI DANH MỤC SẢN PHẨM.</div>
         </aside>
         <div className="shop-results">
-          <div className="shop-sortbar"><span>{catalogLoading ? 'Đang đồng bộ bộ lọc…' : 'SẢN PHẨM ĐƯỢC CẬP NHẬT TỪ 12SPORT'}</span><select aria-label="Sắp xếp sản phẩm" value={filters.sortBy + ':' + filters.sortOrder} onChange={(event) => { const [sortBy, sortOrder] = event.target.value.split(':'); setFilters((current) => ({ ...current, sortBy, sortOrder })); }}><option value="createdAt:desc">Mới nhất</option><option value="price:asc">Giá: thấp đến cao</option><option value="price:desc">Giá: cao đến thấp</option><option value="name:asc">Tên: A đến Z</option></select></div>
+          <div className="shop-sortbar"><span>{catalogLoading ? 'Đang đồng bộ bộ lọc…' : 'SẢN PHẨM ĐƯỢC CẬP NHẬT TỪ 12SPORT'}</span><select aria-label="Sắp xếp sản phẩm" value={filters.sortBy + ':' + filters.sortOrder} onChange={(event) => { const [sortBy, sortOrder] = event.target.value.split(':'); setFilters((current) => ({ ...current, sortBy, sortOrder })); setPage(1); }}><option value="createdAt:desc">Mới nhất</option><option value="price:asc">Giá: thấp đến cao</option><option value="price:desc">Giá: cao đến thấp</option><option value="name:asc">Tên: A đến Z</option></select></div>
           {error && <div className="shop-empty" role="alert"><strong>KHÔNG THỂ TẢI SẢN PHẨM</strong><p>{error}</p><button type="button" onClick={() => setRefreshKey((current) => current + 1)}>Thử lại</button></div>}
           {!error && loading && <div className="shop-product-grid">{Array.from({ length: 8 }, (_, index) => <div className="shop-product-skeleton" key={index}><div/><span/><span/></div>)}</div>}
           {!error && !loading && products.length === 0 && <div className="shop-empty"><strong>CHƯA TÌM THẤY SẢN PHẨM</strong><p>Thử thay đổi từ khóa hoặc bộ lọc để khám phá thêm.</p><button type="button" onClick={resetFilters}>XÓA BỘ LỌC</button></div>}
@@ -2195,13 +2192,12 @@ function ProductDetailPage() {
   const [activeImage, setActiveImage] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [loadedProductId, setLoadedProductId] = useState(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
   const [cartMessage, setCartMessage] = useState('');
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setError(''); setProduct(null); setRelated([]);
     getPublicProductById(productId, { signal: controller.signal }).then(async (result) => {
       const current = result.product || result;
       setProduct(current);
@@ -2218,8 +2214,8 @@ function ProductDetailPage() {
         }
       }
     }).catch((requestError) => {
-      if (requestError.name !== 'AbortError') setError(requestError.status === 404 ? 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.' : requestError.message);
-    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      if (requestError.name !== 'AbortError') { setProduct(null); setError(requestError.status === 404 ? 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.' : requestError.message); }
+    }).finally(() => { if (!controller.signal.aborted) setLoadedProductId(productId); });
     return () => controller.abort();
   }, [productId]);
   async function handleAddToCart() {
@@ -2252,7 +2248,7 @@ function ProductDetailPage() {
       setAdding(false);
     }
   }
-  if (loading) return <main className="product-detail-shell"><div className="product-detail-loading"><span/>ĐANG TẢI THÔNG TIN SẢN PHẨM…</div></main>;
+  if (loadedProductId !== productId) return <main className="product-detail-shell"><div className="product-detail-loading"><span/>ĐANG TẢI THÔNG TIN SẢN PHẨM…</div></main>;
   if (error && !product) return <main className="product-detail-shell"><div className="product-detail-state"><strong>KHÔNG THỂ MỞ SẢN PHẨM</strong><p>{error}</p><Link to="/shop">← QUAY LẠI CỬA HÀNG</Link></div></main>;
   if (!product) return null;
   const images = product.images?.length ? product.images : (product.primaryImage ? [product.primaryImage] : []);
@@ -2302,8 +2298,6 @@ function CartPage() {
   useEffect(() => {
     if (checkingSession) return undefined;
     const controller = new AbortController();
-    setLoading(true);
-    setError('');
     if (isCustomer) {
       getCustomerCart({ signal: controller.signal }).then((snapshot) => {
         if (!controller.signal.aborted) setCart(snapshot || { items: [], subtotal: 0, warnings: [] });
@@ -2319,7 +2313,7 @@ function CartPage() {
     return () => controller.abort();
   }, [checkingSession, isCustomer, refreshKey]);
 
-  useEffect(() => { if (cartSyncWarning) setNotice(cartSyncWarning); }, [cartSyncWarning]);
+  const displayNotice = notice || cartSyncWarning;
 
   async function changeQuantity(item, quantity) {
     if (quantity < 1 || quantity > 99 || busyItemId) return;
@@ -2378,7 +2372,7 @@ function CartPage() {
     <div className="cart-page-top"><div><span className="section-kicker">12SPORT / YOUR SELECTION</span><h1>GIỎ HÀNG<br/><em>CỦA BẠN.</em></h1><p>{account ? 'Kiểm tra lựa chọn của bạn trước khi tiếp tục.' : 'Giỏ hàng tạm được lưu trên trình duyệt của bạn.'}</p></div><Link to="/shop">← TIẾP TỤC MUA SẮM</Link></div>
     <div className="cart-page-rule"/>
     {error && <div className="cart-alert cart-alert-error" role="alert">{error}<button type="button" onClick={() => setRefreshKey((value) => value + 1)}>TẢI LẠI</button></div>}
-    {notice && <div className="cart-alert cart-alert-success" role="status">{notice}{!account && notice.includes('đăng nhập') && <> <Link to="/login">ĐĂNG NHẬP ↗</Link></>}</div>}
+    {displayNotice && <div className="cart-alert cart-alert-success" role="status">{displayNotice}{!account && displayNotice.includes('đăng nhập') && <> <Link to="/login">ĐĂNG NHẬP ↗</Link></>}</div>}
     {loading ? <div className="cart-loading" role="status"><span/> ĐANG TẢI GIỎ HÀNG…</div> : cart.items.length === 0 ? <section className="cart-empty"><span className="cart-empty-mark">12</span><span className="section-kicker">NOTHING IN YOUR LINEUP</span><h2>GIỎ HÀNG ĐANG TRỐNG.</h2><p>Hãy khám phá bộ sưu tập và chọn chiếc áo tiếp theo của bạn.</p><Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link></section> : <>
       <div className="cart-content-grid">
         <section className="cart-items-panel" aria-label="Sản phẩm trong giỏ hàng">
