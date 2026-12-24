@@ -95,6 +95,26 @@ export async function addCustomerCartItem(variantId, quantity) {
   });
 }
 
+export async function getCustomerCart({ signal } = {}) {
+  return request('/v1/cart', { signal });
+}
+
+export async function updateCustomerCartItem(cartItemId, quantity) {
+  return request('/v1/cart/items/' + encodeURIComponent(cartItemId), {
+    method: 'PATCH',
+    csrf: true,
+    body: JSON.stringify({ quantity }),
+  });
+}
+
+export async function deleteCustomerCartItem(cartItemId) {
+  return request('/v1/cart/items/' + encodeURIComponent(cartItemId), { method: 'DELETE', csrf: true });
+}
+
+export async function clearCustomerCart() {
+  return request('/v1/cart', { method: 'DELETE', csrf: true });
+}
+
 export async function listPublicCatalog(entity, { signal } = {}) {
   const allowed = new Set(['categories', 'teams', 'seasons']);
   if (!allowed.has(entity)) throw new Error('Danh mục không hợp lệ.');
