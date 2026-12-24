@@ -2223,3 +2223,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Đưa thông tin đội bóng, loại áo và mùa giải vào cùng một nhóm metadata bên dưới giá sản phẩm; mỗi thông tin hiển thị thành một hàng nhãn – giá trị thống nhất.
 - Giữ nguyên dữ liệu lấy từ API, nhãn loại áo, mô tả sản phẩm, bảng kích cỡ và toàn bộ hành vi mua hàng.
 - Chưa chạy lint/build hoặc browser QA local.
+
+### 2026-12-24 – Giai đoạn 5 Frontend: triển khai giao diện đăng ký Customer
+
+- Bổ sung trang /register theo nhận diện 12SPORT đen – trắng – đỏ; gồm họ tên, email, số điện thoại tùy chọn, mật khẩu và xác nhận mật khẩu.
+- Kết nối POST /v1/auth/register theo API contract hiện có; Backend tạo tài khoản CUSTOMER và tự thiết lập Session. Không tạo API hoặc thay đổi Backend/Database.
+- Kiểm tra phía giao diện: họ tên 1–100 ký tự; số điện thoại nếu nhập phải gồm 10 chữ số bắt đầu bằng 0; mật khẩu tối thiểu 8 ký tự, có chữ và số; xác nhận mật khẩu phải trùng.
+- Sau đăng ký thành công, tự đăng nhập và chuyển về /home; nếu Guest Cart đang có dữ liệu thì dùng luồng đồng bộ hiện có, chỉ xóa Guest Cart khi Backend xác nhận thành công.
+- Bổ sung liên kết qua lại giữa trang Đăng nhập và Đăng ký; giữ nguyên luồng đăng nhập Admin.
+- Chưa chạy lint/build hoặc browser QA local; cần kiểm tra đăng ký hợp lệ, email trùng, validation lỗi và đồng bộ Guest Cart.
