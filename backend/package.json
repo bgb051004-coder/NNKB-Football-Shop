@@ -38,6 +38,7 @@
     "test:order-tracking": "node scripts/run-development-task.js test:order-tracking",
     "test:wishlist": "node scripts/run-development-task.js test:wishlist",
     "test:bank-transfer": "node scripts/run-development-task.js test:bank-transfer",
+    "test:order-email": "node scripts/run-development-task.js test:order-email",
     "test:backend": "node scripts/run-development-task.js test:backend",
     "test:ai-visual-search": "node scripts/run-development-task.js test:ai-visual-search",
     "config:visual-search:ensure": "node scripts/ensure-visual-search-threshold.js",
@@ -59,6 +60,7 @@
     "express-session": "^1.19.0",
     "file-type": "^22.3.0",
     "multer": "^2.5.0",
+    "nodemailer": "^11.1.0",
     "pg": "^8.23.1",
     "sharp": "^0.35.6",
     "zod": "^4.6.7"

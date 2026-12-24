@@ -23,6 +23,11 @@ const environmentKeys = [
   'BANK_BIN',
   'BANK_ACCOUNT_NUMBER',
   'BANK_ACCOUNT_NAME',
+  'SMTP_HOST',
+  'SMTP_PORT',
+  'SMTP_USER',
+  'SMTP_PASSWORD',
+  'MAIL_FROM',
 ];
 
 export function getDatabaseIdentity(databaseUrl, variableName = 'DATABASE_URL') {
