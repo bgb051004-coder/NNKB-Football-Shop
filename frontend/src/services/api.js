@@ -49,6 +49,16 @@ export async function getCurrentAccount() {
   return payload.account;
 }
 
+export async function registerCustomer(details) {
+  await refreshCsrfToken();
+  const payload = await request('/v1/auth/register', {
+    method: 'POST',
+    csrf: true,
+    body: JSON.stringify(details),
+  });
+  return payload.account;
+}
+
 export async function login(credentials) {
   await refreshCsrfToken();
   const payload = await request('/v1/auth/login', {
