@@ -2307,8 +2307,19 @@ function CartPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     } else {
-      try { setCart(getGuestCartSnapshot()); setLoading(false); }
-      catch (storageError) { setError(storageError.message || 'Không thể đọc giỏ hàng tạm.'); setLoading(false); }
+      const timer = window.setTimeout(() => {
+        try {
+          setCart(getGuestCartSnapshot());
+        } catch (storageError) {
+          setError(storageError.message || 'Không thể đọc giỏ hàng tạm.');
+        } finally {
+          setLoading(false);
+        }
+      }, 0);
+      return () => {
+        window.clearTimeout(timer);
+        controller.abort();
+      };
     }
     return () => controller.abort();
   }, [checkingSession, isCustomer, refreshKey]);
