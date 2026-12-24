@@ -1,3 +1,10 @@
+### 2026-12-24 – Tài liệu: bổ sung hướng dẫn cài đặt môi trường cho thành viên mới
+
+- Tạo `SETUP_GUIDE.md` hướng dẫn Windows/PowerShell từ cài công cụ, clone Private Repository, khởi tạo PostgreSQL 17 + pgvector, cấu hình Development Database/shadow database, cài Backend/AI Service/Frontend đến chạy và kiểm tra toàn hệ thống.
+- Làm rõ sự khác nhau giữa PostgreSQL bootstrap account trong Docker local và role ứng dụng `nnkb_dev_user`; hướng dẫn tạo role không có SUPERUSER/CREATEDB/CREATEROLE, tạo extension pgvector trước migration và xác nhận danh tính DB theo guard hiện có.
+- Bổ sung hướng dẫn tạo Admin đầu tiên, đồng bộ internal key giữa Backend và AI Service, cập nhật code từ main, bảo vệ file env và tránh các thao tác reset/xóa Docker volume không an toàn.
+- Liên kết tài liệu mới từ README. Đây là thay đổi tài liệu; chưa chạy cài đặt clean-room trên một máy Windows thứ hai để nghiệm chứng toàn bộ quy trình.
+
 ### 2026-12-24 – Backend: đồng bộ test mặc định Audit Logs
 
 - Cập nhật hai object kỳ vọng trong `backend/src/modules/audit-logs/audit-log.validation.test.js` để bao gồm `format: 'xlsx'`, đúng với giá trị mặc định của `auditLogQuerySchema`.
