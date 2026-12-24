@@ -2262,3 +2262,13 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Giữ liên kết `auth-back` và nhãn `auth-overline` trên cùng một hàng; chuyển khoảng cách sang chiều ngang bằng margin-right.
 - Bỏ khoảng cách dọc gây đẩy nhãn xuống dòng; áp dụng cho cả trang Đăng nhập và Đăng ký, vẫn cho phép tự xuống dòng khi màn hình quá hẹp.
 - Chưa chạy lint/build hoặc browser QA local.
+
+
+### 2026-12-24 – Frontend: thống nhất Collection cards, nhận diện 12SPORT và responsive storefront
+
+- Chuyển cả ba Collection cards CLUB LEGENDS, MATCH DAY và TRAINING MINDSET về cùng đích `/shop`; không còn điều hướng khách chưa đăng nhập sang trang Login khi chọn bộ sưu tập.
+- Đồng bộ các bề mặt trang chủ với nhận diện 12SPORT đen – trắng – đỏ: nền tối, chữ trắng/xám, điểm nhấn đỏ; thay các điểm nhấn xanh lá còn sót lại ở Hero, Collections, Story/Manifesto, Benefits và Footer bằng đỏ thương hiệu.
+- Bổ sung/chuẩn hóa responsive cho storefront: Hero chuyển một cột trên tablet/mobile; Collection chuyển hai cột ở tablet và một cột trên điện thoại; Manifesto/Story xếp dọc; Footer xếp cột; Public Header chuyển thành hai hàng trên màn hình nhỏ để tránh tràn điều hướng và tên tài khoản.
+- Bổ sung tinh chỉnh cho màn hình rất hẹp (390px trở xuống), gồm khoảng cách điều hướng, kích thước chữ, CTA và chiều cao Collection card.
+- Không thay đổi API, Backend, Database, dữ liệu sản phẩm, luồng xác thực hoặc nghiệp vụ mua hàng.
+- Đã cập nhật trên nhánh `feature/frontend-foundation`. Chưa chạy `npm run lint`, `npm run build` và chưa kiểm thử trực quan trên các viewport thật; cần xác nhận tại máy local sau khi pull.
