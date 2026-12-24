@@ -1893,10 +1893,56 @@ function useAuth() { const context = useContext(AuthContext); if (!context) thro
 function AuthProvider({ children }) {
   const [account, setAccount] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  useEffect(() => { let active = true; getCurrentAccount().then((current) => { if (active) setAccount(current); }).catch(() => { if (active) setAccount(null); }).finally(() => { if (active) setCheckingSession(false); }); return () => { active = false; }; }, []);
-  const signIn = useCallback(async (credentials, allowedRoles) => { const current = await login(credentials); if (allowedRoles && !allowedRoles.includes(current.role)) { try { await logout(); } catch { /* Do not keep a session outside its permitted area. */ } throw new Error('Tài khoản này không có quyền truy cập khu vực quản trị.'); } setAccount(current); return current; }, []);
-  const signOut = useCallback(async () => { try { await logout(); } finally { setAccount(null); } }, []);
-  const value = useMemo(() => ({ account, checkingSession, signIn, signOut }), [account, checkingSession, signIn, signOut]);
+  const [cartSyncWarning, setCartSyncWarning] = useState('');
+
+  const syncPendingGuestCart = useCallback(async () => {
+    try {
+      const guestCart = readGuestCart();
+      if (!guestCart.items.length) return '';
+      if (!guestCart.syncKey) return 'Giỏ hàng tạm chưa có mã đồng bộ. Hãy mở giỏ hàng và thử đăng nhập lại.';
+      await syncCustomerCart(
+        guestCart.items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
+        guestCart.syncKey
+      );
+      clearGuestCart();
+      return '';
+    } catch (syncError) {
+      return 'Đăng nhập thành công nhưng giỏ hàng tạm chưa đồng bộ. Dữ liệu vẫn được giữ trên trình duyệt; hãy thử lại sau. ' + (syncError.message || '');
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getCurrentAccount().then(async (current) => {
+      if (!active) return;
+      setAccount(current);
+      if (current.role === 'CUSTOMER') {
+        const warning = await syncPendingGuestCart();
+        if (active) setCartSyncWarning(warning);
+      }
+    }).catch(() => {
+      if (active) setAccount(null);
+    }).finally(() => {
+      if (active) setCheckingSession(false);
+    });
+    return () => { active = false; };
+  }, [syncPendingGuestCart]);
+
+  const signIn = useCallback(async (credentials, allowedRoles) => {
+    const current = await login(credentials);
+    if (allowedRoles && !allowedRoles.includes(current.role)) {
+      try { await logout(); } catch { /* Do not keep a session outside its permitted area. */ }
+      throw new Error('Tài khoản này không có quyền truy cập khu vực quản trị.');
+    }
+    if (current.role === 'CUSTOMER') setCartSyncWarning(await syncPendingGuestCart());
+    setAccount(current);
+    return current;
+  }, [syncPendingGuestCart]);
+
+  const signOut = useCallback(async () => {
+    try { await logout(); } finally { setAccount(null); }
+  }, []);
+  const value = useMemo(() => ({ account, checkingSession, signIn, signOut, cartSyncWarning }), [account, checkingSession, signIn, signOut, cartSyncWarning]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 function SessionLoading() { return <main className="loading-shell"><div className="spinner-border text-primary" role="status"><span className="visually-hidden">Đang tải</span></div><p>Đang kiểm tra phiên đăng nhập…</p></main>; }
