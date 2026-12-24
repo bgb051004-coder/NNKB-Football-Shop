@@ -2120,3 +2120,13 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Kết nối lịch sử đơn hàng qua `GET /v1/orders`, lọc trạng thái và phân trang; xem chi tiết, tiến trình trạng thái và hủy đơn chỉ khi Backend trả `canCancel=true`, yêu cầu nhập lý do và xác nhận trước khi gửi.
 - Bổ sung API client có CSRF cho các thao tác ghi; giao diện responsive desktop/mobile theo bảng màu đen – trắng – đỏ của 12SPORT.
 - Không thay đổi Backend, Database, Prisma schema, migration hoặc API contract. Chưa chạy lint/build và browser QA; cần pull nhánh, chạy kiểm tra Frontend và kiểm thử hồ sơ/địa chỉ/đơn hàng với Customer session trên Development DB.
+
+
+### 2026-12-24 – Sửa lỗi ESLint React Hooks sau khi hoàn thiện Customer Account
+
+- Đã xử lý các lỗi `react-hooks/set-state-in-effect`: bỏ cập nhật loading/error đồng bộ trong effect ở Admin Product Editor, Shop, Product Detail và Cart; chuyển trạng thái tải chi tiết sản phẩm sang nhận diện theo `loadedProductId`; thông báo đồng bộ giỏ hàng được hiển thị từ state/context thay vì effect trung gian.
+- Điều chỉnh Shop reset trang 1 ngay trong các thao tác thay đổi bộ lọc/sắp xếp/từ khóa, bỏ effect riêng chỉ để reset page.
+- Điều chỉnh Admin Customers: chuẩn hóa dependency của callback tải đơn hàng theo `selectedCustomerId` và trì hoãn tác vụ tải từ effect; bổ sung đầy đủ dependency cho effect cache danh sách sản phẩm Admin.
+- Điều chỉnh Customer Account: tải hồ sơ qua tác vụ được lên lịch sau effect; tải lịch sử đơn hàng trực tiếp từ thao tác chọn tab/lọc trạng thái, không dùng effect để gọi hàm cập nhật state.
+- Không tắt ESLint rules, không thay đổi Backend/API/Database và không thay đổi quy tắc nghiệp vụ.
+- Đã cập nhật mã nguồn trên nhánh `feature/frontend-foundation`. Chưa thể chạy `npm run lint` hoặc `npm run build` trong môi trường máy người dùng; cần chạy lại hai lệnh này sau khi pull để xác nhận số lỗi/cảnh báo thực tế.
