@@ -4,6 +4,7 @@ import { getCurrentAccount, listCustomerNotifications, markCustomerNotificationR
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
 import CustomerAccountPage from './pages/CustomerAccountPage';
+import StoreFooter from './components/StoreFooter';
 import CheckoutPage from './pages/CheckoutPage';
 
 function emitCartUpdated() {
@@ -2125,7 +2126,7 @@ function PublicHomePage() {
     </section>
     <section className="manifesto-section" id="story"><div className="manifesto-mark">N.</div><div><span className="section-kicker">OUR FOOTBALL DNA / 02</span><h2>IT'S NOT JUST<br/>A <em>SHIRT.</em></h2><p>Đó là màu cờ sắc áo. Là những người xa lạ cùng ăn mừng một bàn thắng. Là cảm xúc không cần lời giải thích. 12SPORT dành cho những người sống cùng bóng đá — trên sân và ngoài sân cỏ.</p><div className="story-benefits"><div className="story-benefit"><span>01 / DISCOVER</span><strong>CHỌN ÁO DỄ DÀNG</strong><p>Tìm kiếm theo đội bóng, mùa giải và phong cách.</p></div><div className="story-benefit"><span>02 / SHOP</span><strong>MUA SẮM THUẬN TIỆN</strong><p>Trải nghiệm chọn áo và quản lý giỏ hàng rõ ràng.</p></div><div className="story-benefit"><span>03 / COMMUNITY</span><strong>ĐỒNG HÀNH ĐAM MÊ</strong><p>Không gian dành riêng cho cộng đồng yêu bóng đá.</p></div></div><Link to="/shop" className="text-link">KHÁM PHÁ BỘ SƯU TẬP <span>↗</span></Link></div><div className="manifesto-side">EST. 2026<br/>BUILT FOR THE LOVE OF FOOTBALL</div></section>
 
-    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+    <StoreFooter />
   </div>;
 }
 
@@ -2277,7 +2278,7 @@ function ShopPage() {
         </div>
       </div>
     </section>
-    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+    <StoreFooter />
   </div>;
 }
 
@@ -2533,7 +2534,7 @@ function CartPage() {
         </aside>
       </div>
     </>}
-    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+    <StoreFooter />
   </main>;
 }
 
