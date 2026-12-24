@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import StoreFooter from '../components/StoreFooter';
 import {
   createCustomerOrder,
   getCustomerCart,
@@ -164,7 +165,7 @@ export default function CheckoutPage() {
       <div className="checkout-success-meta"><span>THANH TOÁN</span><strong>Thanh toán khi nhận hàng (COD)</strong><span>TRẠNG THÁI</span><strong>Chờ xác nhận</strong></div>
       <div className="checkout-success-actions"><button type="button" onClick={() => navigate('/account')}>QUẢN LÝ TÀI KHOẢN ↗</button><Link to="/shop">TIẾP TỤC MUA SẮM</Link></div>
     </section>
-    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+    <StoreFooter />
   </main>;
 
   return <main className="checkout-page">
@@ -228,6 +229,6 @@ export default function CheckoutPage() {
         <p className="checkout-summary-note">Khi xác nhận, tồn kho sẽ được giữ cho đơn hàng. Đơn hàng sẽ ở trạng thái chờ xác nhận và thanh toán bằng COD.</p>
       </aside>
     </form>}
-    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+    <StoreFooter />
   </main>;
 }
