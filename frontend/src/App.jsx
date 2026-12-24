@@ -2135,8 +2135,6 @@ function sortProductVariants(variants) {
 function ProductDetailPage() {
   const { productId } = useParams();
   const { account, checkingSession } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
   const [activeImage, setActiveImage] = useState(0);
@@ -2174,7 +2172,7 @@ function ProductDetailPage() {
     if (!selectedVariant) { setError('Sản phẩm hiện chưa có kích cỡ khả dụng.'); return; }
     if (checkingSession) return;
     if (!account) {
-      navigate('/login', { state: { from: location } });
+      setError('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.');
       return;
     }
     if (account.role !== 'CUSTOMER') {
