@@ -1102,6 +1102,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .public-header .main-nav a{color:var(--nnkb-ink);font-size:10px;font-weight:850;letter-spacing:.09em;text-decoration:none;transition:color .2s}
 .public-header .main-nav a:hover{color:var(--sport-red)}
 .header-actions .customer-name-link{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-login.customer-name-link:hover,.header-login.customer-name-link:focus-visible{background:var(--sport-red);color:var(--sport-white);}
 .story-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px;padding-top:25px;border-top:1px solid #ffffff30}
 .story-benefit{display:flex;flex-direction:column;gap:10px}
 .story-benefit>span{color:var(--nnkb-green);font-size:8px;font-weight:900;letter-spacing:.12em}
