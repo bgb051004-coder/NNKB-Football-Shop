@@ -70,9 +70,20 @@ function CustomerRegisterPage({ onRegister, busy, error }) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [validationError, setValidationError] = useState('');
+  const submitLockRef = useRef(false);
+  const errorRef = useRef(null);
+
+  useEffect(() => {
+    if (validationError || error) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      errorRef.current?.focus({ preventScroll: true });
+    }
+    if (!busy) submitLockRef.current = false;
+  }, [validationError, error, busy]);
 
   function handleSubmit(event) {
     event.preventDefault();
+    if (busy || submitLockRef.current) return;
     setValidationError('');
     if (fullName.trim().length < 1 || fullName.trim().length > 100) {
       setValidationError('Họ và tên phải có từ 1 đến 100 ký tự.');
@@ -90,7 +101,9 @@ function CustomerRegisterPage({ onRegister, busy, error }) {
       setValidationError('Mật khẩu xác nhận không khớp.');
       return;
     }
-    onRegister({ fullName: fullName.trim(), email: email.trim(), password, ...(phone.trim() ? { phone: phone.trim() } : {}) });
+    submitLockRef.current = true;
+    Promise.resolve(onRegister({ fullName: fullName.trim(), email: email.trim(), password, ...(phone.trim() ? { phone: phone.trim() } : {}) }))
+      .catch(() => { submitLockRef.current = false; });
   }
 
   return (
@@ -106,7 +119,7 @@ function CustomerRegisterPage({ onRegister, busy, error }) {
           <span className="auth-overline">THÀNH VIÊN 12SPORT</span>
           <h1>Tạo tài khoản</h1>
           <p className="auth-subtitle">Đăng ký tài khoản khách hàng hoàn toàn miễn phí.</p>
-          {(error || validationError) && <div className="auth-form-error" role="alert">{validationError || error}</div>}
+          {(error || validationError) && <div ref={errorRef} className="auth-form-error auth-form-error-fixed" role="alert" aria-live="assertive" aria-atomic="true" tabIndex={-1}><strong>CHƯA THỂ ĐĂNG KÝ</strong><span>{validationError || error}</span></div>}
           <form onSubmit={handleSubmit} className="auth-form">
             <label htmlFor="register-full-name">Họ và tên</label>
             <input className="form-control" id="register-full-name" type="text" autoComplete="name" maxLength="100" placeholder="Nguyễn Văn A" value={fullName} onChange={(event) => setFullName(event.target.value)} required />
