@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { PanelSkeleton } from '../Skeletons';
 import {
   adjustAdminVariantStock,
   createAdminProduct,
@@ -267,7 +268,7 @@ export default function AdminProductEditorDialog({ productId, catalogOptions, on
     <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && onClose()}>
       <section className="catalog-dialog product-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="product-editor-title" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-heading"><div><span className="dashboard-overline">PRODUCT MANAGEMENT</span><h2 id="product-editor-title">{productId ? 'Chỉnh sửa sản phẩm' : 'Tạo sản phẩm mới'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" disabled={saving} onClick={onClose} /></div>
-        {loading ? <div className="dashboard-loading">Đang tải dữ liệu sản phẩm…</div> : <form ref={formRef} onSubmit={submit}>
+        {loading ? <PanelSkeleton cards={0} label="Đang tải dữ liệu sản phẩm…" /> : <form ref={formRef} onSubmit={submit}>
           <div className="product-editor-grid">
             <div className="product-editor-wide"><label htmlFor="product-edit-name">Tên sản phẩm</label><input id="product-edit-name" className="form-control" maxLength="200" required value={draft.name} onChange={(e) => setField('name', e.target.value)} /></div>
             <div><label htmlFor="product-edit-category">Danh mục</label><select id="product-edit-category" className="form-select" required value={draft.categoryId} onChange={(e) => setField('categoryId', e.target.value)}><option value="">Chọn danh mục</option>{activeCategories.map((item) => <option key={item.id} value={item.id}>{item.name}{item.status === 'INACTIVE' ? ' (đã ngừng)' : ''}</option>)}</select></div>
@@ -302,7 +303,7 @@ export default function AdminProductEditorDialog({ productId, catalogOptions, on
             {historyLoading && <p className="product-editor-note">Đang tải lịch sử embedding…</p>}
             {imageHistory && <div className="product-embedding-history"><div><strong>LỊCH SỬ EMBEDDING · {imageHistory.image.id.slice(0,8)}…</strong><button type="button" className="btn btn-sm btn-link" onClick={() => setImageHistory(null)}>Đóng</button></div>{imageHistory.items.length ? imageHistory.items.map((entry) => <section key={entry.id}><span>{entry.status} · {entry.source}</span><small>Bắt đầu {formatDate(entry.startedAt)} · Hoàn tất {formatDate(entry.completedAt)}</small>{entry.errorMessage && <p>{entry.errorMessage}</p>}</section>) : <small>Chưa có lịch sử xử lý.</small>}</div>}
           </div>
-          {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
+          {error && <div className="alert alert-danger mt-4" role="alert">{error}</div>}
           <div className="catalog-dialog-actions"><button className="btn btn-outline-secondary" type="button" disabled={saving} onClick={onClose}>Hủy</button><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Đang lưu…' : productId ? 'Lưu sản phẩm' : 'Tạo sản phẩm'}</button></div>
         </form>}
       </section>

@@ -30,5 +30,8 @@ export default function CartCount() {
     };
   }, [checkingSession, refreshCount]);
 
-  return <span className="header-count-badge" aria-label={count + ' sản phẩm trong giỏ hàng'}>{count > 99 ? '99+' : count}</span>;
+  return <>
+    <span className="sr-only">, {count} sản phẩm</span>
+    {count > 0 && <span aria-hidden="true" className="absolute top-0.5 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-xs leading-none font-semibold text-brand-foreground">{count > 99 ? '99+' : count}</span>}
+  </>;
 }

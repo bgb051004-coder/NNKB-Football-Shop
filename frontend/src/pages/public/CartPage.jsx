@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
+import { ShoppingBagIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import StoreFooter from '../../components/StoreFooter';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import EmptyState from '../../components/EmptyState';
+import ErrorState from '../../components/ErrorState';
+import { ListSkeleton } from '../../components/Skeletons';
 import { useAuth } from '../../context/auth-context';
 import {
   clearCustomerCart,
@@ -24,6 +29,7 @@ export default function CartPage() {
   const [cart, setCart] = useState({ items: [], subtotal: 0, warnings: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [busyItemId, setBusyItemId] = useState('');
   const [clearing, setClearing] = useState(false);
   const [notice, setNotice] = useState('');
@@ -36,7 +42,7 @@ export default function CartPage() {
       getCustomerCart({ signal: controller.signal }).then((snapshot) => {
         if (!controller.signal.aborted) setCart(snapshot || { items: [], subtotal: 0, warnings: [] });
       }).catch((requestError) => {
-        if (requestError.name !== 'AbortError') setError(requestError.message || 'Không thể tải giỏ hàng.');
+        if (requestError.name !== 'AbortError') setLoadError(requestError.message || 'Không thể tải giỏ hàng.');
       }).finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
@@ -45,7 +51,7 @@ export default function CartPage() {
         try {
           setCart(getGuestCartSnapshot());
         } catch (storageError) {
-          setError(storageError.message || 'Không thể đọc giỏ hàng tạm.');
+          setLoadError(storageError.message || 'Không thể đọc giỏ hàng tạm.');
         } finally {
           setLoading(false);
         }
@@ -57,6 +63,11 @@ export default function CartPage() {
     }
     return () => controller.abort();
   }, [checkingSession, isCustomer, refreshKey]);
+
+  function reloadCart() {
+    setError(''); setLoadError(''); setLoading(true);
+    setRefreshKey((value) => value + 1);
+  }
 
   const displayNotice = notice || cartSyncWarning;
 
@@ -87,7 +98,7 @@ export default function CartPage() {
         });
       } else setCart(removeGuestCartItem(item.variantId));
       emitCartUpdated();
-      setNotice('Đã xóa sản phẩm khỏi giỏ hàng.');
+      toast.success('Đã xóa sản phẩm khỏi giỏ hàng.');
     } catch (requestError) { setError(requestError.message || 'Không thể xóa sản phẩm khỏi giỏ hàng.'); }
     finally { setBusyItemId(''); }
   }
@@ -101,7 +112,7 @@ export default function CartPage() {
       else clearGuestCart();
       emitCartUpdated();
       setCart({ items: [], subtotal: 0, warnings: [] });
-      setNotice('Đã làm trống giỏ hàng.');
+      toast.success('Đã làm trống giỏ hàng.');
     } catch (requestError) { setError(requestError.message || 'Không thể làm trống giỏ hàng.'); }
     finally { setClearing(false); }
   }
@@ -123,9 +134,9 @@ export default function CartPage() {
   return <main className="cart-page">
     <div className="cart-page-top"><div><span className="section-kicker">12SPORT / YOUR SELECTION</span><h1>GIỎ HÀNG<br/><em>CỦA BẠN.</em></h1><p>{account ? 'Kiểm tra lựa chọn của bạn trước khi tiếp tục.' : 'Giỏ hàng tạm được lưu trên trình duyệt của bạn.'}</p></div><Link to="/shop">← TIẾP TỤC MUA SẮM</Link></div>
     <div className="cart-page-rule"/>
-    {error && <div className="cart-alert cart-alert-error" role="alert">{error}<button type="button" onClick={() => setRefreshKey((value) => value + 1)}>TẢI LẠI</button></div>}
+    {error && <ErrorState inline message={error} onRetry={reloadCart} retryLabel="Tải lại" className="mb-6" />}
     {displayNotice && <div className="cart-alert cart-alert-success" role="status">{displayNotice}{!account && displayNotice.includes('đăng nhập') && <> <Link to="/login">ĐĂNG NHẬP ↗</Link></>}</div>}
-    {loading ? <div className="cart-loading" role="status"><span/> ĐANG TẢI GIỎ HÀNG…</div> : cart.items.length === 0 ? <section className="cart-empty"><span className="cart-empty-mark">12</span><span className="section-kicker">NOTHING IN YOUR LINEUP</span><h2>GIỎ HÀNG ĐANG TRỐNG.</h2><p>Hãy khám phá bộ sưu tập và chọn chiếc áo tiếp theo của bạn.</p><Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link></section> : <>
+    {loading ? <ListSkeleton label="Đang tải giỏ hàng…" /> : loadError ? <ErrorState title="Không tải được giỏ hàng" message={loadError} onRetry={reloadCart} /> : cart.items.length === 0 ? <EmptyState icon={ShoppingBagIcon} title="Giỏ hàng đang trống" description="Chọn chiếc áo tiếp theo của bạn trong cửa hàng."><Button asChild><Link to="/shop">Xem cửa hàng</Link></Button></EmptyState> : <>
       <div className="cart-content-grid">
         <section className="cart-items-panel" aria-label="Sản phẩm trong giỏ hàng">
           <div className="cart-items-heading"><strong>SẢN PHẨM ĐÃ CHỌN</strong><span>{itemCount} MÓN</span><button type="button" onClick={emptyCart} disabled={clearing || Boolean(busyItemId)}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div>
@@ -151,6 +162,5 @@ export default function CartPage() {
         </aside>
       </div>
     </>}
-    <StoreFooter />
   </main>;
 }

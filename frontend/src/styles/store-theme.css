@@ -1,31 +1,31 @@
 /*
  * Giao diện sáng của 12SPORT: biến màu dùng chung, trang quản trị (.theme-control) và cửa hàng (.theme-store).
- * Nạp sau App.css. Quy ước màu, khoảng cách, bố cục: xem frontend/STYLE_NOTES.md.
+ * Lớp legacy, nạp sau App.css. Giá trị màu lấy từ theme.css; các tên --t-* chỉ dành cho trang chưa chuyển sang shadcn/ui.
+ * Quy ước màu, khoảng cách, bố cục: xem frontend/STYLE_NOTES.md.
  */
 :root {
-  --t-bg: #ffffff;
-  --t-subtle: #f7f7f8;
-  --t-hover: #f1f1f3;
-  --t-line: #e4e4e8;
-  --t-line-strong: #c9c9d0;
-  --t-text: #1c1c21;
-  --t-muted: #63636e;
-  --t-accent: #1c1c21;
-  --t-accent-hover: #3a3a42;
-  --t-brand: #d32f2c;
-  --t-success: #00705f;
-  --t-success-bg: #e2f5f1;
-  --t-danger: #b3261e;
-  --t-danger-bg: #fdecea;
+  --t-bg: var(--background);
+  --t-subtle: var(--muted);
+  --t-hover: var(--accent);
+  --t-line: var(--border);
+  --t-line-strong: var(--input);
+  --t-text: var(--foreground);
+  --t-muted: var(--muted-foreground);
+  --t-accent: var(--primary);
+  --t-accent-hover: var(--primary-hover);
+  --t-brand: var(--brand);
+  --t-success: var(--success);
+  --t-success-bg: var(--success-subtle);
+  --t-danger: var(--destructive);
+  --t-danger-bg: var(--destructive-subtle);
   --t-radius: 8px;
-  --t-danger-line: #f3c5c0;
-  --t-success-line: #b5ddd5;
-  --t-warning: #855400;
-  --t-warning-bg: #fdf2d9;
-  --t-warning-line: #ecd39b;
-  --t-info: #1b5e96;
-  --t-info-bg: #e5f0fa;
-  color-scheme: light;
+  --t-danger-line: var(--destructive-border);
+  --t-success-line: var(--success-border);
+  --t-warning: var(--warning);
+  --t-warning-bg: var(--warning-subtle);
+  --t-warning-line: var(--warning-border);
+  --t-info: var(--info);
+  --t-info-bg: var(--info-subtle);
 }
 .theme-control :focus-visible,
 .theme-store :focus-visible { outline: 2px solid var(--t-text); outline-offset: 2px; }
@@ -42,36 +42,16 @@
 }
 
 /* Thanh bên và thanh trên */
-.admin-shell.theme-control .sidebar { background: var(--t-subtle); color: var(--t-text); flex-basis: 232px; padding: 24px 12px 16px; }
-.admin-shell.theme-control .admin-wordmark { color: var(--t-text); }
-.admin-shell.theme-control .admin-wordmark small,
-.admin-shell.theme-control .account-meta small { color: var(--t-muted); }
-.admin-shell.theme-control .sidebar-caption { color: var(--t-muted); font-size: 12px; letter-spacing: 0; margin: 32px 12px 8px; text-transform: capitalize; }
-.admin-shell.theme-control .sidebar-link { border-radius: var(--t-radius); color: var(--t-muted); font-size: 13px; font-weight: 600; margin-bottom: 2px; padding: 9px 12px; }
-.admin-shell.theme-control .sidebar-link span { color: inherit; font-size: 15px; }
-.admin-shell.theme-control .sidebar-link:hover { background: var(--t-hover); color: var(--t-text); }
-.admin-shell.theme-control .sidebar-link.active { background: var(--t-bg); border-color: var(--t-line); color: var(--t-text); }
-.admin-shell.theme-control .sidebar-link.active span { color: var(--t-brand); }
-.admin-shell.theme-control .avatar { background: var(--t-accent); border-color: var(--t-accent); color: #fff; }
-.admin-shell.theme-control .account-meta strong { color: var(--t-text); font-size: 13px; }
-.admin-shell.theme-control .account-meta small { font-size: 11px; }
-.admin-shell.theme-control .topbar { background: var(--t-bg); height: 60px; padding-inline: 32px; }
-.admin-shell.theme-control .breadcrumb-muted,
-.admin-shell.theme-control .breadcrumb-separator { color: var(--t-muted); }
-.admin-shell.theme-control .admin-breadcrumb strong { color: var(--t-text); font-size: 13px; }
-.admin-shell.theme-control .admin-tag { background: var(--t-subtle); border-color: var(--t-line); border-radius: 999px; color: var(--t-muted); font-size: 11px; letter-spacing: .04em; padding: 5px 10px; }
 
 /* Nút dùng chung */
 .admin-shell.theme-control .btn { border-radius: var(--t-radius); font-size: 13px; font-weight: 600; letter-spacing: 0; }
 .admin-shell.theme-control .btn-outline-secondary,
 .admin-shell.theme-control .toolbar .btn,
-.admin-shell.theme-control .topbar .btn,
 .admin-shell.theme-control .pagination-controls .btn,
 .admin-shell.theme-control .product-heading-tools .btn,
 .admin-shell.theme-control .admin-refresh { border-radius: var(--t-radius); font-size: 13px; background: var(--t-bg); border-color: var(--t-line-strong); color: var(--t-text); }
 .admin-shell.theme-control .btn-outline-secondary:hover:not(:disabled),
 .admin-shell.theme-control .toolbar .btn:hover,
-.admin-shell.theme-control .topbar .btn:hover,
 .admin-shell.theme-control .pagination-controls .btn:hover:not(:disabled),
 .admin-shell.theme-control .product-heading-tools .btn:hover:not(:disabled),
 .admin-shell.theme-control .admin-refresh:hover:not(:disabled) { background: var(--t-hover); border-color: var(--t-line-strong); color: var(--t-text); }
@@ -186,9 +166,6 @@
   .admin-shell.theme-control .product-heading-actions { flex-direction: column; align-items: stretch; width: 100%; }
 }
 @media (max-width: 640px) {
-  .admin-shell.theme-control .topbar { padding-inline: 16px; }
-  .admin-shell.theme-control .sidebar { flex-basis: auto; overflow-x: auto; padding: 10px 12px; }
-  .admin-shell.theme-control .sidebar-link { font-size: 0; margin: 0 0 0 4px; }
   .admin-shell.theme-control .filter-select { max-width: none; }
   .admin-shell.theme-control .product-table tr > :last-child:not(.empty-state) { box-shadow: none; position: static; }
 }
@@ -234,8 +211,6 @@
 .theme-store .product-add-button:hover:not(:disabled) { background: var(--t-accent-hover); }
 .theme-store :is(.product-detail-error, .product-detail-success) { border-radius: 6px; font-size: 14px; padding: 12px 14px; }
 .theme-store .product-detail-error { background: var(--t-danger-bg); color: var(--t-danger); }
-.theme-store .product-detail-success { align-items: center; background: var(--t-success-bg); color: var(--t-success); display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; }
-.theme-store .product-detail-success a { color: inherit; font-weight: 700; }
 
 .theme-store .product-detail-sections { border-top: 1px solid var(--t-line); margin-top: 28px; }
 .theme-store .product-detail-sections details { border-bottom: 1px solid var(--t-line); }
@@ -250,16 +225,6 @@
 .theme-store .product-related { margin-top: 64px; }
 .theme-store .product-related .shop-heading h2 { color: var(--t-text); font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
 .theme-store .product-related .shop-heading > a { color: var(--t-text); font-size: 13px; letter-spacing: 0; }
-.theme-store .shop-product-card { background: transparent; border-color: transparent; color: var(--t-text); }
-.theme-store .shop-product-visual { background: var(--t-subtle); border: 1px solid var(--t-line); border-radius: var(--t-radius); overflow: hidden; }
-.theme-store .shop-product-placeholder { background: var(--t-subtle); }
-.theme-store .shop-product-bottom { border-color: var(--t-line); }
-.theme-store .shop-product-arrow { background: var(--t-accent); }
-.theme-store .shop-product-placeholder,
-.theme-store .shop-product-placeholder :is(span, small) { color: var(--t-muted); }
-.theme-store .shop-product-card h3,
-.theme-store .shop-product-bottom strong { color: var(--t-text); }
-.theme-store .shop-product-card:hover h3 { text-decoration: underline; }
 .theme-store :is(.shop-product-meta, .shop-product-bottom) :is(span, small) { color: var(--t-muted); }
 .theme-store .product-detail-back { border-color: var(--t-line); margin-top: 48px; }
 .theme-store .product-detail-back a { font-size: 13px; font-weight: 600; letter-spacing: 0; }
@@ -274,7 +239,6 @@
 .theme-store .size-guide-note { background: var(--t-subtle); border-color: var(--t-line); }
 .theme-store .size-guide-close { background: transparent; border-color: var(--t-line); color: var(--t-text); }
 .theme-store .size-guide-done { background: var(--t-accent); border-color: var(--t-accent); border-radius: 6px; color: #fff; }
-.theme-store .product-detail-state strong { color: var(--t-text); }
 .theme-store :is(.product-detail-loading, .product-detail-state p) { color: var(--t-muted); font-size: 14px; }
 
 @media (max-width: 700px) {
@@ -296,20 +260,11 @@
 .admin-shell.theme-control :is(.audit-reason, .audit-json-grid pre, .audit-json-meta pre, .audit-detail-meta section, .inventory-current-stock, .order-detail-grid section, .order-detail-table-wrap, .customer-profile-grid section, .customer-order-counts > div span, .customer-address, .customer-orders-table) { border-radius: 8px; }
 
 /* ---------- Header, chân trang và nút của cửa hàng ---------- */
-.theme-store .public-header { background: rgb(255 255 255 / 96%); }
-.theme-store .public-brand .brand-word { color: var(--t-text); font-size: 22px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: 0; }
-.theme-store .public-brand .brand-word small { font-size: 10px; font-weight: 600; margin-top: 5px; }
-.theme-store .main-nav a { color: var(--t-text); font-size: 14px; font-weight: 600; letter-spacing: 0; }
-.theme-store .header-login { border-radius: 6px; font-size: 14px; font-weight: 600; letter-spacing: 0; padding: 11px 18px; }
-.theme-store :is(.header-login, .hero-cta, .auth-submit, .cart-checkout-button, .cart-empty > a, .checkout-submit, .account-primary-button, .visual-search-submit),
-.theme-store .public-header .header-actions .customer-name-link { background: var(--t-accent); border-color: var(--t-accent); border-radius: 6px; color: #fff; }
-.theme-store :is(.header-login, .hero-cta, .auth-submit, .cart-checkout-button, .cart-empty > a, .checkout-submit, .account-primary-button, .visual-search-submit):hover:not(:disabled),
-.theme-store .public-header .header-actions .customer-name-link:hover { background: var(--t-accent-hover); border-color: var(--t-accent-hover); color: #fff; }
+.theme-store :is(.header-login, .hero-cta, .auth-submit, .cart-checkout-button, .cart-empty > a, .checkout-submit, .account-primary-button, .visual-search-submit) { background: var(--t-accent); border-color: var(--t-accent); border-radius: 6px; color: #fff; }
+.theme-store :is(.header-login, .hero-cta, .auth-submit, .cart-checkout-button, .cart-empty > a, .checkout-submit, .account-primary-button, .visual-search-submit):hover:not(:disabled) { background: var(--t-accent-hover); border-color: var(--t-accent-hover); color: #fff; }
 .theme-store :is(.hero-cta, .auth-submit, .cart-checkout-button, .checkout-submit, .account-primary-button, .visual-search-submit) { font-size: 14px; font-weight: 600; letter-spacing: .01em; }
 .theme-store :is(.header-login, .hero-cta, .auth-submit) span { color: inherit; }
 .theme-store .account-outline-button { border-radius: 6px; }
-.theme-store .store-footer { font-size: 12px; }
-.theme-store .store-footer > * { font-size: 12px; }
 
 /* Tiêu đề lớn: chừa đủ chiều cao dòng cho dấu tiếng Việt */
 .theme-store :is(.cart-page-top, .checkout-top, .checkout-success, .account-page-top) h1 { font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; margin: 10px 0; }
@@ -322,7 +277,6 @@
 .theme-store .shop-intro-index strong,
 .theme-store .auth-visual .auth-kicker { color: #ff6b66; }
 .theme-store .auth-visual .auth-kicker { font-size: 12px; letter-spacing: .06em; }
-.theme-store .header-notification-button { font-size: 14px; font-weight: 600; letter-spacing: 0; }
 .theme-store :is(.account-layout, .account-order-modal) :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea) { border-radius: 6px; font-size: 14px; }
 .theme-store .account-layout strong { white-space: normal; }
 .theme-store :is(.cart-page, .checkout-page) { padding-top: 40px; }
@@ -342,10 +296,6 @@
 .theme-store :is(.account-avatar, .checkout-cod-icon, .cart-quantity, .shop-product-type, .shop-product-arrow) { border-radius: 6px; }
 .theme-store :is(.shop-filters, .shop-sortbar, .account-content, .account-orders-toolbar, .checkout-page) :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea) { border-radius: 6px; font-size: 14px; }
 .theme-store .account-menu button { border-radius: 0; }
-
-.theme-store .public-brand .brand-word { display: flex; }
-.theme-store .public-header .header-actions .customer-name-link { padding-inline: 14px; }
-.theme-store .checkout-no-address { border-radius: 12px; margin-bottom: 64px; }
 .theme-store :is(.checkout-feedback, .checkout-summary-warning, .cart-summary-warning, .checkout-coupon button, .account-cancel-order, .account-danger-button) { border-radius: 6px; }
 .theme-store .account-info-note strong { flex: 0 0 auto; white-space: nowrap; }
 .theme-store .auth-form-side .auth-overline { color: var(--t-brand); font-size: 12px; letter-spacing: .04em; }
@@ -364,10 +314,6 @@
 @media (max-width: 900px) {
   .theme-store .hero-section { gap: 28px; }
 }
-@media (max-width: 640px) {
-  .theme-store .public-header .main-nav a { font-size: 13px; }
-  .theme-store .header-login { font-size: 13px; padding: 9px 12px; }
-}
 
 /* Thu nhỏ khoảng trống trong bảng ở màn hình laptop để thấy đủ cột mặc định */
 @media (max-width: 1500px) {
@@ -375,3 +321,22 @@
   .admin-shell.theme-control .product-table tbody td:has(.product-name) { max-width: 200px; }
   .admin-shell.theme-control .product-table tbody td.empty-state { max-width: none; }
 }
+@media (max-width: 1360px) {
+  .admin-shell.theme-control .page-content { padding-inline: 24px; }
+  .admin-shell.theme-control .product-table :is(th, td) { padding-inline: 8px; }
+  .admin-shell.theme-control .product-table tbody td { max-width: 90px; }
+  .admin-shell.theme-control .product-table tbody td:has(.product-name) { max-width: 160px; }
+  .admin-shell.theme-control .product-table .product-name { min-width: 130px; }
+}
+
+/* Điện thoại: nút và bộ lọc xếp hai cột để bảng không bị đẩy xuống quá xa */
+@media (max-width: 640px) {
+  .admin-shell.theme-control .page-content { padding-inline: 16px; }
+  .admin-shell.theme-control .product-heading-primary,
+  .admin-shell.theme-control .product-heading-tools { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-shell.theme-control .product-heading-tool-group { display: contents; }
+  .admin-shell.theme-control .product-heading-tools .form-select { grid-column: 1 / -1; min-width: 0; width: 100%; }
+  .admin-shell.theme-control .toolbar .filter-select { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  .admin-shell.theme-control .summary-strip strong { font-size: 16px; line-height: 1.25; }
+}
+.theme-store .hero-art-caption span { color: inherit; }

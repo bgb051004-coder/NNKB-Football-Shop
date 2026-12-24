@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MapPinIcon, PackageIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
+import { ListSkeleton } from '../components/Skeletons';
 import {
   cancelCustomerOrder,
   createCustomerAddress,
@@ -167,6 +172,9 @@ export default function CustomerAccountPage({ account, signOut }) {
     { id: 'orders', number: '03', label: 'Đơn hàng của tôi' },
   ], []);
 
+  const loadFailed = !loading && !profile;
+  const ordersFailed = tab === 'orders' && !ordersLoading && Boolean(error) && orders.length === 0;
+
   return <main className="customer-account-page">
     <div className="account-page-top"><div><span className="section-kicker">12SPORT / MEMBER AREA</span><h1>TÀI KHOẢN<br/><em>CỦA BẠN.</em></h1></div><Link to="/shop" className="account-back-shop">TIẾP TỤC MUA SẮM ↗</Link></div>
     <section className="account-hero">
@@ -181,9 +189,9 @@ export default function CustomerAccountPage({ account, signOut }) {
         <div className="account-sidebar-bottom"><Link to="/cart">GIỎ HÀNG ↗</Link><button type="button" onClick={handleLogout}>ĐĂNG XUẤT <span>↗</span></button></div>
       </aside>
       <section className="account-main">
-        {error && <div className="account-feedback error" role="alert">{error}</div>}
+        {error && !loadFailed && !ordersFailed && <ErrorState inline message={error} className="mb-6" />}
         {notice && <div className="account-feedback success" role="status">{notice}</div>}
-        {loading ? <div className="account-loading">ĐANG TẢI THÔNG TIN…</div> : <>
+        {loading ? <ListSkeleton label="Đang tải thông tin tài khoản…" /> : loadFailed ? <ErrorState title="Không tải được thông tin tài khoản" message={error} onRetry={() => { setError(''); setLoading(true); loadAccountData(); }} /> : <>
           {tab === 'profile' && <div className="account-section">
             <div className="account-section-heading"><div><span className="section-kicker">YOUR DETAILS</span><h2>THÔNG TIN CÁ NHÂN</h2></div><span className="account-section-index">01 / 03</span></div>
             <p className="account-section-intro">Cập nhật thông tin liên hệ để 12SPORT hỗ trợ bạn tốt hơn trong mỗi đơn hàng.</p>
@@ -210,7 +218,7 @@ export default function CustomerAccountPage({ account, signOut }) {
               <label className="account-default-check"><input type="checkbox" checked={addressDraft.isDefault} onChange={(e) => setAddressDraft((v) => ({ ...v, isDefault: e.target.checked }))}/> Đặt làm địa chỉ mặc định</label>
               <div className="account-form-actions"><button className="account-primary-button" type="submit" disabled={saving}>{saving ? 'ĐANG LƯU…' : 'LƯU ĐỊA CHỈ'} <span>↗</span></button><button type="button" className="account-cancel-button" onClick={() => setShowAddressForm(false)}>HỦY</button></div>
             </form>}
-            {addresses.length === 0 ? <div className="account-empty"><span>02</span><h3>BẠN CHƯA LƯU ĐỊA CHỈ.</h3><p>Thêm địa chỉ nhận hàng để sử dụng khi đặt hàng.</p></div> : <div className="account-address-list">{addresses.map((address) => <article className="account-address-card" key={address.id}>
+            {addresses.length === 0 ? <EmptyState icon={MapPinIcon} title="Bạn chưa lưu địa chỉ" description="Thêm địa chỉ nhận hàng để dùng khi đặt hàng." /> : <div className="account-address-list">{addresses.map((address) => <article className="account-address-card" key={address.id}>
               <div className="account-address-card-top"><strong>{address.recipientName}</strong>{address.isDefault && <span>ĐỊA CHỈ MẶC ĐỊNH</span>}</div>
               <p>{address.recipientPhone}</p><p>{address.detailAddress}, {address.ward}, {address.province}</p>
               <div className="account-address-actions"><button type="button" onClick={() => startEditAddress(address)}>CHỈNH SỬA</button><button type="button" onClick={() => removeAddress(address)} disabled={saving}>XÓA</button></div>
@@ -219,7 +227,7 @@ export default function CustomerAccountPage({ account, signOut }) {
           {tab === 'orders' && <div className="account-section">
             <div className="account-section-heading"><div><span className="section-kicker">YOUR PURCHASES</span><h2>ĐƠN HÀNG CỦA TÔI</h2></div><span className="account-section-index">{orderCount} ĐƠN</span></div>
             <div className="account-orders-toolbar"><p>Theo dõi trạng thái và thông tin các đơn hàng của bạn.</p><select className="form-select" value={orderFilter} onChange={(e) => { setOrderFilter(e.target.value); loadOrders(1, e.target.value); }}><option value="">Tất cả trạng thái</option><option value="PENDING_CONFIRMATION">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="SHIPPING">Đang giao</option><option value="DELIVERED">Đã giao</option><option value="REJECTED">Bị từ chối</option><option value="CANCELLED">Đã hủy</option></select></div>
-            {ordersLoading ? <div className="account-loading">ĐANG TẢI ĐƠN HÀNG…</div> : orders.length === 0 ? <div className="account-empty"><span>03</span><h3>CHƯA CÓ ĐƠN HÀNG NÀO.</h3><p>Những chiếc áo bạn yêu thích sẽ xuất hiện tại đây sau khi đặt hàng.</p><Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link></div> : <div className="account-order-list">{orders.map((order) => <article className="account-order-row" key={order.id}>
+            {ordersLoading ? <ListSkeleton label="Đang tải đơn hàng…" /> : ordersFailed ? <ErrorState title="Không tải được đơn hàng" message={error} onRetry={() => loadOrders(1, orderFilter)} /> : orders.length === 0 ? <EmptyState icon={PackageIcon} title="Chưa có đơn hàng nào" description="Đơn hàng của bạn sẽ xuất hiện ở đây sau khi đặt."><Button asChild><Link to="/shop">Xem cửa hàng</Link></Button></EmptyState> : <div className="account-order-list">{orders.map((order) => <article className="account-order-row" key={order.id}>
               <div><span className="account-order-code">{order.orderCode}</span><small>{dateTime(order.createdAt)}</small></div><div><span className={'account-status ' + (statusClass[order.status] || '')}>{statusText[order.status] || order.status}</span><small>{order.itemCount} sản phẩm · COD</small></div><strong>{money(order.totalAmount)}</strong><button type="button" onClick={() => openOrder(order)}>CHI TIẾT ↗</button>
             </article>)}</div>}
             {pagination.totalPages > 1 && <div className="account-pagination"><button type="button" disabled={pagination.page <= 1 || ordersLoading} onClick={() => loadOrders(pagination.page - 1)}>← TRƯỚC</button><span>{pagination.page} / {pagination.totalPages}</span><button type="button" disabled={pagination.page >= pagination.totalPages || ordersLoading} onClick={() => loadOrders(pagination.page + 1)}>SAU →</button></div>}
@@ -230,7 +238,7 @@ export default function CustomerAccountPage({ account, signOut }) {
     {selectedOrder && <div className="account-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedOrder(null); }}>
       <section className="account-order-modal" role="dialog" aria-modal="true" aria-label="Chi tiết đơn hàng">
         <div className="account-modal-heading"><div><span className="section-kicker">ORDER DETAILS</span><h2>{selectedOrder.order.orderCode}</h2></div><button type="button" onClick={() => setSelectedOrder(null)}>×</button></div>
-        {selectedOrder.loading ? <div className="account-loading">ĐANG TẢI CHI TIẾT…</div> : <>
+        {selectedOrder.loading ? <ListSkeleton rows={2} label="Đang tải chi tiết đơn hàng…" /> : <>
           <div className="account-order-meta"><span className={'account-status ' + (statusClass[selectedOrder.order.status] || '')}>{statusText[selectedOrder.order.status] || selectedOrder.order.status}</span><span>{dateTime(selectedOrder.order.createdAt)}</span><span>Thanh toán khi nhận hàng (COD)</span></div>
           <div className="account-order-lines">{(selectedOrder.order.orderItems || []).map((item) => <div key={item.id}><div><strong>{item.productNameSnapshot}</strong><small>{item.productCodeSnapshot} · {item.sizeSnapshot} · SL {item.quantity}</small></div><b>{money(item.lineTotal)}</b></div>)}</div>
           <div className="account-order-totals"><p><span>Tạm tính</span><strong>{money(selectedOrder.order.subtotal)}</strong></p><p><span>Giảm giá</span><strong>−{money(selectedOrder.order.discountAmount)}</strong></p><p><span>Phí vận chuyển</span><strong>{money(selectedOrder.order.shippingFee)}</strong></p><p className="grand"><span>TỔNG THANH TOÁN</span><strong>{money(selectedOrder.order.totalAmount)}</strong></p></div>
@@ -239,6 +247,5 @@ export default function CustomerAccountPage({ account, signOut }) {
         </>}
       </section>
     </div>}
-    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
   </main>;
 }

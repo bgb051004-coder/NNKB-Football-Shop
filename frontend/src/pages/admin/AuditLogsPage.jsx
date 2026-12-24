@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import AdminRefreshButton from '../../components/admin/AdminRefreshButton';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import { useAuth } from '../../context/auth-context';
+import AdminTableState from '../../components/admin/AdminTableState';
+import ErrorState from '../../components/ErrorState';
+import { PanelSkeleton } from '../../components/Skeletons';
 import { exportAdminAuditLogs, getAdminAuditLog, listAdminAuditLogs } from '../../services/api';
 import { formatDate } from '../../utils/format';
 
@@ -18,7 +18,7 @@ function auditActionLabel(action) {
   return String(action || '').replaceAll('_', ' ').toLowerCase().replace(/(^|\s)\S/g, (letter) => letter.toUpperCase());
 }
 
-function AdminAuditLogsWorkspace({ account, onLogout }) {
+export default function AuditLogsPage() {
   const [filters, setFilters] = useState({ keyword: '', action: '', entityType: '', result: '', from: '', to: '' });
   const [appliedFilters, setAppliedFilters] = useState({});
   const [filterError, setFilterError] = useState('');
@@ -124,10 +124,7 @@ function AdminAuditLogsWorkspace({ account, onLogout }) {
   const failureCount = result.items.filter((item) => item.result !== 'SUCCESS').length;
   const jsonText = (value) => value == null ? 'Không có dữ liệu' : JSON.stringify(value, null, 2);
   return (
-    <div className="admin-shell theme-control">
-      <AdminSidebar account={account} />
-      <main className="workspace">
-        <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Nhật ký hoạt động</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
+    <>
         <section className="page-content">
           <div className="page-heading"><div><p className="eyebrow">SECURITY / AUDIT TRAIL</p><h1>Nhật ký hoạt động</h1><p className="muted">Theo dõi thao tác quản trị, kết quả xử lý và dữ liệu thay đổi.</p></div><div className="heading-actions audit-heading-actions"><AdminRefreshButton loading={loading} onRefresh={handleRefresh} /><div className="audit-export-tools"><span className="audit-export-label">XUẤT DỮ LIỆU</span><select className="form-select audit-export-format" aria-label="Định dạng xuất nhật ký" value={exportFormat} onChange={(event) => setExportFormat(event.target.value)} disabled={exporting}><option value="xlsx">Excel (.xlsx)</option><option value="json">JSON (.json)</option><option value="xml">XML (.xml)</option></select><button className="btn btn-primary catalog-create audit-export-button" type="button" disabled={exporting} onClick={exportLogs}>{exporting ? 'Đang xuất…' : '↓ Xuất file'}</button></div></div></div>
           <div className="summary-strip audit-summary"><div><span>TỔNG BẢN GHI PHÙ HỢP</span><strong>{pagination.totalItems.toLocaleString('vi-VN')}</strong><small>Theo bộ lọc đã áp dụng</small></div><div><span>THÀNH CÔNG TRÊN TRANG</span><strong>{successCount}</strong><small>Trong {result.items.length} bản ghi hiện tại</small></div><div><span>LỖI / TỪ CHỐI TRÊN TRANG</span><strong>{failureCount}</strong><small>Trong {result.items.length} bản ghi hiện tại</small></div></div>
@@ -142,12 +139,11 @@ function AdminAuditLogsWorkspace({ account, onLogout }) {
               <button className="btn btn-primary audit-apply" type="submit">Áp dụng lọc</button>
               <button className="btn btn-outline-secondary audit-reset" type="button" onClick={() => { const empty = { keyword: '', action: '', entityType: '', result: '', from: '', to: '' }; setFilters(empty); setAppliedFilters({}); setFilterError(''); setPage(1); setRefreshKey((value) => value + 1); }}>Xóa lọc</button>
             </form>
-            {filterError && <div className="alert alert-warning m-3" role="alert">{filterError}</div>}
-            {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
-            {exportError && <div className="alert alert-danger m-3" role="alert">{exportError}</div>}
+            {filterError && <div className="alert alert-warning m-4" role="alert">{filterError}</div>}
+            {error && result.items.length > 0 && <ErrorState inline message={error} onRetry={handleRefresh} retryLabel="Tải lại" className="m-4" />}
+            {exportError && <div className="alert alert-danger m-4" role="alert">{exportError}</div>}
             <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Đối tượng</th><th>Kết quả</th><th className="text-end">Chi tiết</th></tr></thead><tbody>
-              {loading && !result.items.length && <tr><td colSpan="6" className="empty-state">Đang tải nhật ký hoạt động…</td></tr>}
-              {!loading && !result.items.length && <tr><td colSpan="6" className="empty-state">Không có bản ghi phù hợp.</td></tr>}
+              <AdminTableState loading={loading} error={error} isEmpty={result.items.length === 0} colSpan={6} label="Đang tải nhật ký hoạt động…" emptyTitle="Không có bản ghi phù hợp" emptyDescription="Thử đổi bộ lọc hoặc khoảng thời gian." onRetry={handleRefresh} />
               {result.items.map((item) => <tr key={item.id}>
                 <td><strong>{formatDate(item.createdAt)}</strong><small className="audit-subline">{item.id.slice(0, 8)}…</small></td>
                 <td><strong className="product-name">{item.actorNameSnapshot || 'Hệ thống'}</strong><small className="audit-subline">{item.actorAccountId ? item.actorAccountId.slice(0, 8) + '…' : 'Không có tài khoản'}</small></td>
@@ -160,18 +156,15 @@ function AdminAuditLogsWorkspace({ account, onLogout }) {
             <footer className="table-footer"><span>Hiển thị {result.items.length} / {pagination.totalItems} bản ghi</span><div className="audit-pagination"><select className="form-select" value={limit} onChange={(e) => { setLimit(Number(e.target.value)); setPage(1); }} aria-label="Số dòng mỗi trang"><option value={10}>10 / trang</option><option value={15}>15 / trang</option></select><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Trước</button><span className="page-number">{page}</span><button className="btn btn-sm btn-outline-secondary" disabled={page >= pagination.totalPages || loading} onClick={() => setPage((value) => value + 1)}>Sau</button></div></div></footer>
           </section>
         </section>
-      </main>
       {(detailLoading || selected) && <div className="modal-backdrop-custom" role="presentation" onClick={() => !detailLoading && setSelected(null)}><section className="catalog-dialog audit-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-detail-title" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-heading"><div><span className="dashboard-overline">AUDIT EVENT</span><h2 id="audit-detail-title">{selected ? auditActionLabel(selected.action) : 'Đang tải chi tiết…'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" disabled={detailLoading} onClick={() => setSelected(null)} /></div>
-        {detailLoading && <div className="dashboard-loading">Đang tải nội dung bản ghi…</div>}
+        {detailLoading && <PanelSkeleton cards={0} label="Đang tải nội dung bản ghi…" />}
         {selected && <div className="audit-detail-content">
           <div className="audit-detail-meta"><section><span>NGƯỜI THỰC HIỆN</span><strong>{selected.actorNameSnapshot || 'Hệ thống'}</strong></section><section><span>THỜI GIAN</span><strong>{formatDate(selected.createdAt)}</strong></section><section><span>ĐỐI TƯỢNG</span><strong>{AUDIT_ENTITY_LABELS[selected.entityType] || selected.entityType} · {selected.entityLabelSnapshot || selected.entityId || '—'}</strong></section><section><span>KẾT QUẢ</span><strong>{AUDIT_RESULT_LABELS[selected.result] || selected.result}</strong></section></div>
           {selected.reason && <div className="audit-reason"><strong>LÝ DO / GHI CHÚ</strong><p>{selected.reason}</p></div>}
           <div className="audit-json-grid"><section><h3>DỮ LIỆU CŨ</h3><pre>{jsonText(selected.oldData)}</pre></section><section><h3>DỮ LIỆU MỚI</h3><pre>{jsonText(selected.newData)}</pre></section><section className="audit-json-meta"><h3>METADATA</h3><pre>{jsonText(selected.metadata)}</pre></section></div>
         </div>}
       </section></div>}
-    </div>
+    </>
   );
 }
-
-export default function AuditLogsPage() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminAuditLogsWorkspace account={account} onLogout={handleLogout} />; }

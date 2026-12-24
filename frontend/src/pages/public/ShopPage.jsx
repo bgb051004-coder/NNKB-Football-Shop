@@ -1,28 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import StoreFooter from '../../components/StoreFooter';
+import { PackageSearchIcon } from 'lucide-react';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import EmptyState from '../../components/EmptyState';
+import ErrorState from '../../components/ErrorState';
+import ProductCard from '../../components/ProductCard';
+import { PRODUCT_GRID_CLASS, ProductGridSkeleton } from '../../components/Skeletons';
 import {
   listPublicCatalog,
   listPublicProducts,
-  resolveApiAssetUrl,
   searchPublicProductsByImage,
 } from '../../services/api';
-import { SHIRT_TYPE_LABELS, formatStorePrice } from '../../utils/format';
+import { SHIRT_TYPE_LABELS } from '../../utils/format';
 
 const PRODUCT_PAGE_SIZE = 12;
+const DEFAULT_FILTERS = { keyword: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' };
 
+/** Ô tìm kiếm và menu danh mục trên header mở /shop?keyword=… hoặc ?categoryId=…; mỗi lần mở là một bộ lọc mới. */
 export default function ShopPage() {
+  const location = useLocation();
+  const [params] = useSearchParams();
+  const keyword = params.get('keyword') || '';
+  const categoryId = params.get('categoryId') || '';
+  return <ShopContent key={location.key} initialFilters={{ ...DEFAULT_FILTERS, keyword, categoryId }} resultsFirst={Boolean(keyword || categoryId)} />;
+}
+
+/** resultsFirst: khách vừa tìm hoặc chọn danh mục, nên đưa kết quả lên đầu trang thay vì banner. */
+function ShopContent({ initialFilters, resultsFirst }) {
   const [catalog, setCatalog] = useState({ categories: [], teams: [], seasons: [] });
-  const [filters, setFilters] = useState({ keyword: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' });
-  const [appliedKeyword, setAppliedKeyword] = useState('');
+  const [filters, setFilters] = useState(initialFilters);
+  const [appliedKeyword, setAppliedKeyword] = useState(initialFilters.keyword.trim());
   const [page, setPage] = useState(1);
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({ totalItems: 0, totalPages: 0 });
-  const [loading, setLoading] = useState(true);
   const [catalogLoading, setCatalogLoading] = useState(true);
-  const [error, setError] = useState('');
   const [catalogError, setCatalogError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  // Kết quả gắn với đúng yêu cầu đã gửi: đổi bộ lọc là đang tải, thử lại là xóa lỗi cũ.
+  const requestKey = JSON.stringify([page, appliedKeyword, filters.categoryId, filters.teamId, filters.seasonId, filters.shirtType, filters.sortBy, filters.sortOrder, refreshKey]);
+  const [settled, setSettled] = useState({ key: '', error: '' });
+  const loading = settled.key !== requestKey;
+  const error = loading ? '' : settled.error;
   const visualInputRef = useRef(null);
   const [visualFile, setVisualFile] = useState(null);
   const [visualPreview, setVisualPreview] = useState('');
@@ -59,11 +78,12 @@ export default function ShopPage() {
     }, { signal: controller.signal }).then((result) => {
       setProducts(result.items || []);
       setPagination(result.pagination || { totalItems: 0, totalPages: 0 });
+      setSettled({ key: requestKey, error: '' });
     }).catch((requestError) => {
-      if (requestError.name !== 'AbortError') setError(requestError.message);
-    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      if (requestError.name !== 'AbortError') setSettled({ key: requestKey, error: requestError.message || 'Vui lòng thử lại.' });
+    });
     return () => controller.abort();
-  }, [page, appliedKeyword, filters.categoryId, filters.teamId, filters.seasonId, filters.shirtType, filters.sortBy, filters.sortOrder, refreshKey]);
+  }, [page, appliedKeyword, filters.categoryId, filters.teamId, filters.seasonId, filters.shirtType, filters.sortBy, filters.sortOrder, requestKey]);
   function handleVisualFileChange(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -103,10 +123,8 @@ export default function ShopPage() {
     if (visualInputRef.current) visualInputRef.current.value = '';
   }
   function updateFilter(key, value) { setFilters((current) => ({ ...current, [key]: value })); setPage(1); }
-  function resetFilters() { setFilters({ keyword: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' }); setPage(1); }
-  return <div className="storefront shop-page">
-    <section className="shop-intro"><div><span className="section-kicker">12SPORT STORE / THE COLLECTION</span><h1>FIND YOUR<br/><em>COLORS.</em></h1><p>Khám phá những chiếc áo mang màu sắc và tinh thần của đội bóng bạn yêu.</p></div><div className="shop-intro-index"><strong>01</strong><span>OFFICIAL<br/>STORE EXPERIENCE</span></div></section>
-    <section className="visual-search-wrap" aria-labelledby="visual-search-title">
+  function resetFilters() { setFilters(DEFAULT_FILTERS); setPage(1); }
+  const visualSearch = <section className="visual-search-wrap" aria-labelledby="visual-search-title">
       <div className="visual-search-panel">
         <div className="visual-search-copy"><span className="section-kicker">AI POWERED / CLIP VISUAL MATCH</span><h2 id="visual-search-title">TÌM ÁO BÓNG ĐÁ<br/><em>BẰNG HÌNH ẢNH.</em></h2><p>Tải lên ảnh chiếc áo bạn thích để tìm những sản phẩm có hình ảnh tương đồng trong bộ sưu tập 12SPORT.</p><small>JPG / PNG · TỐI ĐA 10 MB · KHÔNG CẦN ĐĂNG NHẬP</small></div>
         <form className="visual-search-form" onSubmit={handleVisualSearch}>
@@ -116,12 +134,16 @@ export default function ShopPage() {
           <button className="visual-search-submit" type="submit" disabled={!visualFile || visualLoading}>{visualLoading ? 'ĐANG PHÂN TÍCH HÌNH ẢNH…' : 'TÌM SẢN PHẨM TƯƠNG ĐỒNG ↗'}</button>
         </form>
       </div>
-      {visualLoading && <div className="visual-search-status" role="status"><span className="visual-search-spinner"/> AI đang phân tích hình ảnh và đối chiếu với sản phẩm 12SPORT. Vui lòng chờ, tối đa 30 giây.</div>}
-      {visualResults !== null && <section className="visual-search-results" aria-live="polite"><div className="shop-heading"><div><span className="section-kicker">VISUAL MATCH RESULTS</span><h2>KẾT QUẢ TÌM KIẾM BẰNG ẢNH</h2></div><span className="shop-result-count">{visualResults.length} SẢN PHẨM</span></div>{visualResults.length ? <div className="shop-product-grid">{visualResults.map((product) => <Link className="shop-product-card" key={product.id} to={`/products/${product.id}`}><div className="shop-product-visual"><div className="shop-product-placeholder"><span>12SPORT</span><small>VISUAL MATCH</small></div><span className="shop-product-arrow">↗</span></div><div className="shop-product-meta"><span>AI VISUAL SEARCH</span><small>{product.productCode}</small></div><h3>{product.name}</h3><div className="shop-product-bottom"><strong>{formatStorePrice(product.price)}</strong><span>XEM CHI TIẾT</span></div></Link>)}</div> : <div className="shop-empty"><strong>CHƯA TÌM THẤY SẢN PHẨM PHÙ HỢP</strong><p>Thử một ảnh khác có chiếc áo rõ nét hơn hoặc thay đổi góc chụp.</p><button type="button" onClick={() => visualInputRef.current?.click()}>CHỌN ẢNH KHÁC</button></div>}</section>}
-    </section>
+      {visualLoading && <div className="pt-8"><p className="mb-4 text-sm text-muted-foreground">AI đang so ảnh của bạn với sản phẩm 12SPORT, tối đa 30 giây.</p><ProductGridSkeleton count={4} /></div>}
+      {visualResults !== null && <section className="visual-search-results" aria-live="polite"><div className="shop-heading"><div><span className="section-kicker">VISUAL MATCH RESULTS</span><h2>KẾT QUẢ TÌM KIẾM BẰNG ẢNH</h2></div><span className="shop-result-count">{visualResults.length} SẢN PHẨM</span></div>{visualResults.length ? <div className={PRODUCT_GRID_CLASS}>{visualResults.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <EmptyState icon={PackageSearchIcon} title="Chưa tìm thấy sản phẩm phù hợp" description="Thử một ảnh khác có chiếc áo rõ nét hơn hoặc thay đổi góc chụp."><Button type="button" onClick={() => visualInputRef.current?.click()}>Chọn ảnh khác</Button></EmptyState>}</section>}
+    </section>;
+
+  return <main className="storefront shop-page">
+    {!resultsFirst && <section className="shop-intro"><div><span className="section-kicker">12SPORT STORE / THE COLLECTION</span><h1>FIND YOUR<br/><em>COLORS.</em></h1><p>Khám phá những chiếc áo mang màu sắc và tinh thần của đội bóng bạn yêu.</p></div><div className="shop-intro-index"><strong>01</strong><span>OFFICIAL<br/>STORE EXPERIENCE</span></div></section>}
+    {!resultsFirst && visualSearch}
     <section className="shop-main">
       <div className="shop-heading"><div><span className="section-kicker">THE LINEUP</span><h2>TẤT CẢ SẢN PHẨM</h2></div><span className="shop-result-count">{loading ? 'ĐANG TẢI…' : `${pagination.totalItems.toLocaleString('vi-VN')} SẢN PHẨM`}</span></div>
-      {catalogError && <div className="shop-alert" role="alert">{catalogError} <button type="button" onClick={() => window.location.reload()}>Tải lại</button></div>}
+      {catalogError && <ErrorState inline message={'Không tải được bộ lọc. ' + catalogError} onRetry={() => window.location.reload()} retryLabel="Tải lại" className="mb-6" />}
       <div className="shop-layout">
         <aside className="shop-filters" aria-label="Bộ lọc sản phẩm">
           <div className="shop-filter-heading"><strong>BỘ LỌC</strong><button type="button" onClick={resetFilters}>XÓA LỌC ↗</button></div>
@@ -139,21 +161,14 @@ export default function ShopPage() {
         </aside>
         <div className="shop-results">
           <div className="shop-sortbar"><span>{catalogLoading ? 'Đang đồng bộ bộ lọc…' : 'SẢN PHẨM ĐƯỢC CẬP NHẬT TỪ 12SPORT'}</span><select aria-label="Sắp xếp sản phẩm" value={filters.sortBy + ':' + filters.sortOrder} onChange={(event) => { const [sortBy, sortOrder] = event.target.value.split(':'); setFilters((current) => ({ ...current, sortBy, sortOrder })); setPage(1); }}><option value="createdAt:desc">Mới nhất</option><option value="price:asc">Giá: thấp đến cao</option><option value="price:desc">Giá: cao đến thấp</option><option value="name:asc">Tên: A đến Z</option></select></div>
-          {error && <div className="shop-empty" role="alert"><strong>KHÔNG THỂ TẢI SẢN PHẨM</strong><p>{error}</p><button type="button" onClick={() => setRefreshKey((current) => current + 1)}>Thử lại</button></div>}
-          {!error && loading && <div className="shop-product-grid">{Array.from({ length: 8 }, (_, index) => <div className="shop-product-skeleton" key={index}><div/><span/><span/></div>)}</div>}
-          {!error && !loading && products.length === 0 && <div className="shop-empty"><strong>CHƯA TÌM THẤY SẢN PHẨM</strong><p>Thử thay đổi từ khóa hoặc bộ lọc để khám phá thêm.</p><button type="button" onClick={resetFilters}>XÓA BỘ LỌC</button></div>}
-          {!error && !loading && products.length > 0 && <div className="shop-product-grid">{products.map((product, index) => {
-            const imageUrl = product.primaryImage?.imageUrl ? resolveApiAssetUrl(product.primaryImage.imageUrl) : '';
-            return <Link className="shop-product-card" key={product.id} to={`/products/${product.id}`}>
-              <div className="shop-product-visual">{imageUrl ? <img src={imageUrl} alt={product.name} loading={index > 3 ? 'lazy' : 'eager'} /> : <div className="shop-product-placeholder"><span>12SPORT</span><small>FOOTBALL APPAREL</small></div>}<span className="shop-product-type">{SHIRT_TYPE_LABELS[product.shirtType] || product.shirtType}</span><span className="shop-product-arrow">↗</span></div>
-              <div className="shop-product-meta"><span>{product.team?.name || product.category?.name || '12SPORT COLLECTION'}</span><small>{product.productCode}</small></div>
-              <h3>{product.name}</h3><div className="shop-product-bottom"><strong>{formatStorePrice(product.price)}</strong><span>{product.variants?.length || 0} SIZE</span></div>
-            </Link>;
-          })}</div>}
+          {error && <ErrorState title="Không tải được sản phẩm" message={error} onRetry={() => setRefreshKey((current) => current + 1)} />}
+          {loading && products.length === 0 && <ProductGridSkeleton count={8} />}
+          {!error && !loading && products.length === 0 && <EmptyState icon={PackageSearchIcon} title="Chưa tìm thấy sản phẩm" description="Thử đổi từ khóa hoặc bộ lọc."><Button type="button" onClick={resetFilters}>Xóa bộ lọc</Button></EmptyState>}
+          {!error && products.length > 0 && <div className={cn(PRODUCT_GRID_CLASS, loading && 'opacity-50 transition-opacity')} aria-busy={loading}>{products.map((product, index) => <ProductCard key={product.id} product={product} eager={index < 4} />)}</div>}
           {!error && pagination.totalPages > 1 && <div className="shop-pagination"><button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => current - 1)}>← TRƯỚC</button><span>TRANG {page} / {pagination.totalPages}</span><button type="button" disabled={page >= pagination.totalPages || loading} onClick={() => setPage((current) => current + 1)}>TIẾP THEO →</button></div>}
         </div>
       </div>
     </section>
-    <StoreFooter />
-  </div>;
+    {resultsFirst && visualSearch}
+  </main>;
 }

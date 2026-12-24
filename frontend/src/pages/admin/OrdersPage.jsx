@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import AdminRefreshButton from '../../components/admin/AdminRefreshButton';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import { useAuth } from '../../context/auth-context';
+import AdminTableState from '../../components/admin/AdminTableState';
+import ErrorState from '../../components/ErrorState';
+import { PanelSkeleton } from '../../components/Skeletons';
 import { getAdminOrder, listAdminOrders, performAdminOrderAction } from '../../services/api';
 import { formatDate, formatPrice } from '../../utils/format';
 
@@ -26,7 +26,7 @@ function orderStatusClass(status) {
   return 'is-warning';
 }
 
-function AdminOrdersWorkspace({ account, onLogout }) {
+export default function OrdersPage() {
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState('');
   const [paymentStatus, setPaymentStatus] = useState('');
@@ -107,10 +107,7 @@ function AdminOrdersWorkspace({ account, onLogout }) {
   const order = selectedOrder;
   const failures = order?.deliveryFailures || [];
   return (
-    <div className="admin-shell theme-control">
-      <AdminSidebar account={account} />
-      <main className="workspace">
-        <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Đơn hàng</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
+    <>
         <section className="page-content">
           <div className="page-heading"><div><p className="eyebrow">ORDER / FULFILLMENT</p><h1>Quản lý đơn hàng</h1><p className="muted">Theo dõi đơn đặt hàng, xử lý giao vận và xác nhận thanh toán COD.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={handleRefresh} /></div></div>
           <div className="summary-strip orders-summary">
@@ -124,24 +121,22 @@ function AdminOrdersWorkspace({ account, onLogout }) {
               <select className="form-select filter-select" value={status} onChange={event => { setStatus(event.target.value); setPage(1); }} aria-label="Lọc trạng thái đơn"><option value="">Mọi trạng thái đơn</option>{Object.entries(ORDER_STATUS_LABELS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select>
               <select className="form-select filter-select" value={paymentStatus} onChange={event => { setPaymentStatus(event.target.value); setPage(1); }} aria-label="Lọc thanh toán"><option value="">Mọi trạng thái thanh toán</option><option value="UNPAID">Chưa thanh toán</option><option value="PAID">Đã thanh toán</option></select>
               <select className="form-select filter-select" value={sortBy} onChange={event => setSortBy(event.target.value)} aria-label="Sắp xếp đơn hàng"><option value="createdAt">Ngày đặt</option><option value="totalAmount">Giá trị đơn</option><option value="orderCode">Mã đơn</option></select>
-              <button className="btn btn-light border" type="button" onClick={() => setSortOrder(value => value === 'asc' ? 'desc' : 'asc')} aria-label="Đổi chiều sắp xếp">{sortOrder === 'asc' ? '↑' : '↓'}</button>
+              <button className="btn btn-outline-secondary" type="button" onClick={() => setSortOrder(value => value === 'asc' ? 'desc' : 'asc')} aria-label="Đổi chiều sắp xếp">{sortOrder === 'asc' ? '↑' : '↓'}</button>
               <label className="orders-date-filter"><span>Từ</span><input className="form-control" type="date" value={dateFrom} max={dateTo || undefined} onChange={event => { setDateFrom(event.target.value); setPage(1); }} /></label>
               <label className="orders-date-filter"><span>Đến</span><input className="form-control" type="date" value={dateTo} min={dateFrom || undefined} onChange={event => { setDateTo(event.target.value); setPage(1); }} /></label>
             </div>
-            {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
+            {error && result.items.length > 0 && <ErrorState inline message={error} onRetry={handleRefresh} retryLabel="Tải lại" className="m-4" />}
             <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Trạng thái</th><th>Thanh toán</th><th className="text-end">Tổng tiền</th><th className="text-end">Chi tiết</th></tr></thead><tbody>
-              {loading && result.items.length === 0 && <tr><td colSpan="7" className="empty-state">Đang tải đơn hàng…</td></tr>}
-              {!loading && result.items.length === 0 && <tr><td colSpan="7" className="empty-state">Không tìm thấy đơn hàng phù hợp.</td></tr>}
+              <AdminTableState loading={loading} error={error} isEmpty={result.items.length === 0} colSpan={7} label="Đang tải đơn hàng…" emptyTitle="Không tìm thấy đơn hàng phù hợp" emptyDescription="Thử đổi từ khóa hoặc trạng thái." onRetry={handleRefresh} />
               {result.items.map(item => <tr key={item.id}><td><strong className="code-text">{item.orderCode}</strong></td><td><span className="product-name">{item.customer.fullName}</span><small className="order-subline">{item.customer.email || item.customer.phone || '—'}</small></td><td>{formatDate(item.createdAt)}</td><td><span className={'status-pill ' + orderStatusClass(item.status)}>{ORDER_STATUS_LABELS[item.status] || item.status}</span></td><td><span className={'status-pill ' + (item.paymentStatus === 'PAID' ? 'is-active' : 'is-warning')}>{PAYMENT_STATUS_LABELS[item.paymentStatus] || item.paymentStatus}</span></td><td className="text-end"><strong className="order-money">{formatPrice(item.totalAmount)}</strong></td><td className="text-end"><button className="btn btn-sm btn-outline-secondary order-detail-button" type="button" onClick={() => openOrder(item.id)}>Xem đơn</button></td></tr>)}
             </tbody></table></div>
             <footer className="table-footer"><span>Hiển thị {result.items.length} / {pagination.totalItems} đơn hàng</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page <= 1 || loading} onClick={() => setPage(value => value - 1)}>Trước</button><span className="page-number">{page}</span><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page >= pagination.totalPages || loading} onClick={() => setPage(value => value + 1)}>Sau</button></div></footer>
           </section>
         </section>
-      </main>
       {(detailLoading || detailError || order) && <div className="modal-backdrop-custom order-overlay" role="presentation" onClick={() => !actionBusy && (setSelectedOrder(null), setDetailError(''))}><section className="order-dialog" role="dialog" aria-modal="true" aria-labelledby="order-detail-title" onClick={event => event.stopPropagation()}>
         <div className="dialog-heading"><div><span className="dashboard-overline">ORDER DETAIL</span><h2 id="order-detail-title">{order ? order.orderCode : 'Chi tiết đơn hàng'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" disabled={actionBusy} onClick={() => { setSelectedOrder(null); setDetailError(''); }} /></div>
-        {detailLoading && <div className="dashboard-loading">Đang tải chi tiết đơn hàng…</div>}
-        {detailError && <div className="alert alert-danger" role="alert">{detailError}</div>}
+        {detailLoading && <PanelSkeleton cards={0} label="Đang tải chi tiết đơn hàng…" />}
+        {detailError && <ErrorState inline message={detailError} />}
         {order && <>
           <div className="order-detail-badges"><span className={'status-pill ' + orderStatusClass(order.status)}>{ORDER_STATUS_LABELS[order.status] || order.status}</span><span className={'status-pill ' + (order.paymentStatus === 'PAID' ? 'is-active' : 'is-warning')}>{PAYMENT_STATUS_LABELS[order.paymentStatus] || order.paymentStatus}</span><span className="order-detail-date">{formatDate(order.createdAt)}</span></div>
           <div className="order-detail-grid">
@@ -163,9 +158,7 @@ function AdminOrdersWorkspace({ account, onLogout }) {
           </div>
         </>}
       </section></div>}
-      {actionDraft && <div className="modal-backdrop-custom order-action-overlay" role="presentation"><section className="catalog-dialog order-action-dialog" role="dialog" aria-modal="true" aria-labelledby="order-action-title"><div className="dialog-heading"><h2 id="order-action-title">{ORDER_ACTIONS[actionDraft.key].label}</h2></div><form onSubmit={submitAction}>{ORDER_ACTIONS[actionDraft.key].reason ? <><label htmlFor="order-action-reason">Lý do xử lý</label><textarea id="order-action-reason" className="form-control" rows="4" maxLength="1000" value={actionReason} onChange={event => setActionReason(event.target.value)} placeholder="Nhập lý do (tối đa 1.000 ký tự)…" required /></> : <p className="muted">Xác nhận thực hiện thao tác này cho đơn hàng {order?.orderCode}?</p>}{actionError && <div className="alert alert-danger mt-3" role="alert">{actionError}</div>}<div className="catalog-dialog-actions"><button type="button" className="btn btn-outline-secondary" onClick={() => !actionBusy && setActionDraft(null)} disabled={actionBusy}>Quay lại</button><button type="submit" className="btn btn-primary" disabled={actionBusy}>{actionBusy ? 'Đang xử lý…' : 'Xác nhận'}</button></div></form></section></div>}
-    </div>
+      {actionDraft && <div className="modal-backdrop-custom order-action-overlay" role="presentation"><section className="catalog-dialog order-action-dialog" role="dialog" aria-modal="true" aria-labelledby="order-action-title"><div className="dialog-heading"><h2 id="order-action-title">{ORDER_ACTIONS[actionDraft.key].label}</h2></div><form onSubmit={submitAction}>{ORDER_ACTIONS[actionDraft.key].reason ? <><label htmlFor="order-action-reason">Lý do xử lý</label><textarea id="order-action-reason" className="form-control" rows="4" maxLength="1000" value={actionReason} onChange={event => setActionReason(event.target.value)} placeholder="Nhập lý do (tối đa 1.000 ký tự)…" required /></> : <p className="muted">Xác nhận thực hiện thao tác này cho đơn hàng {order?.orderCode}?</p>}{actionError && <div className="alert alert-danger mt-4" role="alert">{actionError}</div>}<div className="catalog-dialog-actions"><button type="button" className="btn btn-outline-secondary" onClick={() => !actionBusy && setActionDraft(null)} disabled={actionBusy}>Quay lại</button><button type="submit" className="btn btn-primary" disabled={actionBusy}>{actionBusy ? 'Đang xử lý…' : 'Xác nhận'}</button></div></form></section></div>}
+    </>
   );
 }
-
-export default function OrdersPage() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminOrdersWorkspace account={account} onLogout={handleLogout} />; }

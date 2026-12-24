@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import ErrorState from '../ErrorState';
+import { PanelSkeleton } from '../Skeletons';
 import { getAdminProduct, resolveApiAssetUrl } from '../../services/api';
 import { SHIRT_TYPE_LABELS, formatDate, formatPrice } from '../../utils/format';
 
@@ -21,8 +23,8 @@ export default function AdminProductDetailDialog({ productId, onClose, onEdit })
     <div className="modal-backdrop-custom" role="presentation" onClick={onClose}>
       <section className="catalog-dialog product-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="product-detail-title" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-heading"><div><span className="dashboard-overline">PRODUCT DETAIL</span><h2 id="product-detail-title">{product?.name || 'Chi tiết sản phẩm'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" onClick={onClose} /></div>
-        {error && <div className="alert alert-danger" role="alert">{error}</div>}
-        {!product && !error && <div className="dashboard-loading">Đang tải dữ liệu sản phẩm…</div>}
+        {error && <ErrorState inline message={error} />}
+        {!product && !error && <PanelSkeleton cards={0} label="Đang tải dữ liệu sản phẩm…" />}
         {product && <>
           <div className="product-detail-images">
             {images.map((image) => <img key={image.id} src={resolveApiAssetUrl(image.imageUrl)} alt={image.isPrimary ? 'Ảnh chính của ' + product.name : 'Ảnh của ' + product.name} />)}

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import AdminRefreshButton from '../../components/admin/AdminRefreshButton';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import { useAuth } from '../../context/auth-context';
+import AdminTableState from '../../components/admin/AdminTableState';
+import ErrorState from '../../components/ErrorState';
+import { PanelSkeleton } from '../../components/Skeletons';
 import {
   createAdminCoupon,
   getAdminCoupon,
@@ -33,7 +33,7 @@ function newCouponDraft() {
   };
 }
 
-function AdminCouponsWorkspace({ account, onLogout }) {
+export default function CouponsPage() {
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState('');
   const [discountType, setDiscountType] = useState('');
@@ -204,10 +204,7 @@ function AdminCouponsWorkspace({ account, onLogout }) {
     ? (coupon.discountValue + '%')
     : formatPrice(coupon.discountValue);
   return (
-    <div className="admin-shell theme-control">
-      <AdminSidebar account={account} />
-      <main className="workspace">
-        <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Mã giảm giá</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
+    <>
         <section className="page-content">
           <div className="page-heading"><div><p className="eyebrow">PROMOTION / COUPONS</p><h1>Quản lý mã giảm giá</h1><p className="muted">Tạo ưu đãi, theo dõi lượt sử dụng và kiểm soát thời gian hiệu lực.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={handleRefresh} /><button className="btn btn-primary catalog-create" type="button" onClick={openCreate}>＋ Tạo mã giảm giá</button></div></div>
           <div className="summary-strip coupon-summary">
@@ -222,10 +219,9 @@ function AdminCouponsWorkspace({ account, onLogout }) {
               <select className="form-select filter-select" value={discountType} onChange={(e) => { setDiscountType(e.target.value); setPage(1); }} aria-label="Lọc loại giảm"><option value="">Mọi loại giảm</option><option value="PERCENTAGE">Phần trăm</option><option value="FIXED_AMOUNT">Số tiền cố định</option></select>
               <select className="form-select filter-select" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sắp xếp"><option value="endingSoon">Sắp hết hạn</option><option value="newest">Mới tạo</option><option value="oldest">Cũ nhất</option></select>
             </div>
-            {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
+            {error && result.items.length > 0 && <ErrorState inline message={error} onRetry={handleRefresh} retryLabel="Tải lại" className="m-4" />}
             <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>Mã / Mô tả</th><th>Mức giảm</th><th>Đơn tối thiểu</th><th>Lượt dùng</th><th>Hiệu lực</th><th>Trạng thái</th><th className="text-end">Thao tác</th></tr></thead><tbody>
-              {loading && !result.items.length && <tr><td colSpan="7" className="empty-state">Đang tải mã giảm giá…</td></tr>}
-              {!loading && !result.items.length && <tr><td colSpan="7" className="empty-state">Chưa có mã giảm giá phù hợp.</td></tr>}
+              <AdminTableState loading={loading} error={error} isEmpty={result.items.length === 0} colSpan={7} label="Đang tải mã giảm giá…" emptyTitle="Chưa có mã giảm giá phù hợp" emptyDescription="Thử đổi bộ lọc hoặc tạo mã mới." onRetry={handleRefresh} />
               {result.items.map((coupon) => <tr key={coupon.id}>
                 <td><strong className="code-text">{coupon.code}</strong><small className="coupon-subline">{coupon.description || 'Không có mô tả'}</small></td>
                 <td><strong className="coupon-discount">{formatDiscount(coupon)}</strong><small className="coupon-subline">{COUPON_TYPE_LABELS[coupon.discountType]}</small></td>
@@ -239,7 +235,6 @@ function AdminCouponsWorkspace({ account, onLogout }) {
             <footer className="table-footer"><span>Hiển thị {result.items.length} / {pagination.totalItems} mã giảm giá</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Trước</button><span className="page-number">{page}</span><button className="btn btn-sm btn-outline-secondary" disabled={page >= pagination.totalPages || loading} onClick={() => setPage((value) => value + 1)}>Sau</button></div></footer>
           </section>
         </section>
-      </main>
       {dialogOpen && <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && setDialogOpen(false)}><section className="catalog-dialog coupon-dialog" role="dialog" aria-modal="true" aria-labelledby="coupon-dialog-title" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-heading"><div><span className="dashboard-overline">PROMOTION MANAGEMENT</span><h2 id="coupon-dialog-title">{editingId ? 'Chỉnh sửa mã giảm giá' : 'Tạo mã giảm giá mới'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" disabled={saving} onClick={() => setDialogOpen(false)} /></div>
         <form onSubmit={submitCoupon}>
@@ -256,17 +251,15 @@ function AdminCouponsWorkspace({ account, onLogout }) {
           </div>
           <small className="product-editor-note">Các trường số tiền nhập theo bội số 1.000 VND; mức giảm phần trăm nhập số nguyên.</small>
            {editingId && <p className="coupon-edit-note">Không thể đổi mã giảm giá sau khi tạo. Trạng thái được quản lý riêng tại danh sách.</p>}
-          {formError && <div className="alert alert-danger mt-3" role="alert">{formError}</div>}
+          {formError && <div className="alert alert-danger mt-4" role="alert">{formError}</div>}
           <div className="catalog-dialog-actions"><button className="btn btn-outline-secondary" type="button" disabled={saving} onClick={() => setDialogOpen(false)}>Hủy</button><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Đang lưu…' : editingId ? 'Lưu thay đổi' : 'Tạo mã'}</button></div>
         </form>
       </section></div>}
       {(detailLoading || detail) && <div className="modal-backdrop-custom" role="presentation" onClick={() => !detailLoading && setDetail(null)}><section className="catalog-dialog coupon-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="coupon-detail-title" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-heading"><div><span className="dashboard-overline">COUPON DETAILS</span><h2 id="coupon-detail-title">{detail?.code || 'Đang tải…'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" onClick={() => setDetail(null)} /></div>
-        {detailLoading && <div className="dashboard-loading">Đang tải chi tiết mã giảm giá…</div>}
+        {detailLoading && <PanelSkeleton cards={0} label="Đang tải chi tiết mã giảm giá…" />}
         {detail && <div className="coupon-detail-grid"><section><span>TRẠNG THÁI</span><strong>{COUPON_STATUS_LABELS[detail.status]}</strong></section><section><span>LOẠI / GIÁ TRỊ</span><strong>{formatDiscount(detail)}</strong></section><section><span>ĐÃ SỬ DỤNG</span><strong>{detail.usedCount} / {detail.usageLimit == null ? '∞' : detail.usageLimit}</strong></section><section><span>ĐƠN TỐI THIỂU</span><strong>{formatPrice(detail.minOrderAmount)}</strong></section><section><span>GIẢM TỐI ĐA</span><strong>{detail.maxDiscountAmount == null ? 'Không giới hạn' : formatPrice(detail.maxDiscountAmount)}</strong></section><section><span>THỜI GIAN</span><strong>{formatDate(detail.startAt)} – {formatDate(detail.endAt)}</strong></section><section className="coupon-detail-description"><span>MÔ TẢ</span><strong>{detail.description || 'Không có mô tả'}</strong></section></div>}
       </section></div>}
-    </div>
+    </>
   );
 }
-
-export default function CouponsPage() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminCouponsWorkspace account={account} onLogout={handleLogout} />; }

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import AdminRefreshButton from '../../components/admin/AdminRefreshButton';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import { useAuth } from '../../context/auth-context';
+import EmptyState from '../../components/EmptyState';
+import ErrorState from '../../components/ErrorState';
+import { PanelSkeleton } from '../../components/Skeletons';
 import { getAdminDashboard } from '../../services/api';
 import { formatCompactNumber, formatPrice } from '../../utils/format';
 
 const adminDashboardCache = new Map();
 
-function AdminDashboardWorkspace({ account, onLogout }) {
+export default function DashboardPage() {
   const [period, setPeriod] = useState('day');
   const [refreshKey, setRefreshKey] = useState(0);
   const [dashboard, setDashboard] = useState(() => adminDashboardCache.get('day') || null);
@@ -68,13 +69,7 @@ function AdminDashboardWorkspace({ account, onLogout }) {
   const statusCounts = dashboard?.orderStatusCounts || {};
   const statusTotal = Object.values(statusCounts).reduce((sum, value) => sum + Number(value || 0), 0);
   return (
-    <div className="admin-shell theme-control">
-      <AdminSidebar account={account} />
-      <main className="workspace">
-        <header className="topbar">
-          <div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Tổng quan</strong></div>
-          <div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div>
-        </header>
+    <>
         <section className="page-content dashboard-content">
           <div className="page-heading">
             <div><p className="eyebrow">OVERVIEW / BUSINESS PERFORMANCE</p><h1>Tổng quan</h1><p className="muted">Theo dõi hoạt động kinh doanh và tình trạng vận hành cửa hàng.</p></div>
@@ -85,8 +80,8 @@ function AdminDashboardWorkspace({ account, onLogout }) {
               <AdminRefreshButton loading={loading} onRefresh={handleRefresh} />
             </div>
           </div>
-          {error && <div className="alert alert-danger" role="alert">{error}</div>}
-          {loading && !dashboard && <div className="dashboard-loading">Đang tải dữ liệu tổng quan…</div>}
+          {error && (dashboard ? <ErrorState inline message={error} onRetry={handleRefresh} retryLabel="Tải lại" className="mb-4" /> : <ErrorState title="Không tải được dữ liệu tổng quan" message={error} onRetry={handleRefresh} />)}
+          {loading && !dashboard && <PanelSkeleton label="Đang tải dữ liệu tổng quan…" />}
           {dashboard && <>
             <div className="dashboard-kpis">
               <article className="dashboard-kpi"><span>DOANH THU GHI NHẬN</span><strong>{formatCompactNumber(totalRevenue)} <small>₫</small></strong><p>Tổng theo thống kê trong kỳ</p></article>
@@ -99,7 +94,7 @@ function AdminDashboardWorkspace({ account, onLogout }) {
                 <div className="dashboard-panel-heading"><div><span className="dashboard-overline">BUSINESS TREND</span><h2>Doanh thu & đơn hàng</h2></div><span className="dashboard-period-label">{dashboard.period.from} — {dashboard.period.to}</span></div>
                 {trends.length > 0 ? <div className="revenue-chart" role="img" aria-label="Biểu đồ doanh thu theo từng kỳ">
                   {trends.map((item) => <div className="revenue-column" key={item.bucket}><div className="revenue-bar-wrap"><div className="revenue-bar" style={{ height: Math.max(3, Number(item.revenue) / maxRevenue * 100) + '%' }} title={formatPrice(item.revenue)} /></div><strong>{formatCompactNumber(item.revenue)}</strong><span>{item.bucket.slice(5)}</span><small>{item.orderCount} đơn</small></div>)}
-                </div> : <div className="dashboard-empty">Chưa có dữ liệu thống kê trong khoảng thời gian này.</div>}
+                </div> : <EmptyState title="Chưa có dữ liệu thống kê trong khoảng thời gian này" />}
                 <div className="chart-legend"><span><i className="legend-dot"/> Doanh thu</span><span>Đơn hàng được hiển thị theo từng kỳ</span></div>
               </section>
               <section className="dashboard-panel inventory-panel">
@@ -113,7 +108,7 @@ function AdminDashboardWorkspace({ account, onLogout }) {
             <div className="dashboard-bottom-grid">
               <section className="dashboard-panel">
                 <div className="dashboard-panel-heading"><div><span className="dashboard-overline">BEST SELLERS</span><h2>Sản phẩm bán chạy</h2></div></div>
-                {dashboard.topProducts.length ? <div className="dashboard-ranked-list">{dashboard.topProducts.map((item, index) => <div className="ranked-product" key={item.productId}><span className="rank-number">{String(index + 1).padStart(2, '0')}</span><strong>{item.productName}</strong><b>{Number(item.quantitySold).toLocaleString('vi-VN')} <small>đã bán</small></b></div>)}</div> : <div className="dashboard-empty">Chưa có dữ liệu sản phẩm bán chạy trong kỳ.</div>}
+                {dashboard.topProducts.length ? <div className="dashboard-ranked-list">{dashboard.topProducts.map((item, index) => <div className="ranked-product" key={item.productId}><span className="rank-number">{String(index + 1).padStart(2, '0')}</span><strong>{item.productName}</strong><b>{Number(item.quantitySold).toLocaleString('vi-VN')} <small>đã bán</small></b></div>)}</div> : <EmptyState title="Chưa có dữ liệu sản phẩm bán chạy trong kỳ" />}
               </section>
               <section className="dashboard-panel">
                 <div className="dashboard-panel-heading"><div><span className="dashboard-overline">ORDER PIPELINE</span><h2>Trạng thái đơn hàng</h2></div><strong className="order-total">{statusTotal.toLocaleString('vi-VN')} <small>đơn</small></strong></div>
@@ -122,9 +117,6 @@ function AdminDashboardWorkspace({ account, onLogout }) {
             </div>
           </>}
         </section>
-      </main>
-    </div>
+    </>
   );
 }
-
-export default function DashboardPage() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminDashboardWorkspace account={account} onLogout={handleLogout} />; }

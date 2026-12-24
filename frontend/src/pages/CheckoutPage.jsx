@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import StoreFooter from '../components/StoreFooter';
+import { Button } from '@/components/ui/button';
+import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
+import { ListSkeleton } from '../components/Skeletons';
 import {
   createCustomerOrder,
   getCustomerCart,
@@ -30,6 +33,8 @@ export default function CheckoutPage() {
   const [couponBusy, setCouponBusy] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  // Tải lỗi thì chỉ báo lỗi, không nói nhầm là giỏ trống hoặc chưa có địa chỉ.
+  const [failed, setFailed] = useState({ cart: false, addresses: false });
   const [notice, setNotice] = useState('');
   const [createdOrder, setCreatedOrder] = useState(null);
   const submissionRef = useRef(null);
@@ -46,6 +51,7 @@ export default function CheckoutPage() {
       if (cartResult.status === 'fulfilled') {
         setCart(cartResult.value || { items: [], subtotal: 0, warnings: [] });
       } else if (cartResult.reason?.name !== 'AbortError') {
+        setFailed((current) => ({ ...current, cart: true }));
         setError(cartResult.reason?.message || 'Không thể tải giỏ hàng.');
       }
       if (addressResult.status === 'fulfilled') {
@@ -53,6 +59,7 @@ export default function CheckoutPage() {
         setAddresses(nextAddresses);
         setAddressId(nextAddresses.find((item) => item.isDefault)?.id || nextAddresses[0]?.id || '');
       } else if (addressResult.reason?.name !== 'AbortError') {
+        setFailed((current) => ({ ...current, addresses: true }));
         setError(addressResult.reason?.message || 'Không thể tải địa chỉ giao hàng.');
       }
       if (configResult.status === 'fulfilled') {
@@ -153,7 +160,7 @@ export default function CheckoutPage() {
     }
   }
 
-  if (loading) return <main className="checkout-page"><div className="checkout-loading"><span /> ĐANG CHUẨN BỊ ĐƠN HÀNG…</div></main>;
+  if (loading) return <main className="checkout-page"><ListSkeleton label="Đang chuẩn bị đơn hàng…" /></main>;
 
   if (createdOrder) return <main className="checkout-page checkout-page-success">
     <section className="checkout-success">
@@ -165,7 +172,6 @@ export default function CheckoutPage() {
       <div className="checkout-success-meta"><span>THANH TOÁN</span><strong>Thanh toán khi nhận hàng (COD)</strong><span>TRẠNG THÁI</span><strong>Chờ xác nhận</strong></div>
       <div className="checkout-success-actions"><button type="button" onClick={() => navigate('/account')}>QUẢN LÝ TÀI KHOẢN ↗</button><Link to="/shop">TIẾP TỤC MUA SẮM</Link></div>
     </section>
-    <StoreFooter />
   </main>;
 
   return <main className="checkout-page">
@@ -174,17 +180,9 @@ export default function CheckoutPage() {
       <Link to="/cart">← QUAY LẠI GIỎ HÀNG</Link>
     </div>
     <div className="checkout-rule" />
-    {error && <div className="checkout-feedback error" role="alert">{error}<button type="button" onClick={() => window.location.reload()}>TẢI LẠI</button></div>}
+    {error && <ErrorState inline message={error} onRetry={() => window.location.reload()} retryLabel="Tải lại" className="mb-6" />}
     {notice && <div className="checkout-feedback success" role="status">{notice}</div>}
-    {!cart.items.length ? <section className="checkout-no-address">
-      <h2>GIỎ HÀNG ĐANG TRỐNG.</h2>
-      <p>Hãy chọn sản phẩm trước khi bắt đầu Checkout.</p>
-      <Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link>
-    </section> : !addresses.length ? <section className="checkout-no-address">
-      <h2>BẠN CHƯA CÓ ĐỊA CHỈ GIAO HÀNG.</h2>
-      <p>Hãy thêm địa chỉ trong khu vực Tài khoản trước khi đặt hàng.</p>
-      <Link to="/account">QUẢN LÝ ĐỊA CHỈ ↗</Link>
-    </section> : <form className="checkout-grid" onSubmit={submitOrder}>
+    {failed.cart || failed.addresses ? null : !cart.items.length ? <EmptyState title="Giỏ hàng đang trống" description="Hãy chọn sản phẩm trước khi đặt hàng."><Button asChild><Link to="/shop">Xem cửa hàng</Link></Button></EmptyState> : !addresses.length ? <EmptyState title="Bạn chưa có địa chỉ giao hàng" description="Thêm địa chỉ trong trang Tài khoản trước khi đặt hàng."><Button asChild><Link to="/account">Quản lý địa chỉ</Link></Button></EmptyState> : <form className="checkout-grid" onSubmit={submitOrder}>
       <div className="checkout-main">
         <section className="checkout-section">
           <div className="checkout-section-heading"><div><span className="section-kicker">01 / DELIVERY</span><h2>ĐỊA CHỈ GIAO HÀNG</h2></div><Link to="/account">QUẢN LÝ ĐỊA CHỈ ↗</Link></div>
@@ -229,6 +227,5 @@ export default function CheckoutPage() {
         <p className="checkout-summary-note">Khi xác nhận, tồn kho sẽ được giữ cho đơn hàng. Đơn hàng sẽ ở trạng thái chờ xác nhận và thanh toán bằng COD.</p>
       </aside>
     </form>}
-    <StoreFooter />
   </main>;
 }

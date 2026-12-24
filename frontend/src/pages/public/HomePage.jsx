@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
-import StoreFooter from '../../components/StoreFooter';
 
 export default function HomePage() {
-  return <div className="storefront">
+  return <main className="storefront">
     <section className="hero-section">
       <div className="hero-copy"><span className="hero-eyebrow"><i/> NEW SEASON / FOOTBALL CULTURE</span><h1>BUILT FOR<br/><em>THE GAME.</em></h1><p>Mỗi màu áo là một niềm tin. Mỗi trận đấu là một ký ức. Chọn chiếc áo kể câu chuyện bóng đá của bạn.</p><div className="hero-actions"><Link className="hero-cta" to="/shop">KHÁM PHÁ CỬA HÀNG <span>↗</span></Link><span className="hero-note">YOUR CLUB. YOUR COLORS. YOUR STORY.</span></div></div>
       <div className="hero-art" aria-label="Sân bóng đá dưới ánh đèn"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-stadium-photo"/><div className="hero-stamp"><strong>90’</strong><span>MINUTES<br/>OF PASSION</span></div><div className="hero-art-caption">THE GAME NEVER STOPS <span>— 12SPORT</span></div></div>
@@ -35,7 +34,5 @@ export default function HomePage() {
       </div>
     </section>
     <section className="manifesto-section" id="story"><div><span className="section-kicker">OUR FOOTBALL DNA / 02</span><h2>IT'S NOT JUST<br/>A <em>SHIRT.</em></h2><p>Đó là màu cờ sắc áo. Là những người xa lạ cùng ăn mừng một bàn thắng. Là cảm xúc không cần lời giải thích. 12SPORT dành cho những người sống cùng bóng đá — trên sân và ngoài sân cỏ.</p><div className="story-benefits"><div className="story-benefit"><span>01 / DISCOVER</span><strong>CHỌN ÁO DỄ DÀNG</strong><p>Tìm kiếm theo đội bóng, mùa giải và phong cách.</p></div><div className="story-benefit"><span>02 / SHOP</span><strong>MUA SẮM THUẬN TIỆN</strong><p>Trải nghiệm chọn áo và quản lý giỏ hàng rõ ràng.</p></div><div className="story-benefit"><span>03 / COMMUNITY</span><strong>ĐỒNG HÀNH ĐAM MÊ</strong><p>Không gian dành riêng cho cộng đồng yêu bóng đá.</p></div></div><Link to="/shop" className="text-link">KHÁM PHÁ BỘ SƯU TẬP <span>↗</span></Link></div><div className="manifesto-side">EST. 2026<br/>BUILT FOR THE LOVE OF FOOTBALL</div></section>
-
-    <StoreFooter />
-  </div>;
+  </main>;
 }

@@ -1,28 +1,36 @@
-import { Link, useLocation } from 'react-router-dom';
+import { BoxesIcon, ClipboardListIcon, FolderTreeIcon, LayoutDashboardIcon, PackageIcon, ScrollTextIcon, SettingsIcon, TicketPercentIcon, UsersIcon } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
+import { ADMIN_PAGES } from './admin-pages';
 
-export default function AdminSidebar({ account }) {
-  const location = useLocation();
-  const isActive = (path) => path === '/admin'
-    ? location.pathname === path
-    : location.pathname.startsWith(path);
+const ICONS = {
+  '/admin': LayoutDashboardIcon,
+  '/admin/products': PackageIcon,
+  '/admin/catalog': FolderTreeIcon,
+  '/admin/inventory': BoxesIcon,
+  '/admin/orders': ClipboardListIcon,
+  '/admin/customers': UsersIcon,
+  '/admin/coupons': TicketPercentIcon,
+  '/admin/audit-logs': ScrollTextIcon,
+  '/admin/settings': SettingsIcon,
+};
 
+/** Danh sách trang Admin. collapsed: chỉ còn biểu tượng, tên hiện trong tooltip. */
+export default function AdminSidebar({ collapsed = false, onNavigate }) {
   return (
-    <aside className="sidebar">
-      <div className="sidebar-brand"><span className="admin-wordmark">12SPORT <b>CONTROL</b><small>FOOTBALL COMMERCE</small></span></div>
-      <div className="sidebar-caption">WORKSPACE</div>
-      <Link className={`sidebar-link ${isActive('/admin') ? 'active' : ''}`} to="/admin"><span aria-hidden="true">▤</span> Tổng quan</Link>
-      <Link className={`sidebar-link ${isActive('/admin/products') ? 'active' : ''}`} to="/admin/products"><span aria-hidden="true">▦</span> Sản phẩm</Link>
-      <Link className={`sidebar-link ${isActive('/admin/catalog') ? 'active' : ''}`} to="/admin/catalog"><span aria-hidden="true">◇</span> Danh mục &amp; đội bóng</Link>
-      <Link className={'sidebar-link ' + (isActive('/admin/inventory') ? 'active' : '')} to="/admin/inventory"><span aria-hidden="true">▤</span> Kho hàng</Link>
-      <Link className={'sidebar-link ' + (isActive('/admin/orders') ? 'active' : '')} to="/admin/orders"><span aria-hidden="true">▣</span> Đơn hàng</Link>
-      <Link className={'sidebar-link ' + (isActive('/admin/customers') ? 'active' : '')} to="/admin/customers"><span aria-hidden="true">♙</span> Khách hàng</Link>
-      <Link className={'sidebar-link ' + (isActive('/admin/coupons') ? 'active' : '')} to="/admin/coupons"><span aria-hidden="true">％</span> Mã giảm giá</Link>
-      <Link className={'sidebar-link ' + (isActive('/admin/audit-logs') ? 'active' : '')} to="/admin/audit-logs"><span aria-hidden="true">≡</span> Nhật ký hoạt động</Link>
-      <Link className={'sidebar-link ' + (isActive('/admin/settings') ? 'active' : '')} to="/admin/settings"><span aria-hidden="true">⚙</span> Cài đặt</Link>
-      <div className="sidebar-foot">
-        <div className="avatar">{(account.fullName || 'A').slice(0, 1).toUpperCase()}</div>
-        <div className="account-meta"><strong>{account.fullName || 'Admin'}</strong><small>{account.email}</small></div>
-      </div>
-    </aside>
+    <nav aria-label="Menu quản trị" className="flex flex-col gap-1 p-3">
+      {ADMIN_PAGES.map(({ path, label }) => {
+        const Icon = ICONS[path];
+        const link = (
+          <NavLink to={path} end={path === '/admin'} onClick={onNavigate} className={({ isActive }) => cn('flex h-10 items-center gap-3 rounded-md border border-transparent px-3 text-sm font-medium text-muted-foreground no-underline hover:bg-accent hover:text-foreground', isActive && 'border-border bg-background text-foreground [&>svg]:text-brand', collapsed && 'justify-center px-0')}>
+            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <span className={collapsed ? 'sr-only' : 'truncate'}>{label}</span>
+          </NavLink>
+        );
+        if (!collapsed) return <div key={path}>{link}</div>;
+        return <Tooltip key={path}><TooltipTrigger asChild><div>{link}</div></TooltipTrigger><TooltipContent side="right">{label}</TooltipContent></Tooltip>;
+      })}
+    </nav>
   );
 }

@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import AdminProductDetailDialog from '../../components/admin/AdminProductDetailDialog';
 import AdminProductEditorDialog from '../../components/admin/AdminProductEditorDialog';
 import AdminRefreshButton from '../../components/admin/AdminRefreshButton';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import { useAuth } from '../../context/auth-context';
+import AdminTableState from '../../components/admin/AdminTableState';
+import ErrorState from '../../components/ErrorState';
 import {
   bulkCopyAdminProducts,
   bulkDeleteAdminProducts,
@@ -80,7 +79,7 @@ function readColumns() {
   return DEFAULT_COLUMNS;
 }
 
-function ProductWorkspace({ account, onLogout }) {
+export default function ProductsPage() {
   const searchRef = useRef(null);
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState('');
@@ -349,13 +348,7 @@ function ProductWorkspace({ account, onLogout }) {
   }
 
   return (
-    <div className="admin-shell theme-control">
-      <AdminSidebar account={account} />
-      <main className="workspace">
-        <header className="topbar">
-          <div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Sản phẩm</strong></div>
-          <div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div>
-        </header>
+    <>
         <section className="page-content">
           <div className="page-heading">
             <div><h1>Quản lý sản phẩm</h1><p className="muted">Quản lý danh mục áo đấu, thông tin bán hàng và trạng thái kinh doanh.</p></div>
@@ -389,24 +382,23 @@ function ProductWorkspace({ account, onLogout }) {
               <select className="form-select filter-select" value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sắp xếp theo">
                 <option value="createdAt">Ngày tạo</option><option value="name">Tên sản phẩm</option><option value="productCode">Mã sản phẩm</option><option value="price">Giá bán</option><option value="updatedAt">Ngày cập nhật</option>
               </select>
-              <button className="btn btn-light border" type="button" onClick={() => setSortOrder((value) => value === 'asc' ? 'desc' : 'asc')} title="Đổi chiều sắp xếp">{sortOrder === 'asc' ? '↑' : '↓'}</button>
+              <button className="btn btn-outline-secondary" type="button" onClick={() => setSortOrder((value) => value === 'asc' ? 'desc' : 'asc')} title="Đổi chiều sắp xếp">{sortOrder === 'asc' ? '↑' : '↓'}</button>
               <div className="column-menu-wrap">
-                <button className="btn btn-light border" type="button" onClick={() => setShowColumns((value) => !value)} aria-expanded={showColumns}>☷ Cột</button>
+                <button className="btn btn-outline-secondary" type="button" onClick={() => setShowColumns((value) => !value)} aria-expanded={showColumns}>☷ Cột</button>
                 {showColumns && <div className="column-menu"><strong>Hiển thị cột</strong>
                   {columns.map((column) => <label key={column.key} className="column-option"><input type="checkbox" checked={column.visible} onChange={() => toggleColumn(column.key)} />{column.label}</label>)}
                   <button className="btn btn-sm btn-link px-0" type="button" onClick={() => setColumns(DEFAULT_COLUMNS)}>Khôi phục mặc định</button>
                 </div>}
               </div>
             </div>
-            {operationMessage && <div className="alert alert-info m-3" role="status">{operationMessage}</div>}
-            {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
+            {operationMessage && <div className="alert alert-info m-4" role="status">{operationMessage}</div>}
+            {error && result.items.length > 0 && <ErrorState inline message={error} onRetry={handleRefresh} retryLabel="Tải lại" className="m-4" />}
             {selectedIds.length > 0 && <div className="product-bulk-toolbar"><strong>Đã chọn {selectedIds.length} sản phẩm</strong><button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={handleBulkCopy}>Sao chép đã chọn</button><button className="btn btn-sm btn-outline-danger" type="button" disabled={operationBusy} onClick={handleBulkDelete}>Xóa hàng loạt</button><button className="btn btn-sm btn-link" type="button" onClick={() => setSelectedIds([])}>Bỏ chọn</button></div>}
             <div className="table-responsive">
               <table className="table product-table align-middle mb-0">
                 <thead><tr><th><input type="checkbox" aria-label="Chọn tất cả sản phẩm trên trang" checked={result.items.length > 0 && result.items.every((item) => selectedIds.includes(item.id))} onChange={(event) => setSelectedIds((current) => event.target.checked ? Array.from(new Set([...current, ...result.items.map((item) => item.id)])) : current.filter((id) => !result.items.some((item) => item.id === id)))} /></th>{visibleColumns.map((column) => <th key={column.key}>{column.label}</th>)}<th className="text-end">Thao tác</th></tr></thead>
                 <tbody>
-                  {loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length + 2} className="empty-state">Đang tải dữ liệu sản phẩm…</td></tr>}
-                  {!loading && result.items.length === 0 && <tr><td colSpan={visibleColumns.length + 2} className="empty-state">Không tìm thấy sản phẩm phù hợp.</td></tr>}
+                  <AdminTableState loading={loading} error={error} isEmpty={result.items.length === 0} colSpan={visibleColumns.length + 2} label="Đang tải dữ liệu sản phẩm…" emptyTitle="Không tìm thấy sản phẩm phù hợp" emptyDescription="Thử đổi từ khóa hoặc bộ lọc." onRetry={handleRefresh} />
                   {result.items.map((product) => <tr key={product.id}>
                     <td><input type="checkbox" aria-label={'Chọn ' + product.name} checked={selectedIds.includes(product.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, product.id] : current.filter((id) => id !== product.id))} /></td>
                     {visibleColumns.map((column) => <td key={column.key}>{renderCell(product, column.key)}</td>)}
@@ -418,7 +410,7 @@ function ProductWorkspace({ account, onLogout }) {
             <footer className="table-footer">
               <span>Hiển thị {result.items.length} / {result.pagination.totalItems} sản phẩm</span>
               <div className="pagination-controls">
-                <select className="form-select form-select-sm page-size" value={limit} onChange={(event) => { setLimit(Number(event.target.value)); setPage(1); }}><option value={10}>10 / trang</option><option value={15}>15 / trang</option></select>
+                <select className="form-select form-select-sm page-size" aria-label="Số sản phẩm mỗi trang" value={limit} onChange={(event) => { setLimit(Number(event.target.value)); setPage(1); }}><option value={10}>10 / trang</option><option value={15}>15 / trang</option></select>
                 <button className="btn btn-sm btn-outline-secondary" type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Trước</button>
                 <span className="page-number">{page} / {Math.max(result.pagination.totalPages, 1)}</span>
                 <button className="btn btn-sm btn-outline-secondary" type="button" disabled={page >= result.pagination.totalPages || loading} onClick={() => setPage((value) => value + 1)}>Sau</button>
@@ -427,7 +419,6 @@ function ProductWorkspace({ account, onLogout }) {
           </section>
           <p className="keyboard-hint">Phím tắt: <kbd>Alt + N</kbd> thêm <kbd>Alt + E</kbd> sửa <kbd>Alt + V</kbd> xem <kbd>Alt + D</kbd> xóa <kbd>Alt + S</kbd> lưu <span>·</span> Nhấn <kbd>?</kbd> để xem tất cả.</p>
         </section>
-      </main>
       {rowMenu && <div className="row-menu-layer" role="presentation" onClick={() => setRowMenu(null)}>
         <div className="row-menu" role="menu" aria-label={'Thao tác với ' + rowMenu.product.name} style={{ top: rowMenu.top, right: rowMenu.right }} onClick={(event) => event.stopPropagation()}>
           <button type="button" role="menuitem" autoFocus onClick={() => runRowAction((product) => setDetailProductId(product.id))}>Xem chi tiết</button>
@@ -444,8 +435,6 @@ function ProductWorkspace({ account, onLogout }) {
           {PRODUCT_SHORTCUTS.map(([label, keys, alternative]) => <div className="shortcut-row" key={label}><span>{label}</span><span><kbd>{keys}</kbd>{alternative && <span className="muted"> {alternative}</span>}</span></div>)}
         </section>
       </div>}
-    </div>
+    </>
   );
 }
-
-export default function ProductsPage() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <ProductWorkspace account={account} onLogout={handleLogout} />; }

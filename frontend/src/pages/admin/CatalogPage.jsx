@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import AdminRefreshButton from '../../components/admin/AdminRefreshButton';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import { useAuth } from '../../context/auth-context';
+import AdminTableState from '../../components/admin/AdminTableState';
+import ErrorState from '../../components/ErrorState';
 import {
   createAdminCatalogEntry,
   listAdminCatalog,
@@ -11,7 +10,7 @@ import {
 } from '../../services/api';
 import { formatDate } from '../../utils/format';
 
-function AdminCatalogWorkspace({ account, onLogout }) {
+export default function CatalogPage() {
   const [entity, setEntity] = useState('categories');
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState('');
@@ -122,10 +121,7 @@ function AdminCatalogWorkspace({ account, onLogout }) {
   const columnCount = isSeason ? 6 : 5;
 
   return (
-    <div className="admin-shell theme-control">
-      <AdminSidebar account={account} />
-      <main className="workspace">
-        <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>{title}</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
+    <>
         <section className="page-content">
           <div className="page-heading"><div><p className="eyebrow">CATALOG MANAGEMENT</p><h1>{title}</h1><p className="muted">Quản lý dữ liệu nền được sử dụng khi tạo và phân loại sản phẩm.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={handleRefresh} /><button className="btn btn-primary catalog-create" type="button" onClick={openCreate}>＋ Thêm mới</button></div></div>
           <div className="catalog-tabs" role="tablist" aria-label="Loại dữ liệu">
@@ -136,21 +132,17 @@ function AdminCatalogWorkspace({ account, onLogout }) {
           <div className="summary-strip catalog-summary"><div><span>TỔNG BẢN GHI</span><strong>{result.pagination.totalItems.toLocaleString('vi-VN')}</strong><small>{title} theo điều kiện hiện tại</small></div><div><span>TRANG HIỆN TẠI</span><strong>{result.pagination.page} <i>/ {Math.max(result.pagination.totalPages, 1)}</i></strong><small>Phân trang dữ liệu</small></div><div><span>ĐANG HIỂN THỊ</span><strong>{result.items.length}</strong><small>Bản ghi trên trang này</small></div></div>
           <section className="table-panel">
             <div className="toolbar catalog-toolbar"><div className="search-wrap"><span aria-hidden="true">⌕</span><input value={keyword} onChange={(event) => { setKeyword(event.target.value); setPage(1); }} placeholder={isCategory ? 'Tìm tên danh mục…' : isTeam ? 'Tìm tên đội bóng…' : 'Tìm tên mùa giải…'} aria-label="Tìm kiếm" /></div><select className="form-select filter-select" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Lọc trạng thái"><option value="">Tất cả trạng thái</option><option value="ACTIVE">Đang hoạt động</option><option value="INACTIVE">Ngừng hoạt động</option></select></div>
-            {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
+            {error && result.items.length > 0 && <ErrorState inline message={error} onRetry={handleRefresh} retryLabel="Tải lại" className="m-4" />}
             <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>Tên</th>{isSeason && <th>Giai đoạn</th>}<th>Mô tả</th><th>Trạng thái</th><th>Cập nhật</th><th className="text-end">Thao tác</th></tr></thead><tbody>
-              {loading && result.items.length === 0 && <tr><td colSpan={columnCount} className="empty-state">Đang tải dữ liệu…</td></tr>}
-              {!loading && result.items.length === 0 && <tr><td colSpan={columnCount} className="empty-state">Chưa có dữ liệu phù hợp.</td></tr>}
+              <AdminTableState loading={loading} error={error} isEmpty={result.items.length === 0} colSpan={columnCount} label="Đang tải dữ liệu…" emptyTitle="Chưa có dữ liệu phù hợp" emptyDescription="Thử đổi từ khóa hoặc thêm mục mới." onRetry={handleRefresh} />
               {result.items.map((item) => <tr key={item.id}><td><span className="product-name">{item.name}</span></td>{isSeason && <td><span className="season-year-range">{item.startYear} — {item.endYear}</span></td>}<td className="catalog-description">{item.description || '—'}</td><td><span className={`status-pill ${item.status === 'ACTIVE' ? 'is-active' : 'is-inactive'}`}>{item.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}</span></td><td>{formatDate(item.updatedAt)}</td><td><div className="catalog-row-actions"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openEdit(item)}>Sửa</button><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => toggleStatus(item)}>{item.status === 'ACTIVE' ? 'Ngừng' : 'Kích hoạt'}</button></div></td></tr>)}
             </tbody></table></div>
             <footer className="table-footer"><span>Hiển thị {result.items.length} / {result.pagination.totalItems} bản ghi</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Trước</button><span className="page-number">{page}</span><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page >= result.pagination.totalPages || loading} onClick={() => setPage((value) => value + 1)}>Sau</button></div></footer>
           </section>
         </section>
-      </main>
       {editing && <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && setEditing(null)}><section className="catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalog-dialog-title" onClick={(event) => event.stopPropagation()}><div className="dialog-heading"><h2 id="catalog-dialog-title">{editing.id ? 'Chỉnh sửa' : 'Thêm'} {isCategory ? 'danh mục' : isTeam ? 'đội bóng' : 'mùa giải'}</h2><button type="button" className="btn-close" onClick={() => setEditing(null)} aria-label="Đóng" disabled={saving} /></div><form onSubmit={saveEntry}><label htmlFor="catalog-name">Tên</label><input id="catalog-name" className="form-control" maxLength="100" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} autoFocus required />
         {isSeason && <div className="season-year-fields"><div><label htmlFor="season-start-year">Năm bắt đầu</label><input id="season-start-year" className="form-control" type="number" step="1" value={form.startYear} onChange={(event) => setForm((current) => ({ ...current, startYear: event.target.value }))} required /></div><div><label htmlFor="season-end-year">Năm kết thúc</label><input id="season-end-year" className="form-control" type="number" step="1" value={form.endYear} onChange={(event) => setForm((current) => ({ ...current, endYear: event.target.value }))} required /></div></div>}
-        <label htmlFor="catalog-description">Mô tả</label><textarea id="catalog-description" className="form-control" rows="4" maxLength="2000" value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />{formError && <div className="alert alert-danger mt-3" role="alert">{formError}</div>}<div className="catalog-dialog-actions"><button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)} disabled={saving}>Hủy</button><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button></div></form></section></div>}
-    </div>
+        <label htmlFor="catalog-description">Mô tả</label><textarea id="catalog-description" className="form-control" rows="4" maxLength="2000" value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />{formError && <div className="alert alert-danger mt-4" role="alert">{formError}</div>}<div className="catalog-dialog-actions"><button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)} disabled={saving}>Hủy</button><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button></div></form></section></div>}
+    </>
   );
 }
-
-export default function CatalogPage() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminCatalogWorkspace account={account} onLogout={handleLogout} />; }
