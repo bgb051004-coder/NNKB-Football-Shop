@@ -2103,3 +2103,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Sửa màu hover các liên kết trên Public/Customer Header từ xanh lá sang đỏ thương hiệu (`--sport-red`).
 - Sửa viền, chữ và trạng thái hover của nút Đăng xuất trong trang Tài khoản từ xanh lá sang đỏ/trắng; không thay đổi hành vi đăng xuất hoặc điều hướng.
 - Chỉ điều chỉnh CSS, không thay đổi JSX, API hay dữ liệu. Chưa chạy lint/build hoặc browser QA local.
+
+
+### 2026-12-24 – Bỏ hiệu ứng hover tên tài khoản trên Header
+
+- Ghi đè trạng thái `:hover` và `:focus-visible` của liên kết tên tài khoản để giữ nguyên nền đỏ/chữ trắng như trạng thái bình thường, không đổi màu khi rê chuột.
+- Không ảnh hưởng hiệu ứng hover đỏ của các mục điều hướng Store/Cart/Account hoặc hành vi mở trang Tài khoản.
+- Chỉ thay đổi CSS; chưa chạy lint/build hoặc browser QA local.
