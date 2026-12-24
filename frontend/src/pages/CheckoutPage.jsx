@@ -62,7 +62,7 @@ export default function CheckoutPage() {
   const missingCartSnapshot = cart.items.some((item) => !item.cartItemId || !item.cartItemUpdatedAt);
 
   async function applyCoupon(event) {
-    event.preventDefault();
+    if (event?.preventDefault) event.preventDefault();
     const code = couponCode.trim();
     if (!code || couponBusy) return;
     setCouponBusy(true);
@@ -196,11 +196,11 @@ export default function CheckoutPage() {
       </div>
       <aside className="checkout-summary">
         <span className="section-kicker">ORDER SUMMARY</span><h2>TỔNG THANH TOÁN</h2>
-        <form className="checkout-coupon" onSubmit={applyCoupon}>
+        <div className="checkout-coupon">
           <label htmlFor="checkout-coupon-code">MÃ GIẢM GIÁ</label>
-          <div><input id="checkout-coupon-code" value={couponCode} onChange={(event) => { setCouponCode(event.target.value); setAppliedCoupon(null); submissionRef.current = null; }} placeholder="Nhập mã giảm giá" maxLength={50} /><button type="submit" disabled={couponBusy || !couponCode.trim()}>{couponBusy ? '…' : 'ÁP DỤNG'}</button></div>
+          <div><input id="checkout-coupon-code" value={couponCode} onChange={(event) => { setCouponCode(event.target.value); setAppliedCoupon(null); submissionRef.current = null; }} placeholder="Nhập mã giảm giá" maxLength={50} /><button type="button" onClick={applyCoupon} disabled={couponBusy || !couponCode.trim()}>{couponBusy ? '…' : 'ÁP DỤNG'}</button></div>
           {appliedCoupon && <p className="checkout-coupon-applied">Đã áp dụng {appliedCoupon.code} <button type="button" onClick={removeCoupon}>BỎ MÃ</button></p>}
-        </form>
+        </div>
         <div className="checkout-summary-line"><span>Tạm tính ({cart.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)} sản phẩm)</span><strong>{money(subtotal)}</strong></div>
         <div className="checkout-summary-line"><span>Giảm giá</span><strong className="discount">−{money(discount)}</strong></div>
         <div className="checkout-summary-line"><span>Phí vận chuyển</span><strong>{shippingFee === null ? '—' : money(shippingFee)}</strong></div>
