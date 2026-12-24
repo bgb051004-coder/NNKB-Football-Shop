@@ -102,12 +102,13 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
   const valid = {
     productCode: 'CLIENT-IGNORED-01',
     name: `Imported shirt ${suffix}`,
-    description: 'Imported by E2E',
+    description: 'Mô tả ĐẶC BIỆT E2E',
     categoryId: category.id,
     teamId: team.id,
     seasonId: null,
     shirtType: 'HOME',
     price: 325000,
+    unit: 'Bộ',
     status: 'INACTIVE',
     variants: [
       { size: 'M', stockQuantity: 99, status: 'INACTIVE' },
@@ -144,12 +145,25 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
     where: { id: productId },
     select: {
       productCode: true,
+      unit: true,
       status: true,
       variants: { select: { size: true, stockQuantity: true, status: true }, orderBy: { size: 'asc' } },
     },
   });
   assert.notEqual(created.productCode, valid.productCode);
   assert.equal(created.status, 'ACTIVE');
+  assert.equal(created.unit, 'Bộ');
+
+  const searchResponse = await fetch(
+    `${baseUrl}/api/v1/admin/products?categoryId=${category.id}&keyword=${encodeURIComponent('dac biet')}`,
+    { headers: { Cookie: adminSession.cookie } }
+  );
+  const searched = await searchResponse.json();
+  assert.equal(searchResponse.status, 200, JSON.stringify(searched));
+  assert.equal(searched.data.items.length, 1);
+  assert.equal(searched.data.items[0].id, productId);
+  assert.equal(searched.data.items[0].unit, 'Bộ');
+  assert.equal(searched.data.items[0].totalStock, 0);
   assert.deepEqual(created.variants, [
     { size: 'L', stockQuantity: 0, status: 'ACTIVE' },
     { size: 'M', stockQuantity: 0, status: 'ACTIVE' },
@@ -170,7 +184,10 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
     { headers: { Cookie: adminSession.cookie } }
   );
   assert.equal(xmlResponse.status, 200);
-  assert.match(await xmlResponse.text(), /<products>/);
+  const exportedXml = await xmlResponse.text();
+  assert.ok(exportedXml.includes(`<productCode>${created.productCode}</productCode>`));
+  assert.ok(exportedXml.includes('<price>325000</price>'));
+  assert.ok(exportedXml.includes('<unit>Bộ</unit>'));
 
   const xlsxResponse = await fetch(
     `${baseUrl}/api/v1/admin/products/export?format=xlsx&categoryId=${category.id}`,

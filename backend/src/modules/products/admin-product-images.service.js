@@ -375,6 +375,7 @@ export async function updateAdminProductWithImages(
           seasonId: true,
           shirtType: true,
           price: true,
+          unit: true,
         },
       });
       if (!existingProduct) {
@@ -695,6 +696,7 @@ export async function createAdminProductWithImages(
           seasonId: data.seasonId ?? null,
           shirtType: data.shirtType,
           price: data.price,
+          unit: data.unit,
           status: 'ACTIVE',
           variants: {
             create: data.variants.map((variant) => ({

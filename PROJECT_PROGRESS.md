@@ -2331,3 +2331,14 @@ Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ 
 - Bổ sung unit test cho phân biệt màu và jersey gate; cập nhật HTTP E2E dùng PNG hợp lệ, kiểm tra ảnh không phải áo và reset IP quota trong phạm vi test. Mở rộng `test:ai-visual-search` để chạy color test.
 - Cập nhật API Design và README nhãn fixture. Không thay đổi Prisma schema, migration, dữ liệu hoặc threshold cấu hình. Cần chạy lại Backend AI tests, Python evaluator và fixture evaluator trên môi trường local/GPU sau khi pull; chưa tuyên bố các kiểm thử mới đã PASS.
 - Python fixture discovery tương thích ngược: ưu tiên `positive/out-of-catalog` và `positive/not-jersey` nếu có; nếu chưa có thì tự dùng bộ fixture đã commit `positive/hard-negative` và `positive/unrelated`, không bắt buộc người dùng bổ sung ảnh mới.
+
+
+### 2026-12-24 – Product: hoàn thiện các chức năng quản lý còn thiếu
+
+- Thêm trường `unit` (đơn vị tính, mặc định `Cái`) qua migration `20261224130000_product_unit`; có trong thêm, sửa, xem, sao chép và Import/Export XLSX/JSON/XML. Import thiếu `unit` thì dùng mặc định.
+- Tìm kiếm Admin tìm thêm theo mô tả, không phân biệt hoa/thường và dấu.
+- Thêm hộp thoại Xem chi tiết, nút Xóa từng dòng và các cột Ảnh, Số lượng, Đơn vị, Mô tả, Ngày tạo.
+- Thêm phím tắt `Alt + N/E/V/D/Q/C/I/X/S/H` và `Esc`. Phím tắt không chạy khi đang nhập liệu, trừ `Alt + S` và `Esc` trong biểu mẫu sản phẩm.
+- Sửa lỗi xuất XML làm mất chữ hoa và chữ số do regex lọc ký tự điều khiển viết sai; bổ sung test xuất rồi nhập lại.
+- Đã chạy: ESLint, build Frontend, `npm run test:admin-product` (38/38) và kiểm tra trên Chrome headless. Chưa chạy `npm run test:backend` đầy đủ.
+- Sau khi pull: chạy `npm run prisma:dev:generate` và áp dụng migration mới.

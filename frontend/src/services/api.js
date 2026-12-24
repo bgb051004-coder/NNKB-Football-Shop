@@ -44,6 +44,13 @@ export async function refreshCsrfToken() {
   return csrfRefreshPromise;
 }
 
+// Backend tạo phiên mới khi đăng ký/đăng nhập nên mã CSRF cũ hết hiệu lực;
+// request() sẽ tự lấy mã mới trước request cần CSRF tiếp theo.
+function clearCsrfToken() {
+  csrfToken = null;
+  csrfRefreshPromise = null;
+}
+
 export async function getCurrentAccount() {
   const payload = await request('/v1/auth/me');
   return payload.account;
@@ -56,6 +63,7 @@ export async function registerCustomer(details) {
     csrf: true,
     body: JSON.stringify(details),
   });
+  clearCsrfToken();
   return payload.account;
 }
 
@@ -66,15 +74,17 @@ export async function login(credentials) {
     csrf: true,
     body: JSON.stringify(credentials),
   });
+  clearCsrfToken();
   return payload.account;
 }
 
 export async function logout() {
   try {
+    // Phiên có thể đã đổi ở tab khác nên luôn lấy mã mới trước khi đăng xuất.
+    await refreshCsrfToken();
     await request('/v1/auth/logout', { method: 'POST', csrf: true });
   } finally {
-    csrfToken = null;
-    csrfRefreshPromise = null;
+    clearCsrfToken();
   }
 }
 
