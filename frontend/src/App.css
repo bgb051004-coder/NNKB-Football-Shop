@@ -1096,3 +1096,19 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 @media(max-width:900px){.cart-content-grid{gap:30px;grid-template-columns:minmax(0,1fr) 300px}.cart-item{grid-template-columns:92px minmax(0,1fr) 130px}.cart-item-art strong{font-size:36px}}
 @media(max-width:700px){.customer-account{gap:10px}.customer-account>span{display:none}.customer-account-link{display:none}.cart-page{padding:38px 18px 0}.cart-page-top{align-items:flex-start;flex-direction:column;gap:20px}.cart-page-top h1{font-size:clamp(44px,13vw,68px)}.cart-page-rule{margin:25px auto 18px}.cart-content-grid{grid-template-columns:1fr;gap:24px}.cart-item{gap:12px;grid-template-columns:76px minmax(0,1fr);padding:17px 0}.cart-item-art{grid-row:span 2}.cart-item-info{grid-column:2;grid-row:1}.cart-item-controls{align-items:center;flex-direction:row;grid-column:2;grid-row:2;justify-content:space-between}.cart-item-price{display:none}.cart-item-remove{margin-top:8px}.cart-item-name{font-size:13px}.cart-summary{position:static}.cart-items-heading{gap:10px}.cart-items-heading strong{font-size:9px}.cart-page .store-footer{margin-top:45px}}
 @media(max-width:390px){.customer-cart-link{font-size:8px}.cart-item{grid-template-columns:64px minmax(0,1fr)}.cart-item-art strong{font-size:29px}.cart-quantity{width:96px}.cart-quantity button{width:28px}.cart-line-total{font-size:10px}}
+
+/* 12SPORT shared public/customer navigation and unified story section */
+.public-header .main-nav{display:flex;align-items:center;gap:clamp(18px,3vw,42px);margin-left:auto;margin-right:clamp(18px,3vw,42px)}
+.public-header .main-nav a{color:var(--nnkb-ink);font-size:10px;font-weight:850;letter-spacing:.09em;text-decoration:none;transition:color .2s}
+.public-header .main-nav a:hover{color:#779f35}
+.header-actions .customer-name-link{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px;padding-top:25px;border-top:1px solid #ffffff30}
+.story-benefit{display:flex;flex-direction:column;gap:10px}
+.story-benefit>span{color:var(--nnkb-green);font-size:8px;font-weight:900;letter-spacing:.12em}
+.story-benefit strong{font-size:9px;letter-spacing:.06em;color:#f5f5ed}
+.story-benefit p{margin:0;font-size:10px;line-height:1.7;color:#aeb9a8}
+.account-logout-button{display:inline-flex;align-items:center;gap:28px;margin-top:42px;padding:15px 20px;border:1px solid #b9f45a;background:transparent;color:#b9f45a;font-size:10px;font-weight:900;letter-spacing:.12em;cursor:pointer;transition:background .2s,color .2s}
+.account-logout-button:hover{background:#b9f45a;color:#142016}
+.customer-content{width:min(1100px,calc(100% - 44px));padding:80px 0}
+@media(max-width:900px){.public-header .main-nav{gap:16px;margin-right:18px}.story-benefits{grid-template-columns:1fr;gap:16px}}
+@media(max-width:650px){.public-header .main-nav{display:flex;gap:12px;margin:0}.public-header .main-nav a{font-size:8px}.public-header{gap:12px}.header-actions .customer-name-link{max-width:100px;padding:10px 9px;font-size:8px}.story-benefits{grid-template-columns:1fr}.customer-content{padding:45px 0}}
