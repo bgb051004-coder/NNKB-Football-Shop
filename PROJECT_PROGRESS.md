@@ -2066,3 +2066,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Các việc cần quay lại sau: mở rộng dữ liệu áo bóng đá nhiều mùa giải/đội bóng/loại áo; kiểm tra nguồn và quyền sử dụng ảnh; xây dựng query có nhãn ground-truth; đánh giá riêng nhận diện loại ảnh, truy hồi đúng sản phẩm/season/variant và khả năng từ chối khi catalog không có kết quả phù hợp.
 - Dataset Jersey Recognizer chỉ là nguồn tham khảo/ứng viên đánh giá, chưa tích hợp và chưa được xác minh đủ nhãn mùa giải/phiên bản. Giữ nguyên model, threshold, trọng số CLIP/HSV và API hiện tại trong thời gian ưu tiên giao diện.
 - Sau khi hoàn thiện các màn hình mua sắm, tài khoản và quản trị cần thiết, quay lại xử lý các hạng mục AI nêu trên.
+
+
+### 2026-12-24 – Điều chỉnh CTA tại trang Giỏ hàng
+
+- Thay nút đang bị vô hiệu hóa “TIẾP TỤC ĐẶT HÀNG · SẮP HOÀN THIỆN” bằng liên kết “THÊM VÀO GIỎ HÀNG”, đưa khách hàng quay lại `/shop` để tiếp tục chọn sản phẩm.
+- Cập nhật nội dung hướng dẫn bên dưới nút cho đúng hành động mới; không tạo đơn hàng hoặc thay đổi API/Backend.
+- Chưa chạy lint/build hoặc browser QA sau thay đổi.
