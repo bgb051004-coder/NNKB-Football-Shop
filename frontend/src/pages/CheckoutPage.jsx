@@ -35,20 +35,30 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([
+    Promise.allSettled([
       getCustomerCart({ signal: controller.signal }),
       listCustomerAddresses({ signal: controller.signal }),
       getPublicCheckoutConfig({ signal: controller.signal }),
-    ]).then(([cartResult, addressResult, configResult]) => {
+    ]).then((results) => {
       if (controller.signal.aborted) return;
-      const nextCart = cartResult || { items: [], subtotal: 0, warnings: [] };
-      const nextAddresses = addressResult.addresses || [];
-      setCart(nextCart);
-      setAddresses(nextAddresses);
-      setAddressId(nextAddresses.find((item) => item.isDefault)?.id || nextAddresses[0]?.id || '');
-      setShippingFee(Number(configResult.shippingFee));
-    }).catch((requestError) => {
-      if (requestError.name !== 'AbortError') setError(requestError.message || 'Không thể tải dữ liệu Checkout.');
+      const [cartResult, addressResult, configResult] = results;
+      if (cartResult.status === 'fulfilled') {
+        setCart(cartResult.value || { items: [], subtotal: 0, warnings: [] });
+      } else if (cartResult.reason?.name !== 'AbortError') {
+        setError(cartResult.reason?.message || 'Không thể tải giỏ hàng.');
+      }
+      if (addressResult.status === 'fulfilled') {
+        const nextAddresses = addressResult.value.addresses || [];
+        setAddresses(nextAddresses);
+        setAddressId(nextAddresses.find((item) => item.isDefault)?.id || nextAddresses[0]?.id || '');
+      } else if (addressResult.reason?.name !== 'AbortError') {
+        setError(addressResult.reason?.message || 'Không thể tải địa chỉ giao hàng.');
+      }
+      if (configResult.status === 'fulfilled') {
+        setShippingFee(Number(configResult.value.shippingFee));
+      } else if (configResult.reason?.name !== 'AbortError') {
+        setError(configResult.reason?.message || 'Không thể tải phí vận chuyển.');
+      }
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false);
     });
@@ -162,7 +172,7 @@ export default function CheckoutPage() {
       <Link to="/cart">← QUAY LẠI GIỎ HÀNG</Link>
     </div>
     <div className="checkout-rule" />
-    {error && <div className="checkout-feedback error" role="alert">{error}<button type="button" onClick={() => navigate('/cart')}>QUAY LẠI GIỎ HÀNG</button></div>}
+    {error && <div className="checkout-feedback error" role="alert">{error}<button type="button" onClick={() => window.location.reload()}>TẢI LẠI</button></div>}
     {notice && <div className="checkout-feedback success" role="status">{notice}</div>}
     {!addresses.length ? <section className="checkout-no-address">
       <h2>BẠN CHƯA CÓ ĐỊA CHỈ GIAO HÀNG.</h2>
