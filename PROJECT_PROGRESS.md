@@ -2096,3 +2096,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Đăng nhập Customer thành công (hoặc mở trang đăng nhập khi đã có Customer session) chuyển đến /home; luồng Admin vẫn chuyển đến /admin.
 - Tái sử dụng PublicLayout cho trang Tài khoản Customer để header không thay đổi giữa các trang.
 - Chưa chạy lint/build hoặc browser QA local; cần pull nhánh và kiểm tra responsive/header, điều hướng / → /home, login/logout.
+
+
+### 2026-12-24 – Đồng bộ màu hover Header và nút Đăng xuất theo nhận diện 12SPORT
+
+- Sửa màu hover các liên kết trên Public/Customer Header từ xanh lá sang đỏ thương hiệu (`--sport-red`).
+- Sửa viền, chữ và trạng thái hover của nút Đăng xuất trong trang Tài khoản từ xanh lá sang đỏ/trắng; không thay đổi hành vi đăng xuất hoặc điều hướng.
+- Chỉ điều chỉnh CSS, không thay đổi JSX, API hay dữ liệu. Chưa chạy lint/build hoặc browser QA local.
