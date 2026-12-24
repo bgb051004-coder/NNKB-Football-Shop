@@ -1424,3 +1424,8 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .auth-page-register .auth-form .form-control.is-invalid{border-color:#e53935;background-image:none;box-shadow:0 0 0 1px #e5393540}
 .register-field-error{display:block;margin:-1px 0 15px;color:#ff7772;font-size:11px;line-height:1.5}
 .auth-page-register .auth-form label{margin-top:4px}
+
+
+/* Add breathing room between the back link and auth section eyebrow. */
+.auth-form-wrap .auth-back{display:inline-block;margin-bottom:22px}
+.auth-form-wrap .auth-overline{display:block;margin-top:8px;margin-bottom:8px}
