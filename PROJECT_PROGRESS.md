@@ -1,3 +1,12 @@
+### 2026-12-24 – Frontend: tối ưu tải JavaScript theo trang
+
+- Chuyển `CustomerAccountPage` và `CheckoutPage` từ static import sang `React.lazy()`; hai module chỉ được tải khi người dùng mở đúng route.
+- Bổ sung `Suspense` với trạng thái chờ tải trang riêng, không dùng nhầm thông báo kiểm tra phiên đăng nhập.
+- Gỡ `bootstrap.bundle.min.js` khỏi entrypoint vì đã rà soát các module App, Customer Account và Checkout: không có tham chiếu API Bootstrap JS hoặc thuộc tính `data-bs-*`; tiếp tục giữ nguyên Bootstrap CSS.
+- Không đổi URL, route, phân quyền, API, nghiệp vụ, giao diện chính hoặc dữ liệu.
+- Kết quả baseline trước thay đổi (máy người dùng, 24/12/2026): `npm ci`, `npm run lint`, `npm run build` đều PASS; JS bundle 573.48 kB (gzip 153.13 kB), Vite cảnh báo chunk vượt 500 kB.
+- Sau thay đổi: đã ghi trực tiếp lên `main`; cần chạy lại `npm run lint` và `npm run build` trên máy local để xác nhận kích thước chunk và kiểm tra tải route. Chưa tuyên bố mức giảm bundle trước khi có kết quả build mới.
+
 
 
 ### Giai ─æoß║ín 5 ΓÇô ─Éiß╗üu chß╗ënh bß╗Ö lß╗ìc kho v├á chuß║⌐n h├│a nhß║¡p tiß╗ün (23/12/2026)
