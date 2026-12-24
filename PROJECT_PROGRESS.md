@@ -2058,3 +2058,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Hiển thị danh sách sản phẩm, kích cỡ, số lượng, đơn giá, thành tiền, tạm tính; hỗ trợ tăng/giảm số lượng (1–99), xóa từng sản phẩm, xóa toàn bộ giỏ hàng, trạng thái rỗng/đang tải/lỗi và cảnh báo mặt hàng không còn khả dụng hoặc vượt tồn kho.
 - Không thay đổi Backend, Database, API contract hoặc lưu dữ liệu giỏ hàng ở LocalStorage. Checkout chưa được triển khai trong bước này; nút đặt hàng được giữ ở trạng thái disabled để tránh điều hướng tới luồng chưa có giao diện.
 - Chưa chạy lint/build hoặc browser QA trong môi trường local của người dùng; cần pull nhánh, chạy kiểm tra Frontend và xác nhận các thao tác với Customer session trên Development.
+
+
+### 2026-12-24 – Điều chỉnh thứ tự ưu tiên Giai đoạn 5: tạm hoãn hoàn thiện AI Visual Search
+
+- Theo thống nhất, tạm dừng nghiên cứu/mở rộng dữ liệu và hiệu chuẩn chất lượng AI Visual Search để ưu tiên hoàn thiện các giao diện Frontend còn lại.
+- Các việc cần quay lại sau: mở rộng dữ liệu áo bóng đá nhiều mùa giải/đội bóng/loại áo; kiểm tra nguồn và quyền sử dụng ảnh; xây dựng query có nhãn ground-truth; đánh giá riêng nhận diện loại ảnh, truy hồi đúng sản phẩm/season/variant và khả năng từ chối khi catalog không có kết quả phù hợp.
+- Dataset Jersey Recognizer chỉ là nguồn tham khảo/ứng viên đánh giá, chưa tích hợp và chưa được xác minh đủ nhãn mùa giải/phiên bản. Giữ nguyên model, threshold, trọng số CLIP/HSV và API hiện tại trong thời gian ưu tiên giao diện.
+- Sau khi hoàn thiện các màn hình mua sắm, tài khoản và quản trị cần thiết, quay lại xử lý các hạng mục AI nêu trên.
