@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getCurrentAccount, getPublicProductById, addCustomerCartItem, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { getCurrentAccount, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 
 const DEFAULT_COLUMNS = [
@@ -1919,7 +1919,7 @@ function PublicLayout() {
 function CustomerLayout() {
   const { account, signOut } = useAuth(); const navigate = useNavigate();
   async function handleLogout() { await signOut(); navigate('/', { replace: true }); }
-  return <div className="customer-layout"><header className="customer-header"><Link className="public-brand" to="/">12SPORT <span>FOOTBALL APPAREL</span></Link><div className="customer-account"><span>{account.fullName || account.email}</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={handleLogout}>Đăng xuất</button></div></header><main className="customer-content"><Outlet /></main></div>;
+  return <div className="customer-layout"><header className="customer-header"><Link className="public-brand" to="/">12SPORT <span>FOOTBALL APPAREL</span></Link><div className="customer-account"><Link className="customer-cart-link" to="/cart">GIỎ HÀNG <span>↗</span></Link><Link className="customer-account-link" to="/account">TÀI KHOẢN</Link><span>{account.fullName || account.email}</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={handleLogout}>Đăng xuất</button></div></header><main className="customer-content"><Outlet /></main></div>;
 }
 function PublicHomePage() {
   return <div className="storefront">
@@ -2226,6 +2226,114 @@ function ProductDetailPage() {
   </main>;
 }
 
+
+function CartPage() {
+  const [cart, setCart] = useState({ items: [], subtotal: 0, warnings: [] });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busyItemId, setBusyItemId] = useState('');
+  const [clearing, setClearing] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    getCustomerCart({ signal: controller.signal }).then((snapshot) => {
+      setCart(snapshot || { items: [], subtotal: 0, warnings: [] });
+    }).catch((requestError) => {
+      if (requestError.name !== 'AbortError') setError(requestError.message || 'Không thể tải giỏ hàng.');
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [refreshKey]);
+
+  async function changeQuantity(item, quantity) {
+    if (quantity < 1 || quantity > 99 || busyItemId) return;
+    setBusyItemId(item.cartItemId);
+    setError('');
+    setNotice('');
+    try {
+      const snapshot = await updateCustomerCartItem(item.cartItemId, quantity);
+      setCart(snapshot || { items: [], subtotal: 0, warnings: [] });
+    } catch (requestError) {
+      setError(requestError.message || 'Không thể cập nhật số lượng.');
+    } finally {
+      setBusyItemId('');
+    }
+  }
+
+  async function removeItem(item) {
+    if (busyItemId) return;
+    setBusyItemId(item.cartItemId);
+    setError('');
+    setNotice('');
+    try {
+      await deleteCustomerCartItem(item.cartItemId);
+      setCart((current) => {
+        const items = current.items.filter((entry) => entry.cartItemId !== item.cartItemId);
+        return { ...current, items, subtotal: items.reduce((sum, entry) => sum + Number(entry.lineTotal || 0), 0), warnings: (current.warnings || []).filter((entry) => entry.variantId !== item.variantId) };
+      });
+      setNotice('Đã xóa sản phẩm khỏi giỏ hàng.');
+    } catch (requestError) {
+      setError(requestError.message || 'Không thể xóa sản phẩm khỏi giỏ hàng.');
+    } finally {
+      setBusyItemId('');
+    }
+  }
+
+  async function emptyCart() {
+    if (!cart.items.length || clearing) return;
+    if (!window.confirm('Bạn có chắc muốn xóa toàn bộ sản phẩm trong giỏ hàng?')) return;
+    setClearing(true);
+    setError('');
+    setNotice('');
+    try {
+      await clearCustomerCart();
+      setCart({ items: [], subtotal: 0, warnings: [] });
+      setNotice('Đã làm trống giỏ hàng.');
+    } catch (requestError) {
+      setError(requestError.message || 'Không thể làm trống giỏ hàng.');
+    } finally {
+      setClearing(false);
+    }
+  }
+
+  const itemCount = cart.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const hasBlockedItems = cart.items.some((item) => !item.canCheckout);
+  return <main className="cart-page">
+    <div className="cart-page-top"><div><span className="section-kicker">12SPORT / YOUR SELECTION</span><h1>GIỎ HÀNG<br/><em>CỦA BẠN.</em></h1><p>Kiểm tra lựa chọn của bạn trước khi tiếp tục.</p></div><Link to="/shop">← TIẾP TỤC MUA SẮM</Link></div>
+    <div className="cart-page-rule"/>
+    {error && <div className="cart-alert cart-alert-error" role="alert">{error}<button type="button" onClick={() => setRefreshKey((value) => value + 1)}>TẢI LẠI</button></div>}
+    {notice && <div className="cart-alert cart-alert-success" role="status">{notice}</div>}
+    {loading ? <div className="cart-loading" role="status"><span/> ĐANG TẢI GIỎ HÀNG…</div> : cart.items.length === 0 ? <section className="cart-empty"><span className="cart-empty-mark">12</span><span className="section-kicker">NOTHING IN YOUR LINEUP</span><h2>GIỎ HÀNG ĐANG TRỐNG.</h2><p>Hãy khám phá bộ sưu tập và chọn chiếc áo tiếp theo của bạn.</p><Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link></section> : <>
+      <div className="cart-content-grid">
+        <section className="cart-items-panel" aria-label="Sản phẩm trong giỏ hàng">
+          <div className="cart-items-heading"><strong>SẢN PHẨM ĐÃ CHỌN</strong><span>{itemCount} MÓN</span><button type="button" onClick={emptyCart} disabled={clearing || Boolean(busyItemId)}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div>
+          {cart.items.map((item) => <article className="cart-item" key={item.cartItemId}>
+            <Link className="cart-item-art" to={`/products/${item.productId}`} aria-label={`Xem ${item.productName}`}><strong>12</strong><span>SPORT</span></Link>
+            <div className="cart-item-info"><span className="cart-item-kicker">FOOTBALL APPAREL / {item.size}</span><Link to={`/products/${item.productId}`} className="cart-item-name">{item.productName}</Link><span className="cart-item-size">KÍCH CỠ: <strong>{item.size}</strong></span>{!item.canCheckout && <p className="cart-item-warning" role="alert">{item.warningMessage || 'Sản phẩm hiện chưa thể đặt hàng.'}</p>}<button className="cart-item-remove" type="button" disabled={busyItemId === item.cartItemId} onClick={() => removeItem(item)}>XÓA SẢN PHẨM</button></div>
+            <div className="cart-item-controls"><strong className="cart-item-price">{formatStorePrice(item.unitPrice)}</strong><div className="cart-quantity"><button type="button" aria-label="Giảm số lượng" disabled={item.quantity <= 1 || Boolean(busyItemId)} onClick={() => changeQuantity(item, item.quantity - 1)}>−</button><span>{busyItemId === item.cartItemId ? '…' : item.quantity}</span><button type="button" aria-label="Tăng số lượng" disabled={item.quantity >= 99 || Boolean(busyItemId)} onClick={() => changeQuantity(item, item.quantity + 1)}>+</button></div><strong className="cart-line-total">{formatStorePrice(item.lineTotal)}</strong></div>
+          </article>)}
+        </section>
+        <aside className="cart-summary">
+          <span className="section-kicker">ORDER SUMMARY</span><h2>TỔNG QUAN</h2>
+          <div className="cart-summary-line"><span>Tạm tính ({itemCount} sản phẩm)</span><strong>{formatStorePrice(cart.subtotal)}</strong></div>
+          <div className="cart-summary-line"><span>Phí vận chuyển</span><strong>Được tính ở bước tiếp theo</strong></div>
+          <div className="cart-summary-total"><span>TỔNG TẠM TÍNH</span><strong>{formatStorePrice(cart.subtotal)}</strong></div>
+          {hasBlockedItems && <p className="cart-summary-warning">Có sản phẩm không còn khả dụng hoặc vượt tồn kho. Hãy điều chỉnh giỏ hàng trước khi đặt hàng.</p>}
+          <button className="cart-checkout-button" type="button" disabled={hasBlockedItems}>TIẾP TỤC ĐẶT HÀNG ↗</button>
+          <p className="cart-summary-note">Giá và khả năng cung ứng sẽ được kiểm tra lại khi xác nhận đơn hàng.</p>
+          <Link className="cart-continue-link" to="/shop">← TIẾP TỤC KHÁM PHÁ</Link>
+        </aside>
+      </div>
+    </>}
+    <footer className="store-footer"><Link className="public-brand" to="/"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
+  </main>;
+}
+
 function CustomerAccountPage() { const { account } = useAuth(); return <section className="customer-welcome"><span className="section-kicker">YOUR 12SPORT / ACCOUNT</span><h1>Xin chào,<br/><em>{account.fullName || account.email}</em></h1><p className="muted">Bạn đã đăng nhập thành công. Không gian hồ sơ, địa chỉ, giỏ hàng và đơn hàng sẽ được hoàn thiện theo từng hạng mục Frontend.</p><div className="account-preview-grid"><div><span>01</span><strong>THÔNG TIN CÁ NHÂN</strong><small>Hồ sơ tài khoản</small></div><div><span>02</span><strong>ĐƠN HÀNG CỦA TÔI</strong><small>Lịch sử mua sắm</small></div><div><span>03</span><strong>ĐỊA CHỈ GIAO HÀNG</strong><small>Thông tin nhận hàng</small></div></div></section>; }
 function RoutedLoginPage({ adminOnly = false }) {
   const { account, signIn, checkingSession } = useAuth(); const location = useLocation(); const navigate = useNavigate();
@@ -2255,7 +2363,7 @@ function AppRoutes() { return <>
   <ScrollToTop />
   <Routes>
   <Route element={<PublicLayout />}><Route index element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} /></Route>
-  <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route element={<CustomerLayout />}><Route path="account" element={<CustomerAccountPage />} /></Route></Route>
+  <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route element={<CustomerLayout />}><Route path="account" element={<CustomerAccountPage />} /><Route path="cart" element={<CartPage />} /></Route></Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
       <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>
   <Route path="*" element={<Navigate to="/" replace />} />
