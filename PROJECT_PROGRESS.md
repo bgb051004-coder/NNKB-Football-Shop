@@ -2176,3 +2176,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Khi xác nhận, Frontend gửi expectedUnitPrice, expectedShippingFee, địa chỉ, coupon và từng dòng giỏ hàng kèm timestamp; dùng Idempotency-Key ổn định cho lần retry cùng payload để tránh tạo đơn trùng khi response bị mất. Backend tiếp tục chịu trách nhiệm kiểm tra giá/tồn kho/coupon/phí ship và trừ tồn kho trong transaction.
 - Sau khi tạo đơn thành công, hiển thị mã đơn hàng, trạng thái chờ xác nhận và phương thức COD; phát sự kiện cập nhật badge giỏ hàng.
 - Không thay đổi Prisma schema, migration, quy tắc tính giá, logic trừ tồn kho hoặc API tạo đơn hiện có. Bổ sung assertion vào HTTP E2E hiện có: Customer Cart trả cartItemUpdatedAt hợp lệ và public checkout config trả đúng phí ship đã cấu hình. Chưa chạy npm run lint, npm run build, npm run test:customer-cart, npm run test:customer-checkout hoặc browser QA trên Development DB của người dùng; cần pull nhánh và chạy các lệnh này để xác nhận.
+
+
+### 2026-12-24 – Điều chỉnh nhãn COD và khoảng trắng trang đặt hàng thành công
+
+- Đổi nhãn trạng thái ở ô phương thức thanh toán từ “ĐÃ CHỌN” thành “COD”; giữ nền đỏ, chữ trắng và định dạng nhãn nhỏ.
+- Bổ sung footer 12SPORT cho màn hình đặt hàng thành công để đồng nhất với trang Checkout thông thường.
+- Chuyển màn hình thành công thành bố cục flex theo chiều dọc, đặt footer ở cuối vùng nội dung; giảm khoảng cách dưới thẻ xác nhận để tránh khoảng trắng dư ở cuối trang.
+- Chỉ thay đổi Frontend JSX/CSS và tài liệu tiến độ; không thay đổi API, Backend hoặc Database. Chưa chạy lint/build/browser QA trong môi trường local.
