@@ -951,7 +951,10 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .product-detail-info h1{color:#fff;font-family:'Manrope',sans-serif;font-size:clamp(30px,4vw,52px);font-weight:900;letter-spacing:-.065em;line-height:1.04;margin:12px 0 20px;text-transform:uppercase}
 .product-detail-price{color:#fff;display:block;font-size:clamp(22px,2.5vw,30px);font-weight:900;letter-spacing:-.04em}
 .product-detail-rule{background:#292929;height:1px;margin:28px 0}
-.product-detail-meta{align-items:center;display:flex;justify-content:space-between;gap:15px}
+.product-detail-meta-list{display:flex;flex-direction:column}
+.product-detail-meta{align-items:center;border-bottom:1px solid #292929;display:flex;justify-content:space-between;gap:15px;padding:18px 0}
+.product-detail-meta:first-child{padding-top:0}
+.product-detail-meta:last-child{border-bottom:0;padding-bottom:0}
 .product-detail-meta span,.product-detail-description>span,.product-size-block>div:first-child>span{color:#888;font-size:9px;font-weight:900;letter-spacing:.15em}
 .product-detail-meta strong{color:#ddd;font-size:10px;letter-spacing:.06em;text-align:right}
 .product-detail-description{margin-top:28px}
