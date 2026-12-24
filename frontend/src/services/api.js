@@ -129,13 +129,13 @@ export async function listCustomerNotifications(params = {}, { signal } = {}) {
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
   });
-  return request('/v1/notifications?' + query.toString(), { signal });
+  return request('/v1/customers/me/notifications?' + query.toString(), { signal });
 }
 export async function markCustomerNotificationRead(notificationId) {
-  return request('/v1/notifications/' + encodeURIComponent(notificationId) + '/read', { method: 'PATCH', csrf: true });
+  return request('/v1/customers/me/notifications/' + encodeURIComponent(notificationId) + '/read', { method: 'PATCH', csrf: true });
 }
 export async function markCustomerNotificationsRead() {
-  return request('/v1/notifications/read-all', { method: 'PATCH', csrf: true });
+  return request('/v1/customers/me/notifications/read-all', { method: 'PATCH', csrf: true });
 }
 
 export async function getCustomerProfile({ signal } = {}) { return request('/v1/customers/me', { signal }); }
