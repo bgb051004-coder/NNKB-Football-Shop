@@ -2050,7 +2050,7 @@ function NotificationMenu() {
 
   return <div className="notification-menu">
     <button className="header-notification-button" type="button" onClick={() => { const nextOpen = !open; setOpen(nextOpen); if (nextOpen) loadNotifications(); }} aria-expanded={open} aria-haspopup="dialog">
-      <span aria-hidden="true">♧</span> Thông báo
+      Thông báo
       {unreadCount > 0 && <span className="notification-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
     </button>
     {open && <section className="notification-popover" role="dialog" aria-label="Thông báo của bạn">
@@ -2077,7 +2077,7 @@ function PublicLayout() {
       <Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link>
       <nav className="main-nav" aria-label="Điều hướng chính">
         <Link to="/shop">Cửa hàng</Link>
-        <Link className="header-cart-link" to="/cart">Giỏ hàng <CartCount /></Link>
+        <Link className="header-cart-link" to="/cart"><span className="header-count-anchor">Giỏ hàng <CartCount /></span></Link>
         {customer ? <NotificationMenu /> : <a href="/home#story">Câu chuyện</a>}
       </nav>
       <div className="header-actions">
