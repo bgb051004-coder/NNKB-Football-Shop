@@ -80,6 +80,12 @@ const tasks = {
     '--test',
     'test/wishlist.http.e2e.test.js',
   ],
+  'test:bank-transfer': [
+    '--test',
+    'src/modules/orders/vietqr.test.js',
+    'src/modules/orders/bank-transfer-expiry.job.test.js',
+    'test/bank-transfer.http.e2e.test.js',
+  ],
   'test:admin-order': [
     '--test',
     'src/modules/orders/admin-order.validation.test.js',
@@ -172,6 +178,7 @@ const regressionTaskNames = [
   'test:public-product',
   'test:order-tracking',
   'test:wishlist',
+  'test:bank-transfer',
 ];
 
 const taskName = process.argv[2];

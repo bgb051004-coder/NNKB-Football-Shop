@@ -12,7 +12,7 @@ import {
   cancelAdminOrderController,
   getAdminOrderController,
   listAdminOrdersController,
-  confirmAdminCODPaymentController,
+  confirmAdminPaymentController,
   confirmAdminOrderController,
   deliverAdminOrderController,
   recordAdminDeliveryFailureController,
@@ -32,6 +32,6 @@ router.post('/:orderId/ship', csrfProtection, params, shipAdminOrderController);
 router.post('/:orderId/deliver', csrfProtection, params, deliverAdminOrderController);
 router.post('/:orderId/delivery-failures', csrfProtection, params, validateBody(adminDeliveryFailureSchema), recordAdminDeliveryFailureController);
 router.post('/:orderId/cancel', csrfProtection, params, validateBody(adminCancelOrderSchema), cancelAdminOrderController);
-router.post('/:orderId/confirm-payment', csrfProtection, params, confirmAdminCODPaymentController);
+router.post('/:orderId/confirm-payment', csrfProtection, params, confirmAdminPaymentController);
 
 export default router;

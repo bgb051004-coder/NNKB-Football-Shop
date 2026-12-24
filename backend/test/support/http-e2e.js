@@ -25,8 +25,8 @@ export async function startHttpE2E(label) {
   });
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
-  async function request(session, path, { method = 'GET', body, csrf = true } = {}) {
-    const headers = { Origin: origin };
+  async function request(session, path, { method = 'GET', body, csrf = true, headers: extraHeaders } = {}) {
+    const headers = { Origin: origin, ...extraHeaders };
     if (session) headers.Cookie = session.cookie;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (method !== 'GET' && csrf) headers['X-CSRF-Token'] = session?.csrfToken ?? '';
@@ -105,6 +105,41 @@ export async function startHttpE2E(label) {
     return { ...product, variantId: product.variants[0].id };
   }
 
+  // Checkout needs a shipping fee. Adds one only when the database has none.
+  let addedShippingFee = false;
+  async function ensureShippingFee() {
+    const { count } = await prisma.systemConfiguration.createMany({
+      data: [{ configKey: 'shipping_fee', configValue: 30000 }],
+      skipDuplicates: true,
+    });
+    addedShippingFee ||= count === 1;
+  }
+
+  async function createAddress(customerId) {
+    return prisma.address.create({
+      data: {
+        customerId, recipientName: 'Test recipient', recipientPhone: '0912345678',
+        province: 'Secret province', ward: 'Secret ward', detailAddress: 'Secret street', isDefault: true,
+      },
+      select: { id: true },
+    });
+  }
+
+  // Places an order through the API, so stock, coupon and history are real.
+  async function checkout(session, { addressId, product, quantity = 1, ...body }) {
+    const config = await request(null, '/api/v1/checkout/config');
+    return request(session, '/api/v1/orders', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': `${label}-${randomUUID()}` },
+      body: {
+        addressId,
+        items: [{ variantId: product.variantId, quantity, expectedUnitPrice: product.price }],
+        expectedShippingFee: config.body.data.shippingFee,
+        ...body,
+      },
+    });
+  }
+
   async function createOrder(customerId, products, data = {}) {
     const subtotal = products.reduce((sum, product) => sum + BigInt(product.price), 0n);
     const order = await prisma.order.create({
@@ -159,14 +194,32 @@ export async function startHttpE2E(label) {
         await querySessionStore('DELETE FROM public.user_sessions WHERE sid = ANY($1::text[])', [sessions]);
       }
       const byId = (ids) => ({ where: { id: { in: ids } } });
+      const [placedOrders, variants] = await Promise.all([
+        prisma.order.findMany({ where: { customerId: { in: created.accounts } }, select: { id: true } }),
+        prisma.productVariant.findMany({ where: { productId: { in: created.products } }, select: { id: true } }),
+      ]);
+      const orderIds = placedOrders.map((order) => order.id);
+      const variantIds = variants.map((variant) => variant.id);
+      const checkoutCount = placedOrders.length - created.orders.length;
       await prisma.$transaction([
-        prisma.order.deleteMany(byId(created.orders)),
+        prisma.notification.deleteMany({ where: { relatedEntityId: { in: [...orderIds, ...variantIds] } } }),
+        prisma.auditLog.deleteMany({
+          where: { OR: [{ entityId: { in: orderIds } }, { actorAccountId: { in: created.accounts } }] },
+        }),
+        prisma.inventoryAdjustment.deleteMany({ where: { variantId: { in: variantIds } } }),
+        // Orders placed through the API also raised the daily order count.
+        ...(checkoutCount > 0 ? [prisma.businessStatistic.updateMany({
+          where: { metricType: 'DAILY_ORDER_COUNT', statisticDate: new Date(new Date().setUTCHours(0, 0, 0, 0)) },
+          data: { metricValue: { decrement: BigInt(checkoutCount) } },
+        })] : []),
+        prisma.order.deleteMany(byId(orderIds)),
         prisma.account.deleteMany(byId(created.accounts)),
         prisma.coupon.deleteMany(byId(created.coupons)),
         prisma.product.deleteMany(byId(created.products)),
         prisma.season.deleteMany(byId(created.seasons)),
         prisma.team.deleteMany(byId(created.teams)),
         prisma.category.deleteMany(byId(created.categories)),
+        ...(addedShippingFee ? [prisma.systemConfiguration.deleteMany({ where: { configKey: 'shipping_fee' } })] : []),
       ]);
     } finally {
       await closeSessionPool();
@@ -177,5 +230,6 @@ export async function startHttpE2E(label) {
   return {
     prisma, suffix, request, close,
     createAccount, createSession, createCatalog, createSeason, createProduct, createOrder, createCoupon,
+    createAddress, checkout, ensureShippingFee,
   };
 }

@@ -1,4 +1,5 @@
 import prisma from '../../config/prisma.js';
+import { getBankTransferConfig } from '../../config/bank-transfer.js';
 import { AppError } from '../../utils/app-error.js';
 
 const SHIPPING_FEE_KEY = 'shipping_fee';
@@ -12,5 +13,8 @@ export async function getPublicCheckoutConfig() {
   if (!Number.isSafeInteger(shippingFee) || shippingFee < 0) {
     throw new AppError(503, 'SHIPPING_FEE_UNAVAILABLE', 'Shipping fee is not configured correctly.');
   }
-  return { shippingFee };
+  return {
+    shippingFee,
+    paymentMethods: getBankTransferConfig() ? ['COD', 'BANK_TRANSFER'] : ['COD'],
+  };
 }

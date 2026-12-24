@@ -2,7 +2,7 @@ import {
   getAdminOrder,
   listAdminOrders,
   cancelAdminOrder,
-  confirmAdminCODPayment,
+  confirmAdminPayment,
   confirmAdminOrder,
   deliverAdminOrder,
   recordAdminDeliveryFailure,
@@ -48,9 +48,12 @@ export async function cancelAdminOrderController(req, res) {
   return sendOrder(res, order, 'Order cancelled and inventory restored successfully.');
 }
 
-export async function confirmAdminCODPaymentController(req, res) {
-  const payment = await confirmAdminCODPayment(req.validatedParams.orderId, req.account.id);
-  return res.status(200).json({ success: true, data: payment, message: 'COD payment confirmed successfully.' });
+export async function confirmAdminPaymentController(req, res) {
+  const payment = await confirmAdminPayment(req.validatedParams.orderId, req.account.id);
+  const message = payment.paymentMethod === 'BANK_TRANSFER'
+    ? 'Bank transfer confirmed successfully.'
+    : 'COD payment confirmed successfully.';
+  return res.status(200).json({ success: true, data: payment, message });
 }
 
 

@@ -73,6 +73,7 @@ enum OrderStatus {
 
 enum PaymentMethod {
   COD
+  BANK_TRANSFER
 
   @@map("payment_method")
 }

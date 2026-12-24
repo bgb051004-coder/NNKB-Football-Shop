@@ -16,7 +16,8 @@ const ORDER_SELECT = {
 async function lockOrder(tx, orderId) {
   const rows = await tx.$queryRaw`
     SELECT id, order_code AS "orderCode", customer_id AS "customerId",
-           status::text AS status, payment_status::text AS "paymentStatus",
+           status::text AS status, payment_method::text AS "paymentMethod",
+           payment_status::text AS "paymentStatus",
            total_amount AS "totalAmount"
     FROM orders WHERE id = ${orderId}::uuid FOR UPDATE
   `;
@@ -59,7 +60,7 @@ async function writePostCommitEvents(order, admin, { action, oldStatus, newStatu
   });
 }
 
-async function restoreOrderResources(tx, orderId, sourceType) {
+export async function restoreOrderResources(tx, orderId, sourceType) {
   const items = await tx.orderItem.findMany({
     where: { orderId },
     select: { variantId: true, quantity: true },
@@ -104,6 +105,9 @@ async function changeStatus({ orderId, adminId, expectedStatus, nextStatus, reas
     const order = await lockOrder(tx, orderId);
     if (order.status !== expectedStatus) {
       throw new AppError(409, 'ORDER_STATUS_INVALID', `Only ${expectedStatus} orders can be changed to ${nextStatus}.`);
+    }
+    if (nextStatus === 'CONFIRMED' && order.paymentMethod === 'BANK_TRANSFER' && order.paymentStatus !== 'PAID') {
+      throw new AppError(409, 'ORDER_PAYMENT_REQUIRED', 'The bank transfer must be confirmed before this order.');
     }
     const admin = await getActiveAdmin(tx, adminId);
     if (restoreSource) await restoreOrderResources(tx, orderId, restoreSource);
@@ -243,9 +247,55 @@ export async function deliverAdminOrder(orderId, adminId) {
   return result.order;
 }
 
-export async function confirmAdminCODPayment(orderId, adminId) {
+async function confirmBankTransfer(tx, order, admin) {
+  if (order.status !== 'PENDING_CONFIRMATION' || order.paymentStatus !== 'UNPAID') {
+    throw new AppError(409, 'BANK_TRANSFER_NOT_ELIGIBLE', 'Only unpaid orders awaiting confirmation can be confirmed as paid.');
+  }
+  const paidAt = new Date();
+  await tx.order.update({ where: { id: order.id }, data: { paymentStatus: 'PAID' } });
+  await tx.orderStatusHistory.create({
+    data: {
+      orderId: order.id, oldStatus: order.status, newStatus: order.status,
+      changedByAccountId: admin.id, changedByNameSnapshot: admin.fullName,
+      reason: 'Đã nhận được chuyển khoản.',
+    },
+  });
+  return {
+    orderId: order.id, paymentMethod: order.paymentMethod,
+    amount: BigInt(order.totalAmount), confirmedByAdminId: admin.id, paidAt,
+  };
+}
+
+async function writeBankTransferEvents(order, admin) {
+  await notificationEvents.writeAuditLog({
+    actorAccountId: admin.id,
+    actorNameSnapshot: admin.fullName,
+    action: 'ADMIN_BANK_TRANSFER_CONFIRMED',
+    entityType: 'ORDER',
+    entityId: order.id,
+    entityLabelSnapshot: order.orderCode,
+    result: 'SUCCESS',
+    oldData: { paymentStatus: 'UNPAID' },
+    newData: { paymentStatus: 'PAID' },
+  });
+  await notificationEvents.createCustomerNotification({
+    accountId: order.customerId,
+    type: 'ORDER_PAYMENT_CONFIRMED',
+    title: 'Đã nhận được chuyển khoản',
+    content: `Đơn hàng ${order.orderCode} đã được xác nhận thanh toán chuyển khoản.`,
+    relatedEntityType: 'ORDER',
+    relatedEntityId: order.id,
+    eventKey: `ORDER_PAYMENT_CONFIRMED:${order.id}`,
+  });
+}
+
+export async function confirmAdminPayment(orderId, adminId) {
   const result = await prisma.$transaction(async (tx) => {
     const order = await lockOrder(tx, orderId);
+    if (order.paymentMethod === 'BANK_TRANSFER') {
+      const admin = await getActiveAdmin(tx, adminId);
+      return { payment: await confirmBankTransfer(tx, order, admin), order, admin };
+    }
     if (order.status !== 'DELIVERED' || order.paymentStatus !== 'UNPAID') {
       throw new AppError(409, 'COD_PAYMENT_NOT_ELIGIBLE', 'Only delivered unpaid orders can be confirmed as paid.');
     }
@@ -258,6 +308,11 @@ export async function confirmAdminCODPayment(orderId, adminId) {
     await tx.order.update({ where: { id: orderId }, data: { paymentStatus: 'PAID' } });
     return { payment, order: await tx.order.findUnique({ where: { id: orderId }, select: ORDER_SELECT }), admin };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+
+  if (result.payment.paymentMethod === 'BANK_TRANSFER') {
+    await writeBankTransferEvents(result.order, result.admin);
+    return { ...result.payment, amount: result.payment.amount.toString() };
+  }
 
   await writePostCommitEvents(result.order, result.admin, {
     action: 'ADMIN_COD_PAYMENT_CONFIRMED', oldStatus: 'DELIVERED', newStatus: 'DELIVERED',
@@ -313,7 +368,7 @@ export async function listAdminOrders(filters) {
       where, orderBy, skip, take: filters.limit,
       select: {
         id: true, orderCode: true, customerId: true, status: true,
-        paymentStatus: true, totalAmount: true, createdAt: true,
+        paymentMethod: true, paymentStatus: true, totalAmount: true, createdAt: true,
         customer: { select: { fullName: true, email: true, phone: true } },
       },
     }),
@@ -325,6 +380,7 @@ export async function listAdminOrders(filters) {
       orderCode: order.orderCode,
       customer: { id: order.customerId, ...order.customer },
       status: order.status,
+      paymentMethod: order.paymentMethod,
       paymentStatus: order.paymentStatus,
       totalAmount: order.totalAmount.toString(),
       createdAt: order.createdAt,

@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
+import { getBankTransferConfig } from '../../config/bank-transfer.js';
 import { AppError } from '../../utils/app-error.js';
 import { notificationEvents } from '../notifications/notification-events.service.js';
+import { buildBankTransferInstructions } from './bank-transfer.js';
 
 const SHIPPING_FEE_KEY = 'shipping_fee';
 
@@ -22,6 +24,8 @@ function normalizeRequest(body) {
       .sort((a, b) => a.variantId.localeCompare(b.variantId)),
     coupon: body.coupon?.code ? { code: body.coupon.code.trim().toUpperCase() } : null,
     expectedShippingFee: body.expectedShippingFee,
+    // Left out for COD so hashes stored before this field existed still match.
+    ...(body.paymentMethod === 'BANK_TRANSFER' ? { paymentMethod: 'BANK_TRANSFER' } : {}),
   };
 }
 
@@ -47,6 +51,7 @@ function calculateDiscount(coupon, subtotal) {
 }
 
 function serializeOrder(order) {
+  const bankTransfer = buildBankTransferInstructions(order);
   return {
     id: order.id,
     orderCode: order.orderCode,
@@ -58,6 +63,7 @@ function serializeOrder(order) {
     shippingFee: order.shippingFee.toString(),
     totalAmount: order.totalAmount.toString(),
     createdAt: order.createdAt,
+    ...(bankTransfer ? { bankTransfer } : {}),
   };
 }
 
@@ -98,6 +104,11 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
   const requestHash = hashRequest(normalized);
   const replay = await findExistingOrder(customerId, idempotencyKey, requestHash);
   if (replay) return replay;
+
+  const paymentMethod = normalized.paymentMethod ?? 'COD';
+  if (paymentMethod === 'BANK_TRANSFER' && !getBankTransferConfig()) {
+    throw new AppError(422, 'BANK_TRANSFER_UNAVAILABLE', 'Bank transfer is not available right now.');
+  }
 
   try {
     const created = await prisma.$transaction(async (tx) => {
@@ -203,12 +214,15 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
 
       const discountAmount = calculateDiscount(coupon, subtotal);
       const totalAmount = subtotal - discountAmount + shippingFee;
+      if (paymentMethod === 'BANK_TRANSFER' && totalAmount === 0n) {
+        throw new AppError(422, 'BANK_TRANSFER_NOT_NEEDED', 'An order with nothing to pay cannot use bank transfer.');
+      }
       const order = await tx.order.create({
         data: {
           customerId,
           sourceAddressId: address.id,
           status: 'PENDING_CONFIRMATION',
-          paymentMethod: 'COD',
+          paymentMethod,
           paymentStatus: 'UNPAID',
           subtotal,
           discountAmount,
@@ -427,9 +441,11 @@ export async function getCustomerOrder(customerId, orderId) {
     },
   });
   if (!order) throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
+  const bankTransfer = buildBankTransferInstructions(order);
   return serializeMoneyFields({
     ...order,
-    canCancel: order.status === 'PENDING_CONFIRMATION',
+    canCancel: order.status === 'PENDING_CONFIRMATION' && order.paymentStatus === 'UNPAID',
+    ...(bankTransfer ? { bankTransfer } : {}),
   });
 }
 
@@ -486,7 +502,8 @@ async function writeCustomerCancellationEvents(order, customerId, reason) {
 export async function cancelCustomerOrder(customerId, orderId, reason) {
   const result = await prisma.$transaction(async (tx) => {
     const lockedOrders = await tx.$queryRaw`
-      SELECT id, order_code AS "orderCode", status::text AS status
+      SELECT id, order_code AS "orderCode", status::text AS status,
+             payment_status::text AS "paymentStatus"
       FROM orders
       WHERE id = ${orderId}::uuid AND customer_id = ${customerId}::uuid
       FOR UPDATE
@@ -495,6 +512,10 @@ export async function cancelCustomerOrder(customerId, orderId, reason) {
     if (!order) throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
     if (order.status !== 'PENDING_CONFIRMATION') {
       throw new AppError(409, 'ORDER_STATUS_INVALID', 'Only orders awaiting confirmation can be cancelled.');
+    }
+    // There is no refund flow, so a paid order needs the shop to step in.
+    if (order.paymentStatus === 'PAID') {
+      throw new AppError(409, 'ORDER_ALREADY_PAID', 'A paid order cannot be cancelled online. Please contact the shop.');
     }
 
     const items = await tx.orderItem.findMany({

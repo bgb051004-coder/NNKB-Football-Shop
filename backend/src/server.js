@@ -6,6 +6,7 @@ import {
   startAdminNotificationJobs,
   stopAdminNotificationJobs,
 } from './modules/notifications/admin-notification-jobs.runtime.js';
+import { bankTransferExpiryJob } from './modules/orders/bank-transfer-expiry.job.js';
 import {
   initializeProductImageEmbeddingLifecycle,
   stopProductImageEmbeddingLifecycle,
@@ -15,6 +16,7 @@ const PORT = process.env.PORT || 5000;
 
 await initializeProductImageEmbeddingLifecycle();
 startAdminNotificationJobs();
+bankTransferExpiryJob.start();
 
 const server = app.listen(PORT, () => {
   console.log(`NNKB Backend is running at http://localhost:${PORT}`);
@@ -50,6 +52,7 @@ async function shutdown(signal) {
 
     try {
       stopAdminNotificationJobs();
+      bankTransferExpiryJob.stop();
       console.log('Admin notification jobs stopped successfully.');
       await stopProductImageEmbeddingLifecycle();
       console.log('Product image embedding workers stopped successfully.');
