@@ -2184,3 +2184,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Bổ sung footer 12SPORT cho màn hình đặt hàng thành công để đồng nhất với trang Checkout thông thường.
 - Chuyển màn hình thành công thành bố cục flex theo chiều dọc, đặt footer ở cuối vùng nội dung; giảm khoảng cách dưới thẻ xác nhận để tránh khoảng trắng dư ở cuối trang.
 - Chỉ thay đổi Frontend JSX/CSS và tài liệu tiến độ; không thay đổi API, Backend hoặc Database. Chưa chạy lint/build/browser QA trong môi trường local.
+
+
+### 2026-12-24 – Khôi phục giao diện phương thức thanh toán COD
+
+- Khôi phục nhãn trạng thái “ĐÃ CHỌN” ở phía bên phải phương thức thanh toán, bỏ nền đỏ của nhãn như thiết kế trước đó.
+- Thay ký hiệu tiền tệ “₫” trong ô vuông đỏ bên trái bằng chữ “COD” màu trắng; điều chỉnh kích thước ô vuông và cỡ chữ để chữ hiển thị cân đối.
+- Giữ nguyên bố cục thẻ thanh toán, viền đỏ, tiêu đề và mô tả phương thức COD.
+- Chỉ thay đổi Frontend và tài liệu tiến độ; chưa chạy lint/build/browser QA local.
