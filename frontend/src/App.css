@@ -1417,3 +1417,10 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .auth-form-error-fixed strong{font-size:10px;letter-spacing:.12em;color:#fff}
 .auth-form-error-fixed span{font-size:12px;line-height:1.55}
 .auth-page-register .auth-submit:disabled{cursor:wait;opacity:.65}
+
+
+/* Registration validation is shown directly beneath the related field. */
+.auth-page-register .auth-form .form-control{margin-bottom:5px}
+.auth-page-register .auth-form .form-control.is-invalid{border-color:#e53935;background-image:none;box-shadow:0 0 0 1px #e5393540}
+.register-field-error{display:block;margin:-1px 0 15px;color:#ff7772;font-size:11px;line-height:1.5}
+.auth-page-register .auth-form label{margin-top:4px}
