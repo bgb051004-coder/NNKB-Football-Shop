@@ -2381,12 +2381,15 @@ function ProductDetailPage() {
         {images.length > 1 && <div className="product-gallery-thumbs">{images.map((image, index) => <button type="button" key={image.id || image.imageUrl} className={index === activeImage ? 'is-active' : ''} onClick={() => setActiveImage(index)} aria-label={`Xem ảnh ${index + 1}`}><img src={resolveApiAssetUrl(image.imageUrl)} alt={`${product.name} - ảnh ${index + 1}`} /></button>)}</div>}
       </div>
       <div className="product-detail-info">
-        <div className="product-detail-kicker"><span>{product.team?.name || product.category?.name || '12SPORT COLLECTION'}</span><span>{SHIRT_TYPE_LABELS[product.shirtType] || product.shirtType}</span></div>
         <span className="product-detail-code">PRODUCT / {product.productCode}</span>
         <h1>{product.name}</h1>
         <strong className="product-detail-price">{formatStorePrice(product.price)}</strong>
         <div className="product-detail-rule"/>
-        <div className="product-detail-meta"><span>MÙA GIẢI</span><strong>{product.season?.name || 'FOOTBALL COLLECTION'}</strong></div>
+        <div className="product-detail-meta-list">
+          <div className="product-detail-meta"><span>ĐỘI BÓNG</span><strong>{product.team?.name || product.category?.name || '12SPORT COLLECTION'}</strong></div>
+          <div className="product-detail-meta"><span>LOẠI ÁO</span><strong>{SHIRT_TYPE_LABELS[product.shirtType] || product.shirtType}</strong></div>
+          <div className="product-detail-meta"><span>MÙA GIẢI</span><strong>{product.season?.name || 'FOOTBALL COLLECTION'}</strong></div>
+        </div>
         {product.description && <div className="product-detail-description"><span>MÔ TẢ SẢN PHẨM</span><p>{product.description}</p></div>}
         <div className="product-size-block"><div><span>CHỌN KÍCH CỠ</span><small>Vui lòng chọn size trước khi thêm vào giỏ.</small></div><div className="product-size-options">{variants.map((variant) => <button type="button" key={variant.id} className={selectedVariant === variant.id ? 'is-selected' : ''} onClick={() => { setSelectedVariant(variant.id); setError(''); }}>{variant.size}</button>)}</div>{variants.length === 0 && <p className="product-no-size">Hiện chưa có kích cỡ khả dụng.</p>}</div>
         <button className="product-size-guide-trigger" type="button" onClick={() => setShowSizeGuide(true)}>XEM BẢNG KÍCH CỠ</button>
