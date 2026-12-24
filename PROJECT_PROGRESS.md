@@ -2257,7 +2257,8 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Giữ khóa chống gửi lặp và trạng thái nút đang xử lý.
 - Chưa chạy lint/build hoặc browser QA local.
 
-### 2026-12-24 – UI: giãn khoảng cách khu vực đầu form đăng nhập/đăng ký
+### 2026-12-24 – UI: giãn ngang liên kết quay lại và nhãn đầu form đăng nhập/đăng ký
 
-- Tăng khoảng cách giữa liên kết `auth-back` và nhãn `auth-overline` ở cả trang Đăng nhập và Đăng ký.
-- Giữ nguyên bố cục, kiểu chữ và các khoảng cách còn lại.
+- Giữ liên kết `auth-back` và nhãn `auth-overline` trên cùng một hàng; chuyển khoảng cách sang chiều ngang bằng margin-right.
+- Bỏ khoảng cách dọc gây đẩy nhãn xuống dòng; áp dụng cho cả trang Đăng nhập và Đăng ký, vẫn cho phép tự xuống dòng khi màn hình quá hẹp.
+- Chưa chạy lint/build hoặc browser QA local.
