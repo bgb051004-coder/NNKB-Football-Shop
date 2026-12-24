@@ -1,3 +1,24 @@
+### 2026-12-24 – V2 Giai đoạn 0: baseline và mở rộng phạm vi (nhánh `chore/v2-baseline`)
+
+**Baseline trên code của `main` (`a67f0cd`), Development DB, WSL2:**
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Frontend `npm run lint` | PASS |
+| Frontend `npm run build` | PASS |
+| Backend `npm run test:backend` | **FAIL** – dừng ở nhóm thứ hai (`test:catalog`) |
+| Chạy riêng từng nhóm trong 16 nhóm | 14/16 nhóm PASS, 149/151 test PASS |
+
+- Hai test fail là Catalog Admin HTTP E2E và Auth HTTP E2E. Cả hai dừng vì máy chạy chưa đặt biến `NNKB_E2E_ADMIN_PASSWORD`; chưa có bằng chứng lỗi code. Cần người có mật khẩu Admin dev đặt biến rồi chạy lại.
+- Prisma Client dùng khi test được sinh từ schema của nhánh `wip/local-before-v2` (dư trường `Product.unit`), vì `prisma:dev:generate` cần người gõ xác nhận trong terminal.
+- `test:admin-product` để lại một tài khoản Customer test trong DB sau khi chạy; đã xóa tay.
+
+**Tài liệu:** thêm phạm vi v2 ở mục 3.1 và 3.2, hai phương án giao diện ở mục 2.1, tạo `frontend/STYLE_NOTES.md`. Không thay đổi code, API hoặc schema.
+
+**Việc cần nhóm xử lý trước Giai đoạn 1:**
+- **Development DB đi trước `main`:** DB đã áp dụng migration `20261224130000_product_unit`, file này chỉ có trên `wip/local-before-v2`. Nếu tạo migration mới từ `main`, Prisma sẽ báo lệch và có thể đòi reset DB. Nên merge phần `unit` vào `main` trước.
+- **Tài liệu yêu cầu còn mâu thuẫn với phạm vi v2** (chưa sửa): FR-NOTIF-01, ADM-AC-59, CUS-AC-62, các đoạn về thanh toán trực tuyến, Email và thời gian thực trong `docs/requirements.md` và `docs/use-case.md`.
+
 ### 2026-12-24 – Tài liệu: bổ sung hướng dẫn cài đặt môi trường cho thành viên mới
 
 - Tạo `SETUP_GUIDE.md` hướng dẫn Windows/PowerShell từ cài công cụ, clone Private Repository, khởi tạo PostgreSQL 17 + pgvector, cấu hình Development Database/shadow database, cài Backend/AI Service/Frontend đến chạy và kiểm tra toàn hệ thống.
@@ -76,6 +97,21 @@
 | Kiểu API | REST API – `/api/v1` |
 | Kiến trúc | Modular Monolith kết hợp dịch vụ AI riêng biệt |
 
+### 2.1. Phương án giao diện v2 – CHỜ NHÓM CHỌN
+
+**Trạng thái: chưa quyết định.** Giai đoạn 3 trở đi (giao diện) chỉ bắt đầu sau khi nhóm ghi lựa chọn vào đây.
+
+| | Phương án A: Tailwind CSS + shadcn/ui | Phương án B: giữ Bootstrap 5 + theme CSS riêng |
+|---|---|---|
+| Thay đổi công nghệ | Có; phải sửa bảng mục 2 và cả nhóm đồng ý | Không |
+| Cách làm | Cài Tailwind, thêm các component shadcn/ui cần dùng, viết lại giao diện từng trang | Viết `frontend/src/styles/store-theme.css` ghi đè biến màu, bo góc, bóng, khoảng cách |
+| Điểm mạnh | Có sẵn hộp thoại, menu, tìm kiếm, bảng với hỗ trợ bàn phím; giao diện đồng nhất | Ít rủi ro, làm nhanh, không thêm thư viện UI |
+| Điểm yếu | Khối lượng lớn; trong lúc chuyển đổi, class của Bootstrap và Tailwind có thể xung đột; cả nhóm phải học cách dùng mới | Phải tự viết hành vi bàn phím cho hộp thoại, menu, gợi ý tìm kiếm |
+| Phần dùng lại được | Bố cục và nội dung trang | Theme nền sáng cho mọi trang đã có trên nhánh `wip/local-before-v2` |
+
+- **Đề xuất:** phương án B, vì không đổi công nghệ và đã có sẵn phần lớn theme.
+- **Quyết định của nhóm:** _(ghi A hoặc B, ngày và tên người đồng ý)_
+
 ## 3. Phạm vi dự án
 
 ### 3.1. Các chức năng thuộc phạm vi thực hiện
@@ -94,9 +130,21 @@
 - Dashboard thống kê kinh doanh.
 - Tìm kiếm sản phẩm bằng hình ảnh tích hợp AI.
 
+**Phạm vi mở rộng v2 (bổ sung 24/12/2026, chưa triển khai):**
+- Chuyển khoản qua mã VietQR, Admin xác nhận thủ công đã nhận tiền. Không kết nối cổng thanh toán.
+- Tra cứu đơn hàng không cần đăng nhập (mã đơn và số điện thoại).
+- Danh sách sản phẩm yêu thích của Customer.
+- Gợi ý khi gõ tìm kiếm.
+- Bảng size và gợi ý size theo chiều cao, cân nặng.
+- Thông báo thời gian thực qua SSE.
+- Email xác nhận đơn hàng; môi trường dev dùng Ethereal, không gửi tới hộp thư thật.
+- In hóa đơn (Customer) và phiếu giao hàng (Admin).
+- Lịch sử đăng nhập và quản lý phiên Admin.
+- Gợi ý mua kèm trên trang sản phẩm.
+
 ### 3.2. Các chức năng không thực hiện trong phiên bản MVP
 
-- Tích hợp thanh toán trực tuyến thực tế.
+- Tích hợp cổng thanh toán trực tuyến thực tế, gồm VNPay và MoMo. Chuyển khoản VietQR có Admin xác nhận thủ công **thuộc** phạm vi v2 (mục 3.1).
 - Tự huấn luyện mô hình AI từ đầu.
 - Xác minh tính chính hãng của sản phẩm.
 - Hỗ trợ nhiều cửa hàng hoặc nhiều người bán.
