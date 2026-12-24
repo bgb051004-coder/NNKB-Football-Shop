@@ -2290,3 +2290,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Chỉ áp dụng cho nút Đăng nhập của khách; không thay đổi kích thước liên kết tên tài khoản của khách hàng đã đăng nhập.
 - Giữ nguyên màu đỏ, kiểu chữ, hover và chức năng điều hướng.
 - Chưa chạy lint/build hoặc browser QA local.
+
+### 2026-12-24 – UI: loại bỏ dấu nhận diện Manifesto khỏi Story
+
+- Xóa phần tử `manifesto-mark` hiển thị ký hiệu “N.” khỏi khu vực Story/Manifesto trên trang chủ.
+- Điều chỉnh lưới Story để nội dung chính và thông tin thương hiệu bên cạnh sử dụng không gian hợp lý, không giữ lại cột trống của dấu đã xóa.
+- Cập nhật bố cục responsive cho tablet/mobile; giữ nguyên tiêu đề, nội dung giới thiệu, các lợi ích và liên kết khám phá bộ sưu tập.
+- Không thay đổi API, Backend, Database hoặc nghiệp vụ mua hàng.
+- Chưa chạy lint/build hoặc browser QA local.
