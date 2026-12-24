@@ -2247,3 +2247,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Loại bỏ màu xám nhạt gây cảm giác chữ bị mờ; đặt opacity rõ ràng và giữ màu chữ nhất quán ở desktop/mobile.
 - Giữ nguyên badge số thông báo, trạng thái hover/focus màu đỏ và chức năng dropdown.
 - Chưa chạy lint/build hoặc browser QA local.
+
+### 2026-12-24 – UX: hiển thị lỗi đăng ký ngay dưới trường nhập tương ứng
+
+- Bỏ banner lỗi cố định ở đầu màn hình đối với form đăng ký.
+- Validation họ tên, email, số điện thoại, mật khẩu và xác nhận mật khẩu hiển thị ngay bên dưới input tương ứng; input lỗi được viền đỏ và liên kết với thông báo bằng aria-describedby/aria-invalid.
+- Lỗi trả về từ API được gắn vào trường tương ứng theo nội dung lỗi; lỗi không xác định trường hiển thị trong vùng thông báo chung phía trên form.
+- Khi submit dữ liệu sai, focus vào trường lỗi đầu tiên; sửa trường nào thì xóa lỗi của trường đó.
+- Giữ khóa chống gửi lặp và trạng thái nút đang xử lý.
+- Chưa chạy lint/build hoặc browser QA local.
