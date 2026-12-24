@@ -13,7 +13,7 @@ const money = (value) => new Intl.NumberFormat('vi-VN', {
 }).format(Number(value || 0));
 
 function createIdempotencyKey() {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
   return '12sport-' + Date.now() + '-' + Math.random().toString(36).slice(2, 14);
 }
 
@@ -67,7 +67,7 @@ export default function CheckoutPage() {
 
   const subtotal = Number(cart.subtotal || 0);
   const discount = Number(appliedCoupon?.discountAmount || 0);
-  const total = Math.max(0, subtotal - discount) + Number(shippingFee || 0);
+  const total = Number.isSafeInteger(shippingFee) ? Math.max(0, subtotal - discount) + shippingFee : null;
   const blockedItems = cart.items.filter((item) => !item.canCheckout);
   const missingCartSnapshot = cart.items.some((item) => !item.cartItemId || !item.cartItemUpdatedAt);
 
@@ -217,8 +217,8 @@ export default function CheckoutPage() {
         </div>
         <div className="checkout-summary-line"><span>Tạm tính ({cart.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)} sản phẩm)</span><strong>{money(subtotal)}</strong></div>
         <div className="checkout-summary-line"><span>Giảm giá</span><strong className="discount">−{money(discount)}</strong></div>
-        <div className="checkout-summary-line"><span>Phí vận chuyển</span><strong>{shippingFee === null ? '—' : money(shippingFee)}</strong></div>
-        <div className="checkout-summary-total"><span>TỔNG CỘNG</span><strong>{money(total)}</strong></div>
+        <div className="checkout-summary-line"><span>Phí vận chuyển</span><strong>{Number.isSafeInteger(shippingFee) ? money(shippingFee) : 'Chưa xác định'}</strong></div>
+        <div className="checkout-summary-total"><span>TỔNG CỘNG</span><strong>{total === null ? '—' : money(total)}</strong></div>
         {blockedItems.length > 0 && <p className="checkout-summary-warning">Có sản phẩm không còn khả dụng hoặc vượt tồn kho. Hãy quay lại giỏ hàng để điều chỉnh.</p>}
         {missingCartSnapshot && <p className="checkout-summary-warning">Giỏ hàng chưa có đủ thông tin đồng bộ. Vui lòng tải lại giỏ hàng.</p>}
         <button className="checkout-submit" type="submit" disabled={submitting || !cart.items.length || !addressId || blockedItems.length > 0 || missingCartSnapshot || !Number.isSafeInteger(shippingFee)}>
