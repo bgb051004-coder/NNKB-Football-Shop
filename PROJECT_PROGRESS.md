@@ -2256,3 +2256,8 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Khi submit dữ liệu sai, focus vào trường lỗi đầu tiên; sửa trường nào thì xóa lỗi của trường đó.
 - Giữ khóa chống gửi lặp và trạng thái nút đang xử lý.
 - Chưa chạy lint/build hoặc browser QA local.
+
+### 2026-12-24 – UI: giãn khoảng cách khu vực đầu form đăng nhập/đăng ký
+
+- Tăng khoảng cách giữa liên kết `auth-back` và nhãn `auth-overline` ở cả trang Đăng nhập và Đăng ký.
+- Giữ nguyên bố cục, kiểu chữ và các khoảng cách còn lại.
