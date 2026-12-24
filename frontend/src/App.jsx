@@ -2322,8 +2322,8 @@ function CartPage() {
           <div className="cart-summary-line"><span>Phí vận chuyển</span><strong>Được tính ở bước tiếp theo</strong></div>
           <div className="cart-summary-total"><span>TỔNG TẠM TÍNH</span><strong>{formatStorePrice(cart.subtotal)}</strong></div>
           {hasBlockedItems && <p className="cart-summary-warning">Có sản phẩm không còn khả dụng hoặc vượt tồn kho. Hãy điều chỉnh giỏ hàng trước khi đặt hàng.</p>}
-          <button className="cart-checkout-button" type="button" disabled aria-describedby="cart-checkout-note">TIẾP TỤC ĐẶT HÀNG · SẮP HOÀN THIỆN</button>
-          <p className="cart-summary-note" id="cart-checkout-note">{hasBlockedItems ? 'Hãy xử lý các sản phẩm đang có cảnh báo trước khi thanh toán.' : 'Giao diện thanh toán COD đang được hoàn thiện. Giỏ hàng của bạn đã được lưu trên tài khoản.'}</p>
+          <Link className="cart-checkout-button" to="/shop" aria-describedby="cart-checkout-note">THÊM VÀO GIỎ HÀNG ↗</Link>
+          <p className="cart-summary-note" id="cart-checkout-note">{hasBlockedItems ? 'Hãy xử lý các sản phẩm đang có cảnh báo trước khi thanh toán.' : 'Quay lại cửa hàng để chọn thêm áo và thêm sản phẩm vào giỏ hàng.'}</p>
           <Link className="cart-continue-link" to="/shop">← TIẾP TỤC KHÁM PHÁ</Link>
         </aside>
       </div>
