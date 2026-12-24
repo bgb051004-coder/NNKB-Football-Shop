@@ -20,8 +20,6 @@ import LoginPage from './pages/public/LoginPage';
 import ProductDetailPage from './pages/public/ProductDetailPage';
 import RegisterPage from './pages/public/RegisterPage';
 import ShopPage from './pages/public/ShopPage';
-import './App.css';
-import './styles/store-theme.css';
 
 const CustomerAccountPage = lazy(() => import('./pages/CustomerAccountPage'));
 

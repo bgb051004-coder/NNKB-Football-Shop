@@ -1,0 +1,133 @@
+/*
+ * Theme 12SPORT: nguồn duy nhất cho màu, cỡ chữ và bo góc.
+ * Bộ màu trung tính + một màu nhấn đỏ (--brand). Quy ước dùng: frontend/STYLE_NOTES.md.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  /* Nền và chữ */
+  --background: #ffffff;
+  --foreground: #1c1c21;
+  --card: #ffffff;
+  --card-foreground: #1c1c21;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c21;
+  --muted: #f7f7f8;
+  --muted-foreground: #63636e;
+  --accent: #f1f1f3;
+  --accent-foreground: #1c1c21;
+
+  /* Nút chính gần đen, nút phụ xám nhạt */
+  --primary: #1c1c21;
+  --primary-hover: #3a3a42;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1f3;
+  --secondary-foreground: #1c1c21;
+
+  /* Màu nhấn duy nhất: logo, mục đang chọn, chỗ cần chú ý */
+  --brand: #d32f2c;
+  --brand-foreground: #ffffff;
+
+  /* Trạng thái: luôn đi kèm chữ */
+  --success: #00705f;
+  --success-subtle: #e2f5f1;
+  --success-border: #b5ddd5;
+  --warning: #855400;
+  --warning-subtle: #fdf2d9;
+  --warning-border: #ecd39b;
+  --destructive: #b3261e;
+  --destructive-subtle: #fdecea;
+  --destructive-border: #f3c5c0;
+  --info: #1b5e96;
+  --info-subtle: #e5f0fa;
+
+  /* Viền, ô nhập, vòng focus */
+  --border: #e4e4e8;
+  --input: #c9c9d0;
+  --ring: #1c1c21;
+
+  /* Nút và ô nhập 8px, thẻ và hộp thoại 12px (rounded-xl) */
+  --radius: 0.625rem;
+
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-border: var(--warning-border);
+  --color-destructive: var(--destructive);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-border: var(--destructive-border);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+}
+
+@theme {
+  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Thang cỡ chữ cố định: 12, 14, 16, 18, 20, 24, 30, 36. Không dùng cỡ khác. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.375rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+/* Nằm sau lớp legacy nên quyết định nền, chữ và font của toàn trang. */
+@layer components {
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
