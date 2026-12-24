@@ -2130,3 +2130,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Điều chỉnh Customer Account: tải hồ sơ qua tác vụ được lên lịch sau effect; tải lịch sử đơn hàng trực tiếp từ thao tác chọn tab/lọc trạng thái, không dùng effect để gọi hàm cập nhật state.
 - Không tắt ESLint rules, không thay đổi Backend/API/Database và không thay đổi quy tắc nghiệp vụ.
 - Đã cập nhật mã nguồn trên nhánh `feature/frontend-foundation`. Chưa thể chạy `npm run lint` hoặc `npm run build` trong môi trường máy người dùng; cần chạy lại hai lệnh này sau khi pull để xác nhận số lỗi/cảnh báo thực tế.
+
+
+### 2026-12-24 – Khắc phục lỗi ESLint còn lại ở Guest Cart
+- Điều chỉnh effect tải Guest Cart trong `frontend/src/App.jsx`: chuyển thao tác đọc `localStorage` và cập nhật state sang callback được lên lịch bằng `window.setTimeout`, đồng thời cleanup timer khi effect bị hủy/chạy lại.
+- Giữ nguyên luồng Customer Cart (đọc qua API), Guest Cart (đọc snapshot localStorage), xử lý lỗi lưu trữ và trạng thái loading.
+- Không tắt rule ESLint và không thay đổi API/backend.
+- Đã push thay đổi lên `feature/frontend-foundation`; cần chạy lại `npm run lint` và `npm run build` tại máy local để xác nhận.
