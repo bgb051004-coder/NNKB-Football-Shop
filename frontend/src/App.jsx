@@ -5,7 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import PageLoading from './components/PageLoading';
 import { useAuth } from './context/auth-context';
 import AuthProvider from './context/AuthProvider';
-import HomePage from './pages/public/HomePage';
+import HomePage from './store/HomePage';
 import ShopPage from './pages/public/ShopPage';
 import StoreLayout from './store/StoreLayout';
 
