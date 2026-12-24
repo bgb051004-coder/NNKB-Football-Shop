@@ -65,6 +65,11 @@ const tasks = {
     'src/modules/inventory/admin-inventory.validation.test.js',
     'test/admin-inventory.http.e2e.test.js',
   ],
+  'test:public-product': [
+    '--test',
+    'src/modules/products/public-product.validation.test.js',
+    'test/public-product.http.e2e.test.js',
+  ],
   'test:order-tracking': [
     '--test',
     'src/utils/phone.test.js',
@@ -158,6 +163,7 @@ const regressionTaskNames = [
   'test:notifications',
   'test:audit-logs',
   'test:admin-settings',
+  'test:public-product',
   'test:order-tracking',
 ];
 
