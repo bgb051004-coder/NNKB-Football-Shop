@@ -2192,3 +2192,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Thay ký hiệu tiền tệ “₫” trong ô vuông đỏ bên trái bằng chữ “COD” màu trắng; điều chỉnh kích thước ô vuông và cỡ chữ để chữ hiển thị cân đối.
 - Giữ nguyên bố cục thẻ thanh toán, viền đỏ, tiêu đề và mô tả phương thức COD.
 - Chỉ thay đổi Frontend và tài liệu tiến độ; chưa chạy lint/build/browser QA local.
+
+
+### 2026-12-24 – Chuẩn hóa Footer dùng chung cho trang Checkout
+
+- Tách Footer 12SPORT thành component dùng chung `frontend/src/components/StoreFooter.jsx`; thay các đoạn Footer viết lặp ở trang chủ, Shop, Cart và Checkout bằng cùng component.
+- Trang Checkout thường và màn hình đặt hàng thành công cùng sử dụng component Footer chung, bảo đảm nội dung, cấu trúc và kiểu hiển thị không bị lệch giữa các trạng thái.
+- Điều chỉnh Footer trong Checkout tràn đủ chiều rộng khung trang (full-bleed), khắc phục tình trạng Footer trên màn hình thành công bị ngắn do padding ngang của vùng Checkout.
+- Không thay đổi API, Backend, Database hoặc nghiệp vụ đặt hàng. Chưa chạy lint/build và browser QA local.
