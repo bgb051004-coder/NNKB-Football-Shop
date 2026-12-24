@@ -1975,11 +1975,6 @@ function PublicLayout() {
     <Outlet />
   </div>;
 }
-function CustomerLayout() {
-  const { account, signOut } = useAuth(); const navigate = useNavigate();
-  async function handleLogout() { await signOut(); navigate('/home', { replace: true }); }
-  return <div className="customer-layout"><header className="customer-header"><Link className="public-brand" to="/home">12SPORT <span>FOOTBALL APPAREL</span></Link><div className="customer-account"><Link className="customer-cart-link" to="/cart">GIỎ HÀNG <span>↗</span></Link><Link className="customer-account-link" to="/account">TÀI KHOẢN</Link><span>{account.fullName || account.email}</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={handleLogout}>Đăng xuất</button></div></header><main className="customer-content"><Outlet /></main></div>;
-}
 function PublicHomePage() {
   return <div className="storefront">
     <section className="hero-section">
@@ -2437,7 +2432,7 @@ function RoutedLoginPage({ adminOnly = false }) {
   const { account, signIn, checkingSession } = useAuth(); const navigate = useNavigate();
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   useEffect(() => { if (!checkingSession && account) navigate(account.role === 'ADMIN' ? '/admin' : '/home', { replace: true }); }, [account, checkingSession, navigate]);
-  async function handleLogin(credentials) { setBusy(true); setError(''); try { const current = await signIn(credentials, adminOnly ? ['ADMIN'] : undefined); const requestedPath = location.state?.from?.pathname; navigate(adminOnly || current.role === 'ADMIN' ? '/admin' : '/home', { replace: true }); } catch (loginError) { setError(loginError.message); } finally { setBusy(false); } }
+  async function handleLogin(credentials) { setBusy(true); setError(''); try { const current = await signIn(credentials, adminOnly ? ['ADMIN'] : undefined); navigate(adminOnly || current.role === 'ADMIN' ? '/admin' : '/home', { replace: true }); } catch (loginError) { setError(loginError.message); } finally { setBusy(false); } }
   if (checkingSession) return <SessionLoading />;
   return <LoginPage onLogin={handleLogin} busy={busy} error={error} adminOnly={adminOnly} />;
 }
