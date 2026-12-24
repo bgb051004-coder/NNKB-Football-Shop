@@ -95,6 +95,15 @@ export async function addCustomerCartItem(variantId, quantity) {
   });
 }
 
+export async function syncCustomerCart(items, idempotencyKey) {
+  return request('/v1/cart/sync', {
+    method: 'POST',
+    csrf: true,
+    headers: { 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify({ items }),
+  });
+}
+
 export async function getCustomerCart({ signal } = {}) {
   return request('/v1/cart', { signal });
 }
