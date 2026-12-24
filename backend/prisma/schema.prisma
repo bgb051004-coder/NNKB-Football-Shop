@@ -238,6 +238,7 @@ model Product {
   seasonId    String?       @map("season_id") @db.Uuid
   shirtType   String        @map("shirt_type") @db.VarChar(30)
   price       Int
+  unit        String        @default("Cái") @db.VarChar(30)
   status      ProductStatus
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)

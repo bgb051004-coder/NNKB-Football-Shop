@@ -76,6 +76,11 @@ const productPriceSchema = z.number()
   .min(0, 'Price must not be negative.')
   .max(2_147_483_647, 'Price exceeds the maximum allowed value.');
 
+export const productUnitSchema = z.string()
+  .trim()
+  .min(1, 'Unit is required.')
+  .max(30, 'Unit must not exceed 30 characters.');
+
 export const adminProductMetadataSchema = z.object({
   name: productNameSchema.optional(),
   description: productDescriptionSchema,
@@ -93,6 +98,7 @@ export const adminProductMetadataSchema = z.object({
   ]).optional(),
 
   price: productPriceSchema.optional(),
+  unit: productUnitSchema.optional(),
 }).strict();
 
 export const updateAdminProductSchema = adminProductMetadataSchema.refine(
@@ -135,6 +141,7 @@ export const adminProductCreateSchema = z.object({
     .min(0)
     .max(2_147_483_647)
     .refine(Number.isInteger, 'Price must be an integer.'),
+  unit: productUnitSchema.optional(),
   variants: z.array(productVariantCreateSchema)
     .min(1, 'At least one size variant is required.')
     .max(20, 'At most 20 size variants are allowed.')

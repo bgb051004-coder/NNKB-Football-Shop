@@ -50,6 +50,7 @@ async function importOneProduct(record, admin) {
         seasonId: data.seasonId ?? null,
         shirtType: data.shirtType,
         price: data.price,
+        unit: data.unit,
         status: 'ACTIVE',
         variants: {
           create: data.variants.map((variant) => ({
@@ -176,6 +177,7 @@ export async function exportAdminProducts(query) {
       seasonId: true,
       shirtType: true,
       price: true,
+      unit: true,
       status: true,
       category: { select: { name: true } },
       team: { select: { name: true } },

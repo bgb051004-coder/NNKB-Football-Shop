@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import test, { after } from 'node:test';
+import test, { after, before } from 'node:test';
 import { loadDevelopmentEnvironment } from '../src/config/development-environment.js';
 
 // Always validate the development DB before importing app or Prisma.
@@ -138,7 +138,7 @@ async function assertUnauthenticated(client) {
   assertApiError(result, 401, 'UNAUTHENTICATED');
 }
 
-test('Auth HTTP E2E: Customer lifecycle, password/session revocation, locked account and Admin profile/session', async () => {
+before(async () => {
   server = app.listen(0, '127.0.0.1');
 
   await new Promise((resolve, reject) => {
@@ -148,7 +148,49 @@ test('Auth HTTP E2E: Customer lifecycle, password/session revocation, locked acc
 
   const address = server.address();
   baseUrl = `http://127.0.0.1:${address.port}`;
+});
 
+test('Auth HTTP E2E: logout right after register or login needs a refreshed CSRF token', async () => {
+  const email = `auth-logout-e2e-${suffix}@example.test`;
+
+  for (const path of ['register', 'login']) {
+    const client = new ApiClient();
+    await client.getCsrfToken();
+    const staleToken = client.csrfToken;
+    const authenticated = await client.request(`/api/v1/auth/${path}`, {
+      method: 'POST',
+      csrf: true,
+      body: {
+        ...(path === 'register' ? { fullName: 'Auth Logout E2E' } : {}),
+        email,
+        password: customerPassword,
+      },
+    });
+    assert.equal(
+      authenticated.response.status,
+      path === 'register' ? 201 : 200,
+      JSON.stringify(authenticated.data)
+    );
+    if (path === 'register') createdAccountIds.push(authenticated.data.data.account.id);
+
+    // The session was regenerated: the old token is rejected and the session stays alive.
+    const staleLogout = await client.request('/api/v1/auth/logout', { method: 'POST', csrf: true });
+    assertApiError(staleLogout, 403, 'CSRF_TOKEN_INVALID');
+    await assertAuthenticated(client, 'CUSTOMER');
+
+    await client.getCsrfToken();
+    assert.notEqual(client.csrfToken, staleToken);
+    const cookieBeforeLogout = client.cookie;
+    const logout = await client.request('/api/v1/auth/logout', { method: 'POST', csrf: true });
+    assert.equal(logout.response.status, 204);
+
+    // Replaying the old cookie proves the session was destroyed on the server.
+    client.cookie = cookieBeforeLogout;
+    await assertUnauthenticated(client);
+  }
+});
+
+test('Auth HTTP E2E: Customer lifecycle, password/session revocation, locked account and Admin profile/session', async () => {
   // Unauthenticated requests must not expose an account.
   await assertUnauthenticated(customerA);
 

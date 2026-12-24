@@ -28,6 +28,7 @@ const tasks = {
   ],
   'test:ai-visual-search': [
     '--test',
+    'src/services/ai-embedding.service.test.js',
     'src/modules/ai/ai.controller.test.js',
     'src/modules/ai/visual-search.service.test.js',
     'src/modules/ai/visual-search-color.service.test.js',
