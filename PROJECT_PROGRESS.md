@@ -2110,3 +2110,13 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Ghi đè trạng thái `:hover` và `:focus-visible` của liên kết tên tài khoản để giữ nguyên nền đỏ/chữ trắng như trạng thái bình thường, không đổi màu khi rê chuột.
 - Không ảnh hưởng hiệu ứng hover đỏ của các mục điều hướng Store/Cart/Account hoặc hành vi mở trang Tài khoản.
 - Chỉ thay đổi CSS; chưa chạy lint/build hoặc browser QA local.
+
+
+### 2026-12-24 – Giai đoạn 5 Frontend: hoàn thiện giao diện Tài khoản khách hàng
+
+- Thay trang giới thiệu tài khoản tĩnh bằng khu vực Customer Account có ba mục: thông tin cá nhân, địa chỉ giao hàng và đơn hàng của tôi; giữ nguyên Customer authentication và Public Header.
+- Kết nối hồ sơ qua `GET/PATCH /v1/customers/me`; cho phép cập nhật họ tên và số điện thoại, giữ email đăng nhập ở chế độ chỉ đọc.
+- Kết nối quản lý địa chỉ qua các endpoint Customer hiện có: danh sách, thêm, sửa, xóa; hỗ trợ đặt địa chỉ mặc định và hiển thị giới hạn tối đa 5 địa chỉ. Không thay đổi quy tắc Backend về địa chỉ đang được đơn hàng sử dụng.
+- Kết nối lịch sử đơn hàng qua `GET /v1/orders`, lọc trạng thái và phân trang; xem chi tiết, tiến trình trạng thái và hủy đơn chỉ khi Backend trả `canCancel=true`, yêu cầu nhập lý do và xác nhận trước khi gửi.
+- Bổ sung API client có CSRF cho các thao tác ghi; giao diện responsive desktop/mobile theo bảng màu đen – trắng – đỏ của 12SPORT.
+- Không thay đổi Backend, Database, Prisma schema, migration hoặc API contract. Chưa chạy lint/build và browser QA; cần pull nhánh, chạy kiểm tra Frontend và kiểm thử hồ sơ/địa chỉ/đơn hàng với Customer session trên Development DB.
