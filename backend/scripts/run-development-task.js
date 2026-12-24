@@ -65,6 +65,12 @@ const tasks = {
     'src/modules/inventory/admin-inventory.validation.test.js',
     'test/admin-inventory.http.e2e.test.js',
   ],
+  'test:order-tracking': [
+    '--test',
+    'src/utils/phone.test.js',
+    'src/modules/orders/public-order-tracking.validation.test.js',
+    'test/order-tracking.http.e2e.test.js',
+  ],
   'test:admin-order': [
     '--test',
     'src/modules/orders/admin-order.validation.test.js',
@@ -152,6 +158,7 @@ const regressionTaskNames = [
   'test:notifications',
   'test:audit-logs',
   'test:admin-settings',
+  'test:order-tracking',
 ];
 
 const taskName = process.argv[2];
