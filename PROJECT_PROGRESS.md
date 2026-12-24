@@ -2068,8 +2068,9 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Sau khi hoàn thiện các màn hình mua sắm, tài khoản và quản trị cần thiết, quay lại xử lý các hạng mục AI nêu trên.
 
 
-### 2026-12-24 – Điều chỉnh CTA tại trang Giỏ hàng
+### 2026-12-24 – Điều chỉnh nút thao tác tại trang Giỏ hàng và Chi tiết sản phẩm
 
-- Thay nút đang bị vô hiệu hóa “TIẾP TỤC ĐẶT HÀNG · SẮP HOÀN THIỆN” bằng liên kết “THÊM VÀO GIỎ HÀNG”, đưa khách hàng quay lại `/shop` để tiếp tục chọn sản phẩm.
-- Cập nhật nội dung hướng dẫn bên dưới nút cho đúng hành động mới; không tạo đơn hàng hoặc thay đổi API/Backend.
+- Khôi phục nút tại trang Giỏ hàng thành “TIẾP TỤC ĐẶT HÀNG · SẮP HOÀN THIỆN”; nút vẫn disabled vì luồng Checkout chưa được triển khai, không tự điều hướng khách hàng về Shop.
+- Nút thao tác trên trang Chi tiết sản phẩm sử dụng hành động “THÊM VÀO GIỎ HÀNG”, không tạo đơn hàng trực tiếp. Với Customer đã đăng nhập, thao tác gọi API thêm sản phẩm vào Customer Cart.
+- Lưu ý: Guest Cart (lưu LocalStorage, xem/cập nhật/xóa và đồng bộ sau đăng nhập) vẫn là hạng mục cần triển khai riêng; hiện tại khách chưa đăng nhập chưa thể thêm sản phẩm bằng luồng Guest Cart.
 - Chưa chạy lint/build hoặc browser QA sau thay đổi.
