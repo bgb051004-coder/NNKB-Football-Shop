@@ -2155,3 +2155,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Cart badge lấy dữ liệu từ Customer Cart API hoặc Guest Cart localStorage tùy trạng thái đăng nhập; cập nhật qua sự kiện nội bộ sau khi thêm, đổi số lượng, xóa, làm trống hoặc đồng bộ giỏ hàng. Có lắng nghe storage event để đồng bộ giữa các tab.
 - Bỏ liên kết “Tiếp tục khám phá” trong khung ORDER SUMMARY; giữ nguyên liên kết tiếp tục mua sắm ở phần đầu trang giỏ hàng và các CTA ở trạng thái giỏ trống.
 - Chưa chạy lint/build/browser QA sau thay đổi; cần xác minh số lượng trên Header khi thao tác Cart ở cả Guest và Customer, badge Notification sau khi tải trang và đánh dấu đã đọc.
+
+
+### 2026-12-24 – Frontend: badge Header dạng superscript và seed thông báo Customer test
+
+- Chuyển số lượng Cart và Notification thành badge nhỏ nằm góc trên bên phải nhãn điều hướng; Cart hiển thị tổng quantity, Notification hiển thị số chưa đọc.
+- Hover/focus mục Thông báo đổi màu chữ sang đỏ 12SPORT, không dùng nền/viền nổi bật.
+- Bổ sung script `backend/scripts/seed-customer-test-notifications.js` và npm command `seed:customer-test-notifications` để tạo tối đa 2 thông báo mẫu cho `customer.test@nnkb.test`. Script chỉ chấp nhận DB dev `localhost:5433/nnkb_football_shop_dev`, kiểm tra đúng tài khoản CUSTOMER, yêu cầu nhập xác nhận database chính xác và dùng eventKey cố định để chạy lại không tạo trùng.
+- Chưa thực thi seed trên máy người dùng vì phiên làm việc hiện tại không có kết nối trực tiếp tới PostgreSQL local. Cần chạy lệnh seed trong môi trường backend local; script sẽ báo số bản ghi thực sự được tạo.
+- Chưa chạy lint/build/backend runtime sau các thay đổi này.
