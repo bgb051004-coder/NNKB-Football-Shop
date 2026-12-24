@@ -1980,7 +1980,9 @@ function NotificationMenu() {
   }, []);
 
   useEffect(() => {
-    if (open) loadNotifications();
+    if (!open) return undefined;
+    const timer = window.setTimeout(() => loadNotifications(), 0);
+    return () => window.clearTimeout(timer);
   }, [open, loadNotifications]);
 
   async function markRead(notification) {
