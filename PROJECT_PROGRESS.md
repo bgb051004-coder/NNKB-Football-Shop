@@ -2240,3 +2240,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Khóa đồng bộ thao tác submit ngay khi bắt đầu gửi yêu cầu, kết hợp trạng thái busy để chặn nhấn lặp; nút chuyển trạng thái “ĐANG TẠO TÀI KHOẢN…” và bị vô hiệu hóa trong lúc xử lý.
 - Không thay đổi quy tắc validation hoặc API đăng ký.
 - Chưa chạy lint/build hoặc browser QA local.
+
+### 2026-12-24 – UI: đồng bộ kiểu chữ mục Thông báo trên Header
+
+- Đồng bộ màu chữ, font kế thừa, cỡ chữ, độ đậm và letter-spacing của nút Thông báo với các liên kết Cửa hàng/Giỏ hàng.
+- Loại bỏ màu xám nhạt gây cảm giác chữ bị mờ; đặt opacity rõ ràng và giữ màu chữ nhất quán ở desktop/mobile.
+- Giữ nguyên badge số thông báo, trạng thái hover/focus màu đỏ và chức năng dropdown.
+- Chưa chạy lint/build hoặc browser QA local.
