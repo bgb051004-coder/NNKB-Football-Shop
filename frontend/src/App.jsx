@@ -9,7 +9,7 @@ import HomePage from './store/HomePage';
 import ShopPage from './store/ShopPage';
 import StoreLayout from './store/StoreLayout';
 
-const AccountPage = lazy(() => import('./pages/CustomerAccountPage'));
+const AccountPage = lazy(() => import('./store/AccountPage'));
 const CartPage = lazy(() => import('./store/CartPage'));
 const CheckoutPage = lazy(() => import('./store/CheckoutPage'));
 const LoginPage = lazy(() => import('./pages/public/LoginPage'));
@@ -37,11 +37,6 @@ function RequireAuth({ roles }) {
   return <Outlet />;
 }
 
-function CustomerAccountRoute() {
-  const { account, signOut } = useAuth();
-  return <AccountPage account={account} signOut={signOut} />;
-}
-
 function ScrollToTop() {
   const { pathname, search } = useLocation();
   useEffect(() => {
@@ -56,7 +51,7 @@ function AppRoutes() { return <>
   <Routes>
   <Route path="/" element={<Navigate to="/home" replace />} />
   <Route element={<StoreLayout />}><Route path="home" element={<HomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<LoginPage />} /><Route path="register" element={<RegisterPage />} />
-    <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountRoute />} /><Route path="checkout" element={<CheckoutPage />} /></Route>
+    <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<AccountPage />} /><Route path="checkout" element={<CheckoutPage />} /></Route>
   </Route>
   <Route path="admin/login" element={<AdminLoginPage />} />
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin" element={<AdminLayout />}><Route index element={<DashboardPage />} /><Route path="products" element={<ProductsPage />} />
