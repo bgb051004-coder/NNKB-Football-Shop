@@ -114,7 +114,9 @@ const tasks = {
   'test:coupons': [
     '--test',
     'src/modules/coupons/coupon.validation.test.js',
+    'src/modules/coupons/coupon-preview.test.js',
     'test/coupon.http.e2e.test.js',
+    'test/cart-coupon-preview.http.e2e.test.js',
   ],
   'test:notifications': [
     '--test',

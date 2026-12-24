@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { buildCouponPreview } from './coupon-preview.js';
 
 function moneyString(value) {
   return value === null || value === undefined ? null : value.toString();
@@ -89,6 +90,10 @@ export async function validateCustomerCoupon(customerId, rawCode) {
     },
     subtotal: subtotal.toString(),
   };
+}
+
+export async function previewCustomerCoupon(customerId, code) {
+  return buildCouponPreview(code, () => validateCustomerCoupon(customerId, code));
 }
 
 export async function listAdminCoupons(query) {

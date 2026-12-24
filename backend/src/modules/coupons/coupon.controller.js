@@ -1,6 +1,6 @@
 import {
   createAdminCoupon, getAdminCoupon, listAdminCoupons, listPublicCoupons,
-  updateAdminCoupon, updateAdminCouponStatus, validateCustomerCoupon,
+  previewCustomerCoupon, updateAdminCoupon, updateAdminCouponStatus, validateCustomerCoupon,
 } from './coupon.service.js';
 
 export async function listPublicCouponsController(req, res) {
@@ -10,6 +10,10 @@ export async function listPublicCouponsController(req, res) {
 export async function validateCustomerCouponController(req, res) {
   const result = await validateCustomerCoupon(req.account.id, req.validatedBody.code);
   return res.status(200).json({ success: true, data: result, message: 'Coupon validated successfully.' });
+}
+export async function previewCartCouponController(req, res) {
+  const preview = await previewCustomerCoupon(req.account.id, req.validatedBody.code);
+  return res.status(200).json({ success: true, data: preview, message: 'Coupon preview calculated successfully.' });
 }
 export async function listAdminCouponsController(req, res) {
   const result = await listAdminCoupons(req.validatedQuery);
