@@ -6,7 +6,7 @@ import {
 } from './audit-log.validation.js';
 
 test('audit log query defaults pagination and accepts supported filters', () => {
-  assert.deepEqual(auditLogQuerySchema.parse({}), { page: 1, limit: 10 });
+  assert.deepEqual(auditLogQuerySchema.parse({}), { format: 'xlsx', page: 1, limit: 10 });
   assert.deepEqual(auditLogQuerySchema.parse({
     page: '2',
     limit: '15',
@@ -17,6 +17,7 @@ test('audit log query defaults pagination and accepts supported filters', () => 
     from: '2026-01-01',
     to: '2026-01-31',
   }), {
+    format: 'xlsx',
     page: 2,
     limit: 15,
     action: 'ADMIN_ORDER_CONFIRMED',
