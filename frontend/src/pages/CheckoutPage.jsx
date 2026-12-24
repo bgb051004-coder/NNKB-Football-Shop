@@ -154,7 +154,7 @@ export default function CheckoutPage() {
 
   if (loading) return <main className="checkout-page"><div className="checkout-loading"><span /> ĐANG CHUẨN BỊ ĐƠN HÀNG…</div></main>;
 
-  if (createdOrder) return <main className="checkout-page">
+  if (createdOrder) return <main className="checkout-page checkout-page-success">
     <section className="checkout-success">
       <span className="section-kicker">12SPORT / ORDER CONFIRMED</span>
       <div className="checkout-success-mark">✓</div>
@@ -164,6 +164,7 @@ export default function CheckoutPage() {
       <div className="checkout-success-meta"><span>THANH TOÁN</span><strong>Thanh toán khi nhận hàng (COD)</strong><span>TRẠNG THÁI</span><strong>Chờ xác nhận</strong></div>
       <div className="checkout-success-actions"><button type="button" onClick={() => navigate('/account')}>QUẢN LÝ TÀI KHOẢN ↗</button><Link to="/shop">TIẾP TỤC MUA SẮM</Link></div>
     </section>
+    <footer className="store-footer"><Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link><span>FOOTBALL CONNECTS US ALL.</span><span>© 2026 12SPORT FOOTBALL APPAREL</span></footer>
   </main>;
 
   return <main className="checkout-page">
@@ -205,7 +206,7 @@ export default function CheckoutPage() {
         </section>
         <section className="checkout-section checkout-payment">
           <div className="checkout-section-heading"><div><span className="section-kicker">03 / PAYMENT</span><h2>PHƯƠNG THỨC THANH TOÁN</h2></div></div>
-          <div className="checkout-cod-card"><span className="checkout-cod-icon">₫</span><div><strong>THANH TOÁN KHI NHẬN HÀNG (COD)</strong><p>Bạn thanh toán trực tiếp cho đơn vị vận chuyển khi nhận được sản phẩm.</p></div><span className="checkout-cod-selected">ĐÃ CHỌN</span></div>
+          <div className="checkout-cod-card"><span className="checkout-cod-icon">₫</span><div><strong>THANH TOÁN KHI NHẬN HÀNG (COD)</strong><p>Bạn thanh toán trực tiếp cho đơn vị vận chuyển khi nhận được sản phẩm.</p></div><span className="checkout-cod-selected">COD</span></div>
         </section>
       </div>
       <aside className="checkout-summary">
