@@ -2281,3 +2281,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Khi người dùng sửa một trường, component yêu cầu component cha xóa lỗi API cũ và đồng thời xóa lỗi validation cục bộ của trường đó; giữ nguyên hiển thị lỗi ngay dưới trường tương ứng.
 - Giữ nguyên khóa chống gửi form trùng và quy tắc validation hiện tại.
 - Chưa thể chạy ESLint/build trong môi trường GitHub; cần chạy lại `npm run lint` và `npm run build` tại máy local sau khi pull.
+
+
+### 2026-12-24 – UI: thu gọn nút Đăng nhập trên Header trang chủ
+
+- Giảm padding nút Đăng nhập ở Public Header từ kích thước lớn mặc định xuống 8px 12px trên desktop; giảm gap giữa chữ và biểu tượng để nút gọn hơn.
+- Trên mobile dùng padding 7px 9px để cân đối với Header hai hàng.
+- Chỉ áp dụng cho nút Đăng nhập của khách; không thay đổi kích thước liên kết tên tài khoản của khách hàng đã đăng nhập.
+- Giữ nguyên màu đỏ, kiểu chữ, hover và chức năng điều hướng.
+- Chưa chạy lint/build hoặc browser QA local.
