@@ -19,7 +19,7 @@ export function getGuestCartSnapshot(source) {
   const items = stored.items.map((item) => {
     const quantity = Number(item.quantity) || 1;
     const unitPrice = Number(item.unitPrice) || 0;
-    const stockQuantity = Number.isFinite(Number(item.stockQuantity)) ? Number(item.stockQuantity) : null;
+    const stockQuantity = item.stockQuantity === null || item.stockQuantity === undefined || !Number.isFinite(Number(item.stockQuantity)) ? null : Number(item.stockQuantity);
     let warningMessage = item.warningMessage || '';
     let canCheckout = item.productStatus !== 'INACTIVE' && item.variantStatus !== 'INACTIVE';
     if (!canCheckout && !warningMessage) warningMessage = 'Sản phẩm hoặc kích cỡ hiện không còn kinh doanh.';
