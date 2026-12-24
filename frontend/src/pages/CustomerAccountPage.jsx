@@ -51,7 +51,6 @@ export default function CustomerAccountPage({ account, signOut }) {
   const [notice, setNotice] = useState('');
 
   const loadAccountData = useCallback(async () => {
-    setLoading(true); setError('');
     try {
       const [profileResult, addressResult] = await Promise.all([getCustomerProfile(), listCustomerAddresses()]);
       setProfile(profileResult.customer);
@@ -71,8 +70,7 @@ export default function CustomerAccountPage({ account, signOut }) {
     finally { setOrdersLoading(false); }
   }, [orderFilter]);
 
-  useEffect(() => { loadAccountData(); }, [loadAccountData]);
-  useEffect(() => { if (tab === 'orders') loadOrders(1, orderFilter); }, [tab, orderFilter, loadOrders]);
+  useEffect(() => { const timer = window.setTimeout(() => loadAccountData(), 0); return () => window.clearTimeout(timer); }, [loadAccountData]);
 
   async function handleLogout() {
     try { await signOut(); navigate('/home', { replace: true }); }
@@ -162,7 +160,7 @@ export default function CustomerAccountPage({ account, signOut }) {
     <div className="account-layout">
       <aside className="account-sidebar">
         <span className="account-sidebar-label">QUẢN LÝ TÀI KHOẢN</span>
-        {tabs.map((item) => <button key={item.id} type="button" className={'account-tab ' + (tab === item.id ? 'active' : '')} onClick={() => { setTab(item.id); setError(''); setNotice(''); setSelectedOrder(null); }}><span>{item.number}</span>{item.label}<b>↗</b></button>)}
+        {tabs.map((item) => <button key={item.id} type="button" className={'account-tab ' + (tab === item.id ? 'active' : '')} onClick={() => { setTab(item.id); setError(''); setNotice(''); setSelectedOrder(null); if (item.id === 'orders') loadOrders(1, orderFilter); }}><span>{item.number}</span>{item.label}<b>↗</b></button>)}
         <div className="account-sidebar-bottom"><Link to="/cart">GIỎ HÀNG ↗</Link><button type="button" onClick={handleLogout}>ĐĂNG XUẤT <span>↗</span></button></div>
       </aside>
       <section className="account-main">
@@ -203,7 +201,7 @@ export default function CustomerAccountPage({ account, signOut }) {
           </div>}
           {tab === 'orders' && <div className="account-section">
             <div className="account-section-heading"><div><span className="section-kicker">YOUR PURCHASES</span><h2>ĐƠN HÀNG CỦA TÔI</h2></div><span className="account-section-index">{orderCount} ĐƠN</span></div>
-            <div className="account-orders-toolbar"><p>Theo dõi trạng thái và thông tin các đơn hàng của bạn.</p><select className="form-select" value={orderFilter} onChange={(e) => setOrderFilter(e.target.value)}><option value="">Tất cả trạng thái</option><option value="PENDING_CONFIRMATION">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="SHIPPING">Đang giao</option><option value="DELIVERED">Đã giao</option><option value="REJECTED">Bị từ chối</option><option value="CANCELLED">Đã hủy</option></select></div>
+            <div className="account-orders-toolbar"><p>Theo dõi trạng thái và thông tin các đơn hàng của bạn.</p><select className="form-select" value={orderFilter} onChange={(e) => { setOrderFilter(e.target.value); loadOrders(1, e.target.value); }}><option value="">Tất cả trạng thái</option><option value="PENDING_CONFIRMATION">Chờ xác nhận</option><option value="CONFIRMED">Đã xác nhận</option><option value="SHIPPING">Đang giao</option><option value="DELIVERED">Đã giao</option><option value="REJECTED">Bị từ chối</option><option value="CANCELLED">Đã hủy</option></select></div>
             {ordersLoading ? <div className="account-loading">ĐANG TẢI ĐƠN HÀNG…</div> : orders.length === 0 ? <div className="account-empty"><span>03</span><h3>CHƯA CÓ ĐƠN HÀNG NÀO.</h3><p>Những chiếc áo bạn yêu thích sẽ xuất hiện tại đây sau khi đặt hàng.</p><Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link></div> : <div className="account-order-list">{orders.map((order) => <article className="account-order-row" key={order.id}>
               <div><span className="account-order-code">{order.orderCode}</span><small>{dateTime(order.createdAt)}</small></div><div><span className={'account-status ' + (statusClass[order.status] || '')}>{statusText[order.status] || order.status}</span><small>{order.itemCount} sản phẩm · COD</small></div><strong>{money(order.totalAmount)}</strong><button type="button" onClick={() => openOrder(order)}>CHI TIẾT ↗</button>
             </article>)}</div>}
