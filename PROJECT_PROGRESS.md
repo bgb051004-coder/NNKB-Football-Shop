@@ -2146,3 +2146,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Customer Header bỏ mục điều hướng “Tài khoản” trùng lặp; tên đăng nhập/tên khách hàng vẫn là liên kết mở trang /account.
 - Thay nút tài khoản bằng nút “Thông báo”; tích hợp API Notification Customer sẵn có để hiển thị 5 thông báo mới nhất, số lượng chưa đọc, đánh dấu từng thông báo đã đọc và đánh dấu tất cả đã đọc. Phạm vi này không thêm WebSocket/push notification.
 - Chưa chạy lint/build hoặc browser QA trên máy local; cần pull nhánh và kiểm thử định dạng điện thoại, dropdown thông báo, số lượng chưa đọc và thao tác đánh dấu đã đọc.
+
+
+### 2026-12-24 – Frontend: sắp xếp Header và hiển thị số lượng Cart/Notification
+
+- Sắp xếp điều hướng Customer theo thứ tự: Cửa hàng → Giỏ hàng → Thông báo → tên đăng nhập. Tên đăng nhập là điểm nhấn ở phía phải; nút Thông báo được thu gọn, giảm cỡ chữ, bỏ nền/viền nổi bật.
+- Badge tại Giỏ hàng hiển thị tổng số đơn vị sản phẩm (tổng quantity), giới hạn hiển thị 99+; badge Thông báo hiển thị số thông báo chưa đọc.
+- Cart badge lấy dữ liệu từ Customer Cart API hoặc Guest Cart localStorage tùy trạng thái đăng nhập; cập nhật qua sự kiện nội bộ sau khi thêm, đổi số lượng, xóa, làm trống hoặc đồng bộ giỏ hàng. Có lắng nghe storage event để đồng bộ giữa các tab.
+- Bỏ liên kết “Tiếp tục khám phá” trong khung ORDER SUMMARY; giữ nguyên liên kết tiếp tục mua sắm ở phần đầu trang giỏ hàng và các CTA ở trạng thái giỏ trống.
+- Chưa chạy lint/build/browser QA sau thay đổi; cần xác minh số lượng trên Header khi thao tác Cart ở cả Guest và Customer, badge Notification sau khi tải trang và đánh dấu đã đọc.
