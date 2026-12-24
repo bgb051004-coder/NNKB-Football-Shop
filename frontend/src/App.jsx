@@ -10,7 +10,7 @@ import ShopPage from './store/ShopPage';
 import StoreLayout from './store/StoreLayout';
 
 const AccountPage = lazy(() => import('./pages/CustomerAccountPage'));
-const CartPage = lazy(() => import('./pages/public/CartPage'));
+const CartPage = lazy(() => import('./store/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const LoginPage = lazy(() => import('./pages/public/LoginPage'));
 const ProductPage = lazy(() => import('./store/ProductPage'));
