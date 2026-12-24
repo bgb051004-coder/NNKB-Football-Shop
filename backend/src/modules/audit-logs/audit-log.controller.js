@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { AppError } from '../../utils/app-error.js';
 import {
@@ -24,6 +25,35 @@ function utcPlusSevenFilenameDate(date) {
     pad(local.getUTCMinutes()),
     pad(local.getUTCSeconds()),
   ].join('');
+}
+
+
+function escapeXml(value) {
+  return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+}
+
+async function *jsonAuditStream(rows) {
+  yield '[';
+  let first = true;
+  for await (const row of rows) {
+    if (!first) yield ',';
+    first = false;
+    yield JSON.stringify(row);
+  }
+  yield ']';
+}
+
+async function *xmlAuditStream(rows) {
+  yield '<?xml version="1.0" encoding="UTF-8"?>\n<auditLogs>';
+  for await (const row of rows) {
+    yield '<auditLog>';
+    for (const [key, value] of Object.entries(row)) {
+      const content = value instanceof Date ? value.toISOString() : value && typeof value === 'object' ? JSON.stringify(value) : value ?? '';
+      yield '<' + key + '>' + escapeXml(content) + '</' + key + '>';
+    }
+    yield '</auditLog>';
+  }
+  yield '</auditLogs>';
 }
 
 export async function listAuditLogsController(req, res) {
@@ -69,16 +99,24 @@ export async function exportAuditLogsController(req, res) {
     recordCount = snapshot.recordCount;
     const rows = iterateAuditLogs(snapshot.where);
 
+    const format = req.validatedQuery.format ?? 'xlsx';
+    const stamp = utcPlusSevenFilenameDate(new Date());
     res.status(200);
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader(
-      'Content-Disposition',
-      'attachment; filename="admin-audit-log_' + utcPlusSevenFilenameDate(new Date()) + '.xlsx"'
-    );
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Export-Id', exportId);
-
-    await pipeline(createAuditLogWorkbook(rows), res);
+    if (format === 'json') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="admin-audit-log_' + stamp + '.json"');
+      await pipeline(Readable.from(jsonAuditStream(rows)), res);
+    } else if (format === 'xml') {
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="admin-audit-log_' + stamp + '.xml"');
+      await pipeline(Readable.from(xmlAuditStream(rows)), res);
+    } else {
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', 'attachment; filename="admin-audit-log_' + stamp + '.xlsx"');
+      await pipeline(createAuditLogWorkbook(rows), res);
+    }
     exportResult = 'SUCCESS';
   } catch (error) {
     failureReason = error instanceof Error ? error.message.slice(0, 2000) : 'Unknown export failure';

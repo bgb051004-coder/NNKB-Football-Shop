@@ -1,6 +1,7 @@
 import prisma from '../../config/prisma.js';
 
 const DEFAULT_LOW_STOCK_THRESHOLD = 5;
+const LOW_STOCK_FILTER_LIMIT = 5;
 
 async function getLowStockThreshold() {
   const configuration = await prisma.systemConfiguration.findUnique({
@@ -41,7 +42,7 @@ export async function listAdminInventory(query) {
         ],
       },
     } : {}),
-    ...(query.lowStock ? { stockQuantity: { lte: lowStockThreshold } } : {}),
+    ...(query.lowStock ? { stockQuantity: { gt: 0, lt: LOW_STOCK_FILTER_LIMIT } } : {}),
     ...(query.outOfStock ? { stockQuantity: 0 } : {}),
   };
 

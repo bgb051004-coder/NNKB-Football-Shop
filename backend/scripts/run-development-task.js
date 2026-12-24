@@ -17,6 +17,9 @@ function safeStartupErrorMetadata(error) {
 
 const backendDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tasks = {
+  'diagnose:visual-search': [
+    'scripts/diagnose-visual-search.js',
+  ],
   'test:ai-visual-search': [
     '--test',
     'src/modules/ai/ai.controller.test.js',
@@ -118,6 +121,9 @@ const tasks = {
   ],
   'backfill:catalog-names': [
     'src/modules/catalog/backfill-normalized-names.js',
+  ],
+  'seed:admin-demo': [
+    'scripts/seed-admin-demo.js',
   ],
 };
 

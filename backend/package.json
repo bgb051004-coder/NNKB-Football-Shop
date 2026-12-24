@@ -20,6 +20,8 @@
     "prisma:dev:reset": "node scripts/prisma-development.js reset",
     "prisma:dev:status": "node scripts/prisma-development.js status",
     "provision:admin": "node scripts/provision-admin.js",
+    "provision:customer-test": "node scripts/provision-customer-test.js --confirm-customer-provision",
+    "seed:customer-test-notifications": "node scripts/seed-customer-test-notifications.js --confirm-dev-notification-seed",
     "test:admin-order": "node scripts/run-development-task.js test:admin-order",
     "test:customer-checkout": "node scripts/run-development-task.js test:customer-checkout",
     "test:customer-order": "node scripts/run-development-task.js test:customer-order",
@@ -34,7 +36,9 @@
     "test:nfr-load": "node scripts/run-development-task.js test:nfr-load",
     "test:backend": "node scripts/run-development-task.js test:backend",
     "test:ai-visual-search": "node scripts/run-development-task.js test:ai-visual-search",
-    "config:visual-search:ensure": "node scripts/ensure-visual-search-threshold.js"
+    "config:visual-search:ensure": "node scripts/ensure-visual-search-threshold.js",
+    "seed:admin-demo": "node scripts/run-development-task.js seed:admin-demo",
+    "diagnose:visual-search": "node scripts/run-development-task.js diagnose:visual-search"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

@@ -177,7 +177,24 @@ def main():
         "Observed overlap: "
         + ("yes" if negative_maximum[3] >= positive_minimum else "no")
     )
-    print("No threshold was selected.")
+    print("\nThreshold sweep (diagnostic only; no threshold is selected)")
+    print("threshold | TP | FP | FN | TN | precision | recall | false-positive-rate")
+    same_rows = [row for row in rows if row[2] == "same product"]
+    negative_rows = [row for row in rows if row[2] != "same product"]
+    for threshold in (0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80):
+        true_positive = sum(row[3] >= threshold for row in same_rows)
+        false_negative = len(same_rows) - true_positive
+        false_positive = sum(row[3] >= threshold for row in negative_rows)
+        true_negative = len(negative_rows) - false_positive
+        precision = true_positive / (true_positive + false_positive) if true_positive + false_positive else 0.0
+        recall = true_positive / len(same_rows) if same_rows else 0.0
+        false_positive_rate = false_positive / len(negative_rows) if negative_rows else 0.0
+        print(
+            f"{threshold:.2f} | {true_positive} | {false_positive} | "
+            f"{false_negative} | {true_negative} | {precision:.3f} | "
+            f"{recall:.3f} | {false_positive_rate:.3f}"
+        )
+    print("Threshold sweep is descriptive only; fixture count is too small to approve a production threshold.")
 
 
 if __name__ == "__main__":

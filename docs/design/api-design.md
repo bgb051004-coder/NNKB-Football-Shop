@@ -46,7 +46,7 @@ Customer Profile/Address routes yêu cầu Session CUSTOMER; mutation có CSRF. 
 | PATCH | `/cart/items/:cartItemId` | Customer | Thay quantity |
 | DELETE | `/cart/items/:cartItemId` | Customer | Xóa dòng |
 | DELETE | `/cart` | Customer | Xóa CartItem, giữ Cart |
-POST /cart/sync yêu cầu header Idempotency-Key; body `{ items: [{ variantId, quantity }] }`. Backend chuẩn hóa payload và tính SHA-256 requestHash. UNIQUE `(customerId, idempotencyKey)`: cùng key/hash trả responseSnapshot cũ, không merge lần hai; cùng key khác hash trả 409. Cập nhật Cart, tạo CartSyncRequest và responseSnapshot trong cùng transaction. Transaction lỗi không tạo bản ghi thành công. Guest Cart trùng Variant được cộng quantity rồi merge với Cart Customer; Variant không hợp lệ trả warning. Cart giữ dòng vượt stock; mỗi dòng trả canCheckout, warningCode, warningMessage; code PRODUCT_INACTIVE, VARIANT_INACTIVE, INSUFFICIENT_STOCK. Frontend chỉ xóa Guest Cart khi Backend xác nhận thành công. Cart thường lấy Customer từ Session; thêm/sửa quantity không yêu cầu quantity ≤ stock.
+POST /cart/sync yêu cầu header Idempotency-Key; body `{ items: [{ variantId, quantity }] }`. Backend chuẩn hóa payload và tính SHA-256 requestHash. UNIQUE `(customerId, idempotencyKey)`: cùng key/hash trả responseSnapshot cũ, không merge lần hai; cùng key khác hash trả 409. Cập nhật Cart, tạo CartSyncRequest và responseSnapshot trong cùng transaction. Transaction lỗi không tạo bản ghi thành công. Guest Cart trùng Variant được cộng quantity rồi merge với Cart Customer; Variant không hợp lệ trả warning. Cart giữ dòng vượt stock; mỗi dòng trả canCheckout, warningCode, warningMessage; code PRODUCT_INACTIVE, VARIANT_INACTIVE, INSUFFICIENT_STOCK. Customer Cart response trả thêm cartItemUpdatedAt (ISO 8601 từ CartItem.updatedAt) để Checkout gửi optimistic concurrency token; chỉ xóa CartItem nếu ID/Variant/timestamp vẫn khớp. Frontend chỉ xóa Guest Cart khi Backend xác nhận thành công. Cart thường lấy Customer từ Session; thêm/sửa quantity không yêu cầu quantity ≤ stock.
 
 ## 5. Coupon
 | Method | Endpoint | Actor | Mục đích |
@@ -65,12 +65,13 @@ Admin Coupon API yêu cầu ADMIN; POST/PATCH mutation yêu cầu CSRF. Danh sá
 ## 6. Customer Order và Checkout
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
+| GET | `/checkout/config` | Guest/Customer | Lấy phí vận chuyển hiện hành |
 | POST | `/orders` | Customer | Tạo Order |
 | GET | `/orders` | Customer | Danh sách Order của mình |
 | GET | `/orders/:orderId` | Customer | Chi tiết Order của mình |
 | GET | `/orders/:orderId/status-history` | Customer | Lịch sử trạng thái |
 | POST | `/orders/:orderId/cancel` | Customer | Hủy PENDING_CONFIRMATION |
-POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, idempotencyKey)`: cùng key/hash trả Order hiện có; cùng key khác hash trả 409; request đồng thời chỉ tạo một Order. Request gồm addressId, các dòng variantId/quantity/expectedUnitPrice/cartItemId/cartItemUpdatedAt, một coupon object hoặc null và expectedShippingFee; không tin tổng tiền Frontend. Backend kiểm tra giá/phí ship hiện hành, Address ownership, Product/Variant, stock, Coupon. Nếu sai lệch/không hợp lệ, từ chối toàn bộ và giữ Cart. Tạo Order snapshot, OrderItem, trừ stock + InventoryAdjustment, tăng Coupon.usedCount, OrderStatusHistory đầu tiên và DAILY_ORDER_COUNT trong cùng transaction. Chỉ xóa CartItem khớp cartItemId + cartItemUpdatedAt; dòng thêm/sửa sau đó giữ nguyên. Order mới PENDING_CONFIRMATION, COD, UNPAID; snapshot không đổi bởi giá/phí ship sau này. GET detail trả snapshot, OrderItems, DeliveryFailure (reason, attemptedAt và admin.fullName để Customer biết Admin thực hiện), canCancel. Status history tăng dần, changedBy chỉ SYSTEM/ADMIN/CUSTOMER, không trả changedByAccountId. Customer chỉ hủy PENDING_CONFIRMATION, reason bắt buộc.
+GET /checkout/config chỉ trả shippingFee đọc từ system_configurations.shipping_fee; nếu cấu hình thiếu hoặc không hợp lệ, trả 503 SHIPPING_FEE_UNAVAILABLE. POST /orders yêu cầu Idempotency-Key; lưu requestHash. UNIQUE `(customerId, idempotencyKey)`: cùng key/hash trả Order hiện có; cùng key khác hash trả 409; request đồng thời chỉ tạo một Order. Request gồm addressId, các dòng variantId/quantity/expectedUnitPrice/cartItemId/cartItemUpdatedAt, một coupon object hoặc null và expectedShippingFee; không tin tổng tiền Frontend. Backend kiểm tra giá/phí ship hiện hành, Address ownership, Product/Variant, stock, Coupon. Nếu sai lệch/không hợp lệ, từ chối toàn bộ và giữ Cart. Tạo Order snapshot, OrderItem, trừ stock + InventoryAdjustment, tăng Coupon.usedCount, OrderStatusHistory đầu tiên và DAILY_ORDER_COUNT trong cùng transaction. Chỉ xóa CartItem khớp cartItemId + cartItemUpdatedAt; dòng thêm/sửa sau đó giữ nguyên. Order mới PENDING_CONFIRMATION, COD, UNPAID; snapshot không đổi bởi giá/phí ship sau này. GET detail trả snapshot, OrderItems, DeliveryFailure (reason, attemptedAt và admin.fullName để Customer biết Admin thực hiện), canCancel. Status history tăng dần, changedBy chỉ SYSTEM/ADMIN/CUSTOMER, không trả changedByAccountId. Customer chỉ hủy PENDING_CONFIRMATION, reason bắt buộc.
 
 ## 7. Admin Order và COD
 | Method | Endpoint | Actor | Mục đích |
@@ -91,6 +92,8 @@ Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đ
 |---|---|---|---|
 | GET/POST | `/admin/products` | Admin | Danh sách/tạo |
 | GET/PATCH | `/admin/products/:productId` | Admin | Chi tiết/cập nhật |
+| POST | `/admin/products/:productId/variants` | Admin | Thêm size mới, stock khởi tạo 0 |
+| DELETE | `/admin/products/:productId/variants/:variantId` | Admin | Xóa Variant chưa có tham chiếu/lịch sử |
 | PATCH | `/admin/products/:productId/variants/:variantId/stock` | Admin | Điều chỉnh stock |
 | PATCH | `/admin/products/:productId/status` | Admin | ACTIVE/INACTIVE |
 | PATCH | `/admin/products/:productId/variants/:variantId/status` | Admin | ACTIVE/INACTIVE Variant |
@@ -102,7 +105,7 @@ Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đ
 | GET/POST | `/admin/categories`, `/admin/teams`, `/admin/seasons` | Admin | Danh sách/tạo catalog |
 | GET/PATCH | `/admin/categories/:id`, `/admin/teams/:id`, `/admin/seasons/:id` | Admin | Chi tiết/cập nhật |
 | PATCH | `/admin/categories/:id/status`, `/admin/teams/:id/status`, `/admin/seasons/:id/status` | Admin | ACTIVE/INACTIVE |
-ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Create yêu cầu Category/Team ACTIVE; Season nếu có phải ACTIVE. Product/Variant mặc định ACTIVE. PATCH không sửa id, ProductCode, stock, status hoặc embedding qua endpoint metadata. Thay ảnh dùng `images` (metadata của ảnh thay thế có `replaceImageId`), `removeImageIds` và `primaryImageId`; không cần upload lại ảnh giữ nguyên; sau cập nhật phải còn tối thiểu một ảnh và đúng một ảnh chính. Product chỉ hard-delete nếu chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc Variant; nếu không chuyển INACTIVE. Copy tạo ProductCode mới, stock 0, INACTIVE. Import xử lý từng dòng, trả lỗi; không tạo ImportHistory entity. Catalog được Product tham chiếu không hard-delete.
+ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Admin có thể thêm Variant sau khi tạo Product (size chuẩn hóa uppercase, stock khởi tạo 0, tối đa 20 Variant/Product). Chỉ xóa cứng Variant khi stock = 0 và chưa được OrderItem, CartItem hoặc InventoryAdjustment tham chiếu; nếu đã có lịch sử thì chỉ được chuyển INACTIVE để bảo toàn dữ liệu. Create yêu cầu Category/Team ACTIVE; Season nếu có phải ACTIVE. Product/Variant mặc định ACTIVE. PATCH không sửa id, ProductCode, stock, status hoặc embedding qua endpoint metadata. Thay ảnh dùng `images` (metadata của ảnh thay thế có `replaceImageId`), `removeImageIds` và `primaryImageId`; không cần upload lại ảnh giữ nguyên; sau cập nhật phải còn tối thiểu một ảnh và đúng một ảnh chính. Product chỉ hard-delete nếu chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc Variant; nếu không chuyển INACTIVE. Copy tạo ProductCode mới, stock 0, INACTIVE. Import xử lý từng dòng, trả lỗi; không tạo ImportHistory entity. Catalog được Product tham chiếu không hard-delete.
 
 ### 8.1. Import/Export Product
 - POST `/admin/products/import` nhận multipart/form-data với field `file`, hỗ trợ `.xlsx`, `.json`, `.xml`; tối đa 10 MB và 5.000 bản ghi mỗi lần.
@@ -110,7 +113,7 @@ ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Create
 - Mỗi bản ghi được validate độc lập và tạo trong transaction riêng. Category/Team bắt buộc ACTIVE; Season nếu có phải ACTIVE. Product/Variant được tạo ACTIVE, ProductCode do Database sinh, mọi Variant có stockQuantity=0. Không tạo InventoryAdjustment vì tồn kho ban đầu bằng 0.
 - Import không tạo/cập nhật ảnh; dữ liệu ảnh không nằm trong bộ cột Export. Sau import, Admin có thể bổ sung ảnh qua API tạo/cập nhật Product.
 - Response gồm totalRecords/importedCount/failedCount, danh sách Product tạo thành công và lỗi theo rowNumber. Nếu có lỗi, `failedRecordsDownload` trả JSON content để Frontend tạo tệp lỗi có thể chỉnh sửa và import lại. Không tạo ImportHistory entity.
-- GET `/admin/products/export` hỗ trợ filter `keyword`, `status`, `categoryId`, `teamId`, `seasonId`, `shirtType`, sortBy/sortOrder và format=xlsx|json|xml (mặc định xlsx). Export tối đa 5.000 Product mỗi file; vượt giới hạn trả 422 để Admin thu hẹp filter.
+- GET `/admin/products/export` hỗ trợ filter `keyword`, `status`, `categoryId`, `teamId`, `seasonId`, `shirtType`, sortBy/sortOrder và format=xlsx|json|xml (mặc định xlsx). Giao diện Admin cho phép chọn định dạng XLSX, JSON hoặc XML trước khi xuất. Export tối đa 5.000 Product mỗi file; vượt giới hạn trả 422 để Admin thu hẹp filter.
 - XLSX dùng worksheet Products với cột metadata Product và variants dạng JSON trong một cell; JSON dùng object `{ products: [] }`; XML dùng root `<products>` và mỗi Product có nested `<variants><variant><size>…</size></variant></variants>`. ProductCode trong file Export chỉ để tham khảo, không được tái sử dụng khi Import.
 
 ### Quản lý embedding ảnh
@@ -127,7 +130,8 @@ Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh m
 | GET | `/admin/inventory` | Admin | Tồn kho theo mọi Variant |
 | GET | `/admin/inventory/adjustments` | Admin | Lịch sử InventoryAdjustment |
 | GET/PATCH | `/admin/settings` | Admin | Đọc/cập nhật shippingFee, lowStockThreshold |
-Điều chỉnh stock dùng PATCH Variant stock; không endpoint riêng. Body stockQuantity mới; Backend tính delta và ghi InventoryAdjustment MANUAL cùng transaction; không reason; không đổi quantity thì không tạo Adjustment. MANUAL: adminId NOT NULL/orderId NULL. Nguồn Order: adminId NULL/orderId NOT NULL lúc tạo; có thể SET NULL khi Order bị xóa hợp lệ. Lịch sử dùng quantityBefore/quantityAfter. lowStockThreshold toàn cục mặc định 5; shippingFee chỉ áp dụng Order mới.
+| DELETE | `/admin/settings/shipping-fee` | Admin | Xóa cấu hình phí vận chuyển mặc định |
+Điều chỉnh stock dùng PATCH Variant stock; không endpoint riêng. Body stockQuantity mới; Backend tính delta và ghi InventoryAdjustment MANUAL cùng transaction; không reason; không đổi quantity thì không tạo Adjustment. MANUAL: adminId NOT NULL/orderId NULL. Nguồn Order: adminId NULL/orderId NOT NULL lúc tạo; có thể SET NULL khi Order bị xóa hợp lệ. Lịch sử dùng quantityBefore/quantityAfter. lowStockThreshold toàn cục mặc định 5; shippingFee chỉ áp dụng Order mới. DELETE /admin/settings/shipping-fee yêu cầu CSRF, xóa riêng SystemConfiguration.shipping_fee, trả shippingFee=null và ghi AuditLog; Order đã tạo không đổi vì phí đã được snapshot. Nếu chưa có cấu hình, thao tác idempotent.
 
 ## 10. Customer Management và Dashboard
 | Method | Endpoint | Actor | Mục đích |
@@ -179,7 +183,7 @@ Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh m
 | GET | `/admin/audit-logs` | Admin |
 | GET | `/admin/audit-logs/:auditLogId` | Admin |
 | GET | `/admin/audit-logs/export` | Admin |
-Notification list filter/pagination; list không mark read; mở detail mark read; không mark unread. Delete unread cần xác nhận Frontend; bulk delete partial success. Admin 6 nhóm Order/Inventory/AI/System/Security/Backup; Customer nhóm Order/Account. Admin Notification giữ snapshot khi dữ liệu liên quan bị xóa; Customer Notification xóa theo Customer. Không WebSocket/Email/SMS/Push. AuditLog export Excel theo toàn bộ filter, stream trực tiếp, không file tạm/public URL. Field theo Data Model: actorAccountId, actorNameSnapshot, action, entityType, entityId, entityLabelSnapshot, result, oldData, newData, metadata, reason, createdAt. Immutable; không audit thao tác đọc/lọc/xem Notification. Export tự ghi AuditLog sau khi kết thúc; không xuất chính record đó. Không có Backup API/BackupLog/BackupHistory entity.
+Notification list filter/pagination; list không mark read; mở detail mark read; không mark unread. Delete unread cần xác nhận Frontend; bulk delete partial success. Admin 6 nhóm Order/Inventory/AI/System/Security/Backup; Customer nhóm Order/Account. Admin Notification giữ snapshot khi dữ liệu liên quan bị xóa; Customer Notification xóa theo Customer. Không WebSocket/Email/SMS/Push. AuditLog export XLSX/JSON/XML theo toàn bộ filter, stream trực tiếp, không file tạm/public URL. Field theo Data Model: actorAccountId, actorNameSnapshot, action, entityType, entityId, entityLabelSnapshot, result, oldData, newData, metadata, reason, createdAt. Immutable; không audit thao tác đọc/lọc/xem Notification. Export tự ghi AuditLog sau khi kết thúc; không xuất chính record đó. Không có Backup API/BackupLog/BackupHistory entity.
 
 ## 12. AI Visual Search
 | Method | Endpoint | Actor | Mục đích |
@@ -608,7 +612,7 @@ Backend xử lý từng Product, không xóa Product đã có OrderItem hoặc c
 
 ### 19.9. Inventory list và adjustment history
 
-GET `/admin/inventory` hỗ trợ phân trang và lọc theo keyword, Product, size, trạng thái Product/Variant, low-stock/out-of-stock. Trả từng Variant cùng Product name/code, size, stockQuantity, status và global lowStockThreshold; bao gồm cả Variant INACTIVE. Low-stock bao gồm stock = 0.
+GET `/admin/inventory` hỗ trợ phân trang và lọc theo keyword, Product, size, trạng thái Product/Variant, low-stock/out-of-stock. Trả từng Variant cùng Product name/code, size, stockQuantity, status và global lowStockThreshold; bao gồm cả Variant INACTIVE. Bộ lọc low-stock của danh sách kho chỉ lấy stockQuantity > 0 và < 5 (1–4); out-of-stock chỉ lấy stockQuantity = 0. lowStockThreshold toàn cục vẫn được trả về để hiển thị cấu hình/cảnh báo ở các khu vực khác.
 
 GET `/admin/inventory/adjustments` hỗ trợ lọc theo Product/Variant, sourceType, khoảng thời gian và phân trang. Field lịch sử phải khớp Data Model: `id, variantId, quantityBefore, quantityAfter, sourceType, adminId, orderId, createdAt`; có thể join Product/Variant để hiển thị productCode, productName, size nhưng không được xem đó là snapshot lưu trong InventoryAdjustment. Không tự tạo reason/notes; endpoint GET không ghi AuditLog.
 
@@ -794,6 +798,7 @@ Trả một bản ghi đầy đủ theo snapshot đã lưu. AuditLog bất biế
 - Tên file: `admin-audit-log_YYYYMMDD_HHmmss.xlsx` theo UTC+7; cột gồm STT, Admin thực hiện, Hành động, Đối tượng liên quan, Thời điểm, Kết quả, Nguyên nhân thất bại.
 - Escape nội dung có nguy cơ Formula Injection trong file, không thay đổi dữ liệu Database.
 - Chỉ xác định thành công khi file tạo xong và gửi hết qua kết nối mà không phát hiện lỗi; không khẳng định người dùng đã lưu/mở file.
+- Endpoint export hỗ trợ `format=xlsx|json|xml` (mặc định xlsx); JSON là mảng record, XML là `<auditLogs>` gồm các `<auditLog>`, dữ liệu object được serialize JSON trong node tương ứng. Tất cả định dạng stream trực tiếp theo snapshot filter.
 - Sau khi export kết thúc, ghi AuditLog cho chính thao tác export, gồm kết quả, số lượng record và lý do thất bại nếu có. Record này không xuất hiện trong file vừa tạo.
 - AuditLog write retry tối đa 3 lần rồi ghi Technical Log; không rollback export/nghiệp vụ đã thành công, không tự chạy export lại chỉ vì lỗi ghi log.
 

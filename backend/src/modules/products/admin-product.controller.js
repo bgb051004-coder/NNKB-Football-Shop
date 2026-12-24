@@ -8,6 +8,8 @@ import {
   updateAdminProduct,
   updateAdminProductStatus,
   updateAdminProductVariantStatus,
+  createAdminProductVariant,
+  deleteAdminProductVariant,
 } from './admin-product.service.js';
 import {
   listAdminProductImageHistory,
@@ -73,6 +75,16 @@ export async function adjustAdminProductVariantStockController(req, res) {
     data: result,
     message: 'Product variant stock updated successfully.',
   });
+}
+
+export async function createAdminProductVariantController(req, res) {
+  const result = await createAdminProductVariant(req.validatedParams.productId, req.validatedBody.size, req.account.id);
+  return res.status(201).json({ success: true, data: result, message: 'Product variant created successfully.' });
+}
+
+export async function deleteAdminProductVariantController(req, res) {
+  const result = await deleteAdminProductVariant(req.validatedParams.productId, req.validatedParams.variantId, req.account.id);
+  return res.status(200).json({ success: true, data: result, message: 'Product variant deleted successfully.' });
 }
 
 export async function updateAdminProductStatusController(req, res) {

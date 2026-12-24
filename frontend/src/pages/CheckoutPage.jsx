@@ -1,0 +1,234 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import StoreFooter from '../components/StoreFooter';
+import {
+  createCustomerOrder,
+  getCustomerCart,
+  getPublicCheckoutConfig,
+  listCustomerAddresses,
+  validateCustomerCoupon,
+} from '../services/api';
+
+const money = (value) => new Intl.NumberFormat('vi-VN', {
+  style: 'currency', currency: 'VND', maximumFractionDigits: 0,
+}).format(Number(value || 0));
+
+function createIdempotencyKey() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  return '12sport-' + Date.now() + '-' + Math.random().toString(36).slice(2, 14);
+}
+
+export default function CheckoutPage() {
+  const navigate = useNavigate();
+  const [cart, setCart] = useState({ items: [], subtotal: 0, warnings: [] });
+  const [addresses, setAddresses] = useState([]);
+  const [addressId, setAddressId] = useState('');
+  const [shippingFee, setShippingFee] = useState(null);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [createdOrder, setCreatedOrder] = useState(null);
+  const submissionRef = useRef(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.allSettled([
+      getCustomerCart({ signal: controller.signal }),
+      listCustomerAddresses({ signal: controller.signal }),
+      getPublicCheckoutConfig({ signal: controller.signal }),
+    ]).then((results) => {
+      if (controller.signal.aborted) return;
+      const [cartResult, addressResult, configResult] = results;
+      if (cartResult.status === 'fulfilled') {
+        setCart(cartResult.value || { items: [], subtotal: 0, warnings: [] });
+      } else if (cartResult.reason?.name !== 'AbortError') {
+        setError(cartResult.reason?.message || 'Không thể tải giỏ hàng.');
+      }
+      if (addressResult.status === 'fulfilled') {
+        const nextAddresses = addressResult.value.addresses || [];
+        setAddresses(nextAddresses);
+        setAddressId(nextAddresses.find((item) => item.isDefault)?.id || nextAddresses[0]?.id || '');
+      } else if (addressResult.reason?.name !== 'AbortError') {
+        setError(addressResult.reason?.message || 'Không thể tải địa chỉ giao hàng.');
+      }
+      if (configResult.status === 'fulfilled') {
+        setShippingFee(Number(configResult.value.shippingFee));
+      } else if (configResult.reason?.name !== 'AbortError') {
+        setError(configResult.reason?.message || 'Không thể tải phí vận chuyển.');
+      }
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, []);
+
+  const subtotal = Number(cart.subtotal || 0);
+  const discount = Number(appliedCoupon?.discountAmount || 0);
+  const total = Number.isSafeInteger(shippingFee) ? Math.max(0, subtotal - discount) + shippingFee : null;
+  const blockedItems = cart.items.filter((item) => !item.canCheckout);
+  const missingCartSnapshot = cart.items.some((item) => !item.cartItemId || !item.cartItemUpdatedAt);
+
+  async function applyCoupon(event) {
+    if (event?.preventDefault) event.preventDefault();
+    const code = couponCode.trim();
+    if (!code || couponBusy) return;
+    setCouponBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await validateCustomerCoupon(code);
+      setAppliedCoupon(result.coupon);
+      setCouponCode(result.coupon.code);
+      submissionRef.current = null;
+      setNotice('Mã giảm giá đã được áp dụng.');
+    } catch (requestError) {
+      setAppliedCoupon(null);
+      setError(requestError.message || 'Mã giảm giá không hợp lệ.');
+    } finally {
+      setCouponBusy(false);
+    }
+  }
+
+  function removeCoupon() {
+    setCouponCode('');
+    setAppliedCoupon(null);
+    submissionRef.current = null;
+    setNotice('Đã bỏ mã giảm giá.');
+    setError('');
+  }
+
+  async function submitOrder(event) {
+    event.preventDefault();
+    if (submitting || createdOrder) return;
+    setError('');
+    setNotice('');
+    if (!addressId) {
+      setError('Vui lòng chọn địa chỉ giao hàng.');
+      return;
+    }
+    if (!cart.items.length) {
+      setError('Giỏ hàng đang trống.');
+      return;
+    }
+    if (blockedItems.length || missingCartSnapshot) {
+      setError('Giỏ hàng có sản phẩm chưa đủ điều kiện đặt hàng. Vui lòng quay lại giỏ hàng để tải lại và kiểm tra.');
+      return;
+    }
+    if (!Number.isSafeInteger(shippingFee) || shippingFee < 0) {
+      setError('Chưa thể xác định phí vận chuyển. Vui lòng thử tải lại trang.');
+      return;
+    }
+
+    const body = {
+      addressId,
+      items: cart.items.map((item) => ({
+        variantId: item.variantId,
+        quantity: Number(item.quantity),
+        expectedUnitPrice: Number(item.unitPrice),
+        cartItemId: item.cartItemId,
+        cartItemUpdatedAt: item.cartItemUpdatedAt,
+      })),
+      coupon: appliedCoupon ? { code: appliedCoupon.code } : null,
+      expectedShippingFee: shippingFee,
+    };
+    const fingerprint = JSON.stringify(body);
+    if (!submissionRef.current || submissionRef.current.fingerprint !== fingerprint) {
+      submissionRef.current = { fingerprint, key: createIdempotencyKey(), body };
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await createCustomerOrder(submissionRef.current.body, submissionRef.current.key);
+      setCreatedOrder(result.order);
+      submissionRef.current = null;
+      window.dispatchEvent(new Event('12sport:cart-updated'));
+    } catch (requestError) {
+      setError(requestError.message || 'Không thể tạo đơn hàng. Vui lòng kiểm tra lại thông tin.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (loading) return <main className="checkout-page"><div className="checkout-loading"><span /> ĐANG CHUẨN BỊ ĐƠN HÀNG…</div></main>;
+
+  if (createdOrder) return <main className="checkout-page checkout-page-success">
+    <section className="checkout-success">
+      <span className="section-kicker">12SPORT / ORDER CONFIRMED</span>
+      <div className="checkout-success-mark">✓</div>
+      <h1>ĐẶT HÀNG<br /><em>THÀNH CÔNG.</em></h1>
+      <p>Đơn hàng của bạn đã được ghi nhận và đang chờ 12SPORT xác nhận.</p>
+      <div className="checkout-success-code"><span>MÃ ĐƠN HÀNG</span><strong>{createdOrder.orderCode}</strong></div>
+      <div className="checkout-success-meta"><span>THANH TOÁN</span><strong>Thanh toán khi nhận hàng (COD)</strong><span>TRẠNG THÁI</span><strong>Chờ xác nhận</strong></div>
+      <div className="checkout-success-actions"><button type="button" onClick={() => navigate('/account')}>QUẢN LÝ TÀI KHOẢN ↗</button><Link to="/shop">TIẾP TỤC MUA SẮM</Link></div>
+    </section>
+    <StoreFooter />
+  </main>;
+
+  return <main className="checkout-page">
+    <div className="checkout-top">
+      <div><span className="section-kicker">12SPORT / FINAL STEP</span><h1>XÁC NHẬN<br /><em>ĐƠN HÀNG.</em></h1><p>Kiểm tra địa chỉ, sản phẩm và tổng thanh toán trước khi đặt hàng.</p></div>
+      <Link to="/cart">← QUAY LẠI GIỎ HÀNG</Link>
+    </div>
+    <div className="checkout-rule" />
+    {error && <div className="checkout-feedback error" role="alert">{error}<button type="button" onClick={() => window.location.reload()}>TẢI LẠI</button></div>}
+    {notice && <div className="checkout-feedback success" role="status">{notice}</div>}
+    {!cart.items.length ? <section className="checkout-no-address">
+      <h2>GIỎ HÀNG ĐANG TRỐNG.</h2>
+      <p>Hãy chọn sản phẩm trước khi bắt đầu Checkout.</p>
+      <Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link>
+    </section> : !addresses.length ? <section className="checkout-no-address">
+      <h2>BẠN CHƯA CÓ ĐỊA CHỈ GIAO HÀNG.</h2>
+      <p>Hãy thêm địa chỉ trong khu vực Tài khoản trước khi đặt hàng.</p>
+      <Link to="/account">QUẢN LÝ ĐỊA CHỈ ↗</Link>
+    </section> : <form className="checkout-grid" onSubmit={submitOrder}>
+      <div className="checkout-main">
+        <section className="checkout-section">
+          <div className="checkout-section-heading"><div><span className="section-kicker">01 / DELIVERY</span><h2>ĐỊA CHỈ GIAO HÀNG</h2></div><Link to="/account">QUẢN LÝ ĐỊA CHỈ ↗</Link></div>
+          <div className="checkout-address-list">
+            {addresses.map((address) => <label className={'checkout-address-card' + (addressId === address.id ? ' selected' : '')} key={address.id}>
+              <input type="radio" name="deliveryAddress" value={address.id} checked={addressId === address.id} onChange={() => { setAddressId(address.id); submissionRef.current = null; }} />
+              <span className="checkout-radio" />
+              <span className="checkout-address-copy"><strong>{address.recipientName} <small>{address.recipientPhone}</small></strong><span>{address.detailAddress}, {address.ward}, {address.province}</span>{address.isDefault && <em>ĐỊA CHỈ MẶC ĐỊNH</em>}</span>
+            </label>)}
+          </div>
+        </section>
+        <section className="checkout-section">
+          <div className="checkout-section-heading"><div><span className="section-kicker">02 / YOUR LINEUP</span><h2>SẢN PHẨM ĐẶT HÀNG</h2></div><Link to="/cart">CHỈNH SỬA GIỎ HÀNG ↗</Link></div>
+          <div className="checkout-items">
+            {cart.items.map((item) => <article className="checkout-item" key={item.cartItemId || item.variantId}>
+              <div><strong>{item.productName}</strong><span>SIZE {item.size} · SỐ LƯỢNG {item.quantity}</span>{!item.canCheckout && <small className="checkout-item-warning">{item.warningMessage}</small>}</div>
+              <b>{money(item.lineTotal)}</b>
+            </article>)}
+          </div>
+        </section>
+        <section className="checkout-section checkout-payment">
+          <div className="checkout-section-heading"><div><span className="section-kicker">03 / PAYMENT</span><h2>PHƯƠNG THỨC THANH TOÁN</h2></div></div>
+          <div className="checkout-cod-card"><span className="checkout-cod-icon">COD</span><div><strong>THANH TOÁN KHI NHẬN HÀNG (COD)</strong><p>Bạn thanh toán trực tiếp cho đơn vị vận chuyển khi nhận được sản phẩm.</p></div><span className="checkout-cod-selected">ĐÃ CHỌN</span></div>
+        </section>
+      </div>
+      <aside className="checkout-summary">
+        <span className="section-kicker">ORDER SUMMARY</span><h2>TỔNG THANH TOÁN</h2>
+        <div className="checkout-coupon">
+          <label htmlFor="checkout-coupon-code">MÃ GIẢM GIÁ</label>
+          <div><input id="checkout-coupon-code" value={couponCode} onChange={(event) => { setCouponCode(event.target.value); setAppliedCoupon(null); submissionRef.current = null; }} placeholder="Nhập mã giảm giá" maxLength={50} /><button type="button" onClick={applyCoupon} disabled={couponBusy || !couponCode.trim()}>{couponBusy ? '…' : 'ÁP DỤNG'}</button></div>
+          {appliedCoupon && <p className="checkout-coupon-applied">Đã áp dụng {appliedCoupon.code} <button type="button" onClick={removeCoupon}>BỎ MÃ</button></p>}
+        </div>
+        <div className="checkout-summary-line"><span>Tạm tính ({cart.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)} sản phẩm)</span><strong>{money(subtotal)}</strong></div>
+        <div className="checkout-summary-line"><span>Giảm giá</span><strong className="discount">−{money(discount)}</strong></div>
+        <div className="checkout-summary-line"><span>Phí vận chuyển</span><strong>{Number.isSafeInteger(shippingFee) ? money(shippingFee) : 'Chưa xác định'}</strong></div>
+        <div className="checkout-summary-total"><span>TỔNG CỘNG</span><strong>{total === null ? '—' : money(total)}</strong></div>
+        {blockedItems.length > 0 && <p className="checkout-summary-warning">Có sản phẩm không còn khả dụng hoặc vượt tồn kho. Hãy quay lại giỏ hàng để điều chỉnh.</p>}
+        {missingCartSnapshot && <p className="checkout-summary-warning">Giỏ hàng chưa có đủ thông tin đồng bộ. Vui lòng tải lại giỏ hàng.</p>}
+        <button className="checkout-submit" type="submit" disabled={submitting || !cart.items.length || !addressId || blockedItems.length > 0 || missingCartSnapshot || !Number.isSafeInteger(shippingFee)}>
+          {submitting ? 'ĐANG TẠO ĐƠN HÀNG…' : 'XÁC NHẬN ĐẶT HÀNG'}
+        </button>
+        <p className="checkout-summary-note">Khi xác nhận, tồn kho sẽ được giữ cho đơn hàng. Đơn hàng sẽ ở trạng thái chờ xác nhận và thanh toán bằng COD.</p>
+      </aside>
+    </form>}
+    <StoreFooter />
+  </main>;
+}

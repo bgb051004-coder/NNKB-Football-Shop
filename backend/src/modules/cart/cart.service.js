@@ -64,6 +64,7 @@ async function getCartSnapshot(db, customerId) {
     const [warningCode, warningMessage] = itemWarning(item);
     return {
       cartItemId: item.cartItemId,
+      cartItemUpdatedAt: cartItem.updatedAt.toISOString(),
       variantId: item.variantId,
       productId: item.productId,
       productName: item.productName,

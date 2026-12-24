@@ -1090,9 +1090,11 @@ async function createCopiedProduct(tx, sourceProductId, copiedImages) {
     );
   }
 
+  const copiedName = `${source.name.slice(0, 200 - '_COPY'.length)}_COPY`;
+
   const product = await tx.product.create({
     data: {
-      name: source.name,
+      name: copiedName,
       description: source.description,
       categoryId: source.categoryId,
       teamId: source.teamId,
@@ -1273,4 +1275,41 @@ export async function bulkCopyAdminProducts(productIds, adminId) {
     failed,
     summary: { requestedCount: productIds.length, copiedCount: copied.length, failedCount: failed.length },
   };
+}
+
+
+export async function createAdminProductVariant(productId, size, adminId) {
+  const normalizedSize = size.trim().toUpperCase();
+  const result = await prisma.$transaction(async (tx) => {
+    const products = await tx.$queryRaw`SELECT id, product_code AS "productCode" FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
+    if (!products.length) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+    if (await tx.productVariant.count({ where: { productId } }) >= 20) throw new AppError(409, 'PRODUCT_VARIANT_LIMIT_REACHED', 'A product can have at most 20 variants.');
+    if (await tx.productVariant.findFirst({ where: { productId, size: normalizedSize }, select: { id: true } })) throw new AppError(409, 'PRODUCT_VARIANT_SIZE_EXISTS', 'This size already exists for the product.');
+    const admin = await tx.account.findFirst({ where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' }, select: { id: true, fullName: true } });
+    if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+    const variant = await tx.productVariant.create({ data: { productId, size: normalizedSize, stockQuantity: 0, status: 'ACTIVE' }, select: { id: true, size: true, stockQuantity: true, status: true } });
+    return { variant, auditData: { actorAccountId: admin.id, actorNameSnapshot: admin.fullName, action: 'ADMIN_PRODUCT_VARIANT_CREATED', entityType: 'PRODUCT_VARIANT', entityId: variant.id, entityLabelSnapshot: `${products[0].productCode} – ${normalizedSize}`, result: 'SUCCESS', newData: { size: normalizedSize, stockQuantity: 0, status: 'ACTIVE' } } };
+  });
+  await notificationEvents.writeAuditLog(result.auditData);
+  return { variant: result.variant };
+}
+
+export async function deleteAdminProductVariant(productId, variantId, adminId) {
+  const result = await prisma.$transaction(async (tx) => {
+    const products = await tx.$queryRaw`SELECT id, product_code AS "productCode" FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
+    if (!products.length) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+    const variants = await tx.$queryRaw`SELECT id, size, stock_quantity AS "stockQuantity", status::text AS status FROM product_variants WHERE id = ${variantId}::uuid AND product_id = ${productId}::uuid FOR UPDATE`;
+    if (!variants.length) throw new AppError(404, 'PRODUCT_VARIANT_NOT_FOUND', 'Product variant not found for this product.');
+    const variant = variants[0];
+    if (await tx.productVariant.count({ where: { productId } }) <= 1) throw new AppError(409, 'PRODUCT_VARIANT_REQUIRED', 'A product must retain at least one variant.');
+    if (variant.stockQuantity !== 0) throw new AppError(409, 'PRODUCT_VARIANT_STOCK_NOT_ZERO', 'Set variant stock to zero before deleting it.');
+    const [orders, carts, adjustments] = await Promise.all([tx.orderItem.count({ where: { variantId } }), tx.cartItem.count({ where: { variantId } }), tx.inventoryAdjustment.count({ where: { variantId } })]);
+    if (orders || carts || adjustments) throw new AppError(409, 'PRODUCT_VARIANT_IN_USE', 'This variant has order, cart, or inventory history and cannot be deleted. Deactivate it instead.');
+    const admin = await tx.account.findFirst({ where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' }, select: { id: true, fullName: true } });
+    if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
+    await tx.productVariant.delete({ where: { id: variantId } });
+    return { variantId, auditData: { actorAccountId: admin.id, actorNameSnapshot: admin.fullName, action: 'ADMIN_PRODUCT_VARIANT_DELETED', entityType: 'PRODUCT_VARIANT', entityId: variantId, entityLabelSnapshot: `${products[0].productCode} – ${variant.size}`, result: 'SUCCESS', oldData: { size: variant.size, stockQuantity: variant.stockQuantity, status: variant.status } } };
+  });
+  await notificationEvents.writeAuditLog(result.auditData);
+  return { variantId: result.variantId, deleted: true };
 }
