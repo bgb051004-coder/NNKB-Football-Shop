@@ -2049,3 +2049,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - HTTP E2E xác nhận sản phẩm chưa có ảnh có thể PATCH upload ảnh đầu tiên; ảnh được lưu làm current primary (`isPrimary=true`), `pendingIsPrimary=null`. Trạng thái embedding chấp nhận `PENDING` hoặc `PROCESSING` do worker chạy bất đồng bộ.
 - PR #17 được kiểm tra trên GitHub: nhánh đích `feature/frontend-foundation`, không có conflict (`mergeable=true`, `mergeable_state=clean`). Không có check-run CI được báo cáo cho commit HEAD; kết quả 37/37 là kiểm thử local do người dùng xác nhận.
 - Phạm vi PR chỉ gồm Backend image service, HTTP E2E và tài liệu tiến độ; không thay đổi schema, migration hoặc `main`. Chưa merge PR.
+
+
+### 2026-12-24 – Giai đoạn 5 Frontend: triển khai giao diện Giỏ hàng Customer
+
+- Hoàn thiện giao diện Giỏ hàng trên nhánh `feature/frontend-foundation`, đặt trong vùng bảo vệ CUSTOMER và bổ sung điều hướng Giỏ hàng/Tài khoản ở Customer header.
+- Kết nối các endpoint Backend hiện có: `GET /v1/cart`, `PATCH /v1/cart/items/:cartItemId`, `DELETE /v1/cart/items/:cartItemId`, `DELETE /v1/cart`; các thao tác ghi gửi CSRF token qua API client.
+- Hiển thị danh sách sản phẩm, kích cỡ, số lượng, đơn giá, thành tiền, tạm tính; hỗ trợ tăng/giảm số lượng (1–99), xóa từng sản phẩm, xóa toàn bộ giỏ hàng, trạng thái rỗng/đang tải/lỗi và cảnh báo mặt hàng không còn khả dụng hoặc vượt tồn kho.
+- Không thay đổi Backend, Database, API contract hoặc lưu dữ liệu giỏ hàng ở LocalStorage. Checkout chưa được triển khai trong bước này; nút đặt hàng được giữ ở trạng thái disabled để tránh điều hướng tới luồng chưa có giao diện.
+- Chưa chạy lint/build hoặc browser QA trong môi trường local của người dùng; cần pull nhánh, chạy kiểm tra Frontend và xác nhận các thao tác với Customer session trên Development.
