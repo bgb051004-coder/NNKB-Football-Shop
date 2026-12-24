@@ -19,6 +19,10 @@ async function request(path, options = {}) {
     ...options,
     headers,
     credentials: 'include',
+  }).catch((networkError) => {
+    // Trang tự hủy request (AbortError) thì giữ nguyên; còn lại là không tới được máy chủ.
+    if (networkError.name === 'AbortError') throw networkError;
+    throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.', { cause: networkError });
   });
 
   if (response.status === 204) return null;
@@ -168,6 +172,20 @@ export async function markCustomerNotificationRead(notificationId) {
 }
 export async function markCustomerNotificationsRead() {
   return request('/v1/customers/me/notifications/read-all', { method: 'PATCH', csrf: true });
+}
+
+export async function listAdminNotifications(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request('/v1/admin/notifications?' + query.toString(), { signal });
+}
+export async function markAdminNotificationRead(notificationId) {
+  return request('/v1/admin/notifications/' + encodeURIComponent(notificationId) + '/read', { method: 'PATCH', csrf: true });
+}
+export async function markAdminNotificationsRead() {
+  return request('/v1/admin/notifications/read-all', { method: 'PATCH', csrf: true });
 }
 
 export async function getCustomerProfile({ signal } = {}) { return request('/v1/customers/me', { signal }); }
