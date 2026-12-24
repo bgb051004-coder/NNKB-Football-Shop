@@ -25,3 +25,6 @@ The fixture set is intentionally small (2 positive queries, 5 hard-negative quer
 ## Zero-shot jersey relevance diagnostics
 
 `python evaluate_visual_search.py` also compares each fixture image against two prompt groups using the same loaded CLIP model: football-jersey descriptions and non-jersey descriptions. It reports the maximum cosine similarity for each group and their margin. These values are not probabilities and are not used by the production API. The diagnostic is intended to test whether unrelated images can be separated from football shirts. An out-of-catalog football shirt is expected to score as a jersey and must still be rejected, if appropriate, by catalog matching.
+
+
+The evaluator also supports optional `positive/out-of-catalog/*.jpg` and `positive/not-jersey/*.jpg` folders. If either folder is absent or empty, it falls back to the committed `positive/hard-negative/*.jpg` and `positive/unrelated/*.jpg` fixtures respectively, so the baseline repository fixture set remains runnable.

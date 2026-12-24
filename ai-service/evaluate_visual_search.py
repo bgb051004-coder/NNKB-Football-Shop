@@ -29,19 +29,37 @@ PRODUCT_IMAGE_PATHS = {
 
 
 def discover_fixture_paths():
-    """Discover all JPEG fixtures in the two extensible negative folders."""
+    """Discover new negative fixtures, falling back to the committed legacy folders."""
+    out_of_catalog_directory = FIXTURE_DIRECTORY / "positive" / "out-of-catalog"
+    not_jersey_directory = FIXTURE_DIRECTORY / "positive" / "not-jersey"
+
     out_of_catalog = sorted(
         path.relative_to(FIXTURE_DIRECTORY).as_posix()
-        for path in (FIXTURE_DIRECTORY / "positive" / "out-of-catalog").glob("*.jpg")
+        for path in out_of_catalog_directory.glob("*.jpg")
     )
     not_jersey = sorted(
         path.relative_to(FIXTURE_DIRECTORY).as_posix()
-        for path in (FIXTURE_DIRECTORY / "positive" / "not-jersey").glob("*.jpg")
+        for path in not_jersey_directory.glob("*.jpg")
     )
+
+    # Keep the evaluator runnable with the fixtures already committed before
+    # the extensible folders were introduced.
     if not out_of_catalog:
-        raise RuntimeError("No .jpg fixtures found in positive/out-of-catalog.")
+        out_of_catalog = sorted(
+            path.relative_to(FIXTURE_DIRECTORY).as_posix()
+            for path in (FIXTURE_DIRECTORY / "positive" / "hard-negative").glob("*.jpg")
+        )
     if not not_jersey:
-        raise RuntimeError("No .jpg fixtures found in positive/not-jersey.")
+        not_jersey = sorted(
+            path.relative_to(FIXTURE_DIRECTORY).as_posix()
+            for path in (FIXTURE_DIRECTORY / "positive" / "unrelated").glob("*.jpg")
+        )
+
+    if not out_of_catalog:
+        raise RuntimeError("No out-of-catalog or legacy hard-negative .jpg fixtures were found.")
+    if not not_jersey:
+        raise RuntimeError("No not-jersey or legacy unrelated .jpg fixtures were found.")
+
     return PRODUCT_IMAGE_PATHS | set(out_of_catalog) | set(not_jersey), out_of_catalog, not_jersey
 
 
