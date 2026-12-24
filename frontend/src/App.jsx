@@ -11,7 +11,7 @@ import StoreLayout from './store/StoreLayout';
 
 const AccountPage = lazy(() => import('./pages/CustomerAccountPage'));
 const CartPage = lazy(() => import('./store/CartPage'));
-const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const CheckoutPage = lazy(() => import('./store/CheckoutPage'));
 const LoginPage = lazy(() => import('./pages/public/LoginPage'));
 const ProductPage = lazy(() => import('./store/ProductPage'));
 const RegisterPage = lazy(() => import('./pages/public/RegisterPage'));
