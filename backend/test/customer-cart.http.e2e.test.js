@@ -63,6 +63,8 @@ test('customer cart APIs enforce session ownership, preserve stock warnings and 
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.data.items[0].canCheckout, false);
   assert.equal(result.data.data.items[0].warningCode, 'INSUFFICIENT_STOCK');
+  assert.equal(typeof result.data.data.items[0].cartItemUpdatedAt, 'string');
+  assert.ok(Number.isFinite(Date.parse(result.data.data.items[0].cartItemUpdatedAt)));
 
   const cartItemId = result.data.data.items[0].cartItemId;
   result = await request(session, '/api/v1/cart/items/' + cartItemId, { method: 'PATCH', body: { quantity: 2 } });
