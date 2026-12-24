@@ -54,10 +54,9 @@ export async function startHttpE2E(label) {
     return account;
   }
 
-  async function createSession(accountId) {
-    const sid = randomUUID();
+  async function createSession(accountId, { sid = randomUUID(), expiresInMs = 3600000 } = {}) {
     const csrfToken = randomUUID();
-    const expiresAt = new Date(Date.now() + 3600000);
+    const expiresAt = new Date(Date.now() + expiresInMs);
     await querySessionStore(
       'INSERT INTO public.user_sessions (sid, sess, expire) VALUES ($1, $2::json, $3)',
       [sid, JSON.stringify({
@@ -72,7 +71,11 @@ export async function startHttpE2E(label) {
     sessions.push(sid);
     const signature = createHmac('sha256', process.env.SESSION_SECRET)
       .update(sid).digest('base64').replace(/=+$/, '');
-    return { cookie: `nnkb.sid=${encodeURIComponent(`s:${sid}.${signature}`)}`, csrfToken };
+    return { sid, cookie: `nnkb.sid=${encodeURIComponent(`s:${sid}.${signature}`)}`, csrfToken };
+  }
+
+  async function deleteSession({ sid }) {
+    await querySessionStore('DELETE FROM public.user_sessions WHERE sid = $1', [sid]);
   }
 
   async function createCatalog(name) {
@@ -229,7 +232,7 @@ export async function startHttpE2E(label) {
 
   return {
     prisma, suffix, baseUrl, request, close,
-    createAccount, createSession, createCatalog, createSeason, createProduct, createOrder, createCoupon,
+    createAccount, createSession, deleteSession, createCatalog, createSeason, createProduct, createOrder, createCoupon,
     createAddress, checkout, ensureShippingFee,
   };
 }

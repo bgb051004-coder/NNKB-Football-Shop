@@ -39,6 +39,7 @@
     "test:wishlist": "node scripts/run-development-task.js test:wishlist",
     "test:bank-transfer": "node scripts/run-development-task.js test:bank-transfer",
     "test:order-email": "node scripts/run-development-task.js test:order-email",
+    "test:admin-security": "node scripts/run-development-task.js test:admin-security",
     "test:backend": "node scripts/run-development-task.js test:backend",
     "test:ai-visual-search": "node scripts/run-development-task.js test:ai-visual-search",
     "config:visual-search:ensure": "node scripts/ensure-visual-search-threshold.js",

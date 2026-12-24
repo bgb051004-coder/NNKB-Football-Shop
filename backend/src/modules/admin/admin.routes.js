@@ -2,7 +2,7 @@ import express from 'express';
 import { authenticate } from '../../middlewares/authenticate.middleware.js';
 import { authorize } from '../../middlewares/authorize.middleware.js';
 import { csrfProtection } from '../../middlewares/csrf.middleware.js';
-import { validateBody } from '../../middlewares/validate.middleware.js';
+import { validateBody, validateParams, validateQuery } from '../../middlewares/validate.middleware.js';
 import catalogRoutes from '../catalog/catalog.routes.js';
 import {
   getAdminProfile,
@@ -16,7 +16,16 @@ import adminCustomerRoutes from '../customers/admin-customer.routes.js';
 import { getAdminDashboardController } from './admin-dashboard.controller.js';
 import { adminRouter as adminCouponRoutes } from '../coupons/coupon.routes.js';
 import { adminDashboardQuerySchema } from './admin-dashboard.validation.js';
-import { validateQuery } from '../../middlewares/validate.middleware.js';
+import {
+  listActiveSessionsController,
+  listAdminLoginHistoryController,
+  revokeSessionController,
+} from './admin-security.controller.js';
+import {
+  loginHistoryQuerySchema,
+  sessionIdParamsSchema,
+  sessionListQuerySchema,
+} from './admin-security.validation.js';
 import { adminNotificationRoutes } from '../notifications/notification.routes.js';
 import auditLogRoutes from '../audit-logs/audit-log.routes.js';
 import adminSettingsRoutes from '../system-config/admin-settings.routes.js';
@@ -32,6 +41,9 @@ router.patch(
   validateBody(updateAdminProfileSchema),
   patchAdminProfile
 );
+router.get('/security/login-history', validateQuery(loginHistoryQuerySchema), listAdminLoginHistoryController);
+router.get('/sessions', validateQuery(sessionListQuerySchema), listActiveSessionsController);
+router.delete('/sessions/:id', csrfProtection, validateParams(sessionIdParamsSchema), revokeSessionController);
 router.use('/', catalogRoutes);
 router.use('/products', adminProductRoutes);
 router.use('/inventory', adminInventoryRoutes);

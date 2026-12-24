@@ -48,6 +48,10 @@ const tasks = {
     'test/csrf.test.js',
     'test/auth.http.e2e.test.js',
   ],
+  'test:admin-security': [
+    '--test',
+    'test/admin-security.http.e2e.test.js',
+  ],
   'test:admin-product': [
     '--test',
     'src/modules/products/admin-product.validation.test.js',
@@ -187,6 +191,7 @@ const regressionTaskNames = [
   'test:wishlist',
   'test:bank-transfer',
   'test:order-email',
+  'test:admin-security',
 ];
 
 const taskName = process.argv[2];
