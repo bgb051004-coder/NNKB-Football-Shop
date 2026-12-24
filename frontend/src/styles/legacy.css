@@ -1,0 +1,4 @@
+/* Tạm: chỉ nạp cùng các trang admin chưa làm lại. Xóa khi trang admin cuối cùng chuyển xong. */
+@import "./legacy-bootstrap.css" layer(legacy);
+@import "../App.css" layer(legacy);
+@import "./store-theme.css" layer(legacy);

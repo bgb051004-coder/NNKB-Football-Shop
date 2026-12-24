@@ -1,9 +1,3 @@
-/*
- * Thứ tự lớp: CSS cũ (legacy) đứng trước components và utilities, nên class Tailwind luôn thắng.
- * Trang nào chuyển xong sang shadcn/ui thì xóa phần tương ứng trong ba file legacy.
- */
+/* CSS cũ (lớp legacy) đứng trước components và utilities, nên class Tailwind luôn thắng. */
 @layer theme, base, legacy, components, utilities;
 @import "./styles/theme.css";
-@import "./styles/legacy-bootstrap.css" layer(legacy);
-@import "./App.css" layer(legacy);
-@import "./styles/store-theme.css" layer(legacy);

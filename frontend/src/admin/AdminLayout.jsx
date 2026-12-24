@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { PanelSkeleton } from '@/components/ui/skeleton';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import '../styles/legacy.css';
 import Logo from '../components/Logo';
 import NotificationBell from '../components/NotificationBell';
 import { useAuth } from '../context/auth-context';

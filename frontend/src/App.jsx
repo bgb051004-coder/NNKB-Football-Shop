@@ -12,9 +12,9 @@ import StoreLayout from './store/StoreLayout';
 const AccountPage = lazy(() => import('./store/AccountPage'));
 const CartPage = lazy(() => import('./store/CartPage'));
 const CheckoutPage = lazy(() => import('./store/CheckoutPage'));
-const LoginPage = lazy(() => import('./pages/public/LoginPage'));
+const LoginPage = lazy(() => import('./store/LoginPage'));
 const ProductPage = lazy(() => import('./store/ProductPage'));
-const RegisterPage = lazy(() => import('./pages/public/RegisterPage'));
+const RegisterPage = lazy(() => import('./store/RegisterPage'));
 
 // Khách mua hàng không phải tải mã của trang quản trị.
 const AdminLayout = lazy(() => import('./admin/AdminLayout'));
