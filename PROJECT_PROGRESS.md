@@ -2200,3 +2200,10 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Trang Checkout thường và màn hình đặt hàng thành công cùng sử dụng component Footer chung, bảo đảm nội dung, cấu trúc và kiểu hiển thị không bị lệch giữa các trạng thái.
 - Điều chỉnh Footer trong Checkout tràn đủ chiều rộng khung trang (full-bleed), khắc phục tình trạng Footer trên màn hình thành công bị ngắn do padding ngang của vùng Checkout.
 - Không thay đổi API, Backend, Database hoặc nghiệp vụ đặt hàng. Chưa chạy lint/build và browser QA local.
+
+
+### 2026-12-24 – Đồng bộ chiều rộng Footer trên toàn bộ trang
+
+- Khắc phục sai lệch chiều rộng do trước đó chỉ áp dụng bù padding riêng cho Checkout, khiến Footer dùng chung hiển thị khác nhau tùy wrapper của từng trang.
+- Chuyển quy tắc full-width vào selector chung `.store-footer`: Footer dùng cùng chiều rộng viewport trên mọi trang, không phụ thuộc container/padding của Home, Shop, Cart hay Checkout; bỏ override chỉ dành cho Checkout.
+- Không thay đổi nội dung component Footer hoặc nghiệp vụ. Chưa chạy lint/build và browser QA local.
