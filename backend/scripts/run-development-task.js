@@ -76,6 +76,10 @@ const tasks = {
     'src/modules/orders/public-order-tracking.validation.test.js',
     'test/order-tracking.http.e2e.test.js',
   ],
+  'test:wishlist': [
+    '--test',
+    'test/wishlist.http.e2e.test.js',
+  ],
   'test:admin-order': [
     '--test',
     'src/modules/orders/admin-order.validation.test.js',
@@ -167,6 +171,7 @@ const regressionTaskNames = [
   'test:admin-settings',
   'test:public-product',
   'test:order-tracking',
+  'test:wishlist',
 ];
 
 const taskName = process.argv[2];
