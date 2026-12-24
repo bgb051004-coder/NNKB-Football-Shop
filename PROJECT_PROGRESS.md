@@ -15,411 +15,411 @@
 
 
 
-### Giai ─æoß║ín 5 ΓÇô ─Éiß╗üu chß╗ënh bß╗Ö lß╗ìc kho v├á chuß║⌐n h├│a nhß║¡p tiß╗ün (23/12/2026)
+### Giai đoạn 5 – Điều chỉnh bộ lọc kho và chuẩn hóa nhập tiền (23/12/2026)
 
-- Trang Admin Inventory khi bß║¡t bß╗Ö lß╗ìc ΓÇ£Sß║»p hß║┐tΓÇ¥ chß╗ë lß║Ñy biß║┐n thß╗â c├│ tß╗ôn kho tß╗½ 1 ─æß║┐n 4 (stockQuantity > 0 v├á < 5); biß║┐n thß╗â tß╗ôn kho 0 thuß╗Öc bß╗Ö lß╗ìc ΓÇ£Hß║┐t h├ángΓÇ¥, kh├┤ng bß╗ï t├¡nh tr├╣ng v├áo ΓÇ£Sß║»p hß║┐tΓÇ¥. ─Éiß╗üu kiß╗çn ─æ╞░ß╗úc ├íp dß╗Ñng ß╗ƒ truy vß║Ñn Backend tr╞░ß╗¢c khi ─æß║┐m v├á ph├ón trang.
-- Bß╗ò sung HTTP E2E kiß╗âm tra c├íc bi├¬n tß╗ôn kho 0, 1, 2, 4, 5 v├á 20.
-- Chuß║⌐n h├│a c├íc ├┤ nhß║¡p tiß╗ün tr├¬n Admin Product, Coupon v├á Settings theo bß╗Öi sß╗æ 1.000 VND bß║▒ng b╞░ß╗¢c nhß║¡p 1000 v├á kiß╗âm tra tr╞░ß╗¢c khi gß╗¡i; tr╞░ß╗¥ng giß║úm gi├í theo phß║ºn tr─âm vß║½n d├╣ng b╞░ß╗¢c 1%.
-- Kh├┤ng thay ─æß╗òi schema, migration, API payload hoß║╖c gi├í trß╗ï tiß╗ün ─æ├ú l╞░u; cß║ºn chß║íy npm run test:admin-inventory, kiß╗âm tra lint/build v├á x├íc nhß║¡n thao t├íc tr├¬n tr├¼nh duyß╗çt local.
-### Giai ─æoß║ín 5 ΓÇô Ho├án thiß╗çn xuß║Ñt dß╗» liß╗çu JSON/XML v├á giß║úi th├¡ch cß║Ñu tr├║c dß╗» liß╗çu (23/12/2026)
+- Trang Admin Inventory khi bật bộ lọc “Sắp hết” chỉ lấy biến thể có tồn kho từ 1 đến 4 (stockQuantity > 0 và < 5); biến thể tồn kho 0 thuộc bộ lọc “Hết hàng”, không bị tính trùng vào “Sắp hết”. Điều kiện được áp dụng ở truy vấn Backend trước khi đếm và phân trang.
+- Bổ sung HTTP E2E kiểm tra các biên tồn kho 0, 1, 2, 4, 5 và 20.
+- Chuẩn hóa các ô nhập tiền trên Admin Product, Coupon và Settings theo bội số 1.000 VND bằng bước nhập 1000 và kiểm tra trước khi gửi; trường giảm giá theo phần trăm vẫn dùng bước 1%.
+- Không thay đổi schema, migration, API payload hoặc giá trị tiền đã lưu; cần chạy npm run test:admin-inventory, kiểm tra lint/build và xác nhận thao tác trên trình duyệt local.
+### Giai đoạn 5 – Hoàn thiện xuất dữ liệu JSON/XML và giải thích cấu trúc dữ liệu (23/12/2026)
 
-- ─Éß╗æi chiß║┐u lß║íi `admin-product-import.controller.js`, `admin-product-import.service.js`, `product-data-format.js`, `xlsx-stream.js` v├á API Design: Backend vß╗æn ─æ├ú c├│ parser Import XLSX/JSON/XML v├á exporter XLSX/JSON/XML; thiß║┐u s├│t l├á giao diß╗çn chß╗ë cß╗æ ─æß╗ïnh format XLSX.
-- Bß╗ò sung lß╗▒a chß╗ìn ─æß╗ïnh dß║íng xuß║Ñt XLSX/JSON/XML tß║íi trang Admin Products; giß╗» nguy├¬n bß╗Ö lß╗ìc, thß╗⌐ tß╗▒ sß║»p xß║┐p, giß╗¢i hß║ín 5.000 sß║ún phß║⌐m v├á x├íc thß╗▒c Admin hiß╗çn c├│.
-- L├ám r├╡ mapping cß╗Öt AΓÇôM cß╗ºa file XLSX v├á cß║Ñu tr├║c JSON/XML trong phß║ºn giß║úi th├¡ch gß╗¡i ng╞░ß╗¥i d├╣ng. Import vß║½n giß╗¢i hß║ín 10 MB/5.000 bß║ún ghi; ProductCode/status/stock tß╗½ file chß╗ë tham khß║úo, sß║ún phß║⌐m/biß║┐n thß╗â nhß║¡p mß╗¢i ACTIVE v├á tß╗ôn kho 0.
-- Kh├┤ng thay ─æß╗òi schema, migration, hoß║╖c ch├¡nh s├ích x├│a dß╗» liß╗çu sß║ún phß║⌐m c├│ lß╗ïch sß╗¡ ─æ╞ín h├áng/kho.
+- Đối chiếu lại `admin-product-import.controller.js`, `admin-product-import.service.js`, `product-data-format.js`, `xlsx-stream.js` và API Design: Backend vốn đã có parser Import XLSX/JSON/XML và exporter XLSX/JSON/XML; thiếu sót là giao diện chỉ cố định format XLSX.
+- Bổ sung lựa chọn định dạng xuất XLSX/JSON/XML tại trang Admin Products; giữ nguyên bộ lọc, thứ tự sắp xếp, giới hạn 5.000 sản phẩm và xác thực Admin hiện có.
+- Làm rõ mapping cột A–M của file XLSX và cấu trúc JSON/XML trong phần giải thích gửi người dùng. Import vẫn giới hạn 10 MB/5.000 bản ghi; ProductCode/status/stock từ file chỉ tham khảo, sản phẩm/biến thể nhập mới ACTIVE và tồn kho 0.
+- Không thay đổi schema, migration, hoặc chính sách xóa dữ liệu sản phẩm có lịch sử đơn hàng/kho.
 
-### Giai ─æoß║ín 5 ΓÇô Khß║»c phß╗Ñc giß╗¢i hß║ín quß║ún trß╗ï sß║ún phß║⌐m v├á c├ái ─æß║╖t (23/12/2026)
+### Giai đoạn 5 – Khắc phục giới hạn quản trị sản phẩm và cài đặt (23/12/2026)
 
-- ─Éß╗æi chiß║┐u `docs/backend-acceptance-traceability.md`, `docs/design/api-design.md`, `docs/design/data-model.md` v├á m├ú nguß╗ôn. X├íc nhß║¡n hai giß╗¢i hß║ín Admin: thiß║┐u thao t├íc th├¬m/x├│a ProductVariant sau khi tß║ío Product v├á thiß║┐u thao t├íc x├│a cß║Ñu h├¼nh `shipping_fee`.
-- Bß╗ò sung API Admin tß║ío Variant (size uppercase, stock khß╗ƒi tß║ío 0, tß╗æi ─æa 20 biß║┐n thß╗â) v├á x├│a Variant c├│ ─æiß╗üu kiß╗çn. Backend kh├│a Product/Variant trong transaction; kh├┤ng x├│a biß║┐n thß╗â cuß╗æi c├╣ng, biß║┐n thß╗â c├▓n tß╗ôn kho hoß║╖c c├│ tham chiß║┐u OrderItem/CartItem/InventoryAdjustment. Biß║┐n thß╗â c├│ lß╗ïch sß╗¡ phß║úi chuyß╗ân INACTIVE ─æß╗â bß║úo to├án dß╗» liß╗çu. Ghi AuditLog cho thao t├íc tß║ío/x├│a.
-- Bß╗ò sung `DELETE /api/v1/admin/settings/shipping-fee` c├│ ADMIN + CSRF, advisory lock, x├│a cß║Ñu h├¼nh v├á ghi AuditLog; ph├¡ vß║¡n chuyß╗ân snapshot cß╗ºa ─æ╞ín h├áng ─æ├ú tß║ío kh├┤ng thay ─æß╗òi. X├│a khi ch╞░a c├│ cß║Ñu h├¼nh l├á idempotent.
-- Nß╗æi hai chß╗⌐c n─âng v├áo Admin Product editor v├á Admin Settings. Kh├┤ng thay ─æß╗òi Prisma schema/migration hoß║╖c hß╗úp ─æß╗ông Checkout/Order hiß╗çn c├│.
-- ─É├ú bß╗ò sung validation tests cho tß║ío Variant. Cß║ºn chß║íy `npm run test:admin-product`, `npm run test:admin-settings`, `npm run test:backend`, lint/build v├á browser QA tr├¬n local tr╞░ß╗¢c khi nghiß╗çm thu. Ch╞░a c├│ kß║┐t quß║ú chß║íy local tß║íi thß╗¥i ─æiß╗âm commit.
+- Đối chiếu `docs/backend-acceptance-traceability.md`, `docs/design/api-design.md`, `docs/design/data-model.md` và mã nguồn. Xác nhận hai giới hạn Admin: thiếu thao tác thêm/xóa ProductVariant sau khi tạo Product và thiếu thao tác xóa cấu hình `shipping_fee`.
+- Bổ sung API Admin tạo Variant (size uppercase, stock khởi tạo 0, tối đa 20 biến thể) và xóa Variant có điều kiện. Backend khóa Product/Variant trong transaction; không xóa biến thể cuối cùng, biến thể còn tồn kho hoặc có tham chiếu OrderItem/CartItem/InventoryAdjustment. Biến thể có lịch sử phải chuyển INACTIVE để bảo toàn dữ liệu. Ghi AuditLog cho thao tác tạo/xóa.
+- Bổ sung `DELETE /api/v1/admin/settings/shipping-fee` có ADMIN + CSRF, advisory lock, xóa cấu hình và ghi AuditLog; phí vận chuyển snapshot của đơn hàng đã tạo không thay đổi. Xóa khi chưa có cấu hình là idempotent.
+- Nối hai chức năng vào Admin Product editor và Admin Settings. Không thay đổi Prisma schema/migration hoặc hợp đồng Checkout/Order hiện có.
+- Đã bổ sung validation tests cho tạo Variant. Cần chạy `npm run test:admin-product`, `npm run test:admin-settings`, `npm run test:backend`, lint/build và browser QA trên local trước khi nghiệm thu. Chưa có kết quả chạy local tại thời điểm commit.
 
-# TIß║╛N ─Éß╗ÿ Dß╗░ ├üN ΓÇô NNKB FOOTBALL SHOP
-### Frontend ΓÇô Khß║»c phß╗Ñc lß╗ùi khß╗ƒi tß║ío AuthProvider (23/12/2026)
+# TIẾN ĐỘ DỰ ÁN – NNKB FOOTBALL SHOP
+### Frontend – Khắc phục lỗi khởi tạo AuthProvider (23/12/2026)
 
-- Sß╗¡a named import bß╗ï thiß║┐u `getCurrentAccount` trong `frontend/src/App.jsx`. H├ám ─æ├ú ─æ╞░ß╗úc export sß║╡n tß╗½ `frontend/src/services/api.js` v├á d├╣ng endpoint `GET /v1/auth/me`; lß╗ùi chß╗ë nß║▒m ß╗ƒ import ph├¡a Frontend.
-- Kh├┤ng thay ─æß╗òi logic x├íc thß╗▒c, session, CSRF, API contract, Backend hoß║╖c Database.
-- ─É├ú ─æß╗æi chiß║┐u import vß╗¢i export nguß╗ôn; ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local.
+- Sửa named import bị thiếu `getCurrentAccount` trong `frontend/src/App.jsx`. Hàm đã được export sẵn từ `frontend/src/services/api.js` và dùng endpoint `GET /v1/auth/me`; lỗi chỉ nằm ở import phía Frontend.
+- Không thay đổi logic xác thực, session, CSRF, API contract, Backend hoặc Database.
+- Đã đối chiếu import với export nguồn; chưa chạy lint/build hoặc browser QA tại máy local.
 
 
-## 1. Th├┤ng tin dß╗▒ ├ín
+## 1. Thông tin dự án
 
-- **T├¬n dß╗▒ ├ín:** Website quß║ún l├╜ v├á kinh doanh ├ío b├│ng ─æ├í t├¡ch hß╗úp AI
-- **M├ú dß╗▒ ├ín:** NNKB-Football-Shop
-- **Loß║íi dß╗▒ ├ín:** Website th╞░╞íng mß║íi ─æiß╗çn tß╗¡
-- **Sß╗æ l╞░ß╗úng th├ánh vi├¬n:** 3
-- **Trß║íng th├íi hiß╗çn tß║íi:** Giai ─æoß║ín 1, 2 v├á 3 ─æ├ú ho├án th├ánh. Backend Full Regression ng├áy 23/12/2026: 16/16 nh├│m, 147/147 tests PASS; Development DB: 6 migrations, schema up to date; Gitleaks 8.30.1 qu├⌐t 823 commits vß╗¢i `--all` v├á b├ío `no leaks found`. NFR-AC-07 ─æ├ú c├│ bß║▒ng chß╗⌐ng scan lß╗ïch sß╗¡ Git PASS. Giai ─æoß║ín 4 ─æ├ú ─æß║ít c├íc checkpoint Backend ─æ├ú liß╗çt k├¬; c├íc giß╗¢i hß║ín/deferred thuß╗Öc Giai ─æoß║ín 5/7/8 vß║½n ─æ╞░ß╗úc giß╗» ri├¬ng trong `docs/backend-acceptance-traceability.md`.
-- **Giai ─æoß║ín hiß╗çn tß║íi:** Giai ─æoß║ín 4 ΓÇô C├íc checkpoint Backend cuß╗æi ─æ├ú ─æß║ít: Full Regression 147/147, Development DB up to date v├á Git history secret scan kh├┤ng ph├ít hiß╗çn leak. Chuyß╗ân sang b╞░ß╗¢c tß╗òng kß║┐t/nghiß╗çm thu Giai ─æoß║ín 4; Giai ─æoß║ín 5 ΓÇô Frontend tiß║┐p tß╗Ñc ─æß╗Öc lß║¡p v├á ch╞░a xem l├á ho├án th├ánh.
+- **Tên dự án:** Website quản lý và kinh doanh áo bóng đá tích hợp AI
+- **Mã dự án:** NNKB-Football-Shop
+- **Loại dự án:** Website thương mại điện tử
+- **Số lượng thành viên:** 3
+- **Trạng thái hiện tại:** Giai đoạn 1, 2 và 3 đã hoàn thành. Backend Full Regression ngày 23/12/2026: 16/16 nhóm, 147/147 tests PASS; Development DB: 6 migrations, schema up to date; Gitleaks 8.30.1 quét 823 commits với `--all` và báo `no leaks found`. NFR-AC-07 đã có bằng chứng scan lịch sử Git PASS. Giai đoạn 4 đã đạt các checkpoint Backend đã liệt kê; các giới hạn/deferred thuộc Giai đoạn 5/7/8 vẫn được giữ riêng trong `docs/backend-acceptance-traceability.md`.
+- **Giai đoạn hiện tại:** Giai đoạn 4 – Các checkpoint Backend cuối đã đạt: Full Regression 147/147, Development DB up to date và Git history secret scan không phát hiện leak. Chuyển sang bước tổng kết/nghiệm thu Giai đoạn 4; Giai đoạn 5 – Frontend tiếp tục độc lập và chưa xem là hoàn thành.
 
-## 2. C├┤ng nghß╗ç ─æ├ú thß╗æng nhß║Ñt
+## 2. Công nghệ đã thống nhất
 
-| Th├ánh phß║ºn | C├┤ng nghß╗ç |
+| Thành phần | Công nghệ |
 |---|---|
-| Giao diß╗çn ng╞░ß╗¥i d├╣ng | React + Vite + Bootstrap 5 |
+| Giao diện người dùng | React + Vite + Bootstrap 5 |
 | Backend | Node.js + Express.js |
-| Ng├┤n ngß╗» lß║¡p tr├¼nh | JavaScript |
-| C╞í sß╗ƒ dß╗» liß╗çu | PostgreSQL |
+| Ngôn ngữ lập trình | JavaScript |
+| Cơ sở dữ liệu | PostgreSQL |
 | ORM | Prisma |
-| Dß╗ïch vß╗Ñ AI | Python + FastAPI |
-| M├┤ h├¼nh AI | OpenAI CLIP pretrained ViT-B/32, embedding 512 chiß╗üu |
-| T├¼m kiß║┐m vector | pgvector |
-| X├íc thß╗▒c | express-session + bcrypt |
-| Kiß╗âu API | REST API ΓÇô `/api/v1` |
-| Kiß║┐n tr├║c | Modular Monolith kß║┐t hß╗úp dß╗ïch vß╗Ñ AI ri├¬ng biß╗çt |
+| Dịch vụ AI | Python + FastAPI |
+| Mô hình AI | OpenAI CLIP pretrained ViT-B/32, embedding 512 chiều |
+| Tìm kiếm vector | pgvector |
+| Xác thực | express-session + bcrypt |
+| Kiểu API | REST API – `/api/v1` |
+| Kiến trúc | Modular Monolith kết hợp dịch vụ AI riêng biệt |
 
-## 3. Phß║ím vi dß╗▒ ├ín
+## 3. Phạm vi dự án
 
-### 3.1. C├íc chß╗⌐c n─âng thuß╗Öc phß║ím vi thß╗▒c hiß╗çn
-- ─É─âng k├╜, ─æ─âng nhß║¡p, ─æ─âng xuß║Ñt v├á quß║ún l├╜ t├ái khoß║ún.
-- Ph├ón quyß╗ün Admin v├á Customer.
-- Quß║ún l├╜ Category, Team v├á Season.
-- Quß║ún l├╜ sß║ún phß║⌐m, h├¼nh ß║únh v├á biß║┐n thß╗â k├¡ch th╞░ß╗¢c.
-- Quß║ún l├╜ ─æß║ºy ─æß╗º 11 chß╗⌐c n─âng Product Management ─æ├ú thß╗æng nhß║Ñt.
-- Quß║ún l├╜ tß╗ôn kho.
-- Hiß╗ân thß╗ï, t├¼m kiß║┐m v├á lß╗ìc sß║ún phß║⌐m.
-- Quß║ún l├╜ giß╗Å h├áng Guest v├á Customer.
-- Quß║ún l├╜ ─æ╞ín h├áng v├á hß╗ºy ─æ╞ín theo ─æiß╗üu kiß╗çn.
-- Thanh to├ín COD.
-- Quß║ún l├╜ Coupon.
-- Quß║ún l├╜ kh├ích h├áng, bao gß╗ôm Admin xem th├┤ng tin v├á kh├│a/mß╗ƒ kh├│a t├ái khoß║ún; Customer tß╗▒ quß║ún l├╜ hß╗ô s╞í v├á y├¬u cß║ºu x├│a t├ái khoß║ún khi ─æß╗º ─æiß╗üu kiß╗çn.
-- Dashboard thß╗æng k├¬ kinh doanh.
-- T├¼m kiß║┐m sß║ún phß║⌐m bß║▒ng h├¼nh ß║únh t├¡ch hß╗úp AI.
+### 3.1. Các chức năng thuộc phạm vi thực hiện
+- Đăng ký, đăng nhập, đăng xuất và quản lý tài khoản.
+- Phân quyền Admin và Customer.
+- Quản lý Category, Team và Season.
+- Quản lý sản phẩm, hình ảnh và biến thể kích thước.
+- Quản lý đầy đủ 11 chức năng Product Management đã thống nhất.
+- Quản lý tồn kho.
+- Hiển thị, tìm kiếm và lọc sản phẩm.
+- Quản lý giỏ hàng Guest và Customer.
+- Quản lý đơn hàng và hủy đơn theo điều kiện.
+- Thanh toán COD.
+- Quản lý Coupon.
+- Quản lý khách hàng, bao gồm Admin xem thông tin và khóa/mở khóa tài khoản; Customer tự quản lý hồ sơ và yêu cầu xóa tài khoản khi đủ điều kiện.
+- Dashboard thống kê kinh doanh.
+- Tìm kiếm sản phẩm bằng hình ảnh tích hợp AI.
 
-### 3.2. C├íc chß╗⌐c n─âng kh├┤ng thß╗▒c hiß╗çn trong phi├¬n bß║ún MVP
+### 3.2. Các chức năng không thực hiện trong phiên bản MVP
 
-- T├¡ch hß╗úp thanh to├ín trß╗▒c tuyß║┐n thß╗▒c tß║┐.
-- Tß╗▒ huß║Ñn luyß╗çn m├┤ h├¼nh AI tß╗½ ─æß║ºu.
-- X├íc minh t├¡nh ch├¡nh h├úng cß╗ºa sß║ún phß║⌐m.
-- Hß╗ù trß╗ú nhiß╗üu cß╗¡a h├áng hoß║╖c nhiß╗üu ng╞░ß╗¥i b├ín.
-- T├¡ch hß╗úp API vß║¡n chuyß╗ân thß╗▒c tß║┐.
-- Ph├ít triß╗ân ß╗⌐ng dß╗Ñng di ─æß╗Öng ri├¬ng.
-- Chatbot t╞░ vß║Ñn v├á t├¼m kiß║┐m bß║▒ng giß╗ìng n├│i.
-- Qu├¬n/kh├┤i phß╗Ñc mß║¡t khß║⌐u Customer.
-- Admin ─æß║╖t lß║íi mß║¡t khß║⌐u Customer.
-- ß║ónh ─æß║íi diß╗çn Customer.
+- Tích hợp thanh toán trực tuyến thực tế.
+- Tự huấn luyện mô hình AI từ đầu.
+- Xác minh tính chính hãng của sản phẩm.
+- Hỗ trợ nhiều cửa hàng hoặc nhiều người bán.
+- Tích hợp API vận chuyển thực tế.
+- Phát triển ứng dụng di động riêng.
+- Chatbot tư vấn và tìm kiếm bằng giọng nói.
+- Quên/khôi phục mật khẩu Customer.
+- Admin đặt lại mật khẩu Customer.
+- Ảnh đại diện Customer.
 
-## 4. Ph├ón c├┤ng c├┤ng viß╗çc
+## 4. Phân công công việc
 
-| Th├ánh vi├¬n | Nhiß╗çm vß╗Ñ ch├¡nh |
+| Thành viên | Nhiệm vụ chính |
 |---|---|
-| Th├ánh vi├¬n 1 | Backend Core, x├íc thß╗▒c, ng╞░ß╗¥i d├╣ng, hß╗ô s╞í c├í nh├ón, ─æß╗ïa chß╗ë v├á ph├ón quyß╗ün |
-| Th├ánh vi├¬n 2 | Danh mß╗Ñc, ─æß╗Öi b├│ng, m├╣a giß║úi, quß║ún l├╜ sß║ún phß║⌐m v├á quß║ún l├╜ tß╗ôn kho |
-| Th├ánh vi├¬n 3 | Giß╗Å h├áng, ─æ╞ín h├áng, COD, m├ú giß║úm gi├í, dashboard v├á t├¼m kiß║┐m h├¼nh ß║únh AI |
+| Thành viên 1 | Backend Core, xác thực, người dùng, hồ sơ cá nhân, địa chỉ và phân quyền |
+| Thành viên 2 | Danh mục, đội bóng, mùa giải, quản lý sản phẩm và quản lý tồn kho |
+| Thành viên 3 | Giỏ hàng, đơn hàng, COD, mã giảm giá, dashboard và tìm kiếm hình ảnh AI |
 
-C├íc th├ánh vi├¬n phß╗æi hß╗úp trong qu├í tr├¼nh t├¡ch hß╗úp hß╗ç thß╗æng, xß╗¡ l├╜ quy tr├¼nh ─æß║╖t h├áng v├á kiß╗âm thß╗¡ tß╗òng thß╗â.
+Các thành viên phối hợp trong quá trình tích hợp hệ thống, xử lý quy trình đặt hàng và kiểm thử tổng thể.
 
-## 5. Tiß║┐n ─æß╗Ö thß╗▒c hiß╗çn dß╗▒ ├ín
+## 5. Tiến độ thực hiện dự án
 
-### Giai ─æoß║ín 1 ΓÇô Ph├ón t├¡ch y├¬u cß║ºu hß╗ç thß╗æng
+### Giai đoạn 1 – Phân tích yêu cầu hệ thống
 
-| B╞░ß╗¢c | Nß╗Öi dung c├┤ng viß╗çc | Trß║íng th├íi |
+| Bước | Nội dung công việc | Trạng thái |
 |---|---|---|
-| 1.1 | X├íc ─æß╗ïnh mß╗Ñc ti├¬u, vß║Ñn ─æß╗ü v├á phß║ím vi dß╗▒ ├ín | Ho├án th├ánh |
-| 1.2 | X├íc ─æß╗ïnh Actor, vai tr├▓ v├á quyß╗ün hß║ín | Ho├án th├ánh |
-| 1.3 | Ph├ón t├¡ch tß╗òng quan chß╗⌐c n─âng hß╗ç thß╗æng | Ho├án th├ánh |
-| 1.4 | Ph├ón t├¡ch chi tiß║┐t chß╗⌐c n─âng Admin | Ho├án th├ánh |
-| 1.5 | Ph├ón t├¡ch chi tiß║┐t chß╗⌐c n─âng Customer | Ho├án th├ánh |
-| 1.6 | Ph├ón t├¡ch 11 chß╗⌐c n─âng quß║ún l├╜ sß║ún phß║⌐m | Ho├án th├ánh |
-| 1.7 | Ph├ón t├¡ch giß╗Å h├áng, ─æ╞ín h├áng, thanh to├ín v├á tß╗ôn kho | Ho├án th├ánh ph├ón t├¡ch v├á ─æß╗ông bß╗Ö t├ái liß╗çu |
-| 1.8 | Ph├ón t├¡ch chß╗⌐c n─âng t├¼m kiß║┐m sß║ún phß║⌐m bß║▒ng h├¼nh ß║únh AI | Ho├án th├ánh ph├ón t├¡ch v├á ─æß╗ông bß╗Ö y├¬u cß║ºu nß╗ün tß║úng |
-| 1.9 | X├íc ─æß╗ïnh y├¬u cß║ºu phi chß╗⌐c n─âng | Ho├án th├ánh ph├ón t├¡ch v├á thß╗æng nhß║Ñt NFR |
-| 1.10 | X├óy dß╗▒ng Use Case v├á ─æß║╖c tß║ú chi tiß║┐t | Ho├án th├ánh |
-| 1.11 | X├óy dß╗▒ng ti├¬u ch├¡ nghiß╗çm thu | Ho├án th├ánh |
-| 1.12 | Tß╗òng hß╗úp, r├á so├ít v├á ho├án thiß╗çn Giai ─æoß║ín 1 | Ho├án th├ánh |
+| 1.1 | Xác định mục tiêu, vấn đề và phạm vi dự án | Hoàn thành |
+| 1.2 | Xác định Actor, vai trò và quyền hạn | Hoàn thành |
+| 1.3 | Phân tích tổng quan chức năng hệ thống | Hoàn thành |
+| 1.4 | Phân tích chi tiết chức năng Admin | Hoàn thành |
+| 1.5 | Phân tích chi tiết chức năng Customer | Hoàn thành |
+| 1.6 | Phân tích 11 chức năng quản lý sản phẩm | Hoàn thành |
+| 1.7 | Phân tích giỏ hàng, đơn hàng, thanh toán và tồn kho | Hoàn thành phân tích và đồng bộ tài liệu |
+| 1.8 | Phân tích chức năng tìm kiếm sản phẩm bằng hình ảnh AI | Hoàn thành phân tích và đồng bộ yêu cầu nền tảng |
+| 1.9 | Xác định yêu cầu phi chức năng | Hoàn thành phân tích và thống nhất NFR |
+| 1.10 | Xây dựng Use Case và đặc tả chi tiết | Hoàn thành |
+| 1.11 | Xây dựng tiêu chí nghiệm thu | Hoàn thành |
+| 1.12 | Tổng hợp, rà soát và hoàn thiện Giai đoạn 1 | Hoàn thành |
 
-### Giai ─æoß║ín 2 ΓÇô Thiß║┐t kß║┐ hß╗ç thß╗æng
+### Giai đoạn 2 – Thiết kế hệ thống
 
-**Trß║íng th├íi:** Ho├án th├ánh ΓÇô Step 2.6: Thiß║┐t kß║┐ API. ─Éß║╖c tß║ú ─æ├ú ─æ╞░ß╗úc r├á so├ít ch├⌐o, ─æß╗ông bß╗Ö v├á merge v├áo main qua PR #6.
+**Trạng thái:** Hoàn thành – Step 2.6: Thiết kế API. Đặc tả đã được rà soát chéo, đồng bộ và merge vào main qua PR #6.
 
-**Lß╗Ö tr├¼nh v├á ─æß║ºu ra dß╗▒ kiß║┐n:**
-- Step 2.1ΓÇô2.2: C├íc nß╗Öi dung thiß║┐t kß║┐ nß╗ün tß║úng v├á m├┤ h├¼nh dß╗» liß╗çu theo kß║┐ hoß║ích Giai ─æoß║ín 2; trß║íng th├íi chi tiß║┐t ─æ╞░ß╗úc ─æß╗æi chiß║┐u vß╗¢i lß╗ïch sß╗¡ t├ái liß╗çu thiß║┐t kß║┐.
-- Step 2.3: Thiß║┐t kß║┐ ERD Logic.
-- Step 2.4: Thiß║┐t kß║┐ Physical ERD.
-- Step 2.5: Ho├án thiß╗çn v├á r├á so├ít t├ái liß╗çu Physical ERD.
-- Step 2.6: Thiß║┐t kß║┐ API cho Frontend ΓÇô Backend v├á Backend ΓÇô AI Service (─æ├ú ho├án thiß╗çn ─æß║╖c tß║ú endpoint/hß╗úp ─æß╗ông, truy vß║┐t Use Case, kiß╗âm to├ín kß╗╣ thuß║¡t v├á r├á so├ít ch├⌐o; PR #6 ─æ├ú merge v├áo main).
-- C├íc b╞░ß╗¢c thiß║┐t kß║┐ tiß║┐p theo: thiß║┐t kß║┐ giao diß╗çn ng╞░ß╗¥i d├╣ng v├á luß╗ông xß╗¡ l├╜ nghiß╗çp vß╗Ñ; x├íc ─æß╗ïnh thß╗⌐ tß╗▒ v├á m├ú b╞░ß╗¢c sau khi ho├án tß║Ñt phß║ím vi API.
+**Lộ trình và đầu ra dự kiến:**
+- Step 2.1–2.2: Các nội dung thiết kế nền tảng và mô hình dữ liệu theo kế hoạch Giai đoạn 2; trạng thái chi tiết được đối chiếu với lịch sử tài liệu thiết kế.
+- Step 2.3: Thiết kế ERD Logic.
+- Step 2.4: Thiết kế Physical ERD.
+- Step 2.5: Hoàn thiện và rà soát tài liệu Physical ERD.
+- Step 2.6: Thiết kế API cho Frontend – Backend và Backend – AI Service (đã hoàn thiện đặc tả endpoint/hợp đồng, truy vết Use Case, kiểm toán kỹ thuật và rà soát chéo; PR #6 đã merge vào main).
+- Các bước thiết kế tiếp theo: thiết kế giao diện người dùng và luồng xử lý nghiệp vụ; xác định thứ tự và mã bước sau khi hoàn tất phạm vi API.
 
-**─Éß║ºu ra ch├¡nh:** Bß╗Ö t├ái liß╗çu thiß║┐t kß║┐ kiß║┐n tr├║c, dß╗» liß╗çu, API, giao diß╗çn v├á luß╗ông xß╗¡ l├╜; l├ám c╞í sß╗ƒ cho giai ─æoß║ín thiß║┐t lß║¡p v├á ph├ít triß╗ân.
+**Đầu ra chính:** Bộ tài liệu thiết kế kiến trúc, dữ liệu, API, giao diện và luồng xử lý; làm cơ sở cho giai đoạn thiết lập và phát triển.
 
-### Cß║¡p nhß║¡t kiß╗âm to├ín kß╗╣ thuß║¡t Step 2.6 (14/12/2026)
+### Cập nhật kiểm toán kỹ thuật Step 2.6 (14/12/2026)
 
-- ─É├ú thß╗æng nhß║Ñt Session d├╣ng express-session vß╗¢i PostgreSQL session store; cookie HttpOnly/SameSite=Lax/Secure theo HTTPS; CSRF synchronizer token, Origin/Referer validation v├á CORS allowlist. Session store l├á bß║úng kß╗╣ thuß║¡t, kh├┤ng phß║úi Entity nghiß╗çp vß╗Ñ.
-- ─É├ú thß╗æng nhß║Ñt l╞░u file MVP tr├¬n persistent volume cß╗ºa Backend, upload qua staging, kiß╗âm tra MIME/magic bytes; giß╗» ß║únh c┼⌐ ─æß║┐n khi embedding ß║únh thay thß║┐ th├ánh c├┤ng.
-- ─É├ú chß╗æt ProductCode theo PostgreSQL Sequence dß║íng SP- + 6 chß╗» sß╗æ; OrderCode dß║íng DH- + 6 chß╗» sß╗æ. Sequence c├│ thß╗â c├│ khoß║úng trß╗æng.
-- ─É├ú chß╗æt giao tiß║┐p NodeΓÇôFastAPI qua mß║íng nß╗Öi bß╗Ö, shared secret; FastAPI kh├┤ng truy cß║¡p Database.
-- ─É├ú chß╗æt OpenAI CLIP pretrained ViT-B/32, embedding 512 chiß╗üu; pgvector vector(512), HNSW cosine index. Kh├┤ng huß║Ñn luyß╗çn lß║íi model trong MVP.
-- ─É├ú thß╗æng nhß║Ñt Prisma l├á ORM ch├¡nh; c├íc CHECK, partial unique index, composite FK, Sequence v├á pgvector/HNSW ─æ╞░ß╗úc quß║ún l├╜ bß║▒ng SQL migration trong Prisma Migrate.
-- ─É├ú bß╗ò sung nguy├¬n tß║»c concurrency cho tß╗ôn kho, Coupon, idempotency, DeliveryFailure, chuyß╗ân DELIVERED, thß╗æng k├¬ v├á ho├án kho/Coupon.
-- C├íc quyß║┐t ─æß╗ïnh kß╗╣ thuß║¡t ─æ├ú ─æ╞░ß╗úc ─æß╗ông bß╗Ö v├áo API Design, Data Model v├á Architecture tr├¬n branch docs/step-2-6-api-sync, PR #6. ─É├óy l├á ─æß║╖c tß║ú thiß║┐t kß║┐, ch╞░a triß╗ân khai code.
-- ─É├ú chß╗æt `shirtType` l├á ph├ón loß║íi mß║½u/mß╗Ñc ─æ├¡ch ├ío vß╗¢i c├íc gi├í trß╗ï HOME, AWAY, THIRD, GOALKEEPER, TRAINING; kh├┤ng d├╣ng tr╞░ß╗¥ng n├áy cho phi├¬n bß║ún Fan/Player. Gi├í trß╗ï ─æ╞░ß╗úc ─æß╗ông bß╗Ö v├áo Functional Requirements, API Design v├á Data Model.
-- ─Éß╗út r├á so├ít ch├⌐o ─æ├ú sß╗¡a c├íc nß╗Öi dung lß╗çch quyß║┐t ─æß╗ïnh: thß╗æng nhß║Ñt Product chß╗ë c├│ ACTIVE/INACTIVE (kß╗â cß║ú sao ch├⌐p v├á AI Visual Search); ─æiß╗üu kiß╗çn x├│a cß╗⌐ng Product phß║úi ─æß╗ông thß╗¥i ch╞░a tß╗½ng ─æ╞░ß╗úc OrderItem tham chiß║┐u v├á kh├┤ng c├│ InventoryAdjustment; AI rate limit Guest theo IP, Customer theo t├ái khoß║ún k├¿m IP; loß║íi bß╗Å quy tß║»c Coupon bß╗ï chß║╖n khi Order c├│ sß║ún phß║⌐m giß║úm gi├í v├¼ MVP kh├┤ng c├│ gi├í sale.
-- **Kß║┐t quß║ú:** kh├┤ng c├▓n Open Point nghiß╗çp vß╗Ñ/kß╗╣ thuß║¡t ─æ├ú biß║┐t trong phß║ím vi Step 2.6. Phi├¬n bß║ún Prisma sß║╜ ─æ╞░ß╗úc kh├│a khi thiß║┐t lß║¡p m├┤i tr╞░ß╗¥ng ß╗ƒ Giai ─æoß║ín 3 v├¼ kh├┤ng ß║únh h╞░ß╗ƒng hß╗úp ─æß╗ông API hoß║╖c m├┤ h├¼nh dß╗» liß╗çu logic.
+- Đã thống nhất Session dùng express-session với PostgreSQL session store; cookie HttpOnly/SameSite=Lax/Secure theo HTTPS; CSRF synchronizer token, Origin/Referer validation và CORS allowlist. Session store là bảng kỹ thuật, không phải Entity nghiệp vụ.
+- Đã thống nhất lưu file MVP trên persistent volume của Backend, upload qua staging, kiểm tra MIME/magic bytes; giữ ảnh cũ đến khi embedding ảnh thay thế thành công.
+- Đã chốt ProductCode theo PostgreSQL Sequence dạng SP- + 6 chữ số; OrderCode dạng DH- + 6 chữ số. Sequence có thể có khoảng trống.
+- Đã chốt giao tiếp Node–FastAPI qua mạng nội bộ, shared secret; FastAPI không truy cập Database.
+- Đã chốt OpenAI CLIP pretrained ViT-B/32, embedding 512 chiều; pgvector vector(512), HNSW cosine index. Không huấn luyện lại model trong MVP.
+- Đã thống nhất Prisma là ORM chính; các CHECK, partial unique index, composite FK, Sequence và pgvector/HNSW được quản lý bằng SQL migration trong Prisma Migrate.
+- Đã bổ sung nguyên tắc concurrency cho tồn kho, Coupon, idempotency, DeliveryFailure, chuyển DELIVERED, thống kê và hoàn kho/Coupon.
+- Các quyết định kỹ thuật đã được đồng bộ vào API Design, Data Model và Architecture trên branch docs/step-2-6-api-sync, PR #6. Đây là đặc tả thiết kế, chưa triển khai code.
+- Đã chốt `shirtType` là phân loại mẫu/mục đích áo với các giá trị HOME, AWAY, THIRD, GOALKEEPER, TRAINING; không dùng trường này cho phiên bản Fan/Player. Giá trị được đồng bộ vào Functional Requirements, API Design và Data Model.
+- Đợt rà soát chéo đã sửa các nội dung lệch quyết định: thống nhất Product chỉ có ACTIVE/INACTIVE (kể cả sao chép và AI Visual Search); điều kiện xóa cứng Product phải đồng thời chưa từng được OrderItem tham chiếu và không có InventoryAdjustment; AI rate limit Guest theo IP, Customer theo tài khoản kèm IP; loại bỏ quy tắc Coupon bị chặn khi Order có sản phẩm giảm giá vì MVP không có giá sale.
+- **Kết quả:** không còn Open Point nghiệp vụ/kỹ thuật đã biết trong phạm vi Step 2.6. Phiên bản Prisma sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3 vì không ảnh hưởng hợp đồng API hoặc mô hình dữ liệu logic.
 
-### Giai ─æoß║ín 3 ΓÇô Thiß║┐t lß║¡p m├┤i tr╞░ß╗¥ng v├á cß║Ñu tr├║c dß╗▒ ├ín
+### Giai đoạn 3 – Thiết lập môi trường và cấu trúc dự án
 
-**Trß║íng th├íi:** Ho├án th├ánh thiß║┐t lß║¡p m├┤i tr╞░ß╗¥ng nß╗ün tß║úng v├á kiß╗âm tra kß║┐t nß╗æi giß╗»a c├íc th├ánh phß║ºn.
+**Trạng thái:** Hoàn thành thiết lập môi trường nền tảng và kiểm tra kết nối giữa các thành phần.
 
-| B╞░ß╗¢c | Nß╗Öi dung | Trß║íng th├íi ||---|---|---|
-| 3.1 | Kiß╗âm tra v├á thß╗æng nhß║Ñt m├┤i tr╞░ß╗¥ng ph├ít triß╗ân | Ho├án th├ánh |
-| 3.2 | Thiß║┐t kß║┐ cß║Ñu tr├║c th╞░ mß╗Ñc dß╗▒ ├ín | Ho├án th├ánh |
-| 3.3 | Khß╗ƒi tß║ío Frontend React + Vite + Bootstrap 5 | Ho├án th├ánh |
-| 3.4 | Khß╗ƒi tß║ío Backend Node.js + Express.js | Ho├án th├ánh |
-| 3.5 | Thiß║┐t lß║¡p PostgreSQL, pgvector v├á Prisma 7 | Ho├án th├ánh |
-| 3.6 | Khß╗ƒi tß║ío AI Service Python + FastAPI | Ho├án th├ánh |
-| 3.7 | Thiß║┐t lß║¡p giao tiß║┐p Backend ΓÇô AI Service | Ho├án th├ánh |
-| 3.8 | ─Éß╗ông bß╗Ö cß║Ñu h├¼nh m├┤i tr╞░ß╗¥ng, t├ái liß╗çu v├á Git | Ho├án th├ánh |
+| Bước | Nội dung | Trạng thái ||---|---|---|
+| 3.1 | Kiểm tra và thống nhất môi trường phát triển | Hoàn thành |
+| 3.2 | Thiết kế cấu trúc thư mục dự án | Hoàn thành |
+| 3.3 | Khởi tạo Frontend React + Vite + Bootstrap 5 | Hoàn thành |
+| 3.4 | Khởi tạo Backend Node.js + Express.js | Hoàn thành |
+| 3.5 | Thiết lập PostgreSQL, pgvector và Prisma 7 | Hoàn thành |
+| 3.6 | Khởi tạo AI Service Python + FastAPI | Hoàn thành |
+| 3.7 | Thiết lập giao tiếp Backend – AI Service | Hoàn thành |
+| 3.8 | Đồng bộ cấu hình môi trường, tài liệu và Git | Hoàn thành |
 
-**Kß║┐t quß║ú ─æ├ú ─æß║ít ─æ╞░ß╗úc:**
-- ─É├ú thß╗æng nhß║Ñt m├┤i tr╞░ß╗¥ng ph├ít triß╗ân: Node.js 22, Python 3.11, Docker v├á Docker Compose.
-- ─É├ú tß║ío cß║Ñu tr├║c th╞░ mß╗Ñc Frontend, Backend v├á AI Service.
-- Frontend React + Vite + Bootstrap 5 ─æ├ú khß╗ƒi chß║íy th├ánh c├┤ng.
-- Backend Node.js + Express.js ─æ├ú khß╗ƒi chß║íy v├á cung cß║Ñp API health check.
-- PostgreSQL 17 chß║íy bß║▒ng Docker Compose; extension pgvector ─æ├ú ─æ╞░ß╗úc c├ái ─æß║╖t.
-- Prisma 7 ─æ├ú ─æ╞░ß╗úc cß║Ñu h├¼nh, validate v├á generate Prisma Client.
-- Backend ─æ├ú kß║┐t nß╗æi PostgreSQL th├ánh c├┤ng.
-- AI Service FastAPI ─æ├ú khß╗ƒi chß║íy v├á cung cß║Ñp API health check.
-- Backend ─æ├ú gß╗ìi AI Service qua HTTP th├ánh c├┤ng.
-- ─É├ú tß║ío c├íc file `.env.example`, cß║Ñu h├¼nh `.gitignore` v├á cß║¡p nhß║¡t h╞░ß╗¢ng dß║½n thiß║┐t lß║¡p trong README.
+**Kết quả đã đạt được:**
+- Đã thống nhất môi trường phát triển: Node.js 22, Python 3.11, Docker và Docker Compose.
+- Đã tạo cấu trúc thư mục Frontend, Backend và AI Service.
+- Frontend React + Vite + Bootstrap 5 đã khởi chạy thành công.
+- Backend Node.js + Express.js đã khởi chạy và cung cấp API health check.
+- PostgreSQL 17 chạy bằng Docker Compose; extension pgvector đã được cài đặt.
+- Prisma 7 đã được cấu hình, validate và generate Prisma Client.
+- Backend đã kết nối PostgreSQL thành công.
+- AI Service FastAPI đã khởi chạy và cung cấp API health check.
+- Backend đã gọi AI Service qua HTTP thành công.
+- Đã tạo các file `.env.example`, cấu hình `.gitignore` và cập nhật hướng dẫn thiết lập trong README.
 
-**Giß╗¢i hß║ín phß║ím vi Giai ─æoß║ín 3:**
-- Ch╞░a tß║ío c├íc bß║úng nghiß╗çp vß╗Ñ trong Database; schema sß║╜ ─æ╞░ß╗úc triß╗ân khai ß╗ƒ Giai ─æoß║ín 4 theo Data Model ─æ├ú duyß╗çt.
-- Ch╞░a triß╗ân khai API nghiß╗çp vß╗Ñ v├á giao diß╗çn chß╗⌐c n─âng ho├án chß╗ënh.
-- Ch╞░a t├¡ch hß╗úp CLIP v├áo luß╗ông xß╗¡ l├╜ AI thß╗▒c tß║┐.
-- AI Service kh├┤ng ─æ╞░ß╗úc kß║┐t nß╗æi trß╗▒c tiß║┐p PostgreSQL; Backend l├á th├ánh phß║ºn duy nhß║Ñt truy cß║¡p Database.
+**Giới hạn phạm vi Giai đoạn 3:**
+- Chưa tạo các bảng nghiệp vụ trong Database; schema sẽ được triển khai ở Giai đoạn 4 theo Data Model đã duyệt.
+- Chưa triển khai API nghiệp vụ và giao diện chức năng hoàn chỉnh.
+- Chưa tích hợp CLIP vào luồng xử lý AI thực tế.
+- AI Service không được kết nối trực tiếp PostgreSQL; Backend là thành phần duy nhất truy cập Database.
 
-**─Éß║ºu ra:** M├┤i tr╞░ß╗¥ng ph├ít triß╗ân v├á cß║Ñu tr├║c dß╗▒ ├ín ─æ├ú ─æ╞░ß╗úc thiß║┐t lß║¡p; c├íc th├ánh phß║ºn nß╗ün tß║úng khß╗ƒi ─æß╗Öng v├á giao tiß║┐p th├ánh c├┤ng. Chuyß╗ân sang Giai ─æoß║ín 4 ΓÇô Ph├ít triß╗ân Backend.
+**Đầu ra:** Môi trường phát triển và cấu trúc dự án đã được thiết lập; các thành phần nền tảng khởi động và giao tiếp thành công. Chuyển sang Giai đoạn 4 – Phát triển Backend.
 
-### Giai ─æoß║ín 4 ΓÇô Ph├ít triß╗ân Backend
+### Giai đoạn 4 – Phát triển Backend
 
-**Trß║íng th├íi:** C├íc module Backend nghiß╗çp vß╗Ñ ch├¡nh ─æ├ú triß╗ân khai; Full Regression mß╗¢i nhß║Ñt 16/16 nh├│m, 147/147 tests PASS theo kß║┐t quß║ú ng╞░ß╗¥i d├╣ng x├íc nhß║¡n ng├áy 23/12/2026. ─Éang xß╗¡ l├╜ c├íc mß╗Ñc OPEN/PARTIAL cß╗ºa ma trß║¡n `docs/backend-acceptance-traceability.md`; kh├┤ng d├╣ng trß║íng th├íi Frontend ─æß╗â ─æ├ính gi├í Giai ─æoß║ín 4.
+**Trạng thái:** Các module Backend nghiệp vụ chính đã triển khai; Full Regression mới nhất 16/16 nhóm, 147/147 tests PASS theo kết quả người dùng xác nhận ngày 23/12/2026. Đang xử lý các mục OPEN/PARTIAL của ma trận `docs/backend-acceptance-traceability.md`; không dùng trạng thái Frontend để đánh giá Giai đoạn 4.
 
-| B╞░ß╗¢c | Nß╗Öi dung | Trß║íng th├íi |
+| Bước | Nội dung | Trạng thái |
 |---|---|---|
-| 4.1 | Thiß║┐t lß║¡p Prisma Schema, SQL migrations v├á cß║Ñu tr├║c dß╗» liß╗çu Backend | Ho├án th├ánh phß║ºn triß╗ân khai nß╗ün tß║úng; tiß║┐p tß╗Ñc kiß╗âm thß╗¡ khi ph├ít triß╗ân module |
-| 4.2 | T├¡ch hß╗úp AI Visual Search giß╗»a Backend, AI Service v├á pgvector | ─É├ú triß╗ân khai v├á chß║íy thß╗¡ API th├ánh c├┤ng trong m├┤i tr╞░ß╗¥ng ph├ít triß╗ân |
-| 4.3 | Cß║Ñu h├¼nh express-session vß╗¢i PostgreSQL session store | Ho├án th├ánh v├á ─æ├ú kiß╗âm tra l╞░u Session, cookie v├á kh├┤i phß╗Ñc Session sau khi tß║úi lß║íi trang |
-| 4.4 | X├óy dß╗▒ng Auth Module v├á Admin Profile theo API Design | ─É├ú triß╗ân khai; `npm run test:auth` PASS 9/9 tests, gß╗ôm Customer lifecycle, ─æß╗òi mß║¡t khß║⌐u/thu hß╗ôi Session, Customer LOCKED, Admin Profile/AuditLog, single Admin session v├á hai request ─æ─âng nhß║¡p Admin thß╗▒c sß╗▒ ─æß╗ông thß╗¥i (chß╗ë mß╗Öt session c├▓n hiß╗çu lß╗▒c) |
-| 4.5 | X├óy dß╗▒ng Catalog dependency APIs (Category, Team, Season) | ─É├ú triß╗ân khai public GET v├á Admin endpoints, schema/migrations, backfill; unit/DB integration v├á HTTP E2E ─æß╗üu PASS (Catalog suite 17/17 tests) |
-| 4.6 | X├óy dß╗▒ng Public Product API v├á Admin Product API | ─É├ú triß╗ân khai; c├íc kiß╗âm tra thß╗º c├┤ng P1 Public Product API ─æ├ú PASS; Admin Product API ─æ├ú ─æ╞░ß╗úc triß╗ân khai |
-| 4.7 | L╞░u trß╗» ß║únh sß║ún phß║⌐m, CLIP embedding lifecycle v├á P3.4 Admin Product Image API | ─É├ú triß╗ân khai; unit/integration tests v├á HTTP E2E P3.4 ─æ├ú PASS; Dev DB schema/migrations ─æ├ú ─æß╗ông bß╗Ö |
-| 4.8 | Admin Product Stock/Status v├á Admin Inventory Read APIs | Stock/Status ─æ├ú merge qua PR #11; Inventory list/adjustment history ─æ├ú merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 tr├¬n Dev DB |
-| 4.9 | Admin Customer Management APIs | ─É├ú triß╗ân khai list/detail/order history/lock-unlock; `npm run test:admin-customer` PASS 5/5 tr├¬n Dev DB |
-| 4.10 | Admin Dashboard API | Read API v├á t├¡ch hß╗úp Checkout/Order Lifecycle writers ─æ├ú PASS trong Full Regression: Dashboard 5/5, Checkout 7/7, Admin Order 6/6 |
-| 4.11 | Customer Cart, Checkout, Order Lifecycle, Inventory, COD v├á Coupon | ─É├ú triß╗ân khai; Checkout E2E x├íc nhß║¡n idempotency, 3 Customer cß║ính tranh tß╗ôn kho giß╗¢i hß║ín, coupon tranh l╞░ß╗út cuß╗æi v├á replay kh├┤ng ti├¬u thß╗Ñ l╞░ß╗út tr├╣ng; Checkout 7/7, Order 7/7, Cart 5/5 PASS trong Full Regression |
-| 4.12 | Customer Account, Profile, Address v├á Admin Customer Management | ─É├ú triß╗ân khai; Auth 9/9 (bao gß╗ôm hai Admin login ─æß╗ông thß╗¥i, chß╗ë mß╗Öt session c├▓n hiß╗çu lß╗▒c), Customer Profile 7/7 v├á Admin Customer 5/5 PASS trong Full Regression |
-| 4.13 | Admin/Customer Notification APIs v├á event producers | API CRUD/list/filter/read/delete, event retry/idempotency, Admin operational/security alerts v├á overdue-order scheduler ─æ├ú ─æ╞░ß╗úc kiß╗âm thß╗¡; Notifications 20/20 PASS trong Full Regression |
-| 4.14 | AuditLog API, immutable history v├á XLSX export | ─É├ú triß╗ân khai; retry writer, immutable history, lß╗ìc/ph├ón trang v├á XLSX export; Audit Logs 4/4 PASS trong Full Regression |
-| 4.15 | Admin Settings, shipping fee v├á low-stock threshold | ─É├ú triß╗ân khai; AuditLog post-commit v├á cß║¡p nhß║¡t shipping fee/low-stock threshold; Admin Settings 3/3 PASS trong Full Regression |
-| 4.16 | Product Create/Update/Status/Stock, Bulk Delete/Copy, Import/Export | ─É├ú triß╗ân khai; AuditLog post-commit, cß║únh b├ío tß╗ôn kho, bulk delete/copy v├á Import/Export XLSX/JSON/XML; Admin Product 36/36 PASS trong Full Regression |
+| 4.1 | Thiết lập Prisma Schema, SQL migrations và cấu trúc dữ liệu Backend | Hoàn thành phần triển khai nền tảng; tiếp tục kiểm thử khi phát triển module |
+| 4.2 | Tích hợp AI Visual Search giữa Backend, AI Service và pgvector | Đã triển khai và chạy thử API thành công trong môi trường phát triển |
+| 4.3 | Cấu hình express-session với PostgreSQL session store | Hoàn thành và đã kiểm tra lưu Session, cookie và khôi phục Session sau khi tải lại trang |
+| 4.4 | Xây dựng Auth Module và Admin Profile theo API Design | Đã triển khai; `npm run test:auth` PASS 9/9 tests, gồm Customer lifecycle, đổi mật khẩu/thu hồi Session, Customer LOCKED, Admin Profile/AuditLog, single Admin session và hai request đăng nhập Admin thực sự đồng thời (chỉ một session còn hiệu lực) |
+| 4.5 | Xây dựng Catalog dependency APIs (Category, Team, Season) | Đã triển khai public GET và Admin endpoints, schema/migrations, backfill; unit/DB integration và HTTP E2E đều PASS (Catalog suite 17/17 tests) |
+| 4.6 | Xây dựng Public Product API và Admin Product API | Đã triển khai; các kiểm tra thủ công P1 Public Product API đã PASS; Admin Product API đã được triển khai |
+| 4.7 | Lưu trữ ảnh sản phẩm, CLIP embedding lifecycle và P3.4 Admin Product Image API | Đã triển khai; unit/integration tests và HTTP E2E P3.4 đã PASS; Dev DB schema/migrations đã đồng bộ |
+| 4.8 | Admin Product Stock/Status và Admin Inventory Read APIs | Stock/Status đã merge qua PR #11; Inventory list/adjustment history đã merge qua PR #12 sau khi `npm run test:admin-inventory` PASS 4/4 trên Dev DB |
+| 4.9 | Admin Customer Management APIs | Đã triển khai list/detail/order history/lock-unlock; `npm run test:admin-customer` PASS 5/5 trên Dev DB |
+| 4.10 | Admin Dashboard API | Read API và tích hợp Checkout/Order Lifecycle writers đã PASS trong Full Regression: Dashboard 5/5, Checkout 7/7, Admin Order 6/6 |
+| 4.11 | Customer Cart, Checkout, Order Lifecycle, Inventory, COD và Coupon | Đã triển khai; Checkout E2E xác nhận idempotency, 3 Customer cạnh tranh tồn kho giới hạn, coupon tranh lượt cuối và replay không tiêu thụ lượt trùng; Checkout 7/7, Order 7/7, Cart 5/5 PASS trong Full Regression |
+| 4.12 | Customer Account, Profile, Address và Admin Customer Management | Đã triển khai; Auth 9/9 (bao gồm hai Admin login đồng thời, chỉ một session còn hiệu lực), Customer Profile 7/7 và Admin Customer 5/5 PASS trong Full Regression |
+| 4.13 | Admin/Customer Notification APIs và event producers | API CRUD/list/filter/read/delete, event retry/idempotency, Admin operational/security alerts và overdue-order scheduler đã được kiểm thử; Notifications 20/20 PASS trong Full Regression |
+| 4.14 | AuditLog API, immutable history và XLSX export | Đã triển khai; retry writer, immutable history, lọc/phân trang và XLSX export; Audit Logs 4/4 PASS trong Full Regression |
+| 4.15 | Admin Settings, shipping fee và low-stock threshold | Đã triển khai; AuditLog post-commit và cập nhật shipping fee/low-stock threshold; Admin Settings 3/3 PASS trong Full Regression |
+| 4.16 | Product Create/Update/Status/Stock, Bulk Delete/Copy, Import/Export | Đã triển khai; AuditLog post-commit, cảnh báo tồn kho, bulk delete/copy và Import/Export XLSX/JSON/XML; Admin Product 36/36 PASS trong Full Regression |
 
-**Kß║┐t quß║ú ─æ├ú x├íc nhß║¡n ─æß║┐n thß╗¥i ─æiß╗âm cß║¡p nhß║¡t:**
-- Prisma Schema ─æ├ú validate v├á Prisma Client ─æ├ú generate th├ánh c├┤ng. Dev DB ─æ├ú ├íp dß╗Ñng 6 migrations, bao gß╗ôm migration `connect-pg-simple` session store v├á migration `pending_is_primary`; `prisma:dev:status` x├íc nhß║¡n schema up to date. C├íc thay ─æß╗òi n├áy chß╗ë ├íp dß╗Ñng tr├¬n Dev DB `nnkb_football_shop_dev`; kh├┤ng thao t├íc tr├¬n official DB.
-- Backend sß╗¡ dß╗Ñng Prisma Client vß╗¢i PostgreSQL adapter; c├íc cß║Ñu tr├║c PostgreSQL ─æß║╖c th├╣ tiß║┐p tß╗Ñc ─æ╞░ß╗úc quß║ún l├╜ bß║▒ng SQL migration.
-- AI Service ─æ├ú c├│ CLIP model loader, embedding service v├á API tß║ío embedding; Backend c├│ luß╗ông Visual Search gß╗ìi AI Service v├á truy vß║Ñn vector.
-- ─É├ú kiß╗âm tra thß╗¡ endpoint AI Visual Search vß╗¢i ß║únh hß╗úp lß╗ç v├á nhß║¡n response th├ánh c├┤ng.
-- ─É├ú cß║Ñu h├¼nh `express-session` + `connect-pg-simple`, d├╣ng bß║úng kß╗╣ thuß║¡t `user_sessions`; ─æ├ú x├íc nhß║¡n bß║úng ─æ╞░ß╗úc tß║ío v├á Session ─æ╞░ß╗úc kh├┤i phß╗Ñc sau khi tß║úi lß║íi trang.
-- Auth v├á Admin Profile ─æ├ú c├│ Register/Login/Logout/me/CSRF/password/profile, validation Zod, ph├ón quyß╗ün tß╗½ Account hiß╗çn tß║íi, thu hß╗ôi Session v├á AuditLog khi ─æß╗òi t├¬n Admin.
-- Public GET Category/Team/Season chß╗ë trß║ú bß║ún ghi ACTIVE, kh├┤ng y├¬u cß║ºu ─æ─âng nhß║¡p. Admin Category/Team/Season c├│ list/detail/create/update/status routes sau middleware authenticate + ADMIN authorization; mutation routes c├│ CSRF v├á Zod validation. Category/Team chuß║⌐n h├│a t├¬n tß║íi Backend; unique conflicts trß║ú 409. Season kiß╗âm tra n─âm khi create/patch v├á c├│ DB CHECK constraint.
-- Backfill Category/Team chß║íy bß║▒ng c├╣ng helper JavaScript; migration ─æ╞░ß╗úc t├ích th├ánh giai ─æoß║ín cß╗Öt nullable, backfill, rß╗ôi NOT NULL/UNIQUE/CHECK. Kh├┤ng d├╣ng `unaccent`; DB hiß╗çn kh├┤ng c├│ extension n├áy.
-- Catalog test suite: normalization/validation/backfill collision, Category duplicate v├á rename, Team concurrent create, Season year validation/CHECK ─æß╗üu ─æ├ú chß║íy th├ánh c├┤ng tr├¬n PostgreSQL local. C├íc bß║ún ghi test ─æ╞░ß╗úc dß╗ìn; Catalog tables hiß╗çn rß╗ùng.
-- Unit tests Auth/CSRF, import/syntax checks, health endpoint v├á smoke test v├▓ng ─æß╗¥i Session PostgreSQL ─æ├ú chß║íy th├ánh c├┤ng; advisory lock ─æ╞░ß╗úc kiß╗âm tra giß╗» trong suß╗æt callback bß║▒ng mß╗Öt kß║┐t nß╗æi PostgreSQL ─æß╗Öc lß║¡p.
-- Catalog HTTP E2E ─æ├ú ─æ╞░ß╗úc bß╗ò sung v├á chß║íy th├ánh c├┤ng qua `npm run test:catalog`: 17/17 tests PASS, bao gß╗ôm public Guest GET v├á c├íc luß╗ông Admin Category/Team/Season c├│ Session, ADMIN authorization, CSRF, validation, CRUD/status v├á kiß╗âm tra response/error. Test chß║íy qua Development Guard tr├¬n Dev DB.
-- Auth HTTP E2E ─æ├ú ─æ╞░ß╗úc bß╗ò sung v├á merge qua PR #10 (`0b14c34`): `npm run test:auth` PASS 9/9 tests, gß╗ôm ─æ─âng k├╜/─æ─âng nhß║¡p Customer, duplicate email, sai mß║¡t khß║⌐u, `/auth/me`, ─æß╗òi mß║¡t khß║⌐u v├á thu hß╗ôi Session, Customer LOCKED, Admin profile/AuditLog, single Admin session v├á logout. Test chß║íy qua Development Guard tr├¬n Dev DB; kh├┤ng thay ─æß╗òi production auth logic hoß║╖c Prisma schema.
-- Kiß╗âm thß╗¡ thß╗º c├┤ng Auth Customer bß║▒ng Thunder Client: GET CSRF th├ánh c├┤ng; ─æ─âng k├╜ trß║ú 201 v├á tß╗▒ ─æß╗Öng ─æ─âng nhß║¡p; `/auth/me` trß║ú ─æ├║ng Customer; PostgreSQL x├íc nhß║¡n Session chß╗⌐a `accountId` t╞░╞íng ß╗⌐ng v├á kh├┤ng c├│ `password`/`passwordHash`; ─æ─âng nhß║¡p th├ánh c├┤ng; logout trß║ú 204 v├á `/auth/me` sau logout trß║ú 401.
-- ─É─âng nhß║¡p vß╗¢i mß║¡t khß║⌐u sai v├á email kh├┤ng tß╗ôn tß║íi ─æß╗üu trß║ú 401 vß╗¢i c├╣ng `INVALID_CREDENTIALS` v├á th├┤ng b├ío chung.
-- ─É├ú bß╗ò sung middleware nß╗ün tß║úng cho xß╗¡ l├╜ lß╗ùi, upload/kiß╗âm tra ß║únh, rate limit v├á concurrency cß╗ºa Visual Search.
-- Public Product API ─æ├ú ─æ╞░ß╗úc kiß╗âm tra thß╗º c├┤ng: danh s├ích, t├¼m kiß║┐m keyword kh├┤ng ph├ón biß╗çt dß║Ñu, chi tiß║┐t, ß║⌐n sß║ún phß║⌐m INACTIVE bß║▒ng 404, lß╗ìc gi├í, shirtType, sß║»p xß║┐p v├á validation errors ─æß╗üu PASS. Admin Product API ─æ├ú ─æ╞░ß╗úc triß╗ân khai.
-- P3.1 persistent image storage v├á P3.2 BackendΓÇôAI Service embedding integration ─æ├ú ─æ╞░ß╗úc triß╗ân khai. Backend gß╗ìi AI Service th├ánh c├┤ng; `/api/ai/health` x├íc nhß║¡n kß║┐t nß╗æi Backend ΓåÆ AI Service. AI Service kh├┤ng truy cß║¡p Database.
-- P3.3.1 ─æ├ú ─æ├ính gi├í CLIP tr├¬n tß║¡p ß║únh thß╗¡ nghiß╗çm nhß╗Å. ─Éiß╗âm t╞░╞íng ─æß╗ông giß╗»a mß╗Öt sß╗æ nh├│m ß║únh c├▓n chß╗ông lß║Ñn; ch╞░a chß╗æt threshold ch├¡nh thß╗⌐c, cß║ºn tiß║┐p tß╗Ñc ─æ├ính gi├í khi c├│ dß╗» liß╗çu ph├╣ hß╗úp h╞ín.
-- P3.3.2 Product Image embedding lifecycle core ─æ├ú c├│ c╞í chß║┐ reserve/process/complete/fail/retry v├á startup recovery; hiß╗çn giß║ú ─æß╗ïnh chß╗ë chß║íy mß╗Öt Backend instance, ch╞░a c├│ distributed worker lease.
-- P3.4 Admin Product Image API ─æ├ú ho├án tß║Ñt c├íc luß╗ông list images, embedding history, upload ß║únh mß╗¢i, tß║ío embedding, thay ß║únh, ─æß╗òi ß║únh primary v├á x├│a ß║únh phß╗Ñ. HTTP E2E thß╗▒c hiß╗çn bß║▒ng Thunder Client; fixture test ─æ├ú ─æ╞░ß╗úc dß╗ìn sau kiß╗âm thß╗¡.
-- Admin Product Stock/Status ─æ├ú ─æ╞░ß╗úc merge qua PR #11: ─æiß╗üu chß╗ënh stock v├á ghi InventoryAdjustment trong transaction; cß║¡p nhß║¡t trß║íng th├íi Product/Variant c├│ kh├│a v├á kiß╗âm tra phß╗Ñ thuß╗Öc. C├íc kiß╗âm thß╗¡ ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy tr╞░ß╗¢c ─æ├│: `npm run test:admin-product` 4/4 v├á CSRF 4/4 PASS.
-- Admin Inventory Read APIs ─æ├ú triß╗ân khai `GET /api/v1/admin/inventory` v├á `GET /api/v1/admin/inventory/adjustments` theo API Design ┬º19.9. Danh s├ích hß╗ù trß╗ú ph├ón trang, keyword, Product/size/status, low-stock/out-of-stock v├á trß║ú global `lowStockThreshold`; lß╗ïch sß╗¡ chß╗ë trß║ú field c├│ trong Data Model, k├¿m th├┤ng tin Product/Variant ─æß╗â hiß╗ân thß╗ï. GET routes nß║▒m sau Admin authentication/authorization; kh├┤ng thay ─æß╗òi schema/migration.
-- `npm run test:admin-inventory` ─æ├ú chß║íy tr├¬n Dev DB qua Development Guard v├á PASS 4/4 tests (21/12/2026): 3 validation tests v├á 1 HTTP E2E bao gß╗ôm Guest 401, Customer 403, Admin 200, lß╗ìc tß╗ôn kho, biß║┐n thß╗â INACTIVE, lß╗ïch sß╗¡ ─æiß╗üu chß╗ënh, validation v├á cleanup. Hai lß╗ùi ban ─æß║ºu vß╗ü boolean query mß║╖c ─æß╗ïnh v├á dß╗» liß╗çu test bß╗ï ph├ón trang ─æ├ú ─æ╞░ß╗úc sß╗¡a; kß║┐t quß║ú cuß╗æi c├╣ng 4 PASS, 0 FAIL.
-- Hai migration mß╗¢i ─æ├ú ─æ╞░ß╗úc ├íp dß╗Ñng tr├¬n Dev DB: `20261219092000_connect_pg_simple_sessions` v├á `20261219093000_product_image_pending_primary`. Prisma Client v7.10.1 ─æ├ú generate; `npm run prisma:dev:validate` v├á `npm run prisma:dev:status` ─æß╗üu PASS; 6 migrations ß╗ƒ trß║íng th├íi up to date.
-- Bß╗Ö kiß╗âm thß╗¡ P3.4 ─æ├ú x├íc nhß║¡n 48 checks PASS, 0 FAIL: image validation 8, AI embedding client 3, image storage 14, lifecycle 10, repository 4 v├á lifecycle integration 9. ─É├óy l├á kß║┐t quß║ú cß╗ºa c├íc test suite P3.4, kh├┤ng ─æß╗ông ngh─⌐a to├án bß╗Ö Backend ─æ├ú ─æ╞░ß╗úc kiß╗âm thß╗¡ ho├án chß╗ënh.
+**Kết quả đã xác nhận đến thời điểm cập nhật:**
+- Prisma Schema đã validate và Prisma Client đã generate thành công. Dev DB đã áp dụng 6 migrations, bao gồm migration `connect-pg-simple` session store và migration `pending_is_primary`; `prisma:dev:status` xác nhận schema up to date. Các thay đổi này chỉ áp dụng trên Dev DB `nnkb_football_shop_dev`; không thao tác trên official DB.
+- Backend sử dụng Prisma Client với PostgreSQL adapter; các cấu trúc PostgreSQL đặc thù tiếp tục được quản lý bằng SQL migration.
+- AI Service đã có CLIP model loader, embedding service và API tạo embedding; Backend có luồng Visual Search gọi AI Service và truy vấn vector.
+- Đã kiểm tra thử endpoint AI Visual Search với ảnh hợp lệ và nhận response thành công.
+- Đã cấu hình `express-session` + `connect-pg-simple`, dùng bảng kỹ thuật `user_sessions`; đã xác nhận bảng được tạo và Session được khôi phục sau khi tải lại trang.
+- Auth và Admin Profile đã có Register/Login/Logout/me/CSRF/password/profile, validation Zod, phân quyền từ Account hiện tại, thu hồi Session và AuditLog khi đổi tên Admin.
+- Public GET Category/Team/Season chỉ trả bản ghi ACTIVE, không yêu cầu đăng nhập. Admin Category/Team/Season có list/detail/create/update/status routes sau middleware authenticate + ADMIN authorization; mutation routes có CSRF và Zod validation. Category/Team chuẩn hóa tên tại Backend; unique conflicts trả 409. Season kiểm tra năm khi create/patch và có DB CHECK constraint.
+- Backfill Category/Team chạy bằng cùng helper JavaScript; migration được tách thành giai đoạn cột nullable, backfill, rồi NOT NULL/UNIQUE/CHECK. Không dùng `unaccent`; DB hiện không có extension này.
+- Catalog test suite: normalization/validation/backfill collision, Category duplicate và rename, Team concurrent create, Season year validation/CHECK đều đã chạy thành công trên PostgreSQL local. Các bản ghi test được dọn; Catalog tables hiện rỗng.
+- Unit tests Auth/CSRF, import/syntax checks, health endpoint và smoke test vòng đời Session PostgreSQL đã chạy thành công; advisory lock được kiểm tra giữ trong suốt callback bằng một kết nối PostgreSQL độc lập.
+- Catalog HTTP E2E đã được bổ sung và chạy thành công qua `npm run test:catalog`: 17/17 tests PASS, bao gồm public Guest GET và các luồng Admin Category/Team/Season có Session, ADMIN authorization, CSRF, validation, CRUD/status và kiểm tra response/error. Test chạy qua Development Guard trên Dev DB.
+- Auth HTTP E2E đã được bổ sung và merge qua PR #10 (`0b14c34`): `npm run test:auth` PASS 9/9 tests, gồm đăng ký/đăng nhập Customer, duplicate email, sai mật khẩu, `/auth/me`, đổi mật khẩu và thu hồi Session, Customer LOCKED, Admin profile/AuditLog, single Admin session và logout. Test chạy qua Development Guard trên Dev DB; không thay đổi production auth logic hoặc Prisma schema.
+- Kiểm thử thủ công Auth Customer bằng Thunder Client: GET CSRF thành công; đăng ký trả 201 và tự động đăng nhập; `/auth/me` trả đúng Customer; PostgreSQL xác nhận Session chứa `accountId` tương ứng và không có `password`/`passwordHash`; đăng nhập thành công; logout trả 204 và `/auth/me` sau logout trả 401.
+- Đăng nhập với mật khẩu sai và email không tồn tại đều trả 401 với cùng `INVALID_CREDENTIALS` và thông báo chung.
+- Đã bổ sung middleware nền tảng cho xử lý lỗi, upload/kiểm tra ảnh, rate limit và concurrency của Visual Search.
+- Public Product API đã được kiểm tra thủ công: danh sách, tìm kiếm keyword không phân biệt dấu, chi tiết, ẩn sản phẩm INACTIVE bằng 404, lọc giá, shirtType, sắp xếp và validation errors đều PASS. Admin Product API đã được triển khai.
+- P3.1 persistent image storage và P3.2 Backend–AI Service embedding integration đã được triển khai. Backend gọi AI Service thành công; `/api/ai/health` xác nhận kết nối Backend → AI Service. AI Service không truy cập Database.
+- P3.3.1 đã đánh giá CLIP trên tập ảnh thử nghiệm nhỏ. Điểm tương đồng giữa một số nhóm ảnh còn chồng lấn; chưa chốt threshold chính thức, cần tiếp tục đánh giá khi có dữ liệu phù hợp hơn.
+- P3.3.2 Product Image embedding lifecycle core đã có cơ chế reserve/process/complete/fail/retry và startup recovery; hiện giả định chỉ chạy một Backend instance, chưa có distributed worker lease.
+- P3.4 Admin Product Image API đã hoàn tất các luồng list images, embedding history, upload ảnh mới, tạo embedding, thay ảnh, đổi ảnh primary và xóa ảnh phụ. HTTP E2E thực hiện bằng Thunder Client; fixture test đã được dọn sau kiểm thử.
+- Admin Product Stock/Status đã được merge qua PR #11: điều chỉnh stock và ghi InventoryAdjustment trong transaction; cập nhật trạng thái Product/Variant có khóa và kiểm tra phụ thuộc. Các kiểm thử người dùng đã chạy trước đó: `npm run test:admin-product` 4/4 và CSRF 4/4 PASS.
+- Admin Inventory Read APIs đã triển khai `GET /api/v1/admin/inventory` và `GET /api/v1/admin/inventory/adjustments` theo API Design §19.9. Danh sách hỗ trợ phân trang, keyword, Product/size/status, low-stock/out-of-stock và trả global `lowStockThreshold`; lịch sử chỉ trả field có trong Data Model, kèm thông tin Product/Variant để hiển thị. GET routes nằm sau Admin authentication/authorization; không thay đổi schema/migration.
+- `npm run test:admin-inventory` đã chạy trên Dev DB qua Development Guard và PASS 4/4 tests (21/12/2026): 3 validation tests và 1 HTTP E2E bao gồm Guest 401, Customer 403, Admin 200, lọc tồn kho, biến thể INACTIVE, lịch sử điều chỉnh, validation và cleanup. Hai lỗi ban đầu về boolean query mặc định và dữ liệu test bị phân trang đã được sửa; kết quả cuối cùng 4 PASS, 0 FAIL.
+- Hai migration mới đã được áp dụng trên Dev DB: `20261219092000_connect_pg_simple_sessions` và `20261219093000_product_image_pending_primary`. Prisma Client v7.10.1 đã generate; `npm run prisma:dev:validate` và `npm run prisma:dev:status` đều PASS; 6 migrations ở trạng thái up to date.
+- Bộ kiểm thử P3.4 đã xác nhận 48 checks PASS, 0 FAIL: image validation 8, AI embedding client 3, image storage 14, lifecycle 10, repository 4 và lifecycle integration 9. Đây là kết quả của các test suite P3.4, không đồng nghĩa toàn bộ Backend đã được kiểm thử hoàn chỉnh.
 
-**Phß║ím vi ch╞░a ho├án th├ánh:**
-- C├íc luß╗ông Customer LOCKED, ─æß╗òi mß║¡t khß║⌐u, Admin Profile/AuditLog, ─æ─âng nhß║¡p Admin thß╗⌐ hai thu hß╗ôi Session tr╞░ß╗¢c v├á hai request ─æ─âng nhß║¡p Admin thß╗▒c sß╗▒ ─æß╗ông thß╗¥i ─æ├ú ─æ╞░ß╗úc kiß╗âm tra trong Auth HTTP E2E. Hai request concurrent ─æß╗üu trß║ú ─æ─âng nhß║¡p th├ánh c├┤ng, sau ─æ├│ x├íc nhß║¡n ─æ├║ng mß╗Öt session c├▓n hiß╗çu lß╗▒c v├á session c├▓n lß║íi bß╗ï thu hß╗ôi.
-- Kiß╗âm thß╗¡ hai request ─æ─âng nhß║¡p Admin thß╗▒c sß╗▒ ─æß╗ông thß╗¥i ─æ├ú ─æ╞░ß╗úc x├íc nhß║¡n trong Auth HTTP E2E. C├íc kiß╗âm thß╗¡ t├¡ch hß╗úp/bß║úo mß║¡t/concurrency xuy├¬n to├án bß╗Ö FrontendΓÇôBackendΓÇôAI vß║½n thuß╗Öc Giai ─æoß║ín 7; kh├┤ng phß║úi khoß║úng trß╗æng cß╗ºa ri├¬ng Backend Giai ─æoß║ín 4.
-- C├íc module Inventory, Order, COD, Coupon, Customer Management, Dashboard, Notification v├á AuditLog ─æ├ú ─æ╞░ß╗úc triß╗ân khai v├á c├│ HTTP E2E/validation coverage trong Full Regression 145/145. Kiß╗âm thß╗¡ chuy├¬n s├óu xuy├¬n FrontendΓÇôBackendΓÇôAI v├á kiß╗âm thß╗¡ bß║úo mß║¡t/concurrency to├án hß╗ç thß╗æng ─æ╞░ß╗úc tiß║┐p tß╗Ñc ß╗ƒ Giai ─æoß║ín 7.
-- Giai ─æoß║ín 5 ΓÇô Frontend ─æ├ú khß╗ƒi ─æß╗Öng ─æß╗Öc lß║¡p; phß║ºn Admin Login/Product Workspace ─æ╞░ß╗úc theo d├╡i ß╗ƒ Giai ─æoß║ín 5 v├á kh├┤ng l├ám thay ─æß╗òi phß║ím vi nghiß╗çm thu Backend Giai ─æoß║ín 4. Giai ─æoß║ín 6 c├│ mß╗Öt phß║ºn nß╗ün tß║úng AI (CLIP, embedding v├á lifecycle) ─æ╞░ß╗úc triß╗ân khai song song trong Giai ─æoß║ín 4; chß║Ñt l╞░ß╗úng threshold v├á kiß╗âm thß╗¡ AI tß╗òng thß╗â vß║½n cß║ºn tiß║┐p tß╗Ñc.
-- Ch╞░a ho├án th├ánh kiß╗âm thß╗¡ t├¡ch hß╗úp, kiß╗âm thß╗¡ bß║úo mß║¡t v├á kiß╗âm thß╗¡ concurrency to├án hß╗ç thß╗æng.
+**Phạm vi chưa hoàn thành:**
+- Các luồng Customer LOCKED, đổi mật khẩu, Admin Profile/AuditLog, đăng nhập Admin thứ hai thu hồi Session trước và hai request đăng nhập Admin thực sự đồng thời đã được kiểm tra trong Auth HTTP E2E. Hai request concurrent đều trả đăng nhập thành công, sau đó xác nhận đúng một session còn hiệu lực và session còn lại bị thu hồi.
+- Kiểm thử hai request đăng nhập Admin thực sự đồng thời đã được xác nhận trong Auth HTTP E2E. Các kiểm thử tích hợp/bảo mật/concurrency xuyên toàn bộ Frontend–Backend–AI vẫn thuộc Giai đoạn 7; không phải khoảng trống của riêng Backend Giai đoạn 4.
+- Các module Inventory, Order, COD, Coupon, Customer Management, Dashboard, Notification và AuditLog đã được triển khai và có HTTP E2E/validation coverage trong Full Regression 145/145. Kiểm thử chuyên sâu xuyên Frontend–Backend–AI và kiểm thử bảo mật/concurrency toàn hệ thống được tiếp tục ở Giai đoạn 7.
+- Giai đoạn 5 – Frontend đã khởi động độc lập; phần Admin Login/Product Workspace được theo dõi ở Giai đoạn 5 và không làm thay đổi phạm vi nghiệm thu Backend Giai đoạn 4. Giai đoạn 6 có một phần nền tảng AI (CLIP, embedding và lifecycle) được triển khai song song trong Giai đoạn 4; chất lượng threshold và kiểm thử AI tổng thể vẫn cần tiếp tục.
+- Chưa hoàn thành kiểm thử tích hợp, kiểm thử bảo mật và kiểm thử concurrency toàn hệ thống.
 
-**─Éß╗ïnh h╞░ß╗¢ng thß╗▒c hiß╗çn tiß║┐p theo:**
-- Duy tr├¼ Catalog v├á Auth regression tests khi ph├ít triß╗ân c├íc module phß╗Ñ thuß╗Öc; kh├┤ng cß║ºn chß║íy lß║íi chß╗ë ─æß╗â x├íc nhß║¡n c├íc kß║┐t quß║ú ─æ├ú PASS.
-- Tiß║┐p tß╗Ñc triß╗ân khai c├íc module Backend c├▓n lß║íi theo thß╗⌐ tß╗▒ v├á checkpoint cß╗ºa dß╗▒ ├ín; kh├┤ng mß╗ƒ rß╗Öng hoß║╖c thay ─æß╗òi c├íc quy tß║»c nghiß╗çp vß╗Ñ ─æ├ú thß╗æng nhß║Ñt.
-- Kh├┤ng tß╗▒ ├╜ mß╗ƒ rß╗Öng 11 chß╗⌐c n─âng Product Management hoß║╖c thay ─æß╗òi quy tß║»c nghiß╗çp vß╗Ñ ─æ├ú chß╗æt. Nß║┐u API Design hoß║╖c Schema c├│ ─æiß╗âm ch╞░a ─æß╗º r├╡, n├¬u vß║Ñn ─æß╗ü v├á ─æß╗ü xuß║Ñt tr╞░ß╗¢c khi sß╗¡a.
-- Bß╗ò sung kiß╗âm thß╗¡ hai request ─æ─âng nhß║¡p Admin ─æß╗ông thß╗¥i trong kß║┐ hoß║ích kiß╗âm thß╗¡ Auth/integration; kh├┤ng ─æ├ính dß║Ñu PASS tr╞░ß╗¢c khi thß╗▒c thi.
-- Tiß║┐p tß╗Ñc kiß╗âm thß╗¡ theo tß╗½ng module sau khi triß╗ân khai, kh├┤ng cß║ºn chß║╖n tiß║┐n ─æß╗Ö ph├ít triß╗ân chß╗ë v├¼ c├íc kiß╗âm thß╗¡ chuy├¬n s├óu Auth c├▓n lß║íi.
+**Định hướng thực hiện tiếp theo:**
+- Duy trì Catalog và Auth regression tests khi phát triển các module phụ thuộc; không cần chạy lại chỉ để xác nhận các kết quả đã PASS.
+- Tiếp tục triển khai các module Backend còn lại theo thứ tự và checkpoint của dự án; không mở rộng hoặc thay đổi các quy tắc nghiệp vụ đã thống nhất.
+- Không tự ý mở rộng 11 chức năng Product Management hoặc thay đổi quy tắc nghiệp vụ đã chốt. Nếu API Design hoặc Schema có điểm chưa đủ rõ, nêu vấn đề và đề xuất trước khi sửa.
+- Bổ sung kiểm thử hai request đăng nhập Admin đồng thời trong kế hoạch kiểm thử Auth/integration; không đánh dấu PASS trước khi thực thi.
+- Tiếp tục kiểm thử theo từng module sau khi triển khai, không cần chặn tiến độ phát triển chỉ vì các kiểm thử chuyên sâu Auth còn lại.
 
-**─Éß║ºu ra dß╗▒ kiß║┐n:** Backend REST API ─æ├íp ß╗⌐ng Functional Requirements v├á Use Case ─æ├ú thß╗æng nhß║Ñt.
+**Đầu ra dự kiến:** Backend REST API đáp ứng Functional Requirements và Use Case đã thống nhất.
 
-### Giai ─æoß║ín 5 ΓÇô Ph├ít triß╗ân Frontend
+### Giai đoạn 5 – Phát triển Frontend
 
-**─Éß╗ïnh h╞░ß╗¢ng thß╗▒c hiß╗çn:**
-- X├óy dß╗▒ng giao diß╗çn React + Vite + Bootstrap 5 theo thiß║┐t kß║┐ UI ─æ├ú duyß╗çt.
-- Ph├ít triß╗ân c├íc trang c├┤ng khai, x├íc thß╗▒c, Customer v├á Admin.
-- T├¡ch hß╗úp Frontend vß╗¢i Backend REST API.
-- Xß╗¡ l├╜ trß║íng th├íi loading, empty, validation, lß╗ùi API v├á th├┤ng b├ío.
-- Bß║úo ─æß║úm giao diß╗çn ph├╣ hß╗úp vß╗¢i luß╗ông nghiß╗çp vß╗Ñ v├á quyß╗ün cß╗ºa tß╗½ng vai tr├▓.
+**Định hướng thực hiện:**
+- Xây dựng giao diện React + Vite + Bootstrap 5 theo thiết kế UI đã duyệt.
+- Phát triển các trang công khai, xác thực, Customer và Admin.
+- Tích hợp Frontend với Backend REST API.
+- Xử lý trạng thái loading, empty, validation, lỗi API và thông báo.
+- Bảo đảm giao diện phù hợp với luồng nghiệp vụ và quyền của từng vai trò.
 
-**─Éß║ºu ra dß╗▒ kiß║┐n:** Giao diß╗çn website c├│ thß╗â sß╗¡ dß╗Ñng v├á t├¡ch hß╗úp vß╗¢i Backend.
+**Đầu ra dự kiến:** Giao diện website có thể sử dụng và tích hợp với Backend.
 
-### Giai ─æoß║ín 6 ΓÇô Ph├ít triß╗ân dß╗ïch vß╗Ñ AI
+### Giai đoạn 6 – Phát triển dịch vụ AI
 
-**Trß║íng th├íi:** Mß╗Öt phß║ºn nß╗ün tß║úng AI ─æ├ú ─æ╞░ß╗úc triß╗ân khai song song trong Giai ─æoß║ín 4, gß╗ôm CLIP embedding API, Backend integration v├á Product Image embedding lifecycle. Viß╗çc ─æ├ính gi├í chß║Ñt l╞░ß╗úng t├¼m kiß║┐m, chß╗æt threshold v├á kiß╗âm thß╗¡ AI tß╗òng thß╗â vß║½n tiß║┐p tß╗Ñc ß╗ƒ c├íc giai ─æoß║ín sau.
+**Trạng thái:** Một phần nền tảng AI đã được triển khai song song trong Giai đoạn 4, gồm CLIP embedding API, Backend integration và Product Image embedding lifecycle. Việc đánh giá chất lượng tìm kiếm, chốt threshold và kiểm thử AI tổng thể vẫn tiếp tục ở các giai đoạn sau.
 
-**─Éß╗ïnh h╞░ß╗¢ng thß╗▒c hiß╗çn:**
-- X├óy dß╗▒ng AI Service bß║▒ng Python + FastAPI.
-- T├¡ch hß╗úp CLIP pretrained ─æß╗â tß║ío embedding ß║únh.
-- T├¡ch hß╗úp xß╗¡ l├╜ vector v├á t├¼m kiß║┐m t╞░╞íng ─æß╗ông th├┤ng qua luß╗ông Backend ─æ├ú thiß║┐t kß║┐.
-- Hß╗ù trß╗ú JPG/JPEG/PNG, upload ß║únh v├á chß╗Ñp ß║únh trß╗▒c tiß║┐p tß╗½ thiß║┐t bß╗ï khi ─æ╞░ß╗úc hß╗ù trß╗ú.
-- Xß╗¡ l├╜ timeout, giß╗¢i hß║ín t├íc vß╗Ñ ─æß╗ông thß╗¥i, lß╗ùi embedding v├á c╞í chß║┐ Admin retry theo quy tß║»c ─æ├ú chß╗æt.
+**Định hướng thực hiện:**
+- Xây dựng AI Service bằng Python + FastAPI.
+- Tích hợp CLIP pretrained để tạo embedding ảnh.
+- Tích hợp xử lý vector và tìm kiếm tương đồng thông qua luồng Backend đã thiết kế.
+- Hỗ trợ JPG/JPEG/PNG, upload ảnh và chụp ảnh trực tiếp từ thiết bị khi được hỗ trợ.
+- Xử lý timeout, giới hạn tác vụ đồng thời, lỗi embedding và cơ chế Admin retry theo quy tắc đã chốt.
 
-**─Éß║ºu ra dß╗▒ kiß║┐n:** AI Service hoß║ít ─æß╗Öng ─æß╗Öc lß║¡p v├á giao tiß║┐p vß╗¢i Backend theo hß╗úp ─æß╗ông API.
+**Đầu ra dự kiến:** AI Service hoạt động độc lập và giao tiếp với Backend theo hợp đồng API.
 
-### Giai ─æoß║ín 7 ΓÇô T├¡ch hß╗úp v├á kiß╗âm thß╗¡
+### Giai đoạn 7 – Tích hợp và kiểm thử
 
-**─Éß╗ïnh h╞░ß╗¢ng thß╗▒c hiß╗çn:**
-- T├¡ch hß╗úp Frontend, Backend, Database v├á AI Service.
-- Kiß╗âm thß╗¡ chß╗⌐c n─âng theo Acceptance Criteria.
-- Kiß╗âm thß╗¡ luß╗ông nghiß╗çp vß╗Ñ xuy├¬n suß╗æt, ph├ón quyß╗ün v├á bß║úo mß║¡t.
-- Kiß╗âm thß╗¡ transaction, tß╗ôn kho ─æß╗ông thß╗¥i, tß║ío Order, Coupon v├á idempotency.
-- Kiß╗âm thß╗¡ AI Visual Search, timeout v├á xß╗¡ l├╜ lß╗ùi.
-- Kiß╗âm thß╗¡ hiß╗çu n─âng, tß║úi v├á khß║ú n─âng t╞░╞íng th├¡ch theo NFR.
-- Sß╗¡a lß╗ùi v├á r├á so├ít hß╗ôi quy tr╞░ß╗¢c khi nghiß╗çm thu.
+**Định hướng thực hiện:**
+- Tích hợp Frontend, Backend, Database và AI Service.
+- Kiểm thử chức năng theo Acceptance Criteria.
+- Kiểm thử luồng nghiệp vụ xuyên suốt, phân quyền và bảo mật.
+- Kiểm thử transaction, tồn kho đồng thời, tạo Order, Coupon và idempotency.
+- Kiểm thử AI Visual Search, timeout và xử lý lỗi.
+- Kiểm thử hiệu năng, tải và khả năng tương thích theo NFR.
+- Sửa lỗi và rà soát hồi quy trước khi nghiệm thu.
 
-**─Éß║ºu ra dß╗▒ kiß║┐n:** Hß╗ç thß╗æng t├¡ch hß╗úp ho├án chß╗ënh, c├│ kß║┐t quß║ú kiß╗âm thß╗¡ v├á ─æ├íp ß╗⌐ng ti├¬u ch├¡ nghiß╗çm thu MVP.
+**Đầu ra dự kiến:** Hệ thống tích hợp hoàn chỉnh, có kết quả kiểm thử và đáp ứng tiêu chí nghiệm thu MVP.
 
-### Giai ─æoß║ín 8 ΓÇô Triß╗ân khai v├á ho├án thiß╗çn t├ái liß╗çu
+### Giai đoạn 8 – Triển khai và hoàn thiện tài liệu
 
-**─Éß╗ïnh h╞░ß╗¢ng thß╗▒c hiß╗çn:**
-- Chuß║⌐n bß╗ï m├┤i tr╞░ß╗¥ng triß╗ân khai ph├╣ hß╗úp vß╗¢i phß║ím vi ─æß╗ô ├ín.
-- Cß║Ñu h├¼nh biß║┐n m├┤i tr╞░ß╗¥ng, Database, Backend, Frontend v├á AI Service.
-- Kiß╗âm tra quy tr├¼nh khß╗ƒi chß║íy, cß║Ñu h├¼nh v├á sao l╞░u/kh├┤i phß╗Ñc cß║ºn thiß║┐t.
-- Ho├án thiß╗çn h╞░ß╗¢ng dß║½n c├ái ─æß║╖t, sß╗¡ dß╗Ñng v├á quß║ún trß╗ï.
-- Ho├án thiß╗çn b├ío c├ío, t├ái liß╗çu kß╗╣ thuß║¡t, h├¼nh ß║únh minh hß╗ìa v├á nß╗Öi dung tr├¼nh diß╗àn.
-- R├á so├ít phi├¬n bß║ún b├án giao v├á x├íc nhß║¡n phß║ím vi MVP.
+**Định hướng thực hiện:**
+- Chuẩn bị môi trường triển khai phù hợp với phạm vi đồ án.
+- Cấu hình biến môi trường, Database, Backend, Frontend và AI Service.
+- Kiểm tra quy trình khởi chạy, cấu hình và sao lưu/khôi phục cần thiết.
+- Hoàn thiện hướng dẫn cài đặt, sử dụng và quản trị.
+- Hoàn thiện báo cáo, tài liệu kỹ thuật, hình ảnh minh họa và nội dung trình diễn.
+- Rà soát phiên bản bàn giao và xác nhận phạm vi MVP.
 
-**─Éß║ºu ra dß╗▒ kiß║┐n:** Phi├¬n bß║ún MVP c├│ thß╗â triß╗ân khai, tr├¼nh diß╗àn v├á b├án giao c├╣ng bß╗Ö t├ái liß╗çu dß╗▒ ├ín.
+**Đầu ra dự kiến:** Phiên bản MVP có thể triển khai, trình diễn và bàn giao cùng bộ tài liệu dự án.
 
-## 6. C├íc quy tß║»c nghiß╗çp vß╗Ñ ─æ├ú thß╗æng nhß║Ñt
-| M├ú | Quy tß║»c |
+## 6. Các quy tắc nghiệp vụ đã thống nhất
+| Mã | Quy tắc |
 |---|---|
-| ASM-01 | Hß╗ç thß╗æng chß╗ë phß╗Ñc vß╗Ñ mß╗Öt cß╗¡a h├áng duy nhß║Ñt. |
-| ASM-02 | Kh├ích h├áng phß║úi ─æ─âng nhß║¡p tr╞░ß╗¢c khi ─æß║╖t h├áng. |
-| ASM-03 | Quy tr├¼nh giao h├áng chß╗ë m├┤ phß╗Ång ─æß╗â phß╗Ñc vß╗Ñ tr├¼nh diß╗àn. |
-| ASM-04 | C├íc k├¡ch th╞░ß╗¢c cß╗ºa c├╣ng mß╗Öt sß║ún phß║⌐m sß╗¡ dß╗Ñng chung mß╗Öt mß╗⌐c gi├í. |
-| ASM-05 | Ph├¡ vß║¡n chuyß╗ân l├á khoß║ún ph├¡ cß╗æ ─æß╗ïnh do Admin cß║Ñu h├¼nh. |
-| ASM-06 | T├ái khoß║ún Admin ban ─æß║ºu ─æ╞░ß╗úc tß║ío thß╗º c├┤ng khi thiß║┐t lß║¡p hß╗ç thß╗æng. |
-| ASM-07 | Guest ─æ╞░ß╗úc th├¬m sß║ún phß║⌐m v├áo giß╗Å h├áng v├á l╞░u tß║ím bß║▒ng localStorage. |
-| ASM-08 | Khi Guest ─æ─âng nhß║¡p hoß║╖c ─æ─âng k├╜, giß╗Å h├áng tß║ím ─æ╞░ß╗úc ─æß╗ông bß╗Ö vß╗¢i giß╗Å h├áng Customer. |
-| ASM-09 | M├ú sß║ún phß║⌐m do hß╗ç thß╗æng tß╗▒ ─æß╗Öng sinh, duy nhß║Ñt v├á kh├┤ng cho ph├⌐p Admin chß╗ënh sß╗¡a. |
+| ASM-01 | Hệ thống chỉ phục vụ một cửa hàng duy nhất. |
+| ASM-02 | Khách hàng phải đăng nhập trước khi đặt hàng. |
+| ASM-03 | Quy trình giao hàng chỉ mô phỏng để phục vụ trình diễn. |
+| ASM-04 | Các kích thước của cùng một sản phẩm sử dụng chung một mức giá. |
+| ASM-05 | Phí vận chuyển là khoản phí cố định do Admin cấu hình. |
+| ASM-06 | Tài khoản Admin ban đầu được tạo thủ công khi thiết lập hệ thống. |
+| ASM-07 | Guest được thêm sản phẩm vào giỏ hàng và lưu tạm bằng localStorage. |
+| ASM-08 | Khi Guest đăng nhập hoặc đăng ký, giỏ hàng tạm được đồng bộ với giỏ hàng Customer. |
+| ASM-09 | Mã sản phẩm do hệ thống tự động sinh, duy nhất và không cho phép Admin chỉnh sửa. |
 
-C├íc quy tß║»c nghiß╗çp vß╗Ñ Step 1.7 vß╗ü Cart, ─æß╗ông bß╗Ö Guest Cart, Checkout, ORDER-40, Order lifecycle, Inventory, COD v├á Coupon ─æ├ú ─æ╞░ß╗úc ph├ón t├¡ch; nß╗Öi dung ─æ╞░ß╗úc tß╗òng hß╗úp tß║íi requirements.md, y├¬u cß║ºu chß╗⌐c n─âng tß║íi functional-requirements.md v├á ti├¬u ch├¡ nghiß╗çm thu tß║íi acceptance-criteria.md.
+Các quy tắc nghiệp vụ Step 1.7 về Cart, đồng bộ Guest Cart, Checkout, ORDER-40, Order lifecycle, Inventory, COD và Coupon đã được phân tích; nội dung được tổng hợp tại requirements.md, yêu cầu chức năng tại functional-requirements.md và tiêu chí nghiệm thu tại acceptance-criteria.md.
 
-## 7. C├íc quyß║┐t ─æß╗ïnh ─æ├ú chß╗æt
-### Step 1.2 ΓÇô Actor, Role v├á quyß╗ün
-- C├│ 3 Actors: Guest, Customer v├á Admin.
-- Chß╗ë c├│ 2 Roles trong database: Admin v├á Customer.
-- T├ái khoß║ún Admin ban ─æß║ºu ─æ╞░ß╗úc tß║ío thß╗º c├┤ng.
-- Kh├┤ng cho ph├⌐p ─æ─âng k├╜ c├┤ng khai vß╗¢i quyß╗ün Admin.
-- Guest ─æ╞░ß╗úc th├¬m sß║ún phß║⌐m v├áo giß╗Å h├áng bß║▒ng localStorage.
-- Khi ─æ─âng nhß║¡p/─æ─âng k├╜, giß╗Å Guest ─æ╞░ß╗úc ─æß╗ông bß╗Ö vß╗¢i giß╗Å Customer.
-- Phß║úi ─æ─âng nhß║¡p tr╞░ß╗¢c khi ho├án tß║Ñt ─æß║╖t h├áng.
-- Backend x├íc minh quyß╗ün truy cß║¡p, sß║ún phß║⌐m, biß║┐n thß╗â, gi├í v├á tß╗ôn kho.
+## 7. Các quyết định đã chốt
+### Step 1.2 – Actor, Role và quyền
+- Có 3 Actors: Guest, Customer và Admin.
+- Chỉ có 2 Roles trong database: Admin và Customer.
+- Tài khoản Admin ban đầu được tạo thủ công.
+- Không cho phép đăng ký công khai với quyền Admin.
+- Guest được thêm sản phẩm vào giỏ hàng bằng localStorage.
+- Khi đăng nhập/đăng ký, giỏ Guest được đồng bộ với giỏ Customer.
+- Phải đăng nhập trước khi hoàn tất đặt hàng.
+- Backend xác minh quyền truy cập, sản phẩm, biến thể, giá và tồn kho.
 
-### Step 1.3 ΓÇô Tß╗òng quan module
-- C├│ 10 module nghiß╗çp vß╗Ñ ch├¡nh.
-- Backend d├╣ng Modular Monolith vß╗¢i Node.js + Express.js.
-- AI Service d├╣ng Python + FastAPI v├á triß╗ân khai ri├¬ng.
-- Kh├┤ng t├ích 10 module th├ánh 10 ß╗⌐ng dß╗Ñng Backend ─æß╗Öc lß║¡p.
-- T├¼m kiß║┐m th╞░ß╗¥ng theo t├¬n sß║ún phß║⌐m, ─æß╗Öi b├│ng, m├╣a giß║úi, danh mß╗Ñc; bß╗Ö lß╗ìc gß╗ôm danh mß╗Ñc, ─æß╗Öi b├│ng, m├╣a giß║úi, loß║íi ├ío, size v├á khoß║úng gi├í.
-- AI Visual Search t├¼m sß║ún phß║⌐m c├│ h├¼nh ß║únh t╞░╞íng ─æß╗ông; kh├┤ng c├│ chatbot hoß║╖c voice search trong MVP.
-- Dashboard gß╗ôm 6 nh├│m: tß╗òng doanh thu, tß╗òng sß╗æ ─æ╞ín, ─æ╞ín theo trß║íng th├íi, sß║ún phß║⌐m b├ín chß║íy, tß╗ôn kho thß║Ñp, doanh thu theo thß╗¥i gian.
-- Th├ánh vi├¬n 1 phß╗Ñ tr├ích Authentication & User; Th├ánh vi├¬n 2 phß╗Ñ tr├ích Catalog, Product, Inventory; Th├ánh vi├¬n 3 phß╗Ñ tr├ích Cart, Order/COD, Coupon, Dashboard, AI; Customer Management do Th├ánh vi├¬n 1 v├á 3 phß╗æi hß╗úp.
+### Step 1.3 – Tổng quan module
+- Có 10 module nghiệp vụ chính.
+- Backend dùng Modular Monolith với Node.js + Express.js.
+- AI Service dùng Python + FastAPI và triển khai riêng.
+- Không tách 10 module thành 10 ứng dụng Backend độc lập.
+- Tìm kiếm thường theo tên sản phẩm, đội bóng, mùa giải, danh mục; bộ lọc gồm danh mục, đội bóng, mùa giải, loại áo, size và khoảng giá.
+- AI Visual Search tìm sản phẩm có hình ảnh tương đồng; không có chatbot hoặc voice search trong MVP.
+- Dashboard gồm 6 nhóm: tổng doanh thu, tổng số đơn, đơn theo trạng thái, sản phẩm bán chạy, tồn kho thấp, doanh thu theo thời gian.
+- Thành viên 1 phụ trách Authentication & User; Thành viên 2 phụ trách Catalog, Product, Inventory; Thành viên 3 phụ trách Cart, Order/COD, Coupon, Dashboard, AI; Customer Management do Thành viên 1 và 3 phối hợp.
 
-### Step 1.4 ΓÇô Ph├ón t├¡ch Admin
-- Category, Team v├á Season ─æang ─æ╞░ß╗úc sß╗¡ dß╗Ñng kh├┤ng ─æ╞░ß╗úc x├│a cß╗⌐ng; Admin c├│ thß╗â ngß╗½ng sß╗¡ dß╗Ñng.
-- Ng╞░ß╗íng cß║únh b├ío tß╗ôn kho mß║╖c ─æß╗ïnh: Γëñ 5 sß║ún phß║⌐m cho mß╗ùi biß║┐n thß╗â k├¡ch th╞░ß╗¢c; Admin c├│ thß╗â thay ─æß╗òi.
-- Admin chß╗ë cß║¡p nhß║¡t trß║íng th├íi ─æ╞ín theo luß╗ông hß╗úp lß╗ç.
-- COD c├│ hai trß║íng th├íi thanh to├ín: Ch╞░a thanh to├ín v├á ─É├ú thanh to├ín.
-- Admin c├│ thß╗â kh├│a/mß╗ƒ kh├│a t├ái khoß║ún Customer theo ─æiß╗üu kiß╗çn ─æ├ú thß╗æng nhß║Ñt; Customer bß╗ï kh├│a kh├┤ng thß╗â ─æ─âng nhß║¡p hoß║╖c quß║ún l├╜ t├ái khoß║ún, nh╞░ng dß╗» liß╗çu/giß╗Å h├áng ─æ╞░ß╗úc giß╗» v├á c├íc ─æ╞ín ─æ├ú tß║ío vß║½n ─æ╞░ß╗úc Admin xß╗¡ l├╜.
-- Kh├┤ng chuyß╗ân ─æ╞ín ─æ├ú giao (Delivered) trß╗ƒ lß║íi trß║íng th├íi ─æang xß╗¡ l├╜.
-- Admin c├│ thß╗â cß║¡p nhß║¡t ph├¡ vß║¡n chuyß╗ân; ─æ╞ín c┼⌐ giß╗» ph├¡ ─æ├ú l╞░u tß║íi thß╗¥i ─æiß╗âm tß║ío ─æ╞ín.
+### Step 1.4 – Phân tích Admin
+- Category, Team và Season đang được sử dụng không được xóa cứng; Admin có thể ngừng sử dụng.
+- Ngưỡng cảnh báo tồn kho mặc định: ≤ 5 sản phẩm cho mỗi biến thể kích thước; Admin có thể thay đổi.
+- Admin chỉ cập nhật trạng thái đơn theo luồng hợp lệ.
+- COD có hai trạng thái thanh toán: Chưa thanh toán và Đã thanh toán.
+- Admin có thể khóa/mở khóa tài khoản Customer theo điều kiện đã thống nhất; Customer bị khóa không thể đăng nhập hoặc quản lý tài khoản, nhưng dữ liệu/giỏ hàng được giữ và các đơn đã tạo vẫn được Admin xử lý.
+- Không chuyển đơn đã giao (Delivered) trở lại trạng thái đang xử lý.
+- Admin có thể cập nhật phí vận chuyển; đơn cũ giữ phí đã lưu tại thời điểm tạo đơn.
 
-### CUS-01 ΓÇô Quß║ún l├╜ t├ái khoß║ún Customer
-- ─É─âng k├╜ th├ánh c├┤ng tß╗▒ ─æß╗Öng ─æ─âng nhß║¡p.
-- Kh├┤ng hß╗ù trß╗ú qu├¬n/kh├┤i phß╗Ñc mß║¡t khß║⌐u trong MVP.
-- Email ─æ─âng nhß║¡p kh├┤ng thay ─æß╗òi trong MVP.
-- Sß╗æ ─æiß╗çn thoß║íi kh├┤ng bß║»t buß╗Öc trong hß╗ô s╞í c├í nh├ón.
-- Kh├┤ng hß╗ù trß╗ú ß║únh ─æß║íi diß╗çn Customer.
-- ─Éß╗òi mß║¡t khß║⌐u y├¬u cß║ºu x├íc minh mß║¡t khß║⌐u hiß╗çn tß║íi.
-- Sau khi ─æß╗òi mß║¡t khß║⌐u, hß╗ºy session kh├íc v├á giß╗» session hiß╗çn tß║íi.
-- Hß╗ì t├¬n bß║»t buß╗Öc khi ─æ─âng k├╜.
-- Mß║¡t khß║⌐u tß╗æi thiß╗âu 8 k├╜ tß╗▒, c├│ ├¡t nhß║Ñt mß╗Öt chß╗» c├íi v├á mß╗Öt chß╗» sß╗æ.
-- Admin kh├┤ng c├│ chß╗⌐c n─âng ─æß║╖t lß║íi mß║¡t khß║⌐u Customer, chß╗ënh sß╗¡a hß╗ô s╞í hoß║╖c x├│a t├ái khoß║ún Customer.
-- Customer ─æ╞░ß╗úc tß╗▒ y├¬u cß║ºu x├│a t├ái khoß║ún khi x├íc minh mß║¡t khß║⌐u hiß╗çn tß║íi v├á kh├┤ng c├│ ─æ╞ín Pending Confirmation, Confirmed hoß║╖c Shipping; dß╗» liß╗çu lß╗ïch sß╗¡ ─æ╞ín h├áng v├á dß╗» liß╗çu li├¬n quan bß╗ï x├│a theo transaction, c├▓n sß╗æ liß╗çu kinh doanh tß╗òng hß╗úp kh├┤ng ─æß╗ïnh danh ─æ╞░ß╗úc giß╗» lß║íi.
-- Hß╗ô s╞í c├í nh├ón v├á ─æß╗ïa chß╗ë giao h├áng chi tiß║┐t thuß╗Öc CUS-02.
+### CUS-01 – Quản lý tài khoản Customer
+- Đăng ký thành công tự động đăng nhập.
+- Không hỗ trợ quên/khôi phục mật khẩu trong MVP.
+- Email đăng nhập không thay đổi trong MVP.
+- Số điện thoại không bắt buộc trong hồ sơ cá nhân.
+- Không hỗ trợ ảnh đại diện Customer.
+- Đổi mật khẩu yêu cầu xác minh mật khẩu hiện tại.
+- Sau khi đổi mật khẩu, hủy session khác và giữ session hiện tại.
+- Họ tên bắt buộc khi đăng ký.
+- Mật khẩu tối thiểu 8 ký tự, có ít nhất một chữ cái và một chữ số.
+- Admin không có chức năng đặt lại mật khẩu Customer, chỉnh sửa hồ sơ hoặc xóa tài khoản Customer.
+- Customer được tự yêu cầu xóa tài khoản khi xác minh mật khẩu hiện tại và không có đơn Pending Confirmation, Confirmed hoặc Shipping; dữ liệu lịch sử đơn hàng và dữ liệu liên quan bị xóa theo transaction, còn số liệu kinh doanh tổng hợp không định danh được giữ lại.
+- Hồ sơ cá nhân và địa chỉ giao hàng chi tiết thuộc CUS-02.
 
-### CUS-02 ΓÇô Quß║ún l├╜ hß╗ô s╞í c├í nh├ón v├á ─æß╗ïa chß╗ë giao h├áng
-**Phß║ím vi chß╗⌐c n─âng:**
-- Xem hß╗ô s╞í c├í nh├ón.
-- Cß║¡p nhß║¡t hß╗ô s╞í c├í nh├ón.
-- Xem danh s├ích ─æß╗ïa chß╗ë giao h├áng.
-- Th├¬m ─æß╗ïa chß╗ë giao h├áng.
-- Chß╗ënh sß╗¡a ─æß╗ïa chß╗ë giao h├áng.
-- X├│a ─æß╗ïa chß╗ë giao h├áng.
-- Thiß║┐t lß║¡p ─æß╗ïa chß╗ë giao h├áng mß║╖c ─æß╗ïnh.
+### CUS-02 – Quản lý hồ sơ cá nhân và địa chỉ giao hàng
+**Phạm vi chức năng:**
+- Xem hồ sơ cá nhân.
+- Cập nhật hồ sơ cá nhân.
+- Xem danh sách địa chỉ giao hàng.
+- Thêm địa chỉ giao hàng.
+- Chỉnh sửa địa chỉ giao hàng.
+- Xóa địa chỉ giao hàng.
+- Thiết lập địa chỉ giao hàng mặc định.
 
 
-### Step 1.7 ΓÇô Cart, Checkout, Order, Inventory, COD v├á Coupon
-- Customer Cart l╞░u ß╗ƒ Backend; Guest Cart l╞░u localStorage v├á ─æß╗ông bß╗Ö idempotent sau ─æ─âng nhß║¡p/─æ─âng k├╜.
-- Cart kh├┤ng giß╗» chß╗ù tß╗ôn kho; chß╗ë x├│a Cart Line thuß╗Öc Order tß║ío th├ánh c├┤ng.
-- Khi Customer nhß║Ñn ΓÇ£─Éß║╖t h├ángΓÇ¥, Frontend tß║ío Request tß╗½ bß╗Ö dß╗» liß╗çu ─æ├ú x├íc nhß║¡n v├á giß╗» nguy├¬n Request trong suß╗æt qu├í tr├¼nh gß╗¡i/xß╗¡ l├╜. Backend vß║½n ─æß╗æi chiß║┐u gi├í, ph├¡ vß║¡n chuyß╗ân v├á Coupon tß║íi thß╗¥i ─æiß╗âm tiß║┐p nhß║¡n; nß║┐u kh├┤ng hß╗úp lß╗ç th├¼ tß╗½ chß╗æi to├án bß╗Ö Request v├á giß╗» Cart. Sau khi Order tß║ío th├ánh c├┤ng, dß╗» liß╗çu snapshot cß╗ºa Order kh├┤ng bß╗ï thay ─æß╗òi bß╗ƒi cß║¡p nhß║¡t sau ─æ├│.
-- Backend vß║½n kiß╗âm tra tß╗ôn kho thß╗▒c tß║┐ v├á giß╗¢i hß║ín Coupon trong transaction. Nß║┐u kh├┤ng ─æß╗º ─æiß╗üu kiß╗çn, tß╗½ chß╗æi to├án bß╗Ö Request, kh├┤ng tß║ío Order mß╗Öt phß║ºn, kh├┤ng tß╗▒ ─æß╗òi tß╗òng tiß╗ün v├á giß╗» Cart.
-- Tß║ío Order, trß╗½ tß╗ôn kho v├á ghi nhß║¡n l╞░ß╗út Coupon phß║úi nguy├¬n tß╗¡; Request ─æß║╖t h├áng d├╣ng Idempotency Key.
-- Order l╞░u snapshot sß║ún phß║⌐m, Variant, Quantity, gi├í, ph├¡ ship, Coupon/Discount v├á th├┤ng tin giao h├áng.
-- Luß╗ông Order: Pending Confirmation ΓåÆ Confirmed/Rejected/Cancelled; Confirmed ΓåÆ Shipping ΓåÆ Delivered. Admin c├│ 24 giß╗¥ xß╗¡ l├╜; qu├í hß║ín kh├┤ng tß╗▒ ─æß╗Öng hß╗ºy/tß╗½ chß╗æi.
-- COD bß║»t ─æß║ºu Unpaid; Admin chß╗ë x├íc nhß║¡n ─æ├ú thu tiß╗ün khi Order Delivered v├á Unpaid, kh├┤ng nhß║¡p sß╗æ tiß╗ün; hß╗ç thß╗æng tß╗▒ ghi nhß║¡n theo tß╗òng tiß╗ün COD trong snapshot Order.
-- Coupon tß╗æi ─æa mß╗Öt m├ú/Order; l╞░ß╗út sß╗¡ dß╗Ñng kiß╗âm so├ít trong transaction v├á kh├┤i phß╗Ñc ─æ├║ng mß╗Öt lß║ºn khi hß╗ºy/tß╗½ chß╗æi.
-- Chi tiß║┐t CART-01..19, SYNC-01..09, PRICE-01..10, ORDER-01..40, INV-01..12, COD-01..06 v├á COUPON-01..20 ─æ╞░ß╗úc l╞░u tß║íi docs/requirements.md.
+### Step 1.7 – Cart, Checkout, Order, Inventory, COD và Coupon
+- Customer Cart lưu ở Backend; Guest Cart lưu localStorage và đồng bộ idempotent sau đăng nhập/đăng ký.
+- Cart không giữ chỗ tồn kho; chỉ xóa Cart Line thuộc Order tạo thành công.
+- Khi Customer nhấn “Đặt hàng”, Frontend tạo Request từ bộ dữ liệu đã xác nhận và giữ nguyên Request trong suốt quá trình gửi/xử lý. Backend vẫn đối chiếu giá, phí vận chuyển và Coupon tại thời điểm tiếp nhận; nếu không hợp lệ thì từ chối toàn bộ Request và giữ Cart. Sau khi Order tạo thành công, dữ liệu snapshot của Order không bị thay đổi bởi cập nhật sau đó.
+- Backend vẫn kiểm tra tồn kho thực tế và giới hạn Coupon trong transaction. Nếu không đủ điều kiện, từ chối toàn bộ Request, không tạo Order một phần, không tự đổi tổng tiền và giữ Cart.
+- Tạo Order, trừ tồn kho và ghi nhận lượt Coupon phải nguyên tử; Request đặt hàng dùng Idempotency Key.
+- Order lưu snapshot sản phẩm, Variant, Quantity, giá, phí ship, Coupon/Discount và thông tin giao hàng.
+- Luồng Order: Pending Confirmation → Confirmed/Rejected/Cancelled; Confirmed → Shipping → Delivered. Admin có 24 giờ xử lý; quá hạn không tự động hủy/từ chối.
+- COD bắt đầu Unpaid; Admin chỉ xác nhận đã thu tiền khi Order Delivered và Unpaid, không nhập số tiền; hệ thống tự ghi nhận theo tổng tiền COD trong snapshot Order.
+- Coupon tối đa một mã/Order; lượt sử dụng kiểm soát trong transaction và khôi phục đúng một lần khi hủy/từ chối.
+- Chi tiết CART-01..19, SYNC-01..09, PRICE-01..10, ORDER-01..40, INV-01..12, COD-01..06 và COUPON-01..20 được lưu tại docs/requirements.md.
 
-### Step 1.6 ΓÇô Quß║ún l├╜ sß║ún phß║⌐m
-- C├│ 11 chß╗⌐c n─âng quß║ún l├╜ sß║ún phß║⌐m ─æ├ú ─æ╞░ß╗úc ph├ón t├¡ch v├á thß╗æng nhß║Ñt.
-- M├ú sß║ún phß║⌐m tß╗▒ ─æß╗Öng sinh, duy nhß║Ñt v├á kh├┤ng thß╗â chß╗ënh sß╗¡a thß╗º c├┤ng.
-- Gi├í sß║ún phß║⌐m ├íp dß╗Ñng chung cho tß║Ñt cß║ú k├¡ch th╞░ß╗¢c.
-- Kh├┤ng x├│a sß║ún phß║⌐m ─æ├ú ph├ít sinh trong ─æ╞ín h├áng.
-- Sß║ún phß║⌐m sao ch├⌐p c├│ tß╗ôn kho bß║▒ng 0 v├á mß║╖c ─æß╗ïnh ß╗ƒ trß║íng th├íi INACTIVE (ß║¿n).
-- Sao ch├⌐p nhiß╗üu sß║ún phß║⌐m cho ph├⌐p xß╗¡ l├╜ c├íc sß║ún phß║⌐m hß╗úp lß╗ç ngay cß║ú khi c├│ sß║ún phß║⌐m kh├┤ng thß╗â sao ch├⌐p.
-- Import hß╗ù trß╗ú .xlsx, .json v├á .xml.
-- Import kiß╗âm tra ─æß╗Öc lß║¡p tß╗½ng bß║ún ghi; bß║ún ghi hß╗úp lß╗ç ─æ╞░ß╗úc l╞░u, bß║ún ghi lß╗ùi ─æ╞░ß╗úc b├ío c├ío ri├¬ng.
-- Sß║ún phß║⌐m Import c├│ m├ú tß╗▒ sinh v├á tß╗ôn kho ban ─æß║ºu bß║▒ng 0.
-- Admin ─æ╞░ß╗úc t├╣y chß╗ënh ß║⌐n/hiß╗çn cß╗Öt bß║úng, kh├┤i phß╗Ñc cß║Ñu h├¼nh mß║╖c ─æß╗ïnh v├á l╞░u cß║Ñu h├¼nh.
-- Hß╗ç thß╗æng hß╗ù trß╗ú c├íc ph├¡m tß║»t CRUD ─æ├ú thß╗æng nhß║Ñt, chß╗ë hoß║ít ─æß╗Öng tß║íi trang quß║ún l├╜ sß║ún phß║⌐m v├á kh├┤ng k├¡ch hoß║ít khi nhß║¡p liß╗çu.
-Chi tiß║┐t tß╗½ng chß╗⌐c n─âng v├á ph├¡m tß║»t ─æ╞░ß╗úc quß║ún l├╜ tß║íi functional-requirements.md, use-case.md v├á acceptance-criteria.md.
+### Step 1.6 – Quản lý sản phẩm
+- Có 11 chức năng quản lý sản phẩm đã được phân tích và thống nhất.
+- Mã sản phẩm tự động sinh, duy nhất và không thể chỉnh sửa thủ công.
+- Giá sản phẩm áp dụng chung cho tất cả kích thước.
+- Không xóa sản phẩm đã phát sinh trong đơn hàng.
+- Sản phẩm sao chép có tồn kho bằng 0 và mặc định ở trạng thái INACTIVE (Ẩn).
+- Sao chép nhiều sản phẩm cho phép xử lý các sản phẩm hợp lệ ngay cả khi có sản phẩm không thể sao chép.
+- Import hỗ trợ .xlsx, .json và .xml.
+- Import kiểm tra độc lập từng bản ghi; bản ghi hợp lệ được lưu, bản ghi lỗi được báo cáo riêng.
+- Sản phẩm Import có mã tự sinh và tồn kho ban đầu bằng 0.
+- Admin được tùy chỉnh ẩn/hiện cột bảng, khôi phục cấu hình mặc định và lưu cấu hình.
+- Hệ thống hỗ trợ các phím tắt CRUD đã thống nhất, chỉ hoạt động tại trang quản lý sản phẩm và không kích hoạt khi nhập liệu.
+Chi tiết từng chức năng và phím tắt được quản lý tại functional-requirements.md, use-case.md và acceptance-criteria.md.
 
-**C├íc quy tß║»c nghiß╗çp vß╗Ñ ─æ├ú thß╗æng nhß║Ñt:**
-- Mß╗ùi Customer ─æ╞░ß╗úc l╞░u tß╗æi ─æa 5 ─æß╗ïa chß╗ë giao h├áng.
-- Mß╗ùi Customer c├│ tß╗æi ─æa mß╗Öt ─æß╗ïa chß╗ë mß║╖c ─æß╗ïnh.
-- ─Éß╗ïa chß╗ë ─æß║ºu ti├¬n ─æ╞░ß╗úc th├¬m tß╗▒ ─æß╗Öng trß╗ƒ th├ánh ─æß╗ïa chß╗ë mß║╖c ─æß╗ïnh.
-- Khi th├¬m ─æß╗ïa chß╗ë tiß║┐p theo, Customer ─æ╞░ß╗úc lß╗▒a chß╗ìn ─æß║╖t ─æß╗ïa chß╗ë mß╗¢i l├ám mß║╖c ─æß╗ïnh.
-- Danh s├ích ─æß╗ïa chß╗ë ─æ╞░ß╗úc sß║»p xß║┐p theo thß╗¥i gian tß║ío t─âng dß║ºn.
-- Khi x├│a ─æß╗ïa chß╗ë mß║╖c ─æß╗ïnh v├á vß║½n c├▓n ─æß╗ïa chß╗ë kh├íc, hß╗ç thß╗æng chß╗ìn ─æß╗ïa chß╗ë ─æ╞░ß╗úc tß║ío sß╗¢m nhß║Ñt trong danh s├ích c├▓n lß║íi l├ám mß║╖c ─æß╗ïnh.
-- Hß╗ô s╞í c├í nh├ón cho ph├⌐p bß╗Å trß╗æng sß╗æ ─æiß╗çn thoß║íi.
-- Khi th├¬m ─æß╗ïa chß╗ë, t├¬n v├á sß╗æ ─æiß╗çn thoß║íi ng╞░ß╗¥i nhß║¡n l├á bß║»t buß╗Öc.
-- Th├┤ng tin ng╞░ß╗¥i nhß║¡n mß║╖c ─æß╗ïnh lß║Ñy tß╗½ hß╗ô s╞í c├í nh├ón nß║┐u c├│, nh╞░ng Customer ─æ╞░ß╗úc ph├⌐p chß╗ënh sß╗¡a ri├¬ng cho tß╗½ng ─æß╗ïa chß╗ë.
-- Sß╗æ ─æiß╗çn thoß║íi chß╗ë chß║Ñp nhß║¡n ─æß╗ïnh dß║íng sß╗æ ─æiß╗çn thoß║íi Viß╗çt Nam.
-- Kh├┤ng cho ph├⌐p x├│a ─æß╗ïa chß╗ë ─æang ─æ╞░ß╗úc sß╗¡ dß╗Ñng trong ─æ╞ín h├áng ch╞░a ho├án tß║Ñt.
-- Th├┤ng tin giao h├áng ─æ├ú ─æ╞░ß╗úc l╞░u trong ─æ╞ín h├áng kh├┤ng thay ─æß╗òi khi Customer chß╗ënh sß╗¡a hoß║╖c x├│a ─æß╗ïa chß╗ë sau ─æ├│.
-- Customer chß╗ë ─æ╞░ß╗úc quß║ún l├╜ hß╗ô s╞í v├á ─æß╗ïa chß╗ë giao h├áng cß╗ºa ch├¡nh m├¼nh.
+**Các quy tắc nghiệp vụ đã thống nhất:**
+- Mỗi Customer được lưu tối đa 5 địa chỉ giao hàng.
+- Mỗi Customer có tối đa một địa chỉ mặc định.
+- Địa chỉ đầu tiên được thêm tự động trở thành địa chỉ mặc định.
+- Khi thêm địa chỉ tiếp theo, Customer được lựa chọn đặt địa chỉ mới làm mặc định.
+- Danh sách địa chỉ được sắp xếp theo thời gian tạo tăng dần.
+- Khi xóa địa chỉ mặc định và vẫn còn địa chỉ khác, hệ thống chọn địa chỉ được tạo sớm nhất trong danh sách còn lại làm mặc định.
+- Hồ sơ cá nhân cho phép bỏ trống số điện thoại.
+- Khi thêm địa chỉ, tên và số điện thoại người nhận là bắt buộc.
+- Thông tin người nhận mặc định lấy từ hồ sơ cá nhân nếu có, nhưng Customer được phép chỉnh sửa riêng cho từng địa chỉ.
+- Số điện thoại chỉ chấp nhận định dạng số điện thoại Việt Nam.
+- Không cho phép xóa địa chỉ đang được sử dụng trong đơn hàng chưa hoàn tất.
+- Thông tin giao hàng đã được lưu trong đơn hàng không thay đổi khi Customer chỉnh sửa hoặc xóa địa chỉ sau đó.
+- Customer chỉ được quản lý hồ sơ và địa chỉ giao hàng của chính mình.
 
-**Phß║ím vi ph├ón t├¡ch CUS-02:** Kh├┤ng bao gß╗ôm thiß║┐t kß║┐ database, API hoß║╖c triß╗ân khai code.
+**Phạm vi phân tích CUS-02:** Không bao gồm thiết kế database, API hoặc triển khai code.
 
-## 8. T├ái liß╗çu dß╗▒ ├ín
+## 8. Tài liệu dự án
 - `docs/requirements.md`
 - `docs/functional-requirements.md`
 - `docs/use-case.md`
@@ -430,476 +430,476 @@ Chi tiß║┐t tß╗½ng chß╗⌐c n─âng v├á ph├¡m tß║»t ─æ�
 - `docs/design/api-design.md`
 - `PROJECT_PROGRESS.md`
 
-## 9. Nguy├¬n tß║»c thß╗▒c hiß╗çn
-- Kh├┤ng bß║»t ─æß║ºu lß║¡p tr├¼nh tr╞░ß╗¢c khi ho├án th├ánh v├á ph├¬ duyß╗çt c├íc giai ─æoß║ín ph├ón t├¡ch/thiß║┐t kß║┐ t╞░╞íng ß╗⌐ng.
-- Kh├┤ng tß╗▒ ├╜ thay ─æß╗òi kiß║┐n tr├║c hoß║╖c c├┤ng nghß╗ç ─æ├ú thß╗æng nhß║Ñt khi ch╞░a ─æ├ính gi├í ß║únh h╞░ß╗ƒng v├á ─æ╞░ß╗úc chß║Ñp thuß║¡n.
-- Cß║ú 11 chß╗⌐c n─âng quß║ún l├╜ sß║ún phß║⌐m phß║úi hoß║ít ─æß╗Öng thß╗▒c tß║┐, kh├┤ng chß╗ë l├á giao diß╗çn minh hß╗ìa.
-- Viß╗çc tß║ío ─æ╞ín h├áng v├á cß║¡p nhß║¡t tß╗ôn kho phß║úi ─æß║úm bß║úo t├¡nh nhß║Ñt qu├ín dß╗» liß╗çu.
-- Chi tiß║┐t sß║ún phß║⌐m, k├¡ch th╞░ß╗¢c v├á gi├í b├ín tß║íi thß╗¥i ─æiß╗âm ─æß║╖t h├áng phß║úi ─æ╞░ß╗úc l╞░u lß║íi trong ─æ╞ín h├áng.
-- AI Visual Product Search chß╗ë t├¼m sß║ún phß║⌐m c├│ h├¼nh ß║únh t╞░╞íng ─æß╗ông, kh├┤ng x├íc minh h├áng ch├¡nh h├úng.
-- Mß╗ùi b╞░ß╗¢c phß║úi ─æ╞░ß╗úc r├á so├ít v├á x├íc nhß║¡n tr╞░ß╗¢c khi chuyß╗ân b╞░ß╗¢c tiß║┐p theo.
+## 9. Nguyên tắc thực hiện
+- Không bắt đầu lập trình trước khi hoàn thành và phê duyệt các giai đoạn phân tích/thiết kế tương ứng.
+- Không tự ý thay đổi kiến trúc hoặc công nghệ đã thống nhất khi chưa đánh giá ảnh hưởng và được chấp thuận.
+- Cả 11 chức năng quản lý sản phẩm phải hoạt động thực tế, không chỉ là giao diện minh họa.
+- Việc tạo đơn hàng và cập nhật tồn kho phải đảm bảo tính nhất quán dữ liệu.
+- Chi tiết sản phẩm, kích thước và giá bán tại thời điểm đặt hàng phải được lưu lại trong đơn hàng.
+- AI Visual Product Search chỉ tìm sản phẩm có hình ảnh tương đồng, không xác minh hàng chính hãng.
+- Mỗi bước phải được rà soát và xác nhận trước khi chuyển bước tiếp theo.
 
-## 10. C├┤ng viß╗çc hiß╗çn tß║íi
-- [x] Tß║ío th╞░ mß╗Ñc gß╗æc dß╗▒ ├ín v├á th╞░ mß╗Ñc `docs/`.
-- [x] Ho├án th├ánh Step 1.1ΓÇô1.12 ΓÇô Ph├ón t├¡ch y├¬u cß║ºu hß╗ç thß╗æng v├á ─æß╗ông bß╗Ö t├ái liß╗çu.
-- [x] Ho├án th├ánh Step 2.1 ΓÇô Thiß║┐t kß║┐ kiß║┐n tr├║c hß╗ç thß╗æng.
-- [x] Ho├án th├ánh Step 2.3 ΓÇô Thiß║┐t kß║┐ ERD Logic.
-- [x] Ho├án th├ánh Step 2.4 ΓÇô Thiß║┐t kß║┐ Physical ERD v├á Data Model.
-- [x] Ho├án th├ánh Step 2.6 ΓÇô Thiß║┐t kß║┐ API; ─æß║╖c tß║ú ─æ├ú ─æ╞░ß╗úc r├á so├ít v├á merge v├áo `main`.
-- [x] Ho├án th├ánh Giai ─æoß║ín 3.1 ΓÇô Kiß╗âm tra m├┤i tr╞░ß╗¥ng ph├ít triß╗ân.
-- [x] Ho├án th├ánh Giai ─æoß║ín 3.2 ΓÇô Thiß║┐t kß║┐ cß║Ñu tr├║c th╞░ mß╗Ñc dß╗▒ ├ín.
-- [x] Ho├án th├ánh Giai ─æoß║ín 3.3 ΓÇô Khß╗ƒi tß║ío Frontend React + Vite + Bootstrap 5.
-- [x] Ho├án th├ánh Giai ─æoß║ín 3.4 ΓÇô Khß╗ƒi tß║ío Backend Node.js + Express.js.
-- [x] Ho├án th├ánh Giai ─æoß║ín 3.5 ΓÇô Thiß║┐t lß║¡p PostgreSQL, pgvector v├á Prisma 7.
-- [x] Ho├án th├ánh Giai ─æoß║ín 3.6 ΓÇô Khß╗ƒi tß║ío AI Service Python + FastAPI.
-- [x] Ho├án th├ánh Giai ─æoß║ín 3.7 ΓÇô Kß║┐t nß╗æi Backend vß╗¢i AI Service.
-- [x] Ho├án th├ánh Giai ─æoß║ín 3.8 ΓÇô ─Éß╗ông bß╗Ö cß║Ñu h├¼nh m├┤i tr╞░ß╗¥ng, README v├á Git.
-- [x] Bß║»t ─æß║ºu Giai ─æoß║ín 4 ΓÇô Ph├ít triß╗ân Backend theo t├ái liß╗çu thiß║┐t kß║┐ ─æ├ú duyß╗çt.
-- [x] Ho├án th├ánh phß║ºn nß╗ün tß║úng Step 4.1ΓÇô4.3 v├á triß╗ân khai Auth Module/Admin Profile ß╗ƒ Step 4.4.
-- [x] Kiß╗âm thß╗¡ thß╗º c├┤ng c├íc luß╗ông Auth Customer c╞í bß║ún: ─æ─âng k├╜/tß╗▒ ─æß╗Öng ─æ─âng nhß║¡p, Session, ─æ─âng nhß║¡p, ─æ─âng xuß║Ñt, sai mß║¡t khß║⌐u v├á email kh├┤ng tß╗ôn tß║íi.
-- [x] Ho├án thiß╗çn P3.4 Admin Product Image API: Prisma validate/generate, 6 migrations tr├¬n Dev DB, unit/integration tests v├á HTTP E2E ─æß╗üu PASS.
-- [x] Triß╗ân khai Public Product API v├á Admin Product API; c├íc kiß╗âm tra thß╗º c├┤ng P1 Public Product API ─æ├ú PASS.
-- [x] Ho├án th├ánh Catalog HTTP E2E: `npm run test:catalog` ΓÇô 17/17 tests PASS.
-- [x] Ho├án th├ánh Auth HTTP E2E: `npm run test:auth` ΓÇô 9/9 tests PASS; merge PR #10 v├áo `main` (merge commit `0b14c34`).
-- [x] Ho├án th├ánh Admin Product Stock/Status v├á merge PR #11 v├áo `main`.
-- [x] Ho├án th├ánh Admin Inventory Read APIs; `npm run test:admin-inventory` ΓÇô 4/4 tests PASS tr├¬n Dev DB; chß╗¥ PR review/merge.
-- [ ] Kiß╗âm thß╗¡ hai request ─æ─âng nhß║¡p Admin thß╗▒c sß╗▒ ─æß╗ông thß╗¥i v├á ho├án tß║Ñt kiß╗âm thß╗¡ t├¡ch hß╗úp/bß║úo mß║¡t/concurrency to├án hß╗ç thß╗æng.
-## 11. Kß║┐t quß║ú r├á so├ít cuß╗æi Giai ─æoß║ín 1
-- ─É├ú ─æß╗æi chiß║┐u ch├⌐o `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` v├á `acceptance-criteria.md`.
-- ─É├ú sß╗¡a c├íc diß╗àn ─æß║ít ch╞░a ─æß╗ông bß╗Ö vß╗ü Request ─æß║╖t h├áng, kiß╗âm tra gi├í/ph├¡ vß║¡n chuyß╗ân tß║íi thß╗¥i ─æiß╗âm Backend tiß║┐p nhß║¡n v├á ─æiß╗üu chß╗ënh tß╗ôn kho.
-- ─É├ú loß║íi bß╗Å c├íc c├óu/bullet tr├╣ng lß║╖p, cß║¡p nhß║¡t ghi ch├║ lß╗ùi thß╗¥i v├á ─æß╗ông bß╗Ö trß║íng th├íi tiß║┐n ─æß╗Ö.
-- Kh├┤ng ph├ít hiß╗çn m├óu thuß║½n nghiß╗çp vß╗Ñ trß╗ìng yß║┐u c├▓n mß╗ƒ trong phß║ím vi Giai ─æoß║ín 1.
-- Quy tß║»c t├¡nh chi tiß║┐t c├íc chß╗ë sß╗æ Dashboard ─æ╞░ß╗úc chuyß╗ân sang thiß║┐t kß║┐ Giai ─æoß║ín 2; ─æ├óy l├á nß╗Öi dung cß║ºn ─æß║╖c tß║ú tiß║┐p, kh├┤ng phß║úi lß╗ùi ─æß╗ông bß╗Ö cß╗ºa Giai ─æoß║ín 1.
-
-
-## 12. Lß╗ïch sß╗¡ cß║¡p nhß║¡t Step 1.8 ΓÇô AI Visual Search (04/12/2026)
-
-> C├íc mß╗Ñc 12ΓÇô15 l├á nhß║¡t k├╜ theo thß╗¥i ─æiß╗âm; trß║íng th├íi trong tß╗½ng mß╗Ñc phß║ún ├ính thß╗¥i ─æiß╗âm ghi nhß║¡n, kh├┤ng phß║úi trß║íng th├íi hiß╗çn tß║íi. Trß║íng th├íi hiß╗çn tß║íi xem mß╗Ñc 5.
-- ─É├ú ho├án tß║Ñt r├á so├ít v├á thß╗æng nhß║Ñt phß║ím vi nghiß╗çp vß╗Ñ AI Visual Search: ─æß║ºu v├áo ß║únh, t├¼m kiß║┐m/kß║┐t quß║ú, rate limit, timeout, trß║íng th├íi UI, kiß║┐n tr├║c Backend ΓÇô AI Service.
-- ─É├ú thß╗æng nhß║Ñt quß║ún l├╜ embedding theo tß╗½ng ProductImage; mß╗ƒ rß╗Öng UC-A05 ─æß╗â xem trß║íng th├íi, lß╗ìc, xem lß╗ïch sß╗¡, retry v├á nhß║¡n th├┤ng b├ío.
-- M├┤ h├¼nh dß╗» liß╗çu AI ß╗ƒ mß╗⌐c y├¬u cß║ºu giß╗» 3 bß║úng: ProductImage, ProductImageEmbedding, EmbeddingHistory; kh├┤ng tß║ío EmbeddingTask, bß║úng phi├¬n bß║ún embedding hoß║╖c bß║úng thß╗æng k├¬ AI.
-- ─É├ú thß╗æng nhß║Ñt AuditLog l├á nhß║¡t k├╜ quß║ún trß╗ï chung to├án website, t├ích biß╗çt EmbeddingHistory v├á ├íp dß╗Ñng phß║ím vi MVP ─æ├ú thu gß╗ìn.
-- ─É├ú thß╗æng nhß║Ñt mß╗ùi sß║ún phß║⌐m chß╗ë c├│ mß╗Öt thao t├íc thay ß║únh ─æang xß╗¡ l├╜ tß║íi mß╗Öt thß╗¥i ─æiß╗âm; giß╗» embedding c┼⌐ ─æß║┐n khi embedding mß╗¢i th├ánh c├┤ng.
-- T├ái liß╗çu y├¬u cß║ºu, y├¬u cß║ºu chß╗⌐c n─âng, Use Case v├á ti├¬u ch├¡ kiß╗âm tra s╞í bß╗Ö ─æ├ú ─æ╞░ß╗úc bß╗ò sung nß╗Öi dung Step 1.8. C├íc r├áng buß╗Öc NFR AI ─æ╞░ß╗úc giß╗» nguy├¬n v├á NFR tß╗òng thß╗â ─æ├ú ho├án th├ánh tß║íi Step 1.9.
-- **Trß║íng th├íi tß║íi ng├áy 04/12/2026:** Ho├án th├ánh ph├ón t├¡ch nghiß╗çp vß╗Ñ Step 1.8 v├á ─æß╗ông bß╗Ö y├¬u cß║ºu nß╗ün tß║úng; c├íc b╞░ß╗¢c 1.10ΓÇô1.12 khi ─æ├│ ch╞░a ho├án tß║Ñt.
-- **L╞░u ├╜ tß║íi thß╗¥i ─æiß╗âm ghi nhß║¡n:** UC-A17 ─æ├ú ─æ╞░ß╗úc x├íc ─æß╗ïnh l├á m├ú Use Case ch├¡nh thß╗⌐c; Use Case v├á Acceptance Criteria tiß║┐p tß╗Ñc ─æ╞░ß╗úc ho├án thiß╗çn ß╗ƒ c├íc b╞░ß╗¢c sau.
+## 10. Công việc hiện tại
+- [x] Tạo thư mục gốc dự án và thư mục `docs/`.
+- [x] Hoàn thành Step 1.1–1.12 – Phân tích yêu cầu hệ thống và đồng bộ tài liệu.
+- [x] Hoàn thành Step 2.1 – Thiết kế kiến trúc hệ thống.
+- [x] Hoàn thành Step 2.3 – Thiết kế ERD Logic.
+- [x] Hoàn thành Step 2.4 – Thiết kế Physical ERD và Data Model.
+- [x] Hoàn thành Step 2.6 – Thiết kế API; đặc tả đã được rà soát và merge vào `main`.
+- [x] Hoàn thành Giai đoạn 3.1 – Kiểm tra môi trường phát triển.
+- [x] Hoàn thành Giai đoạn 3.2 – Thiết kế cấu trúc thư mục dự án.
+- [x] Hoàn thành Giai đoạn 3.3 – Khởi tạo Frontend React + Vite + Bootstrap 5.
+- [x] Hoàn thành Giai đoạn 3.4 – Khởi tạo Backend Node.js + Express.js.
+- [x] Hoàn thành Giai đoạn 3.5 – Thiết lập PostgreSQL, pgvector và Prisma 7.
+- [x] Hoàn thành Giai đoạn 3.6 – Khởi tạo AI Service Python + FastAPI.
+- [x] Hoàn thành Giai đoạn 3.7 – Kết nối Backend với AI Service.
+- [x] Hoàn thành Giai đoạn 3.8 – Đồng bộ cấu hình môi trường, README và Git.
+- [x] Bắt đầu Giai đoạn 4 – Phát triển Backend theo tài liệu thiết kế đã duyệt.
+- [x] Hoàn thành phần nền tảng Step 4.1–4.3 và triển khai Auth Module/Admin Profile ở Step 4.4.
+- [x] Kiểm thử thủ công các luồng Auth Customer cơ bản: đăng ký/tự động đăng nhập, Session, đăng nhập, đăng xuất, sai mật khẩu và email không tồn tại.
+- [x] Hoàn thiện P3.4 Admin Product Image API: Prisma validate/generate, 6 migrations trên Dev DB, unit/integration tests và HTTP E2E đều PASS.
+- [x] Triển khai Public Product API và Admin Product API; các kiểm tra thủ công P1 Public Product API đã PASS.
+- [x] Hoàn thành Catalog HTTP E2E: `npm run test:catalog` – 17/17 tests PASS.
+- [x] Hoàn thành Auth HTTP E2E: `npm run test:auth` – 9/9 tests PASS; merge PR #10 vào `main` (merge commit `0b14c34`).
+- [x] Hoàn thành Admin Product Stock/Status và merge PR #11 vào `main`.
+- [x] Hoàn thành Admin Inventory Read APIs; `npm run test:admin-inventory` – 4/4 tests PASS trên Dev DB; chờ PR review/merge.
+- [ ] Kiểm thử hai request đăng nhập Admin thực sự đồng thời và hoàn tất kiểm thử tích hợp/bảo mật/concurrency toàn hệ thống.
+## 11. Kết quả rà soát cuối Giai đoạn 1
+- Đã đối chiếu chéo `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md` và `acceptance-criteria.md`.
+- Đã sửa các diễn đạt chưa đồng bộ về Request đặt hàng, kiểm tra giá/phí vận chuyển tại thời điểm Backend tiếp nhận và điều chỉnh tồn kho.
+- Đã loại bỏ các câu/bullet trùng lặp, cập nhật ghi chú lỗi thời và đồng bộ trạng thái tiến độ.
+- Không phát hiện mâu thuẫn nghiệp vụ trọng yếu còn mở trong phạm vi Giai đoạn 1.
+- Quy tắc tính chi tiết các chỉ số Dashboard được chuyển sang thiết kế Giai đoạn 2; đây là nội dung cần đặc tả tiếp, không phải lỗi đồng bộ của Giai đoạn 1.
 
 
-## 13. Cß║¡p nhß║¡t Step 1.9 ΓÇô Y├¬u cß║ºu phi chß╗⌐c n─âng (04/12/2026)
-- ─É├ú thß╗æng nhß║Ñt 11 nh├│m NFR tß╗òng thß╗â: Performance, Load & Concurrency, Security, Data Integrity, Reliability, Compatibility, Usability, Maintainability & Testability, Backup & Recovery, Logging & Monitoring, Deployment & Configuration.
-- C├│ 42 y├¬u cß║ºu NFR tß╗òng thß╗â mß╗¢i; tiß║┐p tß╗Ñc giß╗» c├íc y├¬u cß║ºu NFR Customer Account, AI Visual Search v├á AuditLog ─æ├ú thß╗æng nhß║Ñt tr╞░ß╗¢c ─æ├│.
-- Mß╗Ñc ti├¬u tß║úi kiß╗âm thß╗¡ MVP: 20 ng╞░ß╗¥i d├╣ng ─æß╗ông thß╗¥i, 10 y├¬u cß║ºu th├┤ng th╞░ß╗¥ng ─æß╗ông thß╗¥i, 3 y├¬u cß║ºu tß║ío ─æ╞ín ─æß╗ông thß╗¥i v├á tß╗æi ─æa 2 t├íc vß╗Ñ AI Visual Search ─æß╗ông thß╗¥i.
-- ─É├ú thß╗æng nhß║Ñt cho ph├⌐p Docker/Docker Compose ß╗ƒ mß╗⌐c c╞í bß║ún; kh├┤ng bß║»t buß╗Öc container h├│a to├án bß╗Ö hß╗ç thß╗æng.
-- ─É├ú thß╗æng nhß║Ñt nguy├¬n tß║»c ─æo l╞░ß╗¥ng: chß╗ë ti├¬u ─æß╗ïnh l╞░ß╗úng ─æ╞░ß╗úc kiß╗âm thß╗¡ bß║▒ng sß╗æ liß╗çu; y├¬u cß║ºu ─æß╗ïnh t├¡nh ─æ╞░ß╗úc ─æ├ính gi├í bß║▒ng checklist hoß║╖c kiß╗âm tra t├ái liß╗çu.
-- ─É├ú thß╗æng nhß║Ñt kh├┤ng bß╗ò sung Operational Log ri├¬ng, gi├ím s├ít thß╗¥i gian thß╗▒c phß╗⌐c tß║íp, Kubernetes, CI/CD n├óng cao hoß║╖c c╞í chß║┐ vß║¡n h├ánh v╞░ß╗út phß║ím vi MVP.
-- **Trß║íng th├íi tß║íi ng├áy 04/12/2026:** Step 1.9 ho├án th├ánh; Step 1.10ΓÇô1.12 khi ─æ├│ ch╞░a ho├án tß║Ñt.
+## 12. Lịch sử cập nhật Step 1.8 – AI Visual Search (04/12/2026)
+
+> Các mục 12–15 là nhật ký theo thời điểm; trạng thái trong từng mục phản ánh thời điểm ghi nhận, không phải trạng thái hiện tại. Trạng thái hiện tại xem mục 5.
+- Đã hoàn tất rà soát và thống nhất phạm vi nghiệp vụ AI Visual Search: đầu vào ảnh, tìm kiếm/kết quả, rate limit, timeout, trạng thái UI, kiến trúc Backend – AI Service.
+- Đã thống nhất quản lý embedding theo từng ProductImage; mở rộng UC-A05 để xem trạng thái, lọc, xem lịch sử, retry và nhận thông báo.
+- Mô hình dữ liệu AI ở mức yêu cầu giữ 3 bảng: ProductImage, ProductImageEmbedding, EmbeddingHistory; không tạo EmbeddingTask, bảng phiên bản embedding hoặc bảng thống kê AI.
+- Đã thống nhất AuditLog là nhật ký quản trị chung toàn website, tách biệt EmbeddingHistory và áp dụng phạm vi MVP đã thu gọn.
+- Đã thống nhất mỗi sản phẩm chỉ có một thao tác thay ảnh đang xử lý tại một thời điểm; giữ embedding cũ đến khi embedding mới thành công.
+- Tài liệu yêu cầu, yêu cầu chức năng, Use Case và tiêu chí kiểm tra sơ bộ đã được bổ sung nội dung Step 1.8. Các ràng buộc NFR AI được giữ nguyên và NFR tổng thể đã hoàn thành tại Step 1.9.
+- **Trạng thái tại ngày 04/12/2026:** Hoàn thành phân tích nghiệp vụ Step 1.8 và đồng bộ yêu cầu nền tảng; các bước 1.10–1.12 khi đó chưa hoàn tất.
+- **Lưu ý tại thời điểm ghi nhận:** UC-A17 đã được xác định là mã Use Case chính thức; Use Case và Acceptance Criteria tiếp tục được hoàn thiện ở các bước sau.
 
 
-## 14. Cß║¡p nhß║¡t r├á so├ít ch├⌐o Step 1.10 ΓÇô COD (04/12/2026)
-- ─É├ú thß╗æng nhß║Ñt UC-A11: Admin chß╗ë nhß║Ñn **X├íc nhß║¡n ─æ├ú thu tiß╗ün**, kh├┤ng nhß║¡p sß╗æ tiß╗ün thß╗▒c thu.
-- Hß╗ç thß╗æng lß║Ñy sß╗æ tiß╗ün ghi nhß║¡n tß╗▒ ─æß╗Öng tß╗½ tß╗òng tiß╗ün COD trong snapshot Order; chß╗ë cho ph├⌐p x├íc nhß║¡n khi Order Delivered v├á Unpaid.
-- Mß╗ùi Order chß╗ë c├│ mß╗Öt lß║ºn ghi nhß║¡n th├ánh c├┤ng; thao t├íc x├íc nhß║¡n phß║úi idempotent v├á l╞░u Admin thß╗▒c hiß╗çn c├╣ng thß╗¥i ─æiß╗âm.
-- ─É├ú ─æß╗ông bß╗Ö quy tß║»c n├áy trong requirements.md, functional-requirements.md, use-case.md v├á acceptance-criteria.md.
-- non-functional-requirements.md ─æ╞░ß╗úc r├á so├ít; kh├┤ng c├│ NFR nghiß╗çp vß╗Ñ COD ri├¬ng cß║ºn thay ─æß╗òi, chß╗ë bß╗ò sung tham chiß║┐u tß╗¢i FR-COD v├á UC-A11.
-- **Trß║íng th├íi tß║íi ng├áy 04/12/2026:** Step 1.10 ─æang ─æ╞░ß╗úc r├á so├ít ch├⌐o.
+## 13. Cập nhật Step 1.9 – Yêu cầu phi chức năng (04/12/2026)
+- Đã thống nhất 11 nhóm NFR tổng thể: Performance, Load & Concurrency, Security, Data Integrity, Reliability, Compatibility, Usability, Maintainability & Testability, Backup & Recovery, Logging & Monitoring, Deployment & Configuration.
+- Có 42 yêu cầu NFR tổng thể mới; tiếp tục giữ các yêu cầu NFR Customer Account, AI Visual Search và AuditLog đã thống nhất trước đó.
+- Mục tiêu tải kiểm thử MVP: 20 người dùng đồng thời, 10 yêu cầu thông thường đồng thời, 3 yêu cầu tạo đơn đồng thời và tối đa 2 tác vụ AI Visual Search đồng thời.
+- Đã thống nhất cho phép Docker/Docker Compose ở mức cơ bản; không bắt buộc container hóa toàn bộ hệ thống.
+- Đã thống nhất nguyên tắc đo lường: chỉ tiêu định lượng được kiểm thử bằng số liệu; yêu cầu định tính được đánh giá bằng checklist hoặc kiểm tra tài liệu.
+- Đã thống nhất không bổ sung Operational Log riêng, giám sát thời gian thực phức tạp, Kubernetes, CI/CD nâng cao hoặc cơ chế vận hành vượt phạm vi MVP.
+- **Trạng thái tại ngày 04/12/2026:** Step 1.9 hoàn thành; Step 1.10–1.12 khi đó chưa hoàn tất.
 
 
-## 15. Cß║¡p nhß║¡t r├á so├ít ch├⌐o Step 1.10 ΓÇô Quyß║┐t ─æß╗ïnh Use Case, bß║úo mß║¡t v├á NFR (06/12/2026)
-- ─É├ú thß╗æng nhß║Ñt UC-C01 bao gß╗ôm Customer tß╗▒ quß║ún l├╜ hß╗ô s╞í v├á y├¬u cß║ºu x├│a t├ái khoß║ún; kh├┤ng tß║ío Use Case x├│a t├ái khoß║ún ri├¬ng.
-- ─É├ú thß╗æng nhß║Ñt UC-A13 bao gß╗ôm Admin xem th├┤ng tin, lß╗ïch sß╗¡ mua h├áng v├á kh├│a/mß╗ƒ kh├│a Customer. Admin kh├┤ng ─æ╞░ß╗úc chß╗ënh sß╗¡a hß╗ô s╞í, ─æß║╖t lß║íi mß║¡t khß║⌐u hoß║╖c tß╗▒ x├│a t├ái khoß║ún Customer.
-- Customer bß╗ï kh├│a kh├┤ng thß╗â ─æ─âng nhß║¡p, ─æß║╖t h├áng hoß║╖c quß║ún l├╜ hß╗ô s╞í, ─æß╗ïa chß╗ë, giß╗Å h├áng, t├ái khoß║ún v├á th├┤ng b├ío; dß╗» liß╗çu/giß╗Å h├áng ─æ╞░ß╗úc giß╗», ─æ╞ín h├áng ─æ├ú tß║ío vß║½n ─æ╞░ß╗úc Admin tiß║┐p tß╗Ñc xß╗¡ l├╜. Kh├│a t├ái khoß║ún y├¬u cß║ºu l├╜ do v├á x├íc nhß║¡n; mß╗ƒ kh├│a y├¬u cß║ºu x├íc nhß║¡n. Cß║ú hai sß╗▒ kiß╗çn ─æ╞░ß╗úc ghi AuditLog v├á tß║ío In-app Notification theo quy tß║»c ─æ├ú thß╗æng nhß║Ñt.
-- Customer chß╗ë ─æ╞░ß╗úc tß╗▒ x├│a t├ái khoß║ún khi t├ái khoß║ún Active, x├íc minh mß║¡t khß║⌐u hiß╗çn tß║íi v├á kh├┤ng c├│ ─æ╞ín Pending Confirmation, Confirmed hoß║╖c Shipping. X├│a Customer v├á dß╗» liß╗çu li├¬n quan trong mß╗Öt transaction; thu hß╗ôi to├án bß╗Ö session. Giß╗» sß╗æ liß╗çu kinh doanh tß╗òng hß╗úp kh├┤ng ─æß╗ïnh danh; kh├┤ng kh├┤i phß╗Ñc t├ái khoß║ún sau khi x├│a.
-- Notification d├╣ng chung mß╗Öt hß╗ç thß╗æng In-app cho Order v├á Account; c├│ retry v├á chß╗æng tr├╣ng, kh├┤ng l├ám rollback giao dß╗ïch nghiß╗çp vß╗Ñ. Admin c├│ giao diß╗çn xem v├á quß║ún l├╜ Notification ri├¬ng cß╗ºa Admin; Customer chß╗ë truy cß║¡p Notification cß╗ºa ch├¡nh m├¼nh.
-- ─É├ú r├á so├ít ch├⌐o nh├│m NFR: cß║¡p nhß║¡t bß║úo mß║¡t x├íc thß╗▒c/ph├ón quyß╗ün/x├│a t├ái khoß║ún, t├¡nh nguy├¬n tß╗¡ dß╗» liß╗çu, xß╗¡ l├╜ lß╗ùi Notification, kiß╗âm thß╗¡ tranh chß║Ñp tß╗ôn kho v├á sao l╞░u PostgreSQL hß║▒ng ng├áy, giß╗» tß╗æi thiß╗âu 7 bß║ún sao l╞░u gß║ºn nhß║Ñt.
-- C├íc nß╗Öi dung NFR vß╗ü bß║úo tr├¼, khß║ú n─âng sß╗¡ dß╗Ñng, t╞░╞íng th├¡ch v├á triß╗ân khai ─æ├ú ─æ╞░ß╗úc bao phß╗º bß╗ƒi c├íc NFR hiß╗çn c├│; kh├┤ng tß║ío y├¬u cß║ºu hoß║╖c m├ú NFR/AC tr├╣ng lß║╖p.
-- **Trß║íng th├íi tß║íi ng├áy 06/12/2026:** Step 1.10 ─æang r├á so├ít ch├⌐o; c├íc quyß║┐t ─æß╗ïnh ─æ├ú thß╗æng nhß║Ñt cß║ºn ─æ╞░ß╗úc ─æß╗ông bß╗Ö v├áo FR, UC, AC v├á requirements. Viß╗çc ─æß╗ông bß╗Ö v├á ho├án tß║Ñt Step 1.10ΓÇô1.11 sau ─æ├│ ─æ├ú ─æ╞░ß╗úc thß╗▒c hiß╗çn; hiß╗çn chß╗ë c├▓n Step 1.12.
+## 14. Cập nhật rà soát chéo Step 1.10 – COD (04/12/2026)
+- Đã thống nhất UC-A11: Admin chỉ nhấn **Xác nhận đã thu tiền**, không nhập số tiền thực thu.
+- Hệ thống lấy số tiền ghi nhận tự động từ tổng tiền COD trong snapshot Order; chỉ cho phép xác nhận khi Order Delivered và Unpaid.
+- Mỗi Order chỉ có một lần ghi nhận thành công; thao tác xác nhận phải idempotent và lưu Admin thực hiện cùng thời điểm.
+- Đã đồng bộ quy tắc này trong requirements.md, functional-requirements.md, use-case.md và acceptance-criteria.md.
+- non-functional-requirements.md được rà soát; không có NFR nghiệp vụ COD riêng cần thay đổi, chỉ bổ sung tham chiếu tới FR-COD và UC-A11.
+- **Trạng thái tại ngày 04/12/2026:** Step 1.10 đang được rà soát chéo.
 
-## 16. Tß╗òng kß║┐t Giai ─æoß║ín 1 ΓÇô Ph├ón t├¡ch y├¬u cß║ºu (09/12/2026)
 
-### 16.1. Mß╗Ñc ti├¬u v├á phß║ím vi
-X├óy dß╗▒ng website th╞░╞íng mß║íi ─æiß╗çn tß╗¡ cho mß╗Öt cß╗¡a h├áng ├ío b├│ng ─æ├í, hß╗ù trß╗ú quß║ún l├╜ hoß║ít ─æß╗Öng b├ín h├áng v├á t├¡ch hß╗úp AI Visual Product Search. MVP kh├┤ng phß║úi nß╗ün tß║úng nhiß╗üu ng╞░ß╗¥i b├ín; kh├┤ng t├¡ch hß╗úp thanh to├ín trß╗▒c tuyß║┐n hoß║╖c ─æ╞ín vß╗ï vß║¡n chuyß╗ân thß╗▒c tß║┐.
+## 15. Cập nhật rà soát chéo Step 1.10 – Quyết định Use Case, bảo mật và NFR (06/12/2026)
+- Đã thống nhất UC-C01 bao gồm Customer tự quản lý hồ sơ và yêu cầu xóa tài khoản; không tạo Use Case xóa tài khoản riêng.
+- Đã thống nhất UC-A13 bao gồm Admin xem thông tin, lịch sử mua hàng và khóa/mở khóa Customer. Admin không được chỉnh sửa hồ sơ, đặt lại mật khẩu hoặc tự xóa tài khoản Customer.
+- Customer bị khóa không thể đăng nhập, đặt hàng hoặc quản lý hồ sơ, địa chỉ, giỏ hàng, tài khoản và thông báo; dữ liệu/giỏ hàng được giữ, đơn hàng đã tạo vẫn được Admin tiếp tục xử lý. Khóa tài khoản yêu cầu lý do và xác nhận; mở khóa yêu cầu xác nhận. Cả hai sự kiện được ghi AuditLog và tạo In-app Notification theo quy tắc đã thống nhất.
+- Customer chỉ được tự xóa tài khoản khi tài khoản Active, xác minh mật khẩu hiện tại và không có đơn Pending Confirmation, Confirmed hoặc Shipping. Xóa Customer và dữ liệu liên quan trong một transaction; thu hồi toàn bộ session. Giữ số liệu kinh doanh tổng hợp không định danh; không khôi phục tài khoản sau khi xóa.
+- Notification dùng chung một hệ thống In-app cho Order và Account; có retry và chống trùng, không làm rollback giao dịch nghiệp vụ. Admin có giao diện xem và quản lý Notification riêng của Admin; Customer chỉ truy cập Notification của chính mình.
+- Đã rà soát chéo nhóm NFR: cập nhật bảo mật xác thực/phân quyền/xóa tài khoản, tính nguyên tử dữ liệu, xử lý lỗi Notification, kiểm thử tranh chấp tồn kho và sao lưu PostgreSQL hằng ngày, giữ tối thiểu 7 bản sao lưu gần nhất.
+- Các nội dung NFR về bảo trì, khả năng sử dụng, tương thích và triển khai đã được bao phủ bởi các NFR hiện có; không tạo yêu cầu hoặc mã NFR/AC trùng lặp.
+- **Trạng thái tại ngày 06/12/2026:** Step 1.10 đang rà soát chéo; các quyết định đã thống nhất cần được đồng bộ vào FR, UC, AC và requirements. Việc đồng bộ và hoàn tất Step 1.10–1.11 sau đó đã được thực hiện; hiện chỉ còn Step 1.12.
 
-### 16.2. Actors v├á nh├│m chß╗⌐c n─âng
-- **Guest:** xem/t├¼m kiß║┐m sß║ún phß║⌐m, d├╣ng AI Visual Search, quß║ún l├╜ giß╗Å tß║ím, ─æ─âng k├╜ v├á ─æ─âng nhß║¡p.
-- **Customer:** c├íc chß╗⌐c n─âng c├┤ng khai, quß║ún l├╜ t├ái khoß║ún/hß╗ô s╞í/─æß╗ïa chß╗ë, giß╗Å h├áng, Coupon, Checkout, Order, COD v├á th├┤ng b├ío c├í nh├ón.
-- **Admin:** quß║ún l├╜ t├ái khoß║ún Admin, danh mß╗Ñc, sß║ún phß║⌐m (11 chß╗⌐c n─âng), tß╗ôn kho, Order/COD, Coupon, Customer, ph├¡ vß║¡n chuyß╗ân, Dashboard, AuditLog v├á th├┤ng b├ío Admin.
-- Database chß╗ë c├│ hai Role l├á `Admin` v├á `Customer`; Guest l├á trß║íng th├íi truy cß║¡p ch╞░a x├íc thß╗▒c.
+## 16. Tổng kết Giai đoạn 1 – Phân tích yêu cầu (09/12/2026)
 
-### 16.3. Quy tß║»c nghiß╗çp vß╗Ñ trß╗ìng t├óm
-- Customer phß║úi ─æ─âng nhß║¡p ─æß╗â ─æß║╖t h├áng; Customer Cart l╞░u Backend, Guest Cart l╞░u localStorage v├á ─æ╞░ß╗úc ─æß╗ông bß╗Ö idempotent sau ─æ─âng nhß║¡p/─æ─âng k├╜.
-- Khi nhß║Ñn ΓÇ£─Éß║╖t h├ángΓÇ¥, Frontend tß║ío Request tß╗½ dß╗» liß╗çu Customer ─æ├ú x├íc nhß║¡n v├á kh├┤ng ghi ─æ├¿ Request trong l├║c gß╗¡i. Backend kiß╗âm tra gi├í sß║ún phß║⌐m, ph├¡ vß║¡n chuyß╗ân v├á Coupon tß║íi thß╗¥i ─æiß╗âm tiß║┐p nhß║¡n; kiß╗âm tra tß╗ôn kho/l╞░ß╗út Coupon trong transaction. Nß║┐u kh├┤ng hß╗úp lß╗ç, tß╗½ chß╗æi to├án bß╗Ö Request v├á giß╗» Cart.
-- Khi tß║ío Order th├ánh c├┤ng, snapshot sß║ún phß║⌐m, biß║┐n thß╗â, sß╗æ l╞░ß╗úng, gi├í, ph├¡ vß║¡n chuyß╗ân, Coupon/Discount v├á th├┤ng tin giao h├áng ─æ╞░ß╗úc cß╗æ ─æß╗ïnh. Tß║ío Order, trß╗½ kho v├á ghi nhß║¡n Coupon phß║úi nguy├¬n tß╗¡.
-- Order c├│ luß╗ông trß║íng th├íi v├á ─æiß╗üu kiß╗çn hß╗ºy ─æ├ú thß╗æng nhß║Ñt; COD l├á ph╞░╞íng thß╗⌐c thanh to├ín duy nhß║Ñt, Admin x├íc nhß║¡n ─æ├ú thu tiß╗ün sau khi Order Delivered. Giao h├áng ─æ╞░ß╗úc m├┤ phß╗Ång v├á cß║¡p nhß║¡t thß╗º c├┤ng.
-- Tß╗ôn kho quß║ún l├╜ theo Variant, kh├┤ng ├óm; t─âng/giß║úm bß║▒ng ─æiß╗üu chß╗ënh c├│ lß╗ïch sß╗¡, kh├┤ng c├│ module nhß║¡p h├áng ri├¬ng trong MVP.
-- Customer chß╗ë ─æ╞░ß╗úc y├¬u cß║ºu x├│a t├ái khoß║ún khi ─æ├íp ß╗⌐ng ─æiß╗üu kiß╗çn; dß╗» liß╗çu giao dß╗ïch gß║»n vß╗¢i t├ái khoß║ún bß╗ï x├│a, chß╗ë giß╗» sß╗æ liß╗çu kinh doanh tß╗òng hß╗úp kh├┤ng ─æß╗ïnh danh.
+### 16.1. Mục tiêu và phạm vi
+Xây dựng website thương mại điện tử cho một cửa hàng áo bóng đá, hỗ trợ quản lý hoạt động bán hàng và tích hợp AI Visual Product Search. MVP không phải nền tảng nhiều người bán; không tích hợp thanh toán trực tuyến hoặc đơn vị vận chuyển thực tế.
 
-### 16.4. AI v├á c├┤ng nghß╗ç
+### 16.2. Actors và nhóm chức năng
+- **Guest:** xem/tìm kiếm sản phẩm, dùng AI Visual Search, quản lý giỏ tạm, đăng ký và đăng nhập.
+- **Customer:** các chức năng công khai, quản lý tài khoản/hồ sơ/địa chỉ, giỏ hàng, Coupon, Checkout, Order, COD và thông báo cá nhân.
+- **Admin:** quản lý tài khoản Admin, danh mục, sản phẩm (11 chức năng), tồn kho, Order/COD, Coupon, Customer, phí vận chuyển, Dashboard, AuditLog và thông báo Admin.
+- Database chỉ có hai Role là `Admin` và `Customer`; Guest là trạng thái truy cập chưa xác thực.
+
+### 16.3. Quy tắc nghiệp vụ trọng tâm
+- Customer phải đăng nhập để đặt hàng; Customer Cart lưu Backend, Guest Cart lưu localStorage và được đồng bộ idempotent sau đăng nhập/đăng ký.
+- Khi nhấn “Đặt hàng”, Frontend tạo Request từ dữ liệu Customer đã xác nhận và không ghi đè Request trong lúc gửi. Backend kiểm tra giá sản phẩm, phí vận chuyển và Coupon tại thời điểm tiếp nhận; kiểm tra tồn kho/lượt Coupon trong transaction. Nếu không hợp lệ, từ chối toàn bộ Request và giữ Cart.
+- Khi tạo Order thành công, snapshot sản phẩm, biến thể, số lượng, giá, phí vận chuyển, Coupon/Discount và thông tin giao hàng được cố định. Tạo Order, trừ kho và ghi nhận Coupon phải nguyên tử.
+- Order có luồng trạng thái và điều kiện hủy đã thống nhất; COD là phương thức thanh toán duy nhất, Admin xác nhận đã thu tiền sau khi Order Delivered. Giao hàng được mô phỏng và cập nhật thủ công.
+- Tồn kho quản lý theo Variant, không âm; tăng/giảm bằng điều chỉnh có lịch sử, không có module nhập hàng riêng trong MVP.
+- Customer chỉ được yêu cầu xóa tài khoản khi đáp ứng điều kiện; dữ liệu giao dịch gắn với tài khoản bị xóa, chỉ giữ số liệu kinh doanh tổng hợp không định danh.
+
+### 16.4. AI và công nghệ
 - Frontend: React, Vite, Bootstrap 5.
-- Backend: Node.js, Express.js, JavaScript, Prisma; kiß║┐n tr├║c Modular Monolith.
-- Database: PostgreSQL v├á pgvector.
-- AI Service: Python, FastAPI, CLIP pretrained; kh├┤ng tß╗▒ huß║Ñn luyß╗çn m├┤ h├¼nh tß╗½ ─æß║ºu.
-- AI Visual Search t├¼m sß║ún phß║⌐m c├│ h├¼nh ß║únh t╞░╞íng ─æß╗ông, kh├┤ng x├íc minh h├áng ch├¡nh h├úng.
+- Backend: Node.js, Express.js, JavaScript, Prisma; kiến trúc Modular Monolith.
+- Database: PostgreSQL và pgvector.
+- AI Service: Python, FastAPI, CLIP pretrained; không tự huấn luyện mô hình từ đầu.
+- AI Visual Search tìm sản phẩm có hình ảnh tương đồng, không xác minh hàng chính hãng.
 
-### 16.5. Y├¬u cß║ºu phi chß╗⌐c n─âng v├á t├ái liß╗çu b├án giao
-NFR bao phß╗º hiß╗çu n─âng, tß║úi/─æß╗ông thß╗¥i, bß║úo mß║¡t, to├án vß║╣n dß╗» liß╗çu, ─æß╗Ö tin cß║¡y, t╞░╞íng th├¡ch, khß║ú n─âng sß╗¡ dß╗Ñng, bß║úo tr├¼/kiß╗âm thß╗¡, sao l╞░u/kh├┤i phß╗Ñc, logging/monitoring v├á triß╗ân khai. Mß╗Ñc ti├¬u tß║úi kiß╗âm thß╗¡ MVP ─æ├ú ─æ╞░ß╗úc x├íc ─æß╗ïnh; Docker/Docker Compose chß╗ë ß╗ƒ mß╗⌐c c╞í bß║ún, kh├┤ng y├¬u cß║ºu hß║í tß║ºng vß║¡n h├ánh n├óng cao.
+### 16.5. Yêu cầu phi chức năng và tài liệu bàn giao
+NFR bao phủ hiệu năng, tải/đồng thời, bảo mật, toàn vẹn dữ liệu, độ tin cậy, tương thích, khả năng sử dụng, bảo trì/kiểm thử, sao lưu/khôi phục, logging/monitoring và triển khai. Mục tiêu tải kiểm thử MVP đã được xác định; Docker/Docker Compose chỉ ở mức cơ bản, không yêu cầu hạ tầng vận hành nâng cao.
 
-Bß╗Ö t├ái liß╗çu Giai ─æoß║ín 1 gß╗ôm `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md`, `acceptance-criteria.md`, c├╣ng `PROJECT_PROGRESS.md` v├á `README.md`.
+Bộ tài liệu Giai đoạn 1 gồm `requirements.md`, `functional-requirements.md`, `non-functional-requirements.md`, `use-case.md`, `acceptance-criteria.md`, cùng `PROJECT_PROGRESS.md` và `README.md`.
 
-### 16.6. B╞░ß╗¢c tiß║┐p theo
-Giai ─æoß║ín 2 sß║╜ ─æß║╖c tß║ú kiß║┐n tr├║c, m├┤ h├¼nh dß╗» liß╗çu, API, giao diß╗çn v├á luß╗ông xß╗¡ l├╜. Cß║ºn chß╗æt quy tß║»c t├¡nh to├ín chi tiß║┐t cho s├íu nh├│m Dashboard trong thiß║┐t kß║┐ Dashboard; kh├┤ng tß╗▒ suy diß╗àn hoß║╖c mß╗ƒ rß╗Öng phß║ím vi MVP tr╞░ß╗¢c khi ph├ón t├¡ch.
+### 16.6. Bước tiếp theo
+Giai đoạn 2 sẽ đặc tả kiến trúc, mô hình dữ liệu, API, giao diện và luồng xử lý. Cần chốt quy tắc tính toán chi tiết cho sáu nhóm Dashboard trong thiết kế Dashboard; không tự suy diễn hoặc mở rộng phạm vi MVP trước khi phân tích.
 
-### Cß║¡p nhß║¡t Order ΓÇô Admin tß╗½ chß╗æi ─æ╞ín v├á ho├án tß╗ôn kho (21/12/2026)
+### Cập nhật Order – Admin từ chối đơn và hoàn tồn kho (21/12/2026)
 
-- ─É├ú tß║ío branch `feature/admin-order-stock-lifecycle` tß╗½ `main` sau merge PR #12.
-- ─É├ú triß╗ân khai endpoint `POST /api/v1/admin/orders/:orderId/reject`, chß╗ë cho ph├⌐p Order ß╗ƒ trß║íng th├íi `PENDING_CONFIRMATION`; y├¬u cß║ºu reason.
-- Trong c├╣ng transaction, Backend kh├│a Order, kh├│a c├íc ProductVariant theo thß╗⌐ tß╗▒ ID ß╗òn ─æß╗ïnh, ho├án sß╗æ l╞░ß╗úng theo OrderItem, ghi InventoryAdjustment vß╗¢i sourceType `ORDER_REJECTED`, giß║úm Coupon.usedCount nß║┐u Order sß╗¡ dß╗Ñng Coupon, cß║¡p nhß║¡t Order th├ánh `REJECTED` v├á ghi OrderStatusHistory.
-- Viß╗çc kh├│a Order bß║úo ─æß║úm request reject ─æß╗ông thß╗¥i/lß║╖p kh├┤ng ho├án kho hoß║╖c Coupon hai lß║ºn. AuditLog v├á Customer Notification ─æ╞░ß╗úc ghi sau transaction; lß╗ùi ghi c├íc event n├áy kh├┤ng rollback nghiß╗çp vß╗Ñ ─æ├ú ho├án tß║Ñt.
-- ─É├ú bß╗ò sung validation unit tests, HTTP E2E test, Development Guard task `npm run test:admin-order`; test bao phß╗º quyß╗ün truy cß║¡p, reason, ho├án kho, ho├án Coupon, InventoryAdjustment, OrderStatusHistory v├á retry kh├┤ng ho├án lß║╖p.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:admin-order` tr├¬n Dev DB v├á x├íc nhß║¡n **4/4 tests PASS** (3 validation unit tests + 1 HTTP E2E). E2E x├íc nhß║¡n response `totalAmount` ─æ╞░ß╗úc serialize th├ánh chuß╗ùi thß║¡p ph├ón ─æß╗â t╞░╞íng th├¡ch Prisma BigInt. Ch╞░a c├│ schema/migration mß╗¢i.
-- **Quy tß║»c tß╗ôn kho ─æ├ú ─æß╗æi chiß║┐u vß╗¢i API Design:** stock ─æ╞░ß╗úc trß╗½ ngay trong transaction tß║ío Order; v├¼ vß║¡y Order ß╗ƒ trß║íng th├íi `PENDING_CONFIRMATION` ─æ├ú giß╗» phß║ºn tß╗ôn kho t╞░╞íng ß╗⌐ng. Reject chß╗ë ho├án ─æ├║ng sß╗æ l╞░ß╗úng ─æ├ú trß╗½ v├á ho├án Coupon.usedCount ─æ├║ng mß╗Öt lß║ºn. Fixture E2E cß╗ºa reject biß╗âu diß╗àn tß╗ôn kho sau khi Order ─æ╞░ß╗úc tß║ío.
-- **Phß║ím vi c├▓n lß║íi:** tß║ío Order tß╗½ Cart (trß╗½ kho v├á t─âng Coupon.usedCount trong transaction), Customer Order APIs, Admin confirm/ship/deliver, DeliveryFailure v├á hß╗ºy sau 3 lß║ºn giao thß║Ñt bß║íi. C├íc phß║ºn n├áy ch╞░a ─æ╞░ß╗úc ─æ├ính dß║Ñu ho├án th├ánh.
+- Đã tạo branch `feature/admin-order-stock-lifecycle` từ `main` sau merge PR #12.
+- Đã triển khai endpoint `POST /api/v1/admin/orders/:orderId/reject`, chỉ cho phép Order ở trạng thái `PENDING_CONFIRMATION`; yêu cầu reason.
+- Trong cùng transaction, Backend khóa Order, khóa các ProductVariant theo thứ tự ID ổn định, hoàn số lượng theo OrderItem, ghi InventoryAdjustment với sourceType `ORDER_REJECTED`, giảm Coupon.usedCount nếu Order sử dụng Coupon, cập nhật Order thành `REJECTED` và ghi OrderStatusHistory.
+- Việc khóa Order bảo đảm request reject đồng thời/lặp không hoàn kho hoặc Coupon hai lần. AuditLog và Customer Notification được ghi sau transaction; lỗi ghi các event này không rollback nghiệp vụ đã hoàn tất.
+- Đã bổ sung validation unit tests, HTTP E2E test, Development Guard task `npm run test:admin-order`; test bao phủ quyền truy cập, reason, hoàn kho, hoàn Coupon, InventoryAdjustment, OrderStatusHistory và retry không hoàn lặp.
+- **Trạng thái kiểm thử:** người dùng đã chạy `npm run test:admin-order` trên Dev DB và xác nhận **4/4 tests PASS** (3 validation unit tests + 1 HTTP E2E). E2E xác nhận response `totalAmount` được serialize thành chuỗi thập phân để tương thích Prisma BigInt. Chưa có schema/migration mới.
+- **Quy tắc tồn kho đã đối chiếu với API Design:** stock được trừ ngay trong transaction tạo Order; vì vậy Order ở trạng thái `PENDING_CONFIRMATION` đã giữ phần tồn kho tương ứng. Reject chỉ hoàn đúng số lượng đã trừ và hoàn Coupon.usedCount đúng một lần. Fixture E2E của reject biểu diễn tồn kho sau khi Order được tạo.
+- **Phạm vi còn lại:** tạo Order từ Cart (trừ kho và tăng Coupon.usedCount trong transaction), Customer Order APIs, Admin confirm/ship/deliver, DeliveryFailure và hủy sau 3 lần giao thất bại. Các phần này chưa được đánh dấu hoàn thành.
 
-### Cß║¡p nhß║¡t Checkout ΓÇô Customer tß║ío Order tß╗½ Cart (21/12/2026)
+### Cập nhật Checkout – Customer tạo Order từ Cart (21/12/2026)
 
-- ─É├ú mß╗ƒ branch stacked `feature/customer-checkout` dß╗▒a tr├¬n `feature/admin-order-stock-lifecycle`; giß╗» PR #13 ─æß╗Öc lß║¡p, ch╞░a merge.
-- ─É├ú triß╗ân khai `POST /api/v1/orders` cho Customer ─æ├ú ─æ─âng nhß║¡p, c├│ authenticate + CUSTOMER authorization + CSRF v├á header `Idempotency-Key`.
-- Request ─æ╞░ß╗úc validate theo API Design: Address, danh s├ích Variant/quantity/expectedUnitPrice, CartItem snapshot t├╣y chß╗ìn, Coupon tß╗æi ─æa mß╗Öt m├ú v├á expectedShippingFee. Variant tr├╣ng, quantity/gi├í/ph├¡ kh├┤ng hß╗úp lß╗ç v├á CartItem snapshot thiß║┐u cß║╖p field bß╗ï tß╗½ chß╗æi.
-- Service chuß║⌐n h├│a payload v├á SHA-256 requestHash; c├╣ng Customer/key/hash trß║ú Order ─æ├ú tß║ío, key/hash kh├íc trß║ú 409. UNIQUE trong Prisma schema l├á lß╗¢p bß║úo vß╗ç request ─æß╗ông thß╗¥i; P2002 ─æ╞░ß╗úc xß╗¡ l├╜ bß║▒ng c├ích ─æß╗ìc lß║íi Order ─æ├ú tß║ío.
-- Trong transaction, Backend kiß╗âm tra Address ownership, ph├¡ vß║¡n chuyß╗ân tß╗½ SystemConfiguration `shipping_fee`, kh├│a Variant theo ID ß╗òn ─æß╗ïnh, kiß╗âm tra Product/Variant ACTIVE, gi├í hiß╗çn h├ánh v├á tß╗ôn kho; kiß╗âm tra Coupon ACTIVE/thß╗¥i hß║ín/minimum/usage limit, t├¡nh discount v├á tß╗òng tiß╗ün ß╗ƒ Backend.
-- Transaction tß║ío Order/OrderItem c├╣ng snapshot giao h├áng/sß║ún phß║⌐m/gi├í, trß╗½ stock, ghi InventoryAdjustment `ORDER_CREATED`, t─âng Coupon.usedCount, tß║ío OrderStatusHistory ─æß║ºu ti├¬n, t─âng DAILY_ORDER_COUNT v├á chß╗ë x├│a CartItem nß║┐u id + updatedAt vß║½n khß╗¢p. Mß╗ìi lß╗ùi nghiß╗çp vß╗Ñ rollback to├án bß╗Ö.
-- Response tiß╗ün BigInt ─æ╞░ß╗úc serialize th├ánh chuß╗ùi thß║¡p ph├ón. Customer Notification ─æ╞░ß╗úc ghi sau commit v├á kh├┤ng l├ám rollback Order nß║┐u event phß╗Ñ thß║Ñt bß║íi.
-- ─É├ú th├¬m validation unit tests, HTTP E2E test v├á Development Guard task `npm run test:customer-checkout`. E2E dß╗▒ kiß║┐n kiß╗âm tra price mismatch kh├┤ng tß║ío Order, tß║ío Order th├ánh c├┤ng, idempotent replay kh├┤ng tß║ío/trß╗½ kho lß║ºn hai v├á cleanup fixture.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:customer-checkout` tr├¬n Dev DB qua Development Guard v├á x├íc nhß║¡n **5/5 tests PASS** (4 validation unit tests + 1 HTTP E2E). E2E x├íc nhß║¡n price mismatch, tß║ío Order th├ánh c├┤ng, idempotent replay v├á trß╗½ tß╗ôn kho/ghi InventoryAdjustment ─æ├║ng mß╗Öt lß║ºn. Kh├┤ng c├│ test fail/skip; ch╞░a c├│ schema/migration mß╗¢i.
-- **Kß║┐t quß║ú chß║íy Dev DB:** c├íc luß╗ông checkout trong HTTP E2E ─æ├ú chß║íy th├ánh c├┤ng, bao gß╗ôm raw query kh├│a Variant, cß║Ñu h├¼nh ph├¡ vß║¡n chuyß╗ân, kiß╗âm tra gi├í, tß║ío Order, trß╗½ kho v├á idempotent replay. C├íc t├¼nh huß╗æng Coupon ─æa dß║íng, tranh chß║Ñp concurrency mß╗ƒ rß╗Öng v├á CartItem conditional delete vß║½n cß║ºn ─æ╞░ß╗úc bß╗ò sung kiß╗âm thß╗¡ chuy├¬n s├óu; kh├┤ng xem 5/5 hiß╗çn tß║íi l├á kiß╗âm thß╗¡ to├án diß╗çn.
+- Đã mở branch stacked `feature/customer-checkout` dựa trên `feature/admin-order-stock-lifecycle`; giữ PR #13 độc lập, chưa merge.
+- Đã triển khai `POST /api/v1/orders` cho Customer đã đăng nhập, có authenticate + CUSTOMER authorization + CSRF và header `Idempotency-Key`.
+- Request được validate theo API Design: Address, danh sách Variant/quantity/expectedUnitPrice, CartItem snapshot tùy chọn, Coupon tối đa một mã và expectedShippingFee. Variant trùng, quantity/giá/phí không hợp lệ và CartItem snapshot thiếu cặp field bị từ chối.
+- Service chuẩn hóa payload và SHA-256 requestHash; cùng Customer/key/hash trả Order đã tạo, key/hash khác trả 409. UNIQUE trong Prisma schema là lớp bảo vệ request đồng thời; P2002 được xử lý bằng cách đọc lại Order đã tạo.
+- Trong transaction, Backend kiểm tra Address ownership, phí vận chuyển từ SystemConfiguration `shipping_fee`, khóa Variant theo ID ổn định, kiểm tra Product/Variant ACTIVE, giá hiện hành và tồn kho; kiểm tra Coupon ACTIVE/thời hạn/minimum/usage limit, tính discount và tổng tiền ở Backend.
+- Transaction tạo Order/OrderItem cùng snapshot giao hàng/sản phẩm/giá, trừ stock, ghi InventoryAdjustment `ORDER_CREATED`, tăng Coupon.usedCount, tạo OrderStatusHistory đầu tiên, tăng DAILY_ORDER_COUNT và chỉ xóa CartItem nếu id + updatedAt vẫn khớp. Mọi lỗi nghiệp vụ rollback toàn bộ.
+- Response tiền BigInt được serialize thành chuỗi thập phân. Customer Notification được ghi sau commit và không làm rollback Order nếu event phụ thất bại.
+- Đã thêm validation unit tests, HTTP E2E test và Development Guard task `npm run test:customer-checkout`. E2E dự kiến kiểm tra price mismatch không tạo Order, tạo Order thành công, idempotent replay không tạo/trừ kho lần hai và cleanup fixture.
+- **Trạng thái kiểm thử:** người dùng đã chạy `npm run test:customer-checkout` trên Dev DB qua Development Guard và xác nhận **5/5 tests PASS** (4 validation unit tests + 1 HTTP E2E). E2E xác nhận price mismatch, tạo Order thành công, idempotent replay và trừ tồn kho/ghi InventoryAdjustment đúng một lần. Không có test fail/skip; chưa có schema/migration mới.
+- **Kết quả chạy Dev DB:** các luồng checkout trong HTTP E2E đã chạy thành công, bao gồm raw query khóa Variant, cấu hình phí vận chuyển, kiểm tra giá, tạo Order, trừ kho và idempotent replay. Các tình huống Coupon đa dạng, tranh chấp concurrency mở rộng và CartItem conditional delete vẫn cần được bổ sung kiểm thử chuyên sâu; không xem 5/5 hiện tại là kiểm thử toàn diện.
 
-### Cß║¡p nhß║¡t Customer Order APIs ΓÇô ─æß╗ìc ─æ╞ín h├áng v├á hß╗ºy ─æ╞ín (22/12/2026)
+### Cập nhật Customer Order APIs – đọc đơn hàng và hủy đơn (22/12/2026)
 
-- ─É├ú ─æß╗ông bß╗Ö local `main` tß╗¢i merge commit PR #13 (`5d98602`), cß║¡p nhß║¡t `feature/customer-checkout` tß╗¢i `0da6711` v├á merge `main` v├áo nh├ính checkout bß║▒ng merge commit local `92ad657`.
-- ─É├ú bß╗ò sung c├íc endpoint Customer:
-  - `GET /api/v1/orders`: danh s├ích ─æ╞ín h├áng cß╗ºa Customer hiß╗çn tß║íi, ph├ón trang v├á lß╗ìc theo trß║íng th├íi ─æ╞ín/trß║íng th├íi thanh to├ín.
-  - `GET /api/v1/orders/:orderId`: chi tiß║┐t ─æ╞ín h├áng theo quyß╗ün sß╗ƒ hß╗»u, gß╗ôm snapshot OrderItem, COD payment, DeliveryFailure v├á cß╗¥ `canCancel`.
-  - `GET /api/v1/orders/:orderId/status-history`: lß╗ïch sß╗¡ trß║íng th├íi, kh├┤ng trß║ú `changedByAccountId`.
-  - `POST /api/v1/orders/:orderId/cancel`: chß╗ë hß╗ºy ─æ╞ín `PENDING_CONFIRMATION`; kh├│a Order v├á Variant, ho├án tß╗ôn kho, ghi InventoryAdjustment `ORDER_CANCELLED`, ho├án Coupon.usedCount nß║┐u c├│, cß║¡p nhß║¡t trß║íng th├íi v├á lß╗ïch sß╗¡ trong c├╣ng transaction. AuditLog/Notification chß║íy sau commit.
-- C├íc route d├╣ng Session authentication, role CUSTOMER; c├íc thao t├íc POST c├│ CSRF. Query, orderId v├á l├╜ do hß╗ºy ─æ╞░ß╗úc validate bß║▒ng Zod.
-- ─É├ú th├¬m validation tests v├á HTTP E2E cho ph├ón quyß╗ün, quyß╗ün sß╗ƒ hß╗»u, snapshot, lß╗ïch sß╗¡, hß╗ºy ─æ╞ín v├á chß╗æng ho├án kho lß║╖p; ─æ─âng k├╜ Development Guard task `npm run test:customer-order`.
-- ─É├ú chß╗ënh serialization tiß╗ün BigInt sang chuß╗ùi, tr├ính trß║ú `changedByAccountId` v├á chß║╖n overflow sß╗æ l╞░ß╗úng tß╗ôn kho khi ho├án.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ch╞░a chß║íy tr├¬n m├íy local/Dev DB. Cß║ºn ng╞░ß╗¥i d├╣ng cß║¡p nhß║¡t nh├ính checkout v├á chß║íy `npm run test:customer-order`; chß╗ë ─æ├ính dß║Ñu PASS sau khi nhß║¡n kß║┐t quß║ú thß╗▒c tß║┐.
-- Kh├┤ng thay ─æß╗òi Prisma schema hoß║╖c tß║ío migration trong phß║ºn Customer Order APIs n├áy. PR #14 tiß║┐p tß╗Ñc ß╗ƒ trß║íng th├íi Draft.
+- Đã đồng bộ local `main` tới merge commit PR #13 (`5d98602`), cập nhật `feature/customer-checkout` tới `0da6711` và merge `main` vào nhánh checkout bằng merge commit local `92ad657`.
+- Đã bổ sung các endpoint Customer:
+  - `GET /api/v1/orders`: danh sách đơn hàng của Customer hiện tại, phân trang và lọc theo trạng thái đơn/trạng thái thanh toán.
+  - `GET /api/v1/orders/:orderId`: chi tiết đơn hàng theo quyền sở hữu, gồm snapshot OrderItem, COD payment, DeliveryFailure và cờ `canCancel`.
+  - `GET /api/v1/orders/:orderId/status-history`: lịch sử trạng thái, không trả `changedByAccountId`.
+  - `POST /api/v1/orders/:orderId/cancel`: chỉ hủy đơn `PENDING_CONFIRMATION`; khóa Order và Variant, hoàn tồn kho, ghi InventoryAdjustment `ORDER_CANCELLED`, hoàn Coupon.usedCount nếu có, cập nhật trạng thái và lịch sử trong cùng transaction. AuditLog/Notification chạy sau commit.
+- Các route dùng Session authentication, role CUSTOMER; các thao tác POST có CSRF. Query, orderId và lý do hủy được validate bằng Zod.
+- Đã thêm validation tests và HTTP E2E cho phân quyền, quyền sở hữu, snapshot, lịch sử, hủy đơn và chống hoàn kho lặp; đăng ký Development Guard task `npm run test:customer-order`.
+- Đã chỉnh serialization tiền BigInt sang chuỗi, tránh trả `changedByAccountId` và chặn overflow số lượng tồn kho khi hoàn.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Cần người dùng cập nhật nhánh checkout và chạy `npm run test:customer-order`; chỉ đánh dấu PASS sau khi nhận kết quả thực tế.
+- Không thay đổi Prisma schema hoặc tạo migration trong phần Customer Order APIs này. PR #14 tiếp tục ở trạng thái Draft.
 
-#### Kß║┐t quß║ú kiß╗âm thß╗¡ Customer Order APIs (22/12/2026)
+#### Kết quả kiểm thử Customer Order APIs (22/12/2026)
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú cß║¡p nhß║¡t local branch bß║▒ng `git pull --no-rebase origin feature/customer-checkout`; Git merge th├ánh c├┤ng, kh├┤ng c├│ conflict.
-- ─É├ú chß║íy `npm run test:customer-order` qua Development Guard tr├¬n Dev DB: **7/7 PASS**, 0 fail, 0 skipped. Bao gß╗ôm 6 validation tests (4 checkout validation + 2 customer order validation) v├á 1 HTTP E2E cho ownership/read/cancel, ho├án kho v├á chß╗æng ho├án lß║╖p.
-- ─É├ú chß║íy `npm run test:customer-checkout` qua Development Guard: **7/7 PASS**, 0 fail, 0 skipped. Bao gß╗ôm 6 validation tests (4 checkout validation + 2 customer order validation) v├á 1 HTTP E2E checkout tß║ío Order, kiß╗âm tra gi├í v├á trß╗½ tß╗ôn kho.
-- ─É├óy l├á kß║┐t quß║ú test thß╗▒c tß║┐ do ng╞░ß╗¥i d├╣ng x├íc nhß║¡n; ch╞░a bao gß╗ôm kiß╗âm thß╗¡ stress concurrency hoß║╖c to├án bß╗Ö biß║┐n thß╗â Coupon/Cart conditional delete.
-
-
-### Bß╗ò sung kiß╗âm thß╗¡ Checkout concurrency v├áo nh├ính Customer Checkout (22/12/2026)
-
-- ─É├ú ─æ╞░a c├íc t├¼nh huß╗æng kiß╗âm thß╗¡ concurrency tß╗½ nh├ính t├¡ch hß╗úp v├áo HTTP E2E cß╗ºa nh├ính `feature/customer-checkout`, ─æß╗â PR #14 c├│ thß╗â ─æ╞░ß╗úc kiß╗âm chß╗⌐ng ─æß╗Öc lß║¡p m├á kh├┤ng phß╗Ñ thuß╗Öc nh├ính Admin Order Lifecycle.
-- Bß╗ò sung hai Customer ─æß╗ông thß╗¥i mua ─æ╞ín vß╗ï h├áng cuß╗æi cß╗ºa c├╣ng Variant: kß╗│ vß╗ìng mß╗Öt Checkout th├ánh c├┤ng (201), mß╗Öt request bß╗ï tß╗½ chß╗æi (409), tß╗ôn kho bß║▒ng 0 v├á chß╗ë c├│ mß╗Öt InventoryAdjustment `ORDER_CREATED`.
-- Bß╗ò sung hai Customer ─æß╗ông thß╗¥i d├╣ng c├╣ng Coupon c├│ `usageLimit = 1`: kß╗│ vß╗ìng mß╗Öt Checkout th├ánh c├┤ng (201), request c├▓n lß║íi bß╗ï tß╗½ chß╗æi vß╗¢i `COUPON_INVALID`, `usedCount = 1`, chß╗ë c├│ mß╗Öt Order d├╣ng Coupon v├á mß╗Öt InventoryAdjustment cho Order th├ánh c├┤ng.
-- **Trß║íng th├íi:** m├ú kiß╗âm thß╗¡ ─æ├ú ─æ╞░ß╗úc commit tr├¬n `feature/customer-checkout` tß║íi `97c5b6a`; ch╞░a x├íc nhß║¡n tr├¬n m├íy local cß╗ºa ng╞░ß╗¥i d├╣ng. Cß║ºn pull nh├ính n├áy v├á chß║íy `npm run test:customer-checkout` trong th╞░ mß╗Ñc `backend` qua Development Guard tr╞░ß╗¢c khi ─æ├ính dß║Ñu PASS.
-- Kh├┤ng thay ─æß╗òi production logic, Prisma schema hoß║╖c migration; PR #14 vß║½n Draft v├á ch╞░a merge.### X├íc nhß║¡n ─æß╗ông bß╗Ö v├á kiß╗âm thß╗¡ Checkout/Customer Order (22/12/2026)
-
-- Local branch v├á remote `feature/customer-checkout` ─æ├ú ─æß╗ông bß╗Ö tß║íi commit merge `79bd2e2`; GitHub compare vß╗¢i `main` x├íc nhß║¡n `ahead_by=34`, `behind_by=0`. Kh├┤ng c├│ tracked changes ch╞░a commit ß╗ƒ local; c├íc file untracked c├í nh├ón ─æ╞░ß╗úc giß╗» nguy├¬n.
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:customer-checkout`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E). ─É├ú kiß╗âm tra m├ú E2E tr├¬n branch: HTTP E2E bao gß╗ôm concurrent requests c├╣ng Customer/Idempotency-Key (200/201, mß╗Öt Order v├á mß╗Öt lß║ºn trß╗½ kho), hai Customer tranh ─æ╞ín vß╗ï tß╗ôn kho cuß╗æi (201/409), v├á hai Customer tranh l╞░ß╗út d├╣ng Coupon cuß╗æi (201/422, usedCount=1).
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:customer-order`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E), bao gß╗ôm quyß╗ün sß╗ƒ hß╗»u, ─æß╗ìc ─æ╞ín h├áng/lß╗ïch sß╗¡ v├á hß╗ºy ─æ╞ín, ho├án kho ─æ├║ng mß╗Öt lß║ºn.
-- Nh╞░ vß║¡y c├íc b├ái kiß╗âm thß╗¡ concurrency ─æ╞░ß╗úc thß╗▒c thi b├¬n trong HTTP E2E, d├╣ runner hiß╗ân thß╗ï mß╗Öt test E2E tß╗òng hß╗úp chß╗⌐ kh├┤ng t├ích th├ánh test case ri├¬ng.
-- Kh├┤ng c├│ thay ─æß╗òi Prisma schema/migration trong phß║ím vi Checkout/Customer Order.
-- PR #14 vß║½n Open/Draft, ch╞░a merge. Compare x├íc nhß║¡n kh├┤ng c├▓n commit n├áo cß╗ºa `main` bß╗ï thiß║┐u. GitHub fetch PR mß╗¢i nhß║Ñt b├ío mergeable=true; trß║íng th├íi mergeability c├│ thß╗â cß║¡p nhß║¡t trß╗à giß╗»a c├íc API.
+- Người dùng đã cập nhật local branch bằng `git pull --no-rebase origin feature/customer-checkout`; Git merge thành công, không có conflict.
+- Đã chạy `npm run test:customer-order` qua Development Guard trên Dev DB: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests (4 checkout validation + 2 customer order validation) và 1 HTTP E2E cho ownership/read/cancel, hoàn kho và chống hoàn lặp.
+- Đã chạy `npm run test:customer-checkout` qua Development Guard: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests (4 checkout validation + 2 customer order validation) và 1 HTTP E2E checkout tạo Order, kiểm tra giá và trừ tồn kho.
+- Đây là kết quả test thực tế do người dùng xác nhận; chưa bao gồm kiểm thử stress concurrency hoặc toàn bộ biến thể Coupon/Cart conditional delete.
 
 
-### Triß╗ân khai Customer Cart API ΓÇô 22/12/2026
+### Bổ sung kiểm thử Checkout concurrency vào nhánh Customer Checkout (22/12/2026)
 
-- Tß║ío nh├ính ri├¬ng `feature/customer-cart` tß╗½ `feature/customer-checkout`; kh├┤ng thay ─æß╗òi `main`, kh├┤ng t├íc ─æß╗Öng nh├ính kiß╗âm thß╗¡ `test/order-lifecycle-integration` v├á kh├┤ng merge PR #14.
-- ─É├ú bß╗ò sung Customer Cart module:
-  - `GET /api/v1/cart`: ─æß╗ìc Cart cß╗ºa Customer hiß╗çn tß║íi; kh├┤ng trß║ú stock quantity.
-  - `POST /api/v1/cart/items`: th├¬m Variant hoß║╖c cß╗Öng quantity nß║┐u d├▓ng ─æ├ú tß╗ôn tß║íi.
-  - `PATCH /api/v1/cart/items/:cartItemId`: cß║¡p nhß║¡t quantity, kiß╗âm tra ownership.
-  - `DELETE /api/v1/cart/items/:cartItemId` v├á `DELETE /api/v1/cart`: x├│a d├▓ng hoß║╖c to├án bß╗Ö CartItem, giß╗» Cart.
-  - `POST /api/v1/cart/sync`: merge Guest Cart; gß╗Öp Variant tr├╣ng, chuß║⌐n h├│a thß╗⌐ tß╗▒, SHA-256 requestHash, Idempotency-Key v├á responseSnapshot; c├╣ng key/hash replay kh├┤ng merge lß║ºn hai, c├╣ng key kh├íc hash trß║ú 409.
-- Cart giß╗» d├▓ng v╞░ß╗út tß╗ôn kho v├á trß║ú `canCheckout`, `warningCode`, `warningMessage`; kh├┤ng tß╗½ chß╗æi chß╗ë v├¼ quantity lß╗¢n h╞ín stock. Product/Variant kh├┤ng ACTIVE bß╗ï tß╗½ chß╗æi khi th├¬m thß╗º c├┤ng hoß║╖c ─æ╞░ß╗úc bß╗Å qua k├¿m warning khi Guest Cart sync.
-- C├íc route y├¬u cß║ºu Session CUSTOMER; mutation c├│ CSRF. ─É├ú th├¬m Zod validation, structured error handling v├á Development Guard task `npm run test:customer-cart`.
-- ─É├ú bß╗ò sung 4 validation tests v├á 1 HTTP E2E bao phß╗º Guest 401, ─æß╗ìc Cart rß╗ùng, add/update, cß║únh b├ío thiß║┐u tß╗ôn kho, sync/replay/idempotency conflict, delete item v├á clear Cart.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ch╞░a chß║íy tr├¬n m├íy local/Dev DB. Ch╞░a ─æ├ính dß║Ñu PASS; cß║ºn pull nh├ính v├á chß║íy `npm run test:customer-cart` qua Development Guard. Ch╞░a thay ─æß╗òi Prisma schema/migration.
+- Đã đưa các tình huống kiểm thử concurrency từ nhánh tích hợp vào HTTP E2E của nhánh `feature/customer-checkout`, để PR #14 có thể được kiểm chứng độc lập mà không phụ thuộc nhánh Admin Order Lifecycle.
+- Bổ sung hai Customer đồng thời mua đơn vị hàng cuối của cùng Variant: kỳ vọng một Checkout thành công (201), một request bị từ chối (409), tồn kho bằng 0 và chỉ có một InventoryAdjustment `ORDER_CREATED`.
+- Bổ sung hai Customer đồng thời dùng cùng Coupon có `usageLimit = 1`: kỳ vọng một Checkout thành công (201), request còn lại bị từ chối với `COUPON_INVALID`, `usedCount = 1`, chỉ có một Order dùng Coupon và một InventoryAdjustment cho Order thành công.
+- **Trạng thái:** mã kiểm thử đã được commit trên `feature/customer-checkout` tại `97c5b6a`; chưa xác nhận trên máy local của người dùng. Cần pull nhánh này và chạy `npm run test:customer-checkout` trong thư mục `backend` qua Development Guard trước khi đánh dấu PASS.
+- Không thay đổi production logic, Prisma schema hoặc migration; PR #14 vẫn Draft và chưa merge.### Xác nhận đồng bộ và kiểm thử Checkout/Customer Order (22/12/2026)
 
-
-#### X├íc nhß║¡n Customer Cart ΓÇô 22/12/2026
-
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:customer-cart` qua Development Guard tr├¬n nh├ính `feature/customer-cart`.
-- **Kß║┐t quß║ú x├íc nhß║¡n: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0; thß╗¥i gian 1.227 gi├óy.**
-- 4 validation tests v├á 1 HTTP E2E PASS. HTTP E2E x├íc nhß║¡n Session CUSTOMER, Guest 401, ─æß╗ìc Cart, add/update, warning tß╗ôn kho, Guest Cart sync, replay idempotency, conflict 409, delete item v├á clear Cart.
-- **Kß║┐t luß║¡n:** Customer Cart API foundation ─æ├ú ─æ╞░ß╗úc kiß╗âm thß╗¡ HTTP E2E th├ánh c├┤ng tr├¬n Development DB. Kh├┤ng thay ─æß╗òi Prisma schema/migration.
+- Local branch và remote `feature/customer-checkout` đã đồng bộ tại commit merge `79bd2e2`; GitHub compare với `main` xác nhận `ahead_by=34`, `behind_by=0`. Không có tracked changes chưa commit ở local; các file untracked cá nhân được giữ nguyên.
+- Người dùng đã chạy `npm run test:customer-checkout`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E). Đã kiểm tra mã E2E trên branch: HTTP E2E bao gồm concurrent requests cùng Customer/Idempotency-Key (200/201, một Order và một lần trừ kho), hai Customer tranh đơn vị tồn kho cuối (201/409), và hai Customer tranh lượt dùng Coupon cuối (201/422, usedCount=1).
+- Người dùng đã chạy `npm run test:customer-order`: **7/7 PASS**, 0 fail, 0 skipped (6 validation tests + 1 HTTP E2E), bao gồm quyền sở hữu, đọc đơn hàng/lịch sử và hủy đơn, hoàn kho đúng một lần.
+- Như vậy các bài kiểm thử concurrency được thực thi bên trong HTTP E2E, dù runner hiển thị một test E2E tổng hợp chứ không tách thành test case riêng.
+- Không có thay đổi Prisma schema/migration trong phạm vi Checkout/Customer Order.
+- PR #14 vẫn Open/Draft, chưa merge. Compare xác nhận không còn commit nào của `main` bị thiếu. GitHub fetch PR mới nhất báo mergeable=true; trạng thái mergeability có thể cập nhật trễ giữa các API.
 
 
-### Triß╗ân khai Customer Profile v├á Address API ΓÇô 22/12/2026
+### Triển khai Customer Cart API – 22/12/2026
 
-- Tß║ío nh├ính `feature/customer-profile-address` tß╗½ nh├ính ─æ├ú c├│ Customer Cart; kh├┤ng thay ─æß╗òi `main`, kh├┤ng merge PR #14.
-- Bß╗ò sung:
-  - `GET/PATCH /api/v1/customers/me`: ─æß╗ìc/cß║¡p nhß║¡t fullName v├á phone; kh├┤ng expose passwordHash, email kh├┤ng ─æ╞░ß╗úc sß╗¡a qua endpoint n├áy.
-  - `GET/POST /api/v1/customers/me/addresses`: liß╗çt k├¬/tß║ío ─æß╗ïa chß╗ë, tß╗æi ─æa 5 ─æß╗ïa chß╗ë/customer; ─æß╗ïa chß╗ë ─æß║ºu ti├¬n tß╗▒ ─æß╗Öng default.
-  - `PATCH/DELETE /api/v1/customers/me/addresses/:addressId`: kiß╗âm tra ownership; chuyß╗ân default trong transaction; khi x├│a default chß╗ìn ─æß╗ïa chß╗ë c├▓n lß║íi c┼⌐ nhß║Ñt.
-  - Tß╗½ chß╗æi x├│a Address ─æ╞░ß╗úc Order PENDING_CONFIRMATION, CONFIRMED hoß║╖c SHIPPING tham chiß║┐u bß║▒ng 409 ADDRESS_IN_USE.
-- Tß║Ñt cß║ú route y├¬u cß║ºu Session CUSTOMER; mutation c├│ CSRF; Zod validation v├á structured API error handling.
-- ─É├ú bß╗ò sung 5 validation tests v├á 1 HTTP E2E kiß╗âm tra Guest 401, profile update, kh├┤ng lß╗Ö passwordHash, address default, ownership, delete/default fallback v├á giß╗¢i hß║ín 5 ─æß╗ïa chß╗ë.
-- ─É├ú cß║¡p nhß║¡t API Design v├á th├¬m Development Guard task `npm run test:customer-profile`.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ch╞░a chß║íy tr├¬n m├íy local/Dev DB. Ch╞░a ─æ├ính dß║Ñu PASS; chß╗¥ ng╞░ß╗¥i d├╣ng pull nh├ính v├á chß║íy task qua Development Guard. Kh├┤ng thay ─æß╗òi Prisma schema/migration.
-
-
-#### Sß╗¡a lß╗ùi kiß╗âm thß╗¡ Customer Profile/Address ΓÇô 22/12/2026
-
-- Lß║ºn chß║íy ─æß║ºu ti├¬n cß╗ºa ng╞░ß╗¥i d├╣ng: 5/5 validation tests PASS; HTTP E2E FAIL tß║íi b╞░ß╗¢c tß║ío ─æß╗ïa chß╗ë do Prisma y├¬u cß║ºu quan hß╗ç bß║»t buß╗Öc `Address.customer` nh╞░ng payload `prisma.address.create()` ch╞░a connect Customer.
-- ─É├ú sß╗¡a `createCustomerAddress()` bß║▒ng nested relation `customer: { connect: { id: customerId } }`, vß║½n giß╗» transaction kh├│a Account, giß╗¢i hß║ín 5 ─æß╗ïa chß╗ë v├á quy tß║»c default; kh├┤ng sß╗¡a schema/migration.
-- Commit sß╗¡a lß╗ùi: `0b307db` (`fix(customers): connect owner when creating address`).
-- **Trß║íng th├íi:** chß╗¥ ng╞░ß╗¥i d├╣ng pull commit v├á chß║íy lß║íi `npm run test:customer-profile`; ch╞░a ─æ├ính dß║Ñu E2E PASS.
+- Tạo nhánh riêng `feature/customer-cart` từ `feature/customer-checkout`; không thay đổi `main`, không tác động nhánh kiểm thử `test/order-lifecycle-integration` và không merge PR #14.
+- Đã bổ sung Customer Cart module:
+  - `GET /api/v1/cart`: đọc Cart của Customer hiện tại; không trả stock quantity.
+  - `POST /api/v1/cart/items`: thêm Variant hoặc cộng quantity nếu dòng đã tồn tại.
+  - `PATCH /api/v1/cart/items/:cartItemId`: cập nhật quantity, kiểm tra ownership.
+  - `DELETE /api/v1/cart/items/:cartItemId` và `DELETE /api/v1/cart`: xóa dòng hoặc toàn bộ CartItem, giữ Cart.
+  - `POST /api/v1/cart/sync`: merge Guest Cart; gộp Variant trùng, chuẩn hóa thứ tự, SHA-256 requestHash, Idempotency-Key và responseSnapshot; cùng key/hash replay không merge lần hai, cùng key khác hash trả 409.
+- Cart giữ dòng vượt tồn kho và trả `canCheckout`, `warningCode`, `warningMessage`; không từ chối chỉ vì quantity lớn hơn stock. Product/Variant không ACTIVE bị từ chối khi thêm thủ công hoặc được bỏ qua kèm warning khi Guest Cart sync.
+- Các route yêu cầu Session CUSTOMER; mutation có CSRF. Đã thêm Zod validation, structured error handling và Development Guard task `npm run test:customer-cart`.
+- Đã bổ sung 4 validation tests và 1 HTTP E2E bao phủ Guest 401, đọc Cart rỗng, add/update, cảnh báo thiếu tồn kho, sync/replay/idempotency conflict, delete item và clear Cart.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Chưa đánh dấu PASS; cần pull nhánh và chạy `npm run test:customer-cart` qua Development Guard. Chưa thay đổi Prisma schema/migration.
 
 
-#### Sß╗¡a lß╗ùi kiß╗âm thß╗¡ x├│a Customer Address ΓÇô 22/12/2026
+#### Xác nhận Customer Cart – 22/12/2026
 
-- Sau khi sß╗¡a quan hß╗ç Customer khi tß║ío Address, lß║ºn chß║íy tiß║┐p theo tiß║┐p tß╗Ñc ─æß║ít 5/5 validation tests; HTTP E2E ─æi s├óu h╞ín tß╗¢i thao t├íc x├│a ─æß╗ïa chß╗ë v├á ph├ít hiß╗çn truy vß║Ñn Order d├╣ng nhß║ºm field `addressId`.
-- Prisma model `Order` l╞░u ─æß╗ïa chß╗ë nguß╗ôn tß║íi `sourceAddressId`; ─æ├ú sß╗¡a ─æiß╗üu kiß╗çn kiß╗âm tra Order ─æang tham chiß║┐u Address th├ánh `where: { sourceAddressId: addressId, status: { in: activeOrderStatuses } }`.
-- Commit sß╗¡a lß╗ùi: `18c33b5` (`fix(customers): query order source address field`). Kh├┤ng thay ─æß╗òi schema/migration.
-- **Trß║íng th├íi:** chß╗¥ ng╞░ß╗¥i d├╣ng pull v├á chß║íy lß║íi `npm run test:customer-profile`; HTTP E2E ch╞░a ─æ╞░ß╗úc x├íc nhß║¡n PASS.
-
-#### X├íc nhß║¡n kiß╗âm thß╗¡ Customer Profile v├á Address ΓÇô 22/12/2026
-
-- Ng╞░ß╗¥i d├╣ng ─æ├ú cß║¡p nhß║¡t nh├ính `feature/customer-profile-address` sau commit sß╗¡a truy vß║Ñn `Order.sourceAddressId` v├á chß║íy lß║íi `npm run test:customer-profile` qua Development Guard tr├¬n Development DB.
-- **Kß║┐t quß║ú x├íc nhß║¡n: PASS 6/6 tests, FAIL 0.** Bao gß╗ôm 5 validation tests v├á 1 HTTP E2E; HTTP E2E ─æ├ú ─æi qua c├íc luß╗ông ─æß╗ìc/cß║¡p nhß║¡t Customer Profile, tß║ío/cß║¡p nhß║¡t/x├│a Address, kiß╗âm tra ownership, default address, giß╗¢i hß║ín 5 ─æß╗ïa chß╗ë v├á chß║╖n x├│a ─æß╗ïa chß╗ë ─æang ─æ╞░ß╗úc Order hß╗úp lß╗ç tham chiß║┐u.
-- Hai lß╗ùi E2E li├¬n tiß║┐p ─æ├ú ─æ╞░ß╗úc xß╗¡ l├╜: tß║ío Address thiß║┐u nested relation `customer.connect`; truy vß║Ñn Order d├╣ng sai field `addressId` thay v├¼ `sourceAddressId`.
-- **Kß║┐t luß║¡n:** Customer Profile/Address API ─æ├ú v╞░ß╗út qua bß╗Ö kiß╗âm thß╗¡ hiß╗çn c├│ tr├¬n Development DB. Customer Cart suite tr╞░ß╗¢c ─æ├│ c┼⌐ng ─æ├ú PASS 5/5 tr├¬n nh├ính nß╗ün. Kh├┤ng ph├ít sinh thay ─æß╗òi Prisma schema hoß║╖c migration.
-- Nh├ính `feature/customer-profile-address` vß║½n ─æß╗Öc lß║¡p; kh├┤ng merge v├áo `main`. PR #14 (Customer Checkout/Order) vß║½n Draft/Open v├á kh├┤ng bß╗ï thay ─æß╗òi.
-
-### Triß╗ân khai Customer tß╗▒ y├¬u cß║ºu x├│a t├ái khoß║ún ΓÇô 22/12/2026
-
-- Bß╗ò sung `DELETE /api/v1/customers/me`; y├¬u cß║ºu Session CUSTOMER, CSRF v├á body `{ currentPassword }`.
-- Backend kh├│a Account bß║▒ng `SELECT ... FOR UPDATE`, x├íc minh mß║¡t khß║⌐u hiß╗çn tß║íi bß║▒ng bcrypt trong transaction; nß║┐u c├▓n Order `PENDING_CONFIRMATION`, `CONFIRMED` hoß║╖c `SHIPPING`, trß║ú 409 `CUSTOMER_HAS_ACTIVE_ORDERS`.
-- Khi ─æß╗º ─æiß╗üu kiß╗çn, x├│a to├án bß╗Ö Session cß╗ºa Customer v├á Account trong c├╣ng transaction. C├íc dß╗» liß╗çu phß╗Ñ thuß╗Öc ─æ╞░ß╗úc xß╗¡ l├╜ theo FK CASCADE/SET NULL hiß╗çn c├│; BusinessStatistic kh├┤ng gß║»n FK Account v├á kh├┤ng bß╗ï x├│a. Response 204 v├á clear cookie Session.
-- ─É├ú bß╗ò sung Zod schema, controller, route, validation test v├á mß╗ƒ rß╗Öng HTTP E2E ─æß╗â kiß╗âm tra chß║╖n active order, sai mß║¡t khß║⌐u, x├│a th├ánh c├┤ng v├á thu hß╗ôi Session.
-- ─É├ú cß║¡p nhß║¡t hß╗úp ─æß╗ông trong `docs/design/api-design.md`.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** m├ú ─æ├ú ─æ╞░ß╗úc cß║¡p nhß║¡t v├áo Development Guard task `npm run test:customer-profile`; ng╞░ß╗¥i d├╣ng ch╞░a chß║íy lß║íi sau phß║ºn bß╗ò sung. Kß╗│ vß╗ìng 6 validation tests + 1 HTTP E2E = **7/7 PASS**. Chß╗ë ghi nhß║¡n ho├án th├ánh sau khi c├│ kß║┐t quß║ú thß╗▒c tß║┐.
-- Kh├┤ng thay ─æß╗òi Prisma schema hoß║╖c migration. Kh├┤ng merge nh├ính v├áo `main`.
+- Người dùng đã chạy `npm run test:customer-cart` qua Development Guard trên nhánh `feature/customer-cart`.
+- **Kết quả xác nhận: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0; thời gian 1.227 giây.**
+- 4 validation tests và 1 HTTP E2E PASS. HTTP E2E xác nhận Session CUSTOMER, Guest 401, đọc Cart, add/update, warning tồn kho, Guest Cart sync, replay idempotency, conflict 409, delete item và clear Cart.
+- **Kết luận:** Customer Cart API foundation đã được kiểm thử HTTP E2E thành công trên Development DB. Không thay đổi Prisma schema/migration.
 
 
-### Triß╗ân khai Admin Customer Management ΓÇô 22/12/2026
+### Triển khai Customer Profile và Address API – 22/12/2026
 
-- Tß║ío nh├ính `feature/admin-customer-management` tß╗½ `feature/customer-profile-address`; giß╗» nguy├¬n `main` v├á c├íc PR ─æang mß╗ƒ.
-- Bß╗ò sung c├íc API Admin:
-  - `GET /api/v1/admin/customers`: t├¼m theo hß╗ì t├¬n/email/sß╗æ ─æiß╗çn thoß║íi; lß╗ìc ACTIVE/LOCKED; ph├ón trang 10/15; sß║»p xß║┐p mß╗¢i/c┼⌐.
-  - `GET /api/v1/admin/customers/:customerId`: th├┤ng tin hß╗ô s╞í, Address, sß╗æ l╞░ß╗úng Order theo trß║íng th├íi v├á tß╗òng tiß╗ün Order DELIVERED.
-  - `GET /api/v1/admin/customers/:customerId/orders`: lß╗ïch sß╗¡ Order c├│ ph├ón trang/lß╗ìc trß║íng th├íi; tiß╗ün BigInt trß║ú d╞░ß╗¢i dß║íng chuß╗ùi.
-  - `PATCH /api/v1/admin/customers/:customerId/status`: kh├│a/mß╗ƒ kh├│a; kh├│a bß║»t buß╗Öc reason; mutation c├│ CSRF.
-- Lock/unlock kh├│a Account row v├á thß╗▒c hiß╗çn cß║¡p nhß║¡t trß║íng th├íi, thu hß╗ôi to├án bß╗Ö Session, ghi AuditLog v├á tß║ío Customer Account Notification trong c├╣ng transaction. Gß╗¡i lß║íi trß║íng th├íi hiß╗çn tß║íi kh├┤ng tß║ío event lß║╖p; eventKey d├╣ng UUID ─æß╗â hß╗ù trß╗ú nhiß╗üu chu kß╗│ kh├│a/mß╗ƒ kh├│a. Kh├┤ng tß║ío Admin Notification.
-- Chß╗ë truy vß║Ñn Account role CUSTOMER; kh├┤ng trß║ú passwordHash/session; Admin kh├┤ng ─æ╞░ß╗úc sß╗¡a hß╗ô s╞í, reset mß║¡t khß║⌐u hoß║╖c x├│a t├ái khoß║ún Customer.
-- ─É├ú bß╗ò sung Zod validation, validation tests, HTTP E2E (Guest 401, Customer 403, Admin list/detail/order history, CSRF, lock/unlock, session revocation, AuditLog/Notification v├á idempotent same-status), Development Guard task `npm run test:admin-customer`; ─æ├ú cß║¡p nhß║¡t API Design.
-- Kh├┤ng thay ─æß╗òi Prisma schema hoß║╖c migration.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ch╞░a chß║íy tr├¬n m├íy local/Dev DB; ch╞░a ─æ├ính dß║Ñu PASS. Ng╞░ß╗¥i d├╣ng cß║ºn pull nh├ính v├á chß║íy `npm run test:admin-customer` tß╗½ th╞░ mß╗Ñc `backend`. Nß║┐u c├│ lß╗ùi, tiß║┐p tß╗Ñc sß╗¡a tr├¬n c├╣ng nh├ính.
-
-
-#### X├íc nhß║¡n kiß╗âm thß╗¡ hß╗ôi quy Customer Profile/Address/Account Deletion ΓÇô 22/12/2026
-
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:customer-profile` tr├¬n nh├ính l├ám viß╗çc Admin Customer Management qua Development Guard.
-- Kß║┐t quß║ú x├íc nhß║¡n: **7/7 PASS**, 0 fail, 0 skipped. Bao gß╗ôm 6 validation tests v├á 1 HTTP E2E cho profile, address, giß╗¢i hß║ín/default/ownership v├á x├│a t├ái khoß║ún c├│ x├íc minh mß║¡t khß║⌐u, chß║╖n active Order, thu hß╗ôi Session.
-- Kß║┐t luß║¡n: Customer Profile/Address/Account Deletion tiß║┐p tß╗Ñc hoß║ít ─æß╗Öng sau khi kß║┐ thß╗½a v├áo nh├ính Admin Customer Management.
+- Tạo nhánh `feature/customer-profile-address` từ nhánh đã có Customer Cart; không thay đổi `main`, không merge PR #14.
+- Bổ sung:
+  - `GET/PATCH /api/v1/customers/me`: đọc/cập nhật fullName và phone; không expose passwordHash, email không được sửa qua endpoint này.
+  - `GET/POST /api/v1/customers/me/addresses`: liệt kê/tạo địa chỉ, tối đa 5 địa chỉ/customer; địa chỉ đầu tiên tự động default.
+  - `PATCH/DELETE /api/v1/customers/me/addresses/:addressId`: kiểm tra ownership; chuyển default trong transaction; khi xóa default chọn địa chỉ còn lại cũ nhất.
+  - Từ chối xóa Address được Order PENDING_CONFIRMATION, CONFIRMED hoặc SHIPPING tham chiếu bằng 409 ADDRESS_IN_USE.
+- Tất cả route yêu cầu Session CUSTOMER; mutation có CSRF; Zod validation và structured API error handling.
+- Đã bổ sung 5 validation tests và 1 HTTP E2E kiểm tra Guest 401, profile update, không lộ passwordHash, address default, ownership, delete/default fallback và giới hạn 5 địa chỉ.
+- Đã cập nhật API Design và thêm Development Guard task `npm run test:customer-profile`.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB. Chưa đánh dấu PASS; chờ người dùng pull nhánh và chạy task qua Development Guard. Không thay đổi Prisma schema/migration.
 
 
-#### X├íc nhß║¡n kiß╗âm thß╗¡ Admin Customer Management ΓÇô 22/12/2026
+#### Sửa lỗi kiểm thử Customer Profile/Address – 22/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:admin-customer` qua Development Guard tr├¬n Development DB.
-- Kß║┐t quß║ú x├íc nhß║¡n: **PASS 5/5**, kh├┤ng c├│ lß╗ùi. Bß╗Ö test bao gß╗ôm validation v├á HTTP E2E cho ph├ón quyß╗ün, t├¼m kiß║┐m/danh s├ích, chi tiß║┐t Customer, lß╗ïch sß╗¡ Order, CSRF, kh├│a/mß╗ƒ kh├│a, thu hß╗ôi Session, AuditLog/Notification v├á t├¡nh idempotent khi gß╗¡i lß║íi trß║íng th├íi.
-- Kß║┐t luß║¡n: Admin Customer Management ─æ├ú v╞░ß╗út qua bß╗Ö kiß╗âm thß╗¡ local hiß╗çn c├│. Kh├┤ng thay ─æß╗òi Prisma schema hoß║╖c migration.
-
-
-### Triß╗ân khai Admin Dashboard API ΓÇô 22/12/2026
-
-- Bß╗ò sung `GET /api/v1/admin/dashboard` sau Admin authentication/authorization; query hß╗ù trß╗ú `period=day|month`, `from` v├á `to` YYYY-MM-DD, bß║»t buß╗Öc truyß╗ün ─æß╗º cß║╖p ng├áy, kiß╗âm tra ng├áy lß╗ïch hß╗úp lß╗ç v├á giß╗¢i hß║ín khoß║úng thß╗¥i gian.
-- Dashboard trß║ú trend doanh thu/─æ╞ín theo ng├áy hoß║╖c th├íng tß╗½ BusinessStatistic; Top 5 Product theo DAILY_PRODUCT_SALES; tß╗ôn kho Variant ACTIVE thuß╗Öc Product ACTIVE vß╗¢i ng╞░ß╗íng low_stock_threshold (mß║╖c ─æß╗ïnh 5); sß╗æ Order hiß╗çn tß║íi theo tß╗½ng trß║íng th├íi.
-- Doanh thu v├á tiß╗ün thß╗æng k├¬ trß║ú chuß╗ùi sß╗æ nguy├¬n ─æß╗â bß║úo to├án BigInt. Top Product d├╣ng dimensionLabelSnapshot, kh├┤ng phß╗Ñ thuß╗Öc Product c├▓n tß╗ôn tß║íi; bucket ng├áy/th├íng li├¬n tß╗Ñc kß╗â cß║ú bucket kh├┤ng c├│ dß╗» liß╗çu.
-- ─É├ú bß╗ò sung Zod validation tests v├á HTTP E2E bao phß╗º Guest 401, Customer 403, Admin dashboard, trend, Top Product, status summary, date validation v├á monthly bucket; Development Guard task `npm run test:admin-dashboard`.
-- ─É├ú cß║¡p nhß║¡t API Design. Kh├┤ng thay ─æß╗òi Prisma schema/migration.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ch╞░a chß║íy tr├¬n local/Dev DB; ch╞░a ─æ├ính dß║Ñu PASS. Ng╞░ß╗¥i d├╣ng cß║ºn chß║íy `npm run test:admin-dashboard` qua Development Guard.
-- **Phß╗Ñ thuß╗Öc thß╗æng k├¬ (─æ├ú triß╗ân khai tr├¬n nh├ính hiß╗çn tß║íi):** Checkout ghi DAILY_ORDER_COUNT trong transaction tß║ío Order; Admin Order Lifecycle ghi DAILY_REVENUE v├á DAILY_PRODUCT_SALES c├╣ng transaction chuyß╗ân SHIPPING ΓåÆ DELIVERED. Cß║ºn chß║íy hß╗ôi quy `test:customer-checkout`, `test:admin-order`, `test:admin-dashboard` ─æß╗â x├íc nhß║¡n t├¡ch hß╗úp thß╗▒c tß║┐ tr├¬n Development DB.
+- Lần chạy đầu tiên của người dùng: 5/5 validation tests PASS; HTTP E2E FAIL tại bước tạo địa chỉ do Prisma yêu cầu quan hệ bắt buộc `Address.customer` nhưng payload `prisma.address.create()` chưa connect Customer.
+- Đã sửa `createCustomerAddress()` bằng nested relation `customer: { connect: { id: customerId } }`, vẫn giữ transaction khóa Account, giới hạn 5 địa chỉ và quy tắc default; không sửa schema/migration.
+- Commit sửa lỗi: `0b307db` (`fix(customers): connect owner when creating address`).
+- **Trạng thái:** chờ người dùng pull commit và chạy lại `npm run test:customer-profile`; chưa đánh dấu E2E PASS.
 
 
-#### Sß╗¡a lß╗ùi kiß╗âm thß╗¡ Admin Dashboard ΓÇô 22/12/2026
+#### Sửa lỗi kiểm thử xóa Customer Address – 22/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:admin-dashboard`: 4/5 tests PASS; HTTP E2E fail tß║íi assertion ng├áy lß╗ïch kh├┤ng hß╗úp lß╗ç do test kß╗│ vß╗ìng HTTP 422 trong khi `validateQuery()` cß╗ºa backend ─æang quy ─æß╗ïnh query validation errors trß║ú HTTP 400 (`BAD_REQUEST`). ─É├óy l├á kh├íc biß╗çt giß╗»a kß╗│ vß╗ìng test v├á hß╗úp ─æß╗ông middleware hiß╗çn h├ánh, kh├┤ng phß║úi lß╗ùi truy vß║Ñn Dashboard.
-- ─É├ú sß╗¡a assertion cß╗ºa HTTP E2E vß╗ü 400 ─æß╗â thß╗æng nhß║Ñt vß╗¢i `validateQuery()`; kh├┤ng thay ─æß╗òi h├ánh vi API hoß║╖c middleware d├╣ng chung.
-- ─É├ú c├┤ lß║¡p BusinessStatistic fixtures: ng├áy test ─æ╞░ß╗úc tß║ío ─æß╗Öng theo UUID v├á cleanup chß╗ë x├│a c├íc d├▓ng c├│ `dimensionLabelSnapshot` chß╗⌐a suffix ri├¬ng cß╗ºa test, thay v├¼ x├│a to├án bß╗Ö thß╗æng k├¬ trong mß╗Öt khoß║úng ng├áy cß╗æ ─æß╗ïnh. ─Éiß╗üu n├áy tr├ính x├│a nhß║ºm dß╗» liß╗çu thß╗æng k├¬ kh├íc trong Development DB.
-- Commit sß╗¡a: `6935a3c` (`test(admin): align dashboard query validation and isolate fixtures`).
-- **Trß║íng th├íi:** ─æ├ú push l├¬n `feature/admin-customer-management`; chß╗¥ ng╞░ß╗¥i d├╣ng pull v├á chß║íy lß║íi `npm run test:admin-dashboard`. Ch╞░a ghi nhß║¡n PASS cho ─æß║┐n khi c├│ kß║┐t quß║ú chß║íy thß╗▒c tß║┐.
+- Sau khi sửa quan hệ Customer khi tạo Address, lần chạy tiếp theo tiếp tục đạt 5/5 validation tests; HTTP E2E đi sâu hơn tới thao tác xóa địa chỉ và phát hiện truy vấn Order dùng nhầm field `addressId`.
+- Prisma model `Order` lưu địa chỉ nguồn tại `sourceAddressId`; đã sửa điều kiện kiểm tra Order đang tham chiếu Address thành `where: { sourceAddressId: addressId, status: { in: activeOrderStatuses } }`.
+- Commit sửa lỗi: `18c33b5` (`fix(customers): query order source address field`). Không thay đổi schema/migration.
+- **Trạng thái:** chờ người dùng pull và chạy lại `npm run test:customer-profile`; HTTP E2E chưa được xác nhận PASS.
+
+#### Xác nhận kiểm thử Customer Profile và Address – 22/12/2026
+
+- Người dùng đã cập nhật nhánh `feature/customer-profile-address` sau commit sửa truy vấn `Order.sourceAddressId` và chạy lại `npm run test:customer-profile` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: PASS 6/6 tests, FAIL 0.** Bao gồm 5 validation tests và 1 HTTP E2E; HTTP E2E đã đi qua các luồng đọc/cập nhật Customer Profile, tạo/cập nhật/xóa Address, kiểm tra ownership, default address, giới hạn 5 địa chỉ và chặn xóa địa chỉ đang được Order hợp lệ tham chiếu.
+- Hai lỗi E2E liên tiếp đã được xử lý: tạo Address thiếu nested relation `customer.connect`; truy vấn Order dùng sai field `addressId` thay vì `sourceAddressId`.
+- **Kết luận:** Customer Profile/Address API đã vượt qua bộ kiểm thử hiện có trên Development DB. Customer Cart suite trước đó cũng đã PASS 5/5 trên nhánh nền. Không phát sinh thay đổi Prisma schema hoặc migration.
+- Nhánh `feature/customer-profile-address` vẫn độc lập; không merge vào `main`. PR #14 (Customer Checkout/Order) vẫn Draft/Open và không bị thay đổi.
+
+### Triển khai Customer tự yêu cầu xóa tài khoản – 22/12/2026
+
+- Bổ sung `DELETE /api/v1/customers/me`; yêu cầu Session CUSTOMER, CSRF và body `{ currentPassword }`.
+- Backend khóa Account bằng `SELECT ... FOR UPDATE`, xác minh mật khẩu hiện tại bằng bcrypt trong transaction; nếu còn Order `PENDING_CONFIRMATION`, `CONFIRMED` hoặc `SHIPPING`, trả 409 `CUSTOMER_HAS_ACTIVE_ORDERS`.
+- Khi đủ điều kiện, xóa toàn bộ Session của Customer và Account trong cùng transaction. Các dữ liệu phụ thuộc được xử lý theo FK CASCADE/SET NULL hiện có; BusinessStatistic không gắn FK Account và không bị xóa. Response 204 và clear cookie Session.
+- Đã bổ sung Zod schema, controller, route, validation test và mở rộng HTTP E2E để kiểm tra chặn active order, sai mật khẩu, xóa thành công và thu hồi Session.
+- Đã cập nhật hợp đồng trong `docs/design/api-design.md`.
+- **Trạng thái kiểm thử:** mã đã được cập nhật vào Development Guard task `npm run test:customer-profile`; người dùng chưa chạy lại sau phần bổ sung. Kỳ vọng 6 validation tests + 1 HTTP E2E = **7/7 PASS**. Chỉ ghi nhận hoàn thành sau khi có kết quả thực tế.
+- Không thay đổi Prisma schema hoặc migration. Không merge nhánh vào `main`.
 
 
-#### X├íc nhß║¡n kiß╗âm thß╗¡ Admin Dashboard ΓÇô 22/12/2026
+### Triển khai Admin Customer Management – 22/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú cß║¡p nhß║¡t nh├ính `feature/admin-customer-management` v├á chß║íy lß║íi `npm run test:admin-dashboard` qua Development Guard tr├¬n Development DB.
-- **Kß║┐t quß║ú x├íc nhß║¡n: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bß╗æn validation tests v├á mß╗Öt HTTP E2E ─æß╗üu PASS.
-- HTTP E2E x├íc nhß║¡n quyß╗ün truy cß║¡p Dashboard, dß╗» liß╗çu trend theo kß╗│, Top Product ─æ├ú giao, tß╗òng quan tß╗ôn kho, sß╗æ l╞░ß╗úng Order theo trß║íng th├íi v├á validation date range/monthly bucket.
-- Lß╗ùi assertion tr╞░ß╗¢c ─æ├│ ─æ├ú ─æ╞░ß╗úc xß╗¡ l├╜ bß║▒ng c├ích thß╗æng nhß║Ñt kß╗│ vß╗ìng HTTP 400 theo `validateQuery()`; fixture BusinessStatistic ─æ├ú ─æ╞░ß╗úc c├┤ lß║¡p theo suffix ri├¬ng ─æß╗â cleanup kh├┤ng x├│a dß╗» liß╗çu thß╗æng k├¬ ngo├ái test.
-- **Kß║┐t luß║¡n:** Admin Dashboard read API ─æ├ú v╞░ß╗út qua bß╗Ö kiß╗âm thß╗¡ hiß╗çn c├│ tr├¬n Development DB. Phß║ºn writer tß╗½ Checkout v├á Order DELIVERED ─æ╞░ß╗úc t├¡ch hß╗úp sau ─æ├│ v├á ─æ├ú ─æ╞░ß╗úc x├íc nhß║¡n bß║▒ng kiß╗âm thß╗¡ hß╗ôi quy tß║íi mß╗Ñc b├¬n d╞░ß╗¢i.
-- Kh├┤ng thay ─æß╗òi Prisma schema hoß║╖c migration trong ─æß╗út sß╗¡a test n├áy.
+- Tạo nhánh `feature/admin-customer-management` từ `feature/customer-profile-address`; giữ nguyên `main` và các PR đang mở.
+- Bổ sung các API Admin:
+  - `GET /api/v1/admin/customers`: tìm theo họ tên/email/số điện thoại; lọc ACTIVE/LOCKED; phân trang 10/15; sắp xếp mới/cũ.
+  - `GET /api/v1/admin/customers/:customerId`: thông tin hồ sơ, Address, số lượng Order theo trạng thái và tổng tiền Order DELIVERED.
+  - `GET /api/v1/admin/customers/:customerId/orders`: lịch sử Order có phân trang/lọc trạng thái; tiền BigInt trả dưới dạng chuỗi.
+  - `PATCH /api/v1/admin/customers/:customerId/status`: khóa/mở khóa; khóa bắt buộc reason; mutation có CSRF.
+- Lock/unlock khóa Account row và thực hiện cập nhật trạng thái, thu hồi toàn bộ Session, ghi AuditLog và tạo Customer Account Notification trong cùng transaction. Gửi lại trạng thái hiện tại không tạo event lặp; eventKey dùng UUID để hỗ trợ nhiều chu kỳ khóa/mở khóa. Không tạo Admin Notification.
+- Chỉ truy vấn Account role CUSTOMER; không trả passwordHash/session; Admin không được sửa hồ sơ, reset mật khẩu hoặc xóa tài khoản Customer.
+- Đã bổ sung Zod validation, validation tests, HTTP E2E (Guest 401, Customer 403, Admin list/detail/order history, CSRF, lock/unlock, session revocation, AuditLog/Notification và idempotent same-status), Development Guard task `npm run test:admin-customer`; đã cập nhật API Design.
+- Không thay đổi Prisma schema hoặc migration.
+- **Trạng thái kiểm thử:** chưa chạy trên máy local/Dev DB; chưa đánh dấu PASS. Người dùng cần pull nhánh và chạy `npm run test:admin-customer` từ thư mục `backend`. Nếu có lỗi, tiếp tục sửa trên cùng nhánh.
 
 
-### T├¡ch hß╗úp Admin Order Lifecycle v├á BusinessStatistic writers v├áo nh├ính Dashboard (22/12/2026)
+#### Xác nhận kiểm thử hồi quy Customer Profile/Address/Account Deletion – 22/12/2026
 
-- Tiß║┐p tß╗Ñc trß╗▒c tiß║┐p tr├¬n nh├ính `feature/admin-customer-management`; kh├┤ng merge hoß║╖c thay ─æß╗òi `main`.
-- T├¡ch hß╗úp c├íc endpoint Admin Order Lifecycle v├áo `admin-order.routes.js` v├á controller:
-  - `POST /api/v1/admin/orders/:orderId/confirm`: PENDING_CONFIRMATION ΓåÆ CONFIRMED.
-  - `POST /api/v1/admin/orders/:orderId/ship`: CONFIRMED ΓåÆ SHIPPING.
-  - `POST /api/v1/admin/orders/:orderId/delivery-failures`: ghi nhß║¡n tß╗æi ─æa ba lß║ºn giao thß║Ñt bß║íi.
-  - `POST /api/v1/admin/orders/:orderId/cancel`: chß╗ë hß╗ºy ─æ╞ín SHIPPING sau ─æ├║ng ba lß║ºn thß║Ñt bß║íi; ho├án tß╗ôn kho v├á Coupon trong transaction.
-  - `POST /api/v1/admin/orders/:orderId/deliver`: SHIPPING ΓåÆ DELIVERED.
-  - `POST /api/v1/admin/orders/:orderId/confirm-payment`: chß╗ë x├íc nhß║¡n COD khi DELIVERED + UNPAID.
-- Checkout hiß╗çn c├│ ghi `DAILY_ORDER_COUNT` c├╣ng transaction tß║ío Order. Luß╗ông DELIVERED ─æ╞░ß╗úc t├¡ch hß╗úp ghi `DAILY_REVENUE` theo `Order.totalAmount` v├á `DAILY_PRODUCT_SALES` theo tß╗òng sß╗æ l╞░ß╗úng tß╗½ng Product, c├╣ng transaction cß║¡p nhß║¡t trß║íng th├íi Order v├á OrderStatusHistory.
-- Chß╗æng ghi tr├╣ng: Order ─æ╞░ß╗úc kh├│a bß║▒ng `SELECT ... FOR UPDATE`; chß╗ë cho ph├⌐p chuyß╗ân tß╗½ SHIPPING sang DELIVERED mß╗Öt lß║ºn. Nß║┐u transaction thß║Ñt bß║íi, thay ─æß╗òi trß║íng th├íi v├á c├íc BusinessStatistic c├╣ng rollback.
-- T├¡ch hß╗úp bß╗Ö validation v├á HTTP E2E Admin Order Lifecycle, bao gß╗ôm quyß╗ün truy cß║¡p, reject/ho├án kho/Coupon, confirm ΓåÆ ship ΓåÆ ba delivery failures ΓåÆ cancel, deliver/thß╗æng k├¬ v├á COD payment.
-- ─É├ú ─æß╗ông bß╗Ö m├ú nguß╗ôn tß╗½ nh├ính `feature/admin-order-lifecycle` theo tß╗½ng file v├áo nh├ính hiß╗çn tß║íi; kh├┤ng merge to├án bß╗Ö branch v├á kh├┤ng ─æ╞░a c├íc thay ─æß╗òi kh├┤ng li├¬n quan v├áo.
-- C├íc file t├¡ch hß╗úp: `admin-order.service.js`, `admin-order.controller.js`, `admin-order.routes.js`, `admin-order.validation.js`, `admin-order.validation.test.js`, `admin-order.http.e2e.test.js`.
-- Kh├┤ng thay ─æß╗òi Prisma schema/migration; kh├┤ng thay ─æß╗òi `main`.
-- **Kß║┐t quß║ú kiß╗âm thß╗¡ t├¡ch hß╗úp do ng╞░ß╗¥i d├╣ng x├íc nhß║¡n (22/12/2026):**
+- Người dùng đã chạy `npm run test:customer-profile` trên nhánh làm việc Admin Customer Management qua Development Guard.
+- Kết quả xác nhận: **7/7 PASS**, 0 fail, 0 skipped. Bao gồm 6 validation tests và 1 HTTP E2E cho profile, address, giới hạn/default/ownership và xóa tài khoản có xác minh mật khẩu, chặn active Order, thu hồi Session.
+- Kết luận: Customer Profile/Address/Account Deletion tiếp tục hoạt động sau khi kế thừa vào nhánh Admin Customer Management.
+
+
+#### Xác nhận kiểm thử Admin Customer Management – 22/12/2026
+
+- Người dùng đã chạy `npm run test:admin-customer` qua Development Guard trên Development DB.
+- Kết quả xác nhận: **PASS 5/5**, không có lỗi. Bộ test bao gồm validation và HTTP E2E cho phân quyền, tìm kiếm/danh sách, chi tiết Customer, lịch sử Order, CSRF, khóa/mở khóa, thu hồi Session, AuditLog/Notification và tính idempotent khi gửi lại trạng thái.
+- Kết luận: Admin Customer Management đã vượt qua bộ kiểm thử local hiện có. Không thay đổi Prisma schema hoặc migration.
+
+
+### Triển khai Admin Dashboard API – 22/12/2026
+
+- Bổ sung `GET /api/v1/admin/dashboard` sau Admin authentication/authorization; query hỗ trợ `period=day|month`, `from` và `to` YYYY-MM-DD, bắt buộc truyền đủ cặp ngày, kiểm tra ngày lịch hợp lệ và giới hạn khoảng thời gian.
+- Dashboard trả trend doanh thu/đơn theo ngày hoặc tháng từ BusinessStatistic; Top 5 Product theo DAILY_PRODUCT_SALES; tồn kho Variant ACTIVE thuộc Product ACTIVE với ngưỡng low_stock_threshold (mặc định 5); số Order hiện tại theo từng trạng thái.
+- Doanh thu và tiền thống kê trả chuỗi số nguyên để bảo toàn BigInt. Top Product dùng dimensionLabelSnapshot, không phụ thuộc Product còn tồn tại; bucket ngày/tháng liên tục kể cả bucket không có dữ liệu.
+- Đã bổ sung Zod validation tests và HTTP E2E bao phủ Guest 401, Customer 403, Admin dashboard, trend, Top Product, status summary, date validation và monthly bucket; Development Guard task `npm run test:admin-dashboard`.
+- Đã cập nhật API Design. Không thay đổi Prisma schema/migration.
+- **Trạng thái kiểm thử:** chưa chạy trên local/Dev DB; chưa đánh dấu PASS. Người dùng cần chạy `npm run test:admin-dashboard` qua Development Guard.
+- **Phụ thuộc thống kê (đã triển khai trên nhánh hiện tại):** Checkout ghi DAILY_ORDER_COUNT trong transaction tạo Order; Admin Order Lifecycle ghi DAILY_REVENUE và DAILY_PRODUCT_SALES cùng transaction chuyển SHIPPING → DELIVERED. Cần chạy hồi quy `test:customer-checkout`, `test:admin-order`, `test:admin-dashboard` để xác nhận tích hợp thực tế trên Development DB.
+
+
+#### Sửa lỗi kiểm thử Admin Dashboard – 22/12/2026
+
+- Người dùng đã chạy `npm run test:admin-dashboard`: 4/5 tests PASS; HTTP E2E fail tại assertion ngày lịch không hợp lệ do test kỳ vọng HTTP 422 trong khi `validateQuery()` của backend đang quy định query validation errors trả HTTP 400 (`BAD_REQUEST`). Đây là khác biệt giữa kỳ vọng test và hợp đồng middleware hiện hành, không phải lỗi truy vấn Dashboard.
+- Đã sửa assertion của HTTP E2E về 400 để thống nhất với `validateQuery()`; không thay đổi hành vi API hoặc middleware dùng chung.
+- Đã cô lập BusinessStatistic fixtures: ngày test được tạo động theo UUID và cleanup chỉ xóa các dòng có `dimensionLabelSnapshot` chứa suffix riêng của test, thay vì xóa toàn bộ thống kê trong một khoảng ngày cố định. Điều này tránh xóa nhầm dữ liệu thống kê khác trong Development DB.
+- Commit sửa: `6935a3c` (`test(admin): align dashboard query validation and isolate fixtures`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; chờ người dùng pull và chạy lại `npm run test:admin-dashboard`. Chưa ghi nhận PASS cho đến khi có kết quả chạy thực tế.
+
+
+#### Xác nhận kiểm thử Admin Dashboard – 22/12/2026
+
+- Người dùng đã cập nhật nhánh `feature/admin-customer-management` và chạy lại `npm run test:admin-dashboard` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: PASS 5/5 tests, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bốn validation tests và một HTTP E2E đều PASS.
+- HTTP E2E xác nhận quyền truy cập Dashboard, dữ liệu trend theo kỳ, Top Product đã giao, tổng quan tồn kho, số lượng Order theo trạng thái và validation date range/monthly bucket.
+- Lỗi assertion trước đó đã được xử lý bằng cách thống nhất kỳ vọng HTTP 400 theo `validateQuery()`; fixture BusinessStatistic đã được cô lập theo suffix riêng để cleanup không xóa dữ liệu thống kê ngoài test.
+- **Kết luận:** Admin Dashboard read API đã vượt qua bộ kiểm thử hiện có trên Development DB. Phần writer từ Checkout và Order DELIVERED được tích hợp sau đó và đã được xác nhận bằng kiểm thử hồi quy tại mục bên dưới.
+- Không thay đổi Prisma schema hoặc migration trong đợt sửa test này.
+
+
+### Tích hợp Admin Order Lifecycle và BusinessStatistic writers vào nhánh Dashboard (22/12/2026)
+
+- Tiếp tục trực tiếp trên nhánh `feature/admin-customer-management`; không merge hoặc thay đổi `main`.
+- Tích hợp các endpoint Admin Order Lifecycle vào `admin-order.routes.js` và controller:
+  - `POST /api/v1/admin/orders/:orderId/confirm`: PENDING_CONFIRMATION → CONFIRMED.
+  - `POST /api/v1/admin/orders/:orderId/ship`: CONFIRMED → SHIPPING.
+  - `POST /api/v1/admin/orders/:orderId/delivery-failures`: ghi nhận tối đa ba lần giao thất bại.
+  - `POST /api/v1/admin/orders/:orderId/cancel`: chỉ hủy đơn SHIPPING sau đúng ba lần thất bại; hoàn tồn kho và Coupon trong transaction.
+  - `POST /api/v1/admin/orders/:orderId/deliver`: SHIPPING → DELIVERED.
+  - `POST /api/v1/admin/orders/:orderId/confirm-payment`: chỉ xác nhận COD khi DELIVERED + UNPAID.
+- Checkout hiện có ghi `DAILY_ORDER_COUNT` cùng transaction tạo Order. Luồng DELIVERED được tích hợp ghi `DAILY_REVENUE` theo `Order.totalAmount` và `DAILY_PRODUCT_SALES` theo tổng số lượng từng Product, cùng transaction cập nhật trạng thái Order và OrderStatusHistory.
+- Chống ghi trùng: Order được khóa bằng `SELECT ... FOR UPDATE`; chỉ cho phép chuyển từ SHIPPING sang DELIVERED một lần. Nếu transaction thất bại, thay đổi trạng thái và các BusinessStatistic cùng rollback.
+- Tích hợp bộ validation và HTTP E2E Admin Order Lifecycle, bao gồm quyền truy cập, reject/hoàn kho/Coupon, confirm → ship → ba delivery failures → cancel, deliver/thống kê và COD payment.
+- Đã đồng bộ mã nguồn từ nhánh `feature/admin-order-lifecycle` theo từng file vào nhánh hiện tại; không merge toàn bộ branch và không đưa các thay đổi không liên quan vào.
+- Các file tích hợp: `admin-order.service.js`, `admin-order.controller.js`, `admin-order.routes.js`, `admin-order.validation.js`, `admin-order.validation.test.js`, `admin-order.http.e2e.test.js`.
+- Không thay đổi Prisma schema/migration; không thay đổi `main`.
+- **Kết quả kiểm thử tích hợp do người dùng xác nhận (22/12/2026):**
   - `npm run test:admin-dashboard`: **5/5 PASS**, 0 fail/cancelled/skipped/todo.
   - `npm run test:customer-checkout`: **7/7 PASS**, 0 fail/cancelled/skipped/todo.
   - `npm run test:admin-order`: **4/4 PASS**, 0 fail/cancelled/skipped/todo.
-  - Tß╗òng cß╗Öng **16/16 test PASS** tr├¬n Development DB sau khi pull commit t├¡ch hß╗úp.
-  - Admin Order E2E ─æ╞░ß╗úc viß║┐t th├ánh mß╗Öt test tß╗òng hß╗úp; b├¬n trong test c├│ thß╗▒c thi confirm ΓåÆ ship ΓåÆ ba delivery failures ΓåÆ cancel, sau ─æ├│ mß╗Öt ─æ╞ín ri├¬ng ─æi qua deliver ΓåÆ kiß╗âm tra DAILY_REVENUE/DAILY_PRODUCT_SALES ΓåÆ confirm-payment COD. V├¼ vß║¡y sß╗æ l╞░ß╗úng 4 test hiß╗ân thß╗ï kh├┤ng c├│ ngh─⌐a chß╗ë kiß╗âm tra Reject.
-- **Kß║┐t luß║¡n:** t├¡ch hß╗úp Checkout writer `DAILY_ORDER_COUNT`, Admin Order Lifecycle v├á Dashboard readers/writers ─æ├ú v╞░ß╗út qua ba bß╗Ö kiß╗âm thß╗¡ hß╗ôi quy hiß╗çn c├│ tr├¬n Development DB. Kh├┤ng thay ─æß╗òi Prisma schema/migration.
+  - Tổng cộng **16/16 test PASS** trên Development DB sau khi pull commit tích hợp.
+  - Admin Order E2E được viết thành một test tổng hợp; bên trong test có thực thi confirm → ship → ba delivery failures → cancel, sau đó một đơn riêng đi qua deliver → kiểm tra DAILY_REVENUE/DAILY_PRODUCT_SALES → confirm-payment COD. Vì vậy số lượng 4 test hiển thị không có nghĩa chỉ kiểm tra Reject.
+- **Kết luận:** tích hợp Checkout writer `DAILY_ORDER_COUNT`, Admin Order Lifecycle và Dashboard readers/writers đã vượt qua ba bộ kiểm thử hồi quy hiện có trên Development DB. Không thay đổi Prisma schema/migration.
 
 
-#### X├íc nhß║¡n kiß╗âm thß╗¡ hß╗ôi quy t├¡ch hß╗úp Checkout, Admin Order Lifecycle v├á Dashboard ΓÇô 22/12/2026
+#### Xác nhận kiểm thử hồi quy tích hợp Checkout, Admin Order Lifecycle và Dashboard – 22/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú pull cß║¡p nhß║¡t mß╗¢i nhß║Ñt cß╗ºa `feature/admin-customer-management` v├á chß║íy ─æß╗º ba Development Guard tasks tr├¬n Development DB.
-- Kß║┐t quß║ú: `test:admin-dashboard` **5/5 PASS**; `test:customer-checkout` **7/7 PASS**; `test:admin-order` **4/4 PASS**. Tß╗òng cß╗Öng **16/16 PASS**, kh├┤ng c├│ fail/cancelled/skipped/todo.
-- Admin Order HTTP E2E l├á mß╗Öt test tß╗òng hß╗úp. Trong c├╣ng test, hß╗ç thß╗æng ─æ├ú x├íc nhß║¡n Reject/ho├án kho/Coupon; Confirm ΓåÆ Ship ΓåÆ ghi ba lß║ºn giao thß║Ñt bß║íi ΓåÆ Cancel v├á ho├án kho; mß╗Öt ─æ╞ín kh├íc chuyß╗ân DELIVERED, ghi DAILY_REVENUE v├á DAILY_PRODUCT_SALES, sau ─æ├│ x├íc nhß║¡n COD payment. V├¼ thß║┐ output 4/4 vß║½n bao gß╗ôm c├íc b╞░ß╗¢c lifecycle ─æ╞░ß╗úc assert b├¬n trong test E2E.
-- Checkout E2E x├íc nhß║¡n tß║ío Order v├á trß╗½ tß╗ôn kho/idempotency theo c├íc assertion hiß╗çn c├│; Dashboard E2E x├íc nhß║¡n ─æß╗ìc trend, Top Product ─æ├ú giao, tß╗ôn kho, trß║íng th├íi ─æ╞ín v├á validation.
-- **Kß║┐t luß║¡n:** t├¡ch hß╗úp BusinessStatistic writers v├á Dashboard readers ─æ├ú v╞░ß╗út qua kiß╗âm thß╗¡ hß╗ôi quy hiß╗çn c├│ tr├¬n Development DB. Ch╞░a c├│ thay ─æß╗òi Prisma schema/migration; `main` kh├┤ng bß╗ï thay ─æß╗òi hoß║╖c merge.
+- Người dùng đã pull cập nhật mới nhất của `feature/admin-customer-management` và chạy đủ ba Development Guard tasks trên Development DB.
+- Kết quả: `test:admin-dashboard` **5/5 PASS**; `test:customer-checkout` **7/7 PASS**; `test:admin-order` **4/4 PASS**. Tổng cộng **16/16 PASS**, không có fail/cancelled/skipped/todo.
+- Admin Order HTTP E2E là một test tổng hợp. Trong cùng test, hệ thống đã xác nhận Reject/hoàn kho/Coupon; Confirm → Ship → ghi ba lần giao thất bại → Cancel và hoàn kho; một đơn khác chuyển DELIVERED, ghi DAILY_REVENUE và DAILY_PRODUCT_SALES, sau đó xác nhận COD payment. Vì thế output 4/4 vẫn bao gồm các bước lifecycle được assert bên trong test E2E.
+- Checkout E2E xác nhận tạo Order và trừ tồn kho/idempotency theo các assertion hiện có; Dashboard E2E xác nhận đọc trend, Top Product đã giao, tồn kho, trạng thái đơn và validation.
+- **Kết luận:** tích hợp BusinessStatistic writers và Dashboard readers đã vượt qua kiểm thử hồi quy hiện có trên Development DB. Chưa có thay đổi Prisma schema/migration; `main` không bị thay đổi hoặc merge.
 
 
-### X├íc nhß║¡n kiß╗âm thß╗¡ hß╗ôi quy c├íc module Customer v├á Admin ΓÇô 22/12/2026
+### Xác nhận kiểm thử hồi quy các module Customer và Admin – 22/12/2026
 
-- Ng╞░ß╗¥i d├╣ng x├íc nhß║¡n to├án bß╗Ö s├íu Development Guard tasks ─æ╞░ß╗úc y├¬u cß║ºu trong ─æß╗út hß╗ôi quy ─æß╗üu chß║íy ho├án tß║Ñt v├á PASS tr├¬n Development DB:
+- Người dùng xác nhận toàn bộ sáu Development Guard tasks được yêu cầu trong đợt hồi quy đều chạy hoàn tất và PASS trên Development DB:
   - `npm run test:customer-cart`: **5/5 PASS**.
   - `npm run test:customer-order`: **7/7 PASS**.
   - `npm run test:customer-profile`: **7/7 PASS**.
   - `npm run test:admin-customer`: **5/5 PASS**.
   - `npm run test:admin-inventory`: **4/4 PASS**.
   - `npm run test:admin-product`: **4/4 PASS**.
-- Tß╗òng cß╗Öng **32/32 tests PASS** theo kß║┐t quß║ú c├íc suite; kh├┤ng ghi nhß║¡n lß╗ùi trong x├íc nhß║¡n cß╗ºa ng╞░ß╗¥i d├╣ng.
-- **Kß║┐t luß║¡n:** Customer Cart, Customer Order, Customer Profile/Address/Account Deletion, Admin Customer Management, Admin Inventory Read v├á Admin Product Stock/Status ─æ├ú v╞░ß╗út qua ─æß╗út kiß╗âm thß╗¡ hß╗ôi quy sau khi t├¡ch hß╗úp v├áo nh├ính `feature/admin-customer-management`.
-- Ch╞░a thay ─æß╗òi Prisma schema/migration v├á kh├┤ng merge v├áo `main`.
+- Tổng cộng **32/32 tests PASS** theo kết quả các suite; không ghi nhận lỗi trong xác nhận của người dùng.
+- **Kết luận:** Customer Cart, Customer Order, Customer Profile/Address/Account Deletion, Admin Customer Management, Admin Inventory Read và Admin Product Stock/Status đã vượt qua đợt kiểm thử hồi quy sau khi tích hợp vào nhánh `feature/admin-customer-management`.
+- Chưa thay đổi Prisma schema/migration và không merge vào `main`.
 
 
-### Admin Order List & Detail API ΓÇô triß╗ân khai ban ─æß║ºu (22/12/2026)
+### Admin Order List & Detail API – triển khai ban đầu (22/12/2026)
 
-- ─É├ú bß╗ò sung `GET /api/v1/admin/orders` v├á `GET /api/v1/admin/orders/:orderId` theo API Design tr├¬n nh├ính `feature/admin-customer-management`.
-- Danh s├ích hß╗ù trß╗ú ph├ón trang (page/limit), t├¼m theo OrderCode v├á th├┤ng tin Customer, lß╗ìc status/paymentStatus/khoß║úng ng├áy, sß║»p xß║┐p createdAt/totalAmount/orderCode.
-- Chi tiß║┐t trß║ú Customer, OrderItems snapshot, ─æß╗ïa chß╗ë nhß║¡n h├áng snapshot, Coupon snapshot, CODPayment, OrderStatusHistory v├á DeliveryFailure.
-- BigInt cß╗ºa subtotal/discountAmount/shippingFee/totalAmount/lineTotal/COD amount ─æ╞░ß╗úc serialize th├ánh chuß╗ùi; loß║íi bß╗Å idempotencyKey/requestHash v├á c├íc ID t├ái khoß║ún Admin nß╗Öi bß╗Ö khß╗Åi response chi tiß║┐t.
-- ─É├ú bß╗ò sung validation cho query list v├á test validation; HTTP E2E bß╗ò sung kiß╗âm tra Guest 401, Customer 403, Admin list/detail 200, snapshot/BigInt serialization v├á kh├┤ng lß╗Ö idempotencyKey/requestHash; ─æ├ú ─æß╗ông bß╗Ö API Design.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** Test mß╗¢i ─æ├ú ─æ╞░ß╗úc bß╗ò sung nh╞░ng ch╞░a x├íc nhß║¡n chß║íy tr├¬n Dev DB/HTTP E2E; cß║ºn chß║íy `npm run test:admin-order` sau khi pull commit mß╗¢i (nh├ính n├áy kh├┤ng khai b├ío script `test:order-regression`; script ─æ├│ thuß╗Öc nh├ính test ri├¬ng). Ch╞░a c├│ thay ─æß╗òi Prisma Schema/migration; kh├┤ng thao t├íc Official DB; kh├┤ng merge v├áo main.
-
-
-#### Sß╗¡a HTTP method trong Admin Order E2E ΓÇô 22/12/2026
-
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run test:admin-order`: 5 validation tests PASS; HTTP E2E lß╗ùi khi parse response HTML th├ánh JSON.
-- ─É├ú truy nguy├¬n nguy├¬n nh├ón: helper `request()` trong `backend/test/admin-order.http.e2e.test.js` mß║╖c ─æß╗ïnh gß╗¡i POST cho mß╗ìi endpoint, trong khi c├íc b╞░ß╗¢c kiß╗âm tra Admin Order list/detail cß║ºn GET. C├íc request GET sai method n├¬n kh├┤ng ─æi v├áo route ─æß╗ìc dß╗» liß╗çu v├á nhß║¡n HTML response.
-- ─É├ú sß╗¡a helper nhß║¡n tham sß╗æ `method` t├╣y chß╗ìn (mß║╖c ─æß╗ïnh POST ─æß╗â giß╗» nguy├¬n c├íc request lifecycle) v├á chuyß╗ân n─âm request ─æß╗ìc danh s├ích/chi tiß║┐t/kiß╗âm tra quyß╗ün sang GET.
-- Commit sß╗¡a: `26993e7623dcb75ddbe5db867a398b3bd7851a00` (`test(orders): use GET for admin order read endpoints`).
-- **Trß║íng th├íi:** ─æ├ú push l├¬n `feature/admin-customer-management`; cß║ºn pull commit mß╗¢i v├á chß║íy lß║íi `npm run test:admin-order` tr├¬n Development DB ─æß╗â x├íc nhß║¡n to├án bß╗Ö HTTP E2E. Ch╞░a ghi nhß║¡n PASS sau bß║ún sß╗¡a n├áy. Kh├┤ng thay ─æß╗òi API runtime, Prisma schema/migration hoß║╖c `main`.
+- Đã bổ sung `GET /api/v1/admin/orders` và `GET /api/v1/admin/orders/:orderId` theo API Design trên nhánh `feature/admin-customer-management`.
+- Danh sách hỗ trợ phân trang (page/limit), tìm theo OrderCode và thông tin Customer, lọc status/paymentStatus/khoảng ngày, sắp xếp createdAt/totalAmount/orderCode.
+- Chi tiết trả Customer, OrderItems snapshot, địa chỉ nhận hàng snapshot, Coupon snapshot, CODPayment, OrderStatusHistory và DeliveryFailure.
+- BigInt của subtotal/discountAmount/shippingFee/totalAmount/lineTotal/COD amount được serialize thành chuỗi; loại bỏ idempotencyKey/requestHash và các ID tài khoản Admin nội bộ khỏi response chi tiết.
+- Đã bổ sung validation cho query list và test validation; HTTP E2E bổ sung kiểm tra Guest 401, Customer 403, Admin list/detail 200, snapshot/BigInt serialization và không lộ idempotencyKey/requestHash; đã đồng bộ API Design.
+- **Trạng thái kiểm thử:** Test mới đã được bổ sung nhưng chưa xác nhận chạy trên Dev DB/HTTP E2E; cần chạy `npm run test:admin-order` sau khi pull commit mới (nhánh này không khai báo script `test:order-regression`; script đó thuộc nhánh test riêng). Chưa có thay đổi Prisma Schema/migration; không thao tác Official DB; không merge vào main.
 
 
-#### X├íc nhß║¡n Admin Order List & Detail HTTP E2E ΓÇô 22/12/2026
+#### Sửa HTTP method trong Admin Order E2E – 22/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú pull commit sß╗¡a HTTP method v├á chß║íy lß║íi `npm run test:admin-order` qua Development Guard tr├¬n Development DB.
-- **Kß║┐t quß║ú x├íc nhß║¡n: 6/6 tests PASS, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bao gß╗ôm n─âm validation tests v├á mß╗Öt HTTP E2E tß╗òng hß╗úp.
-- HTTP E2E ─æ├ú v╞░ß╗út qua c├íc assertion Guest 401, Customer 403, Admin list/detail 200, t├¼m kiß║┐m/ph├ón trang, Order snapshot, BigInt serialization, ß║⌐n idempotencyKey/requestHash, Reject/ho├án kho/Coupon, chß╗æng ho├án kho hai lß║ºn, Confirm ΓåÆ Ship ΓåÆ delivery failures ΓåÆ Cancel, Deliver ΓåÆ cß║¡p nhß║¡t BusinessStatistic v├á x├íc nhß║¡n COD payment.
-- **Kß║┐t luß║¡n:** Admin Order List & Detail API c├╣ng Admin Order Lifecycle ─æ├ú v╞░ß╗út qua suite hiß╗çn c├│ tr├¬n Development DB. Kh├┤ng thay ─æß╗òi Prisma schema/migration; kh├┤ng merge v├áo `main`.
-
-
-## Cß║¡p nhß║¡t Giai ─æoß║ín 4 ΓÇô Coupon Management (22/12/2026)
-
-- Bß║»t ─æß║ºu triß╗ân khai tr├¬n nh├ính feature/admin-customer-management; kh├┤ng merge v├áo main.
-- ─É├ú x├íc nhß║¡n Prisma Schema hiß╗çn c├│ Coupon, CouponStatus, DiscountType, c├íc tr╞░ß╗¥ng BigInt v├á quan hß╗ç Order; phß║ím vi API hiß╗çn tß║íi kh├┤ng y├¬u cß║ºu thay ─æß╗òi schema hoß║╖c migration.
-- ─É├ú bß╗ò sung module backend/src/modules/coupons: validation Zod, service, controller v├á route groups cho public, Customer v├á Admin.
-- Endpoint ─æ├ú mount: GET /api/v1/coupons, POST /api/v1/coupons/validate, Admin CRUD/status tß║íi /api/v1/admin/coupons.
-- Coupon validate lß║Ñy Customer tß╗½ Session v├á Cart tß╗½ Database; tß╗▒ t├¡nh subtotal theo gi├í hiß╗çn tß║íi, kh├┤ng nhß║¡n customerId/subtotal tß╗½ Client, kh├┤ng reserve v├á kh├┤ng t─âng usedCount.
-- Admin create/list/detail/update/status; chuß║⌐n h├│a code uppercase, BigInt serialize th├ánh chuß╗ùi, kh├│a Coupon row khi update/status v├á kh├┤ng cho hß║í usageLimit d╞░ß╗¢i usedCount.
-- ─É├ú th├¬m npm run test:coupons v├á unit tests cho validation request schemas. ─É├ú ─æß╗ông bß╗Ö chi tiß║┐t hß╗úp ─æß╗ông Coupon v├áo docs/design/api-design.md.
-- **Ch╞░a x├íc nhß║¡n kiß╗âm thß╗¡ runtime/HTTP E2E** v├¼ cß║ºn chß║íy trong m├┤i tr╞░ß╗¥ng local Development Guard; ch╞░a ghi nhß║¡n PASS. B╞░ß╗¢c tiß║┐p theo l├á chß║íy npm run test:coupons, bß╗ò sung HTTP E2E cho public/customer/admin, xß╗¡ l├╜ lß╗ùi ph├ít hiß╗çn v├á cß║¡p nhß║¡t kß║┐t quß║ú. Kh├┤ng thao t├íc official DB; kh├┤ng tß║ío migration.
-
-#### Coupon Management ΓÇô kiß╗âm thß╗¡ validation v├á bß╗ò sung HTTP E2E (22/12/2026)
-
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:coupons` tr├¬n Development Guard; kß║┐t quß║ú **5/5 PASS**, 0 fail/cancelled/skipped/todo. ─É├óy l├á bß╗Ö kiß╗âm thß╗¡ Zod request schemas, ch╞░a phß║úi kiß╗âm thß╗¡ API/Database.
-- Trong qu├í tr├¼nh chuß║⌐n bß╗ï HTTP E2E, r├á so├ít route ph├ít hiß╗çn `coupon.routes.js` ─æang d├╣ng `authenticate` v├á `authorize` nh╞░ng thiß║┐u import hai middleware. ─É├ú bß╗ò sung import; ─æ├óy l├á lß╗ùi c├│ thß╗â l├ám module Coupon kh├┤ng khß╗ƒi tß║ío ─æ╞░ß╗úc khi load routes.
-- Bß╗ò sung `backend/test/coupon.http.e2e.test.js` ─æß╗â kiß╗âm tra public list, Guest 401, Customer 403 khi gß╗ìi Admin, Admin tß║ío/list/detail/update/status, Customer validate y├¬u cß║ºu CSRF v├á trß║ú CART_EMPTY khi ch╞░a c├│ Cart.
-- ─É╞░a HTTP E2E v├áo Development Guard task `npm run test:coupons`; ─æß╗ông thß╗¥i bß╗ò sung ─æ╞░ß╗¥ng dß║½n `/api/v1/coupons` v├áo nh├│m structured API error ─æß╗â lß╗ùi kh├┤ng dß╗▒ kiß║┐n c├│ response JSON thß╗æng nhß║Ñt.
-- Fixture Coupon ─æ╞░ß╗úc cleanup theo code duy nhß║Ñt cß╗ºa test, kß╗â cß║ú khi assertion lß╗ùi tr╞░ß╗¢c khi nhß║¡n ID.
-- C├íc cß║¡p nhß║¡t ─æ├ú push tuß║ºn tß╗▒ l├¬n `feature/admin-customer-management`; **HTTP E2E ch╞░a ─æ╞░ß╗úc chß║íy tr├¬n m├íy local/Dev DB, ch╞░a ghi nhß║¡n PASS**. Cß║ºn pull commit mß╗¢i nhß║Ñt v├á chß║íy lß║íi `npm run test:coupons`; nß║┐u c├│ lß╗ùi sß║╜ tiß║┐p tß╗Ñc sß╗¡a tr├¬n c├╣ng nh├ính.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
+- Người dùng chạy `npm run test:admin-order`: 5 validation tests PASS; HTTP E2E lỗi khi parse response HTML thành JSON.
+- Đã truy nguyên nguyên nhân: helper `request()` trong `backend/test/admin-order.http.e2e.test.js` mặc định gửi POST cho mọi endpoint, trong khi các bước kiểm tra Admin Order list/detail cần GET. Các request GET sai method nên không đi vào route đọc dữ liệu và nhận HTML response.
+- Đã sửa helper nhận tham số `method` tùy chọn (mặc định POST để giữ nguyên các request lifecycle) và chuyển năm request đọc danh sách/chi tiết/kiểm tra quyền sang GET.
+- Commit sửa: `26993e7623dcb75ddbe5db867a398b3bd7851a00` (`test(orders): use GET for admin order read endpoints`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; cần pull commit mới và chạy lại `npm run test:admin-order` trên Development DB để xác nhận toàn bộ HTTP E2E. Chưa ghi nhận PASS sau bản sửa này. Không thay đổi API runtime, Prisma schema/migration hoặc `main`.
 
 
-#### Sß╗¡a assertion chuß║⌐n h├│a Coupon code trong HTTP E2E ΓÇô 23/12/2026
+#### Xác nhận Admin Order List & Detail HTTP E2E – 22/12/2026
 
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run test:coupons`: 5/5 validation tests PASS; HTTP E2E ph├ít hiß╗çn assertion so s├ính `coupon.code` vß╗¢i `payload.code` nguy├¬n bß║ún.
-- API ─æ├ú chuß║⌐n h├│a Coupon code th├ánh chß╗» hoa theo thiß║┐t kß║┐; test tß║ío code c├│ suffix UUID chß╗⌐a chß╗» th╞░ß╗¥ng n├¬n kß╗│ vß╗ìng ban ─æß║ºu kh├┤ng ph├╣ hß╗úp vß╗¢i hß╗úp ─æß╗ông API. ─É├óy l├á lß╗ùi assertion trong test, kh├┤ng phß║úi lß╗ùi xß╗¡ l├╜ Coupon.
-- ─É├ú sß╗¡a HTTP E2E so s├ính `coupon.code` vß╗¢i `payload.code.toUpperCase()`; kh├┤ng thay ─æß╗òi runtime API, DB hoß║╖c schema.
-- Commit sß╗¡a: `14df53dbea5da249752e5792cb88ac42221db7dc` (`test(coupons): expect normalized uppercase code`).
-- **Trß║íng th├íi:** ─æ├ú push l├¬n `feature/admin-customer-management`; chß╗¥ ng╞░ß╗¥i d├╣ng pull v├á chß║íy lß║íi `npm run test:coupons`. HTTP E2E ch╞░a ─æ╞░ß╗úc x├íc nhß║¡n PASS sau bß║ún sß╗¡a.
-- Kh├┤ng thao t├íc Official DB, kh├┤ng tß║ío migration v├á kh├┤ng merge v├áo `main`.
+- Người dùng đã pull commit sửa HTTP method và chạy lại `npm run test:admin-order` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: 6/6 tests PASS, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.** Bao gồm năm validation tests và một HTTP E2E tổng hợp.
+- HTTP E2E đã vượt qua các assertion Guest 401, Customer 403, Admin list/detail 200, tìm kiếm/phân trang, Order snapshot, BigInt serialization, ẩn idempotencyKey/requestHash, Reject/hoàn kho/Coupon, chống hoàn kho hai lần, Confirm → Ship → delivery failures → Cancel, Deliver → cập nhật BusinessStatistic và xác nhận COD payment.
+- **Kết luận:** Admin Order List & Detail API cùng Admin Order Lifecycle đã vượt qua suite hiện có trên Development DB. Không thay đổi Prisma schema/migration; không merge vào `main`.
 
 
-#### X├íc nhß║¡n kiß╗âm thß╗¡ Coupon Management ΓÇô 23/12/2026
+## Cập nhật Giai đoạn 4 – Coupon Management (22/12/2026)
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú pull bß║ún sß╗¡a assertion chuß║⌐n h├│a Coupon code v├á chß║íy lß║íi `npm run test:coupons` qua Development Guard tr├¬n Development DB.
-- **Kß║┐t quß║ú x├íc nhß║¡n: 6/6 tests PASS, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.**
-- N─âm validation tests v├á HTTP E2E tß╗òng hß╗úp ─æß╗üu PASS. HTTP E2E x├íc nhß║¡n public coupon list, Guest 401, Customer 403 khi truy cß║¡p Admin, Admin create/list/detail/update/status, CSRF cho Admin mutation v├á Customer validate, c├╣ng CART_EMPTY khi Customer ch╞░a c├│ Cart.
-- Lß╗ùi tr╞░ß╗¢c ─æ├│ chß╗ë nß║▒m ß╗ƒ kß╗│ vß╗ìng test ch╞░a chuyß╗ân code sang uppercase; ─æ├ú sß╗¡a assertion theo hß╗úp ─æß╗ông API. Kh├┤ng thay ─æß╗òi runtime API hoß║╖c Prisma Schema/migration.
-- **Kß║┐t luß║¡n:** Coupon validation v├á c├íc API public/Customer/Admin ─æ├ú v╞░ß╗út qua bß╗Ö kiß╗âm thß╗¡ hiß╗çn c├│ tr├¬n Development DB. Cß║ºn tiß║┐p tß╗Ñc kiß╗âm thß╗¡ t├¡ch hß╗úp Coupon vß╗¢i Checkout v├á Order lifecycle trong ─æß╗út regression tß╗òng thß╗â.
-- Kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
+- Bắt đầu triển khai trên nhánh feature/admin-customer-management; không merge vào main.
+- Đã xác nhận Prisma Schema hiện có Coupon, CouponStatus, DiscountType, các trường BigInt và quan hệ Order; phạm vi API hiện tại không yêu cầu thay đổi schema hoặc migration.
+- Đã bổ sung module backend/src/modules/coupons: validation Zod, service, controller và route groups cho public, Customer và Admin.
+- Endpoint đã mount: GET /api/v1/coupons, POST /api/v1/coupons/validate, Admin CRUD/status tại /api/v1/admin/coupons.
+- Coupon validate lấy Customer từ Session và Cart từ Database; tự tính subtotal theo giá hiện tại, không nhận customerId/subtotal từ Client, không reserve và không tăng usedCount.
+- Admin create/list/detail/update/status; chuẩn hóa code uppercase, BigInt serialize thành chuỗi, khóa Coupon row khi update/status và không cho hạ usageLimit dưới usedCount.
+- Đã thêm npm run test:coupons và unit tests cho validation request schemas. Đã đồng bộ chi tiết hợp đồng Coupon vào docs/design/api-design.md.
+- **Chưa xác nhận kiểm thử runtime/HTTP E2E** vì cần chạy trong môi trường local Development Guard; chưa ghi nhận PASS. Bước tiếp theo là chạy npm run test:coupons, bổ sung HTTP E2E cho public/customer/admin, xử lý lỗi phát hiện và cập nhật kết quả. Không thao tác official DB; không tạo migration.
 
+#### Coupon Management – kiểm thử validation và bổ sung HTTP E2E (22/12/2026)
 
-### Bß╗ò sung kiß╗âm thß╗¡ t├¡ch hß╗úp Coupon ΓÇô Checkout v├á Order Cancellation (23/12/2026)
-
-- R├á so├ít m├ú nguß╗ôn x├íc nhß║¡n Checkout kh├│a Coupon row bß║▒ng `SELECT ... FOR UPDATE`, kiß╗âm tra trß║íng th├íi/thß╗¥i hß║ín/usageLimit, t├¡nh lß║íi mß╗⌐c giß║úm theo subtotal server-side v├á t─âng `usedCount` trong c├╣ng transaction tß║ío Order/trß╗½ tß╗ôn kho. Request replay ─æ╞░ß╗úc tra cß╗⌐u theo cß║╖p Customer + Idempotency-Key v├á requestHash tr╞░ß╗¢c khi chß║íy nghiß╗çp vß╗Ñ, n├¬n kh├┤ng ─æ╞░ß╗úc ti├¬u thß╗Ñ Coupon lß║ºn nß╗»a.
-- Bß╗ò sung Checkout HTTP E2E: hai request ─æß╗ông thß╗¥i c├╣ng Idempotency-Key c├│ Coupon phß║úi chß╗ë tß║ío mß╗Öt Order, trß║ú mß╗Öt response tß║ío mß╗¢i v├á mß╗Öt response replay, chß╗ë t─âng `usedCount` mß╗Öt lß║ºn v├á chß╗ë ghi mß╗Öt InventoryAdjustment.
-- Bß╗ò sung Customer Order HTTP E2E: ─æ╞ín c├│ Coupon khi Customer hß╗ºy PENDING_CONFIRMATION phß║úi ho├án `usedCount` vß╗ü ─æ├║ng gi├í trß╗ï tr╞░ß╗¢c ─æ├│; request hß╗ºy lß║╖p lß║íi phß║úi bß╗ï tß╗½ chß╗æi v├á kh├┤ng ho├án tß╗ôn kho/Coupon lß║ºn hai.
-- Bß╗ò sung Admin Order HTTP E2E: ─æ╞ín c├│ Coupon ─æi qua CONFIRMED ΓåÆ SHIPPING ΓåÆ ba lß║ºn giao thß║Ñt bß║íi ΓåÆ CANCELLED phß║úi ho├án `usedCount` ─æ├║ng mß╗Öt lß║ºn; lß║ºn gß╗ìi cancel lß║╖p lß║íi phß║úi bß╗ï tß╗½ chß╗æi, kh├┤ng thay ─æß╗òi tß╗ôn kho/Coupon/InventoryAdjustment.
-- C├íc fixture mß╗¢i d├╣ng code UUID ri├¬ng v├á ─æ╞░ß╗úc cleanup theo ID; kh├┤ng thay ─æß╗òi runtime API, Prisma Schema hoß║╖c migration.
-- C├íc commit test ─æ├ú push tuß║ºn tß╗▒ l├¬n `feature/admin-customer-management`:
-  - `e1d67605bb2374fbd8c265a6b67642e71401e5ac` ΓÇô Customer cancellation restores Coupon usage.
-  - `be4a649614cefff75e837e298d89384e1da5e8ad` ΓÇô Admin cancellation restores Coupon usage once.
-  - `3b2cb6e8bca1d4eafdeb21882d0c861c63f8faa1` ΓÇô Checkout Coupon idempotency replay.
-- **Trß║íng th├íi:** mß╗¢i bß╗ò sung test, ch╞░a x├íc nhß║¡n chß║íy tr├¬n m├íy local/Development DB. Sau khi pull cß║ºn chß║íy `npm run test:customer-checkout`, `npm run test:customer-order`, `npm run test:admin-order`; chß╗ë ─æ├ính dß║Ñu PASS khi nhß║¡n ─æ╞░ß╗úc output thß╗▒c tß║┐.
-- Kh├┤ng thao t├íc Official DB, kh├┤ng tß║ío migration v├á kh├┤ng merge v├áo `main`.
+- Người dùng đã chạy `npm run test:coupons` trên Development Guard; kết quả **5/5 PASS**, 0 fail/cancelled/skipped/todo. Đây là bộ kiểm thử Zod request schemas, chưa phải kiểm thử API/Database.
+- Trong quá trình chuẩn bị HTTP E2E, rà soát route phát hiện `coupon.routes.js` đang dùng `authenticate` và `authorize` nhưng thiếu import hai middleware. Đã bổ sung import; đây là lỗi có thể làm module Coupon không khởi tạo được khi load routes.
+- Bổ sung `backend/test/coupon.http.e2e.test.js` để kiểm tra public list, Guest 401, Customer 403 khi gọi Admin, Admin tạo/list/detail/update/status, Customer validate yêu cầu CSRF và trả CART_EMPTY khi chưa có Cart.
+- Đưa HTTP E2E vào Development Guard task `npm run test:coupons`; đồng thời bổ sung đường dẫn `/api/v1/coupons` vào nhóm structured API error để lỗi không dự kiến có response JSON thống nhất.
+- Fixture Coupon được cleanup theo code duy nhất của test, kể cả khi assertion lỗi trước khi nhận ID.
+- Các cập nhật đã push tuần tự lên `feature/admin-customer-management`; **HTTP E2E chưa được chạy trên máy local/Dev DB, chưa ghi nhận PASS**. Cần pull commit mới nhất và chạy lại `npm run test:coupons`; nếu có lỗi sẽ tiếp tục sửa trên cùng nhánh.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
 
 
-### X├íc nhß║¡n chß║íy kiß╗âm thß╗¡ Coupon Lifecycle tr├¬n Development DB (23/12/2026)
+#### Sửa assertion chuẩn hóa Coupon code trong HTTP E2E – 23/12/2026
 
-Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E sau khi pull c├íc commit bß╗ò sung v├á x├íc nhß║¡n tß║Ñt cß║ú ─æß╗üu PASS:
-
-- `npm run test:customer-checkout`: **7/7 PASS** ΓÇô bao gß╗ôm Checkout d├╣ng Coupon v├á idempotency replay kh├┤ng ti├¬u thß╗Ñ Coupon lß║ºn hai.
-- `npm run test:customer-order`: **7/7 PASS** ΓÇô bao gß╗ôm Customer hß╗ºy ─æ╞ín c├│ Coupon, ho├án l╞░ß╗út sß╗¡ dß╗Ñng ─æ├║ng mß╗Öt lß║ºn v├á chß╗æng hß╗ºy lß║╖p.
-- `npm run test:admin-order`: **6/6 PASS** ΓÇô bao gß╗ôm Admin hß╗ºy ─æ╞ín sau ba lß║ºn giao thß║Ñt bß║íi, ho├án l╞░ß╗út sß╗¡ dß╗Ñng Coupon ─æ├║ng mß╗Öt lß║ºn v├á chß╗æng xß╗¡ l├╜ lß║╖p.
-- Tß╗òng cß╗Öng ─æß╗út x├íc nhß║¡n n├áy: **20/20 test PASS**.- C├íc kiß╗âm thß╗¡ ─æ╞░ß╗úc x├íc nhß║¡n tr├¬n m├┤i tr╞░ß╗¥ng Development theo Development Guard; kh├┤ng thao t├íc Official DB, kh├┤ng thay ─æß╗òi Prisma Schema/migration v├á kh├┤ng merge v├áo `main`.
-- Coupon Lifecycle qua Checkout ΓåÆ Customer Cancel ΓåÆ Admin Cancel hiß╗çn ─æ├ú c├│ kiß╗âm thß╗¡ E2E ─æ╞░ß╗úc ng╞░ß╗¥i d├╣ng x├íc nhß║¡n PASS.
-
-
-### Bß╗ò sung lß╗çnh Backend Full Regression c├│ Development Guard (23/12/2026)
-
-- ─É├ú bß╗ò sung lß╗çnh `npm run test:backend` ─æß╗â chß║íy tuß║ºn tß╗▒ to├án bß╗Ö 12 nh├│m kiß╗âm thß╗¡ backend hiß╗çn c├│: Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard v├á Coupons.
-- Runner chß╗ë nß║íp Development Environment mß╗Öt lß║ºn, sau ─æ├│ chß║íy tß╗½ng nh├│m bß║▒ng Node test runner; dß╗½ng ngay khi mß╗Öt nh├│m c├│ lß╗ùi v├á trß║ú exit code kh├íc 0. Chß║íy tuß║ºn tß╗▒ ─æß╗â tr├ính c├íc HTTP E2E fixtures tranh chß║Ñp t├ái nguy├¬n/port khi thß╗▒c thi song song.
-- Lß╗çnh ─æi qua `scripts/run-development-task.js`, do ─æ├│ vß║½n sß╗¡ dß╗Ñng Development Guard; kh├┤ng gß╗ìi Prisma trß╗▒c tiß║┐p v├á kh├┤ng thay ─æß╗òi c╞í chß║┐ bß║úo vß╗ç Official DB.
-- C├íc commit:
-  - `5f38703` ΓÇô th├¬m orchestration task v├áo Development Guard runner.
-  - `e0a8eb0` ΓÇô expose script `test:backend` trong package.json.
-  - Commit kß║┐ tiß║┐p ΓÇô chß╗ënh ─æß╗ïnh dß║íng log cß╗ºa runner.
-- **Trß║íng th├íi:** mß╗¢i bß╗ò sung, ch╞░a x├íc nhß║¡n chß║íy to├án bß╗Ö tr├¬n m├íy local. Cß║ºn pull nh├ính v├á chß║íy `npm run test:backend`; nß║┐u nh├│m n├áo fail, runner sß║╜ dß╗½ng tß║íi nh├│m ─æ├│ ─æß╗â sß╗¡a v├á chß║íy lß║íi.
-- Kh├┤ng thay ─æß╗òi API runtime, Prisma Schema/migration, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
+- Người dùng chạy `npm run test:coupons`: 5/5 validation tests PASS; HTTP E2E phát hiện assertion so sánh `coupon.code` với `payload.code` nguyên bản.
+- API đã chuẩn hóa Coupon code thành chữ hoa theo thiết kế; test tạo code có suffix UUID chứa chữ thường nên kỳ vọng ban đầu không phù hợp với hợp đồng API. Đây là lỗi assertion trong test, không phải lỗi xử lý Coupon.
+- Đã sửa HTTP E2E so sánh `coupon.code` với `payload.code.toUpperCase()`; không thay đổi runtime API, DB hoặc schema.
+- Commit sửa: `14df53dbea5da249752e5792cb88ac42221db7dc` (`test(coupons): expect normalized uppercase code`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; chờ người dùng pull và chạy lại `npm run test:coupons`. HTTP E2E chưa được xác nhận PASS sau bản sửa.
+- Không thao tác Official DB, không tạo migration và không merge vào `main`.
 
 
-### X├íc nhß║¡n Backend Full Regression ΓÇô 23/12/2026
+#### Xác nhận kiểm thử Coupon Management – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng x├íc nhß║¡n ─æ├ú cß║Ñu h├¼nh biß║┐n m├┤i tr╞░ß╗¥ng kiß╗âm thß╗¡ Admin cß║ºn thiß║┐t v├á chß║íy ho├án tß║Ñt lß╗çnh `npm run test:backend` tr├¬n Development DB qua Development Guard.
-- **Kß║┐t quß║ú: cß║ú 12/12 nh├│m kiß╗âm thß╗¡ Backend Full Regression ─æß╗üu PASS**, kh├┤ng c├▓n nh├│m n├áo chß║╖n runner:
+- Người dùng đã pull bản sửa assertion chuẩn hóa Coupon code và chạy lại `npm run test:coupons` qua Development Guard trên Development DB.
+- **Kết quả xác nhận: 6/6 tests PASS, FAIL 0, CANCELLED 0, SKIPPED 0, TODO 0.**
+- Năm validation tests và HTTP E2E tổng hợp đều PASS. HTTP E2E xác nhận public coupon list, Guest 401, Customer 403 khi truy cập Admin, Admin create/list/detail/update/status, CSRF cho Admin mutation và Customer validate, cùng CART_EMPTY khi Customer chưa có Cart.
+- Lỗi trước đó chỉ nằm ở kỳ vọng test chưa chuyển code sang uppercase; đã sửa assertion theo hợp đồng API. Không thay đổi runtime API hoặc Prisma Schema/migration.
+- **Kết luận:** Coupon validation và các API public/Customer/Admin đã vượt qua bộ kiểm thử hiện có trên Development DB. Cần tiếp tục kiểm thử tích hợp Coupon với Checkout và Order lifecycle trong đợt regression tổng thể.
+- Không thao tác Official DB và không merge vào `main`.
+
+
+### Bổ sung kiểm thử tích hợp Coupon – Checkout và Order Cancellation (23/12/2026)
+
+- Rà soát mã nguồn xác nhận Checkout khóa Coupon row bằng `SELECT ... FOR UPDATE`, kiểm tra trạng thái/thời hạn/usageLimit, tính lại mức giảm theo subtotal server-side và tăng `usedCount` trong cùng transaction tạo Order/trừ tồn kho. Request replay được tra cứu theo cặp Customer + Idempotency-Key và requestHash trước khi chạy nghiệp vụ, nên không được tiêu thụ Coupon lần nữa.
+- Bổ sung Checkout HTTP E2E: hai request đồng thời cùng Idempotency-Key có Coupon phải chỉ tạo một Order, trả một response tạo mới và một response replay, chỉ tăng `usedCount` một lần và chỉ ghi một InventoryAdjustment.
+- Bổ sung Customer Order HTTP E2E: đơn có Coupon khi Customer hủy PENDING_CONFIRMATION phải hoàn `usedCount` về đúng giá trị trước đó; request hủy lặp lại phải bị từ chối và không hoàn tồn kho/Coupon lần hai.
+- Bổ sung Admin Order HTTP E2E: đơn có Coupon đi qua CONFIRMED → SHIPPING → ba lần giao thất bại → CANCELLED phải hoàn `usedCount` đúng một lần; lần gọi cancel lặp lại phải bị từ chối, không thay đổi tồn kho/Coupon/InventoryAdjustment.
+- Các fixture mới dùng code UUID riêng và được cleanup theo ID; không thay đổi runtime API, Prisma Schema hoặc migration.
+- Các commit test đã push tuần tự lên `feature/admin-customer-management`:
+  - `e1d67605bb2374fbd8c265a6b67642e71401e5ac` – Customer cancellation restores Coupon usage.
+  - `be4a649614cefff75e837e298d89384e1da5e8ad` – Admin cancellation restores Coupon usage once.
+  - `3b2cb6e8bca1d4eafdeb21882d0c861c63f8faa1` – Checkout Coupon idempotency replay.
+- **Trạng thái:** mới bổ sung test, chưa xác nhận chạy trên máy local/Development DB. Sau khi pull cần chạy `npm run test:customer-checkout`, `npm run test:customer-order`, `npm run test:admin-order`; chỉ đánh dấu PASS khi nhận được output thực tế.
+- Không thao tác Official DB, không tạo migration và không merge vào `main`.
+
+
+### Xác nhận chạy kiểm thử Coupon Lifecycle trên Development DB (23/12/2026)
+
+Người dùng đã chạy lại ba bộ HTTP E2E sau khi pull các commit bổ sung và xác nhận tất cả đều PASS:
+
+- `npm run test:customer-checkout`: **7/7 PASS** – bao gồm Checkout dùng Coupon và idempotency replay không tiêu thụ Coupon lần hai.
+- `npm run test:customer-order`: **7/7 PASS** – bao gồm Customer hủy đơn có Coupon, hoàn lượt sử dụng đúng một lần và chống hủy lặp.
+- `npm run test:admin-order`: **6/6 PASS** – bao gồm Admin hủy đơn sau ba lần giao thất bại, hoàn lượt sử dụng Coupon đúng một lần và chống xử lý lặp.
+- Tổng cộng đợt xác nhận này: **20/20 test PASS**.- Các kiểm thử được xác nhận trên môi trường Development theo Development Guard; không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`.
+- Coupon Lifecycle qua Checkout → Customer Cancel → Admin Cancel hiện đã có kiểm thử E2E được người dùng xác nhận PASS.
+
+
+### Bổ sung lệnh Backend Full Regression có Development Guard (23/12/2026)
+
+- Đã bổ sung lệnh `npm run test:backend` để chạy tuần tự toàn bộ 12 nhóm kiểm thử backend hiện có: Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard và Coupons.
+- Runner chỉ nạp Development Environment một lần, sau đó chạy từng nhóm bằng Node test runner; dừng ngay khi một nhóm có lỗi và trả exit code khác 0. Chạy tuần tự để tránh các HTTP E2E fixtures tranh chấp tài nguyên/port khi thực thi song song.
+- Lệnh đi qua `scripts/run-development-task.js`, do đó vẫn sử dụng Development Guard; không gọi Prisma trực tiếp và không thay đổi cơ chế bảo vệ Official DB.
+- Các commit:
+  - `5f38703` – thêm orchestration task vào Development Guard runner.
+  - `e0a8eb0` – expose script `test:backend` trong package.json.
+  - Commit kế tiếp – chỉnh định dạng log của runner.
+- **Trạng thái:** mới bổ sung, chưa xác nhận chạy toàn bộ trên máy local. Cần pull nhánh và chạy `npm run test:backend`; nếu nhóm nào fail, runner sẽ dừng tại nhóm đó để sửa và chạy lại.
+- Không thay đổi API runtime, Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Xác nhận Backend Full Regression – 23/12/2026
+
+- Người dùng xác nhận đã cấu hình biến môi trường kiểm thử Admin cần thiết và chạy hoàn tất lệnh `npm run test:backend` trên Development DB qua Development Guard.
+- **Kết quả: cả 12/12 nhóm kiểm thử Backend Full Regression đều PASS**, không còn nhóm nào chặn runner:
   1. Catalog
   2. Auth
   3. Admin Product
@@ -912,299 +912,299 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
   10. Admin Customer
   11. Admin Dashboard
   12. Coupons
-- ─É├óy l├á lß║ºn x├íc nhß║¡n chß║íy hß╗ôi quy tß╗òng hß╗úp to├án bß╗Ö c├íc nh├│m backend ─æ├ú ─æ╞░ß╗úc ─æ─âng k├╜ trong `test:backend`; kß║┐t quß║ú x├íc nhß║¡n dß╗▒a tr├¬n th├┤ng b├ío ho├án tß║Ñt cß╗ºa ng╞░ß╗¥i d├╣ng.
-- Sß╗▒ cß╗æ tr╞░ß╗¢c ─æ├│ ß╗ƒ Catalog HTTP E2E do thiß║┐u `NNKB_E2E_ADMIN_PASSWORD` trong m├┤i tr╞░ß╗¥ng tiß║┐n tr├¼nh test, kh├┤ng phß║úi lß╗ùi nghiß╗çp vß╗Ñ/API. Sau khi cß║Ñu h├¼nh biß║┐n m├┤i tr╞░ß╗¥ng, ng╞░ß╗¥i d├╣ng x├íc nhß║¡n to├án bß╗Ö c├íc nh├│m ─æß╗üu PASS.
-- **Kß║┐t luß║¡n:** Backend Full Regression ─æ├ú PASS tr├¬n Development DB. Tiß║┐p tß╗Ñc giai ─æoß║ín audit tß╗òng thß╗â v├á r├á so├ít ti├¬u ch├¡ b├án giao; ch╞░a tß╗▒ ─æß╗Öng kß║┐t luß║¡n to├án bß╗Ö Giai ─æoß║ín 4 ho├án tß║Ñt chß╗ë dß╗▒a tr├¬n test runner.
-- Kh├┤ng thao t├íc Official DB, kh├┤ng thay ─æß╗òi Prisma Schema/migration v├á kh├┤ng merge v├áo `main`. Nh├ính l├ám viß╗çc vß║½n l├á `feature/admin-customer-management`.
+- Đây là lần xác nhận chạy hồi quy tổng hợp toàn bộ các nhóm backend đã được đăng ký trong `test:backend`; kết quả xác nhận dựa trên thông báo hoàn tất của người dùng.
+- Sự cố trước đó ở Catalog HTTP E2E do thiếu `NNKB_E2E_ADMIN_PASSWORD` trong môi trường tiến trình test, không phải lỗi nghiệp vụ/API. Sau khi cấu hình biến môi trường, người dùng xác nhận toàn bộ các nhóm đều PASS.
+- **Kết luận:** Backend Full Regression đã PASS trên Development DB. Tiếp tục giai đoạn audit tổng thể và rà soát tiêu chí bàn giao; chưa tự động kết luận toàn bộ Giai đoạn 4 hoàn tất chỉ dựa trên test runner.
+- Không thao tác Official DB, không thay đổi Prisma Schema/migration và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
 
 
-### Backend Audit tß╗òng thß╗â ΓÇô ─Éß╗út 1: Security v├á transaction (23/12/2026)
+### Backend Audit tổng thể – Đợt 1: Security và transaction (23/12/2026)
 
-- R├á so├ít trß╗▒c tiß║┐p m├ú nguß╗ôn tr├¬n nh├ính `feature/admin-customer-management`: Express app/server, Auth/Session, CORS, CSRF, authentication/authorization, validation/error middleware v├á route groups cß╗ºa Auth, Admin, Customer, Cart, Order, Coupon, AI.
-- X├íc nhß║¡n route Admin ─æ╞░ß╗úc bß║úo vß╗ç tß║¡p trung bß║▒ng `authenticate` + `authorize('ADMIN')`; route Customer y├¬u cß║ºu ─æ├║ng role; c├íc mutation nghiß╗çp vß╗Ñ c├│ CSRF protection. Login c├│ rate limit; ─æ─âng nhß║¡p Admin thu hß╗ôi c├íc Admin session c┼⌐ trong advisory lock.
-- R├á so├ít luß╗ông Auth: session regeneration khi login/register, session save tr╞░ß╗¢c response, password change thu hß╗ôi session kh├íc; account bß╗ï LOCKED hoß║╖c kh├┤ng c├▓n ACTIVE sß║╜ bß╗ï tß╗½ chß╗æi v├á session bß╗ï destroy khi authenticate.
-- R├á so├ít luß╗ông Checkout/Order: variant ─æ╞░ß╗úc kh├│a theo thß╗⌐ tß╗▒ ID tr╞░ß╗¢c khi trß╗½ kho; Coupon ─æ╞░ß╗úc kh├│a row tr╞░ß╗¢c khi kiß╗âm tra usage v├á t─âng usedCount; idempotency key + requestHash chß╗æng tß║ío ─æ╞ín/ti├¬u thß╗Ñ Coupon tr├╣ng; Customer/Admin cancellation kh├│a Order v├á cß║¡p nhß║¡t tß╗ôn kho, InventoryAdjustment, Coupon usage, Order status/history trong c├╣ng transaction.
-- R├á so├ít Admin delivery failure: Order ─æ╞░ß╗úc kh├│a tr╞░ß╗¢c khi ─æß║┐m/tß║ío DeliveryFailure, ng─ân c├íc request ─æß╗ông thß╗¥i v╞░ß╗út ng╞░ß╗íng nghiß╗çp vß╗Ñ; deliver cß║¡p nhß║¡t thß╗æng k├¬ v├á trß║íng th├íi ─æ╞ín trong c├╣ng transaction.
-- R├á so├ít Cart sync d├╣ng Serializable transaction v├á idempotency snapshot; c├íc thao t├íc Address kh├│a Account row ─æß╗â tuß║ºn tß╗▒ h├│a thay ─æß╗òi default address/giß╗¢i hß║ín sß╗æ ─æß╗ïa chß╗ë.
-- R├á so├ít upload AI: giß╗¢i hß║ín file 10 MB, chß╗ë nhß║¡n JPEG/PNG, kiß╗âm tra magic bytes bß║▒ng file-type, rate limit/concurrency middleware v├á deadline 30 gi├óy.
-- **Kß║┐t quß║ú ─æß╗út 1:** ch╞░a x├íc nhß║¡n lß╗ùi bß║úo mß║¡t nghi├¬m trß╗ìng hoß║╖c lß╗ùi transaction c├│ thß╗â t├íi hiß╗çn tß╗½ c├íc phß║ºn ─æ├ú r├á so├ít; ch╞░a sß╗¡a runtime code ─æß╗â tr├ính thay ─æß╗òi kh├┤ng c├│ c─ân cß╗⌐.
-- **─Éiß╗âm cß║ºn x├íc minh ß╗ƒ ─æß╗út tiß║┐p theo:** x├│a t├ái khoß║ún Customer hiß╗çn chß║╖n ─æ╞ín ─æang hoß║ít ─æß╗Öng, nh╞░ng quan hß╗ç Account ΓåÆ Order trong Prisma d├╣ng `onDelete: Cascade`; v├¼ vß║¡y c├íc ─æ╞ín lß╗ïch sß╗¡ c├│ thß╗â bß╗ï x├│a c├╣ng t├ái khoß║ún. Cß║ºn ─æß╗æi chiß║┐u y├¬u cß║ºu nghiß╗çp vß╗Ñ/ch├¡nh s├ích l╞░u trß╗» tr╞░ß╗¢c khi kß║┐t luß║¡n ─æ├óy l├á h├ánh vi mong muß╗æn hay cß║ºn thay ─æß╗òi.
-- Tiß║┐p tß╗Ñc audit: Admin Product/Inventory/Catalog, AI service boundary, response data exposure, database indexes/constraints, API Design ─æß╗æi chiß║┐u implementation, production configuration v├á test gaps. Ch╞░a kß║┐t luß║¡n ho├án tß║Ñt Giai ─æoß║ín 4; kh├┤ng merge v├áo `main`.
-
-
-### Backend Audit tß╗òng thß╗â ΓÇô ─Éß╗út 2: API contract, database v├á production configuration (23/12/2026)
-
-- ─Éß╗æi chiß║┐u c├íc phß║ºn ch├¡nh cß╗ºa `docs/design/api-design.md` vß╗¢i route mounting v├á service implementation: Auth, Public Catalog/Product, Customer Profile/Address, Cart/Sync, Coupon, Customer Checkout/Order, Admin Order/COD, Product/Image, Inventory, Customer Management, Dashboard v├á AI Visual Search.
-- X├íc minh ─æiß╗âm nghi vß║Ñn Account ΓåÆ Order: `api-design.md` mß╗Ñc 3 ghi r├╡ x├│a Customer sß║╜ x├│a dß╗» liß╗çu phß╗Ñ thuß╗Öc theo FK CASCADE/SET NULL, ─æß╗ông thß╗¥i giß╗» Admin Notification/AuditLog/BusinessStatistic. V├¼ vß║¡y quan hß╗ç `Order.customer onDelete: Cascade` hiß╗çn tß║íi l├á quyß║┐t ─æß╗ïnh nghiß╗çp vß╗Ñ ─æ├ú ─æ╞░ß╗úc t├ái liß╗çu h├│a, **kh├┤ng xem l├á defect** trong audit n├áy.
-- ─Éß╗æi chiß║┐u c├íc luß╗ông API ─æ├ú kiß╗âm tra vß╗¢i contract: Backend lß║Ñy actor/customer tß╗½ Session; Order/Cart/Coupon kh├┤ng tin customerId hoß║╖c subtotal tß╗½ Client; response public Coupon kh├┤ng lß╗Ö usedCount/usageLimit; Visual Search bß╗Å similarity khß╗Åi response; Admin Order kh├┤ng trß║ú idempotencyKey/requestHash hoß║╖c ID Admin nß╗Öi bß╗Ö; Product detail kh├┤ng trß║ú embedding/pending storage key th├┤.
-- R├á so├ít DB schema li├¬n quan: UNIQUE customerId + idempotencyKey cho Order/CartSyncRequest; unique ProductVariant theo productId + size; FK OrderItem giß╗» Product/Variant ─æ╞░ß╗úc tham chiß║┐u; FK InventoryAdjustment giß╗» Variant v├á Admin; c├íc index theo customer/status/createdAt v├á variant/createdAt c├│ mß║╖t trong Prisma schema. Cß║ºn tiß║┐p tß╗Ñc ─æß╗æi chiß║┐u migration SQL thß╗▒c tß║┐ ─æß╗â x├íc nhß║¡n drift/schema constraints.
-- R├á so├ít production startup: chß║╖n khß╗ƒi ─æß╗Öng nß║┐u thiß║┐u DATABASE_URL, SESSION_SECRET hoß║╖c FRONTEND_URL; production bß║¡t secure cookie; CORS chß╗ë cho ph├⌐p frontend origin ─æ├ú cß║Ñu h├¼nh; static product upload chß╗ë expose th╞░ mß╗Ñc products v├á tß╗½ chß╗æi dotfiles/index.
-- **─Éiß╗âm vß║¡n h├ánh cß║ºn kiß╗âm tra tr╞░ß╗¢c triß╗ân khai production:** nß║┐u backend ─æß║╖t sau reverse proxy HTTPS, cß║ºn x├íc nhß║¡n cß║Ñu h├¼nh Express `trust proxy`/cookie secure ph├╣ hß╗úp vß╗¢i topology thß╗▒c tß║┐; hiß╗çn ch╞░a thß║Ñy cß║Ñu h├¼nh `trust proxy` trong app. Kh├┤ng tß╗▒ bß║¡t trust proxy khi ch╞░a biß║┐t proxy topology v├¼ cß║Ñu h├¼nh sai c├│ thß╗â ß║únh h╞░ß╗ƒng trust boundary.
-- **Khoß║úng trß╗æng ─æß╗æi chiß║┐u acceptance criteria:** t├ái liß╗çu nghiß╗çm thu c├▓n c├│ c├íc nh├│m chß╗⌐c n─âng nh╞░ Notification/AuditLog, cß║Ñu h├¼nh shipping fee/low-stock threshold, product import/export/copy/bulk actions v├á mß╗Öt sß╗æ chß╗⌐c n─âng Admin mß╗ƒ rß╗Öng. Cß║ºn lß║¡p ma trß║¡n AC ΓåÆ API/implementation/test ─æß╗â x├íc ─æß╗ïnh nh├│m n├áo thuß╗Öc phß║ím vi Backend MVP ─æ├ú triß╗ân khai, nh├│m n├áo c├▓n thiß║┐u; kh├┤ng coi viß╗çc c├│ m├┤ tß║ú trong AC l├á bß║▒ng chß╗⌐ng endpoint ─æ├ú tß╗ôn tß║íi.
-- **NFR ch╞░a c├│ bß║▒ng chß╗⌐ng nghiß╗çm thu tß╗½ regression hiß╗çn tß║íi:** mß╗Ñc ti├¬u API latency 2s/3s v├á tß║úi ─æß╗ông thß╗¥i 20 ng╞░ß╗¥i d├╣ng/10 request/3 checkout cß║ºn kß║┐t quß║ú ─æo ri├¬ng; bß╗Ö `test:backend` hiß╗çn l├á regression chß╗⌐c n─âng, kh├┤ng thay thß║┐ load/performance test.
-- **Kß║┐t quß║ú ─æß╗út 2:** ch╞░a ph├ít hiß╗çn lß╗ùi contract nghi├¬m trß╗ìng trong c├íc nh├│m API ─æ├ú ─æß╗æi chiß║┐u. Ch╞░a thay ─æß╗òi runtime code; tiß║┐p tß╗Ñc kiß╗âm tra migration/schema, endpoint inventory c├▓n lß║íi, AI service v├á ma trß║¡n acceptance tr╞░ß╗¢c khi chß╗æt b├ío c├ío.
+- Rà soát trực tiếp mã nguồn trên nhánh `feature/admin-customer-management`: Express app/server, Auth/Session, CORS, CSRF, authentication/authorization, validation/error middleware và route groups của Auth, Admin, Customer, Cart, Order, Coupon, AI.
+- Xác nhận route Admin được bảo vệ tập trung bằng `authenticate` + `authorize('ADMIN')`; route Customer yêu cầu đúng role; các mutation nghiệp vụ có CSRF protection. Login có rate limit; đăng nhập Admin thu hồi các Admin session cũ trong advisory lock.
+- Rà soát luồng Auth: session regeneration khi login/register, session save trước response, password change thu hồi session khác; account bị LOCKED hoặc không còn ACTIVE sẽ bị từ chối và session bị destroy khi authenticate.
+- Rà soát luồng Checkout/Order: variant được khóa theo thứ tự ID trước khi trừ kho; Coupon được khóa row trước khi kiểm tra usage và tăng usedCount; idempotency key + requestHash chống tạo đơn/tiêu thụ Coupon trùng; Customer/Admin cancellation khóa Order và cập nhật tồn kho, InventoryAdjustment, Coupon usage, Order status/history trong cùng transaction.
+- Rà soát Admin delivery failure: Order được khóa trước khi đếm/tạo DeliveryFailure, ngăn các request đồng thời vượt ngưỡng nghiệp vụ; deliver cập nhật thống kê và trạng thái đơn trong cùng transaction.
+- Rà soát Cart sync dùng Serializable transaction và idempotency snapshot; các thao tác Address khóa Account row để tuần tự hóa thay đổi default address/giới hạn số địa chỉ.
+- Rà soát upload AI: giới hạn file 10 MB, chỉ nhận JPEG/PNG, kiểm tra magic bytes bằng file-type, rate limit/concurrency middleware và deadline 30 giây.
+- **Kết quả đợt 1:** chưa xác nhận lỗi bảo mật nghiêm trọng hoặc lỗi transaction có thể tái hiện từ các phần đã rà soát; chưa sửa runtime code để tránh thay đổi không có căn cứ.
+- **Điểm cần xác minh ở đợt tiếp theo:** xóa tài khoản Customer hiện chặn đơn đang hoạt động, nhưng quan hệ Account → Order trong Prisma dùng `onDelete: Cascade`; vì vậy các đơn lịch sử có thể bị xóa cùng tài khoản. Cần đối chiếu yêu cầu nghiệp vụ/chính sách lưu trữ trước khi kết luận đây là hành vi mong muốn hay cần thay đổi.
+- Tiếp tục audit: Admin Product/Inventory/Catalog, AI service boundary, response data exposure, database indexes/constraints, API Design đối chiếu implementation, production configuration và test gaps. Chưa kết luận hoàn tất Giai đoạn 4; không merge vào `main`.
 
 
-### Backend Audit tß╗òng thß╗â ΓÇô ─Éß╗út 3: X├íc nhß║¡n khoß║úng trß╗æng API theo API Design (23/12/2026)
+### Backend Audit tổng thể – Đợt 2: API contract, database và production configuration (23/12/2026)
 
-- ─É├ú ─æß╗æi chiß║┐u trß╗▒c tiß║┐p mß╗Ñc 11 `docs/design/api-design.md` vß╗¢i `backend/src/routes/index.js`, `backend/src/modules/admin/admin.routes.js` v├á `backend/src/modules/customers/customer.routes.js`.
-- **Khoß║úng trß╗æng ─æ├ú x├íc nhß║¡n ΓÇô Notification API ch╞░a ─æ╞░ß╗úc triß╗ân khai:** API Design quy ─æß╗ïnh 6 endpoint Admin Notification v├á 6 endpoint Customer Notification (list/detail/read/read-all/delete/bulk-delete), nh╞░ng hiß╗çn kh├┤ng c├│ Notification module v├á kh├┤ng c├│ route mount t╞░╞íng ß╗⌐ng. Bß║úng `notifications` ─æ├ú tß╗ôn tß║íi trong initial migration/schema, do ─æ├│ ─æ├óy l├á thiß║┐u phß║ºn API/service, kh├┤ng phß║úi thiß║┐u m├┤ h├¼nh dß╗» liß╗çu.
-- **Khoß║úng trß╗æng ─æ├ú x├íc nhß║¡n ΓÇô Admin AuditLog API ch╞░a ─æ╞░ß╗úc triß╗ân khai:** API Design quy ─æß╗ïnh GET list/detail/export Excel; hiß╗çn Admin routes kh├┤ng mount AuditLog module. Bß║úng `audit_logs` ─æ├ú c├│ trong schema/migration. Cß║ºn triß╗ân khai theo hß╗úp ─æß╗ông immutable/audit export ─æ├ú m├┤ tß║ú, hoß║╖c ─æ├ính dß║Ñu r├╡ ngo├ái phß║ím vi release nß║┐u c├│ quyß║┐t ─æß╗ïnh thay ─æß╗òi phß║ím vi.
-- **Khoß║úng trß╗æng cß║ºn ─æß╗æi chiß║┐u tiß║┐p:** API Design mß╗Ñc 9 v├á Acceptance Criteria ADM-AC-07 y├¬u cß║ºu quß║ún l├╜ low-stock threshold/shipping fee; module system-config hiß╗çn chß╗ë c├│ service ─æß╗ìc `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`, ch╞░a thß║Ñy route Admin cß║Ñu h├¼nh threshold kho/shipping fee. Tiß║┐p tß╗Ñc kiß╗âm tra data model v├á y├¬u cß║ºu chß╗⌐c n─âng ─æß╗â x├íc ─æß╗ïnh endpoint/hß║íng mß╗Ñc n├áo thuß╗Öc backend release hiß╗çn tß║íi.
-- **NFR load/performance:** Regression 12 nh├│m ─æ├ú PASS theo x├íc nhß║¡n ng╞░ß╗¥i d├╣ng nh╞░ng ch╞░a chß╗⌐ng minh NFR-PER-01/02 v├á NFR-LOAD-01/02/03; cß║ºn kß║┐ hoß║ích ─æo ri├¬ng, kh├┤ng ─æ├ính ─æß╗ông unit/integration/E2E vß╗¢i load test.
-- **Migration audit:** ─æ├ú ─æß╗ìc c├íc migration init, catalog constraints, connect-pg-simple v├á pending-primary; initial migration c├│ CHECK stock kh├┤ng ├óm, coupon usedCount hß╗úp lß╗ç, unique primary image, unique PROCESSING embedding history, HNSW vector index v├á composite FK bß║úo ─æß║úm OrderItem.variant thuß╗Öc ─æ├║ng Product. Migration session c├│ kiß╗âm tra cß║Ñu tr├║c bß║úng hiß╗çn hß╗»u tr╞░ß╗¢c khi chß║Ñp nhß║¡n; ch╞░a thß║Ñy drift ─æ├ú x├íc nhß║¡n tß╗½ file migration.
-- **Kß║┐t luß║¡n tß║ím thß╗¥i:** Backend regression hiß╗çn tß║íi pass nh╞░ng Backend ch╞░a ─æß╗º ─æiß╗üu kiß╗çn nghiß╗çm thu ─æß║ºy ─æß╗º theo to├án bß╗Ö API Design/Acceptance Criteria do Notification v├á AuditLog APIs ch╞░a c├│. Kh├┤ng tß╗▒ ├╜ thu hß║╣p y├¬u cß║ºu hoß║╖c bß╗Å qua c├íc khoß║úng trß╗æng n├áy. Ch╞░a merge v├áo `main`.
-
-
-### Backend Audit tß╗òng thß╗â ΓÇô ─Éß╗út 4: Triß╗ân khai Notification API (23/12/2026)
-
-- Bß║»t ─æß║ºu triß╗ân khai Notification API tr├¬n nh├ính `feature/admin-customer-management`, kh├┤ng thay ─æß╗òi Prisma Schema/migration v├á kh├┤ng merge v├áo `main`.
-- Tß║ío module d├╣ng chung `backend/src/modules/notifications/` gß╗ôm validation, service, controller v├á routes; mount cho Admin tß║íi `/admin/notifications` v├á Customer tß║íi `/customers/me/notifications`.
-- Ho├án th├ánh c├íc endpoint list/detail/mark-read/read-all/delete/bulk-delete cho cß║ú hai role. Mß╗ìi truy vß║Ñn v├á mutation ─æß╗üu scope theo ─æß╗ông thß╗¥i `recipientAccountId = req.account.id` v├á `recipientRole = req.account.role`, tr├ính ─æß╗ìc hoß║╖c x├│a th├┤ng b├ío cß╗ºa t├ái khoß║ún kh├íc.
-- List hß╗ù trß╗ú ph├ón trang, lß╗ìc theo type/isRead v├á trß║ú unreadCount; chß╗ë detail/mark-read/read-all mß╗¢i cß║¡p nhß║¡t trß║íng th├íi ─æß╗ìc. Bulk delete trß║ú deletedCount/notDeletedCount ─æß╗â thß╗â hiß╗çn partial success.
-- Mark-read chß╗ë cß║¡p nhß║¡t bß║ún ghi ch╞░a ─æß╗ìc, giß╗» nguy├¬n readAt gß╗æc khi request lß║╖p lß║íi. Kh├┤ng ph├ít sinh AuditLog cho thao t├íc ─æß╗ìc/lß╗ìc/x├│a Notification v├¼ API Design kh├┤ng y├¬u cß║ºu audit c├íc thao t├íc n├áy.
-- **Trß║íng th├íi:** m├ú nguß╗ôn ─æ├ú ─æ╞░ß╗úc ghi l├¬n GitHub; ch╞░a chß║íy ─æ╞░ß╗úc test/runtime tr├¬n Development DB trong m├┤i tr╞░ß╗¥ng n├áy. Cß║ºn bß╗ò sung HTTP E2E cho Admin/Customer, kiß╗âm tra ownership, CSRF, filter/pagination, detail-read v├á bulk partial success tr╞░ß╗¢c khi xem hß║íng mß╗Ñc ho├án tß║Ñt.
-- AuditLog API/export Excel, System Configuration v├á load/performance tests vß║½n c├▓n trong danh s├ích c├┤ng viß╗çc. Kh├┤ng tuy├¬n bß╗æ Backend ─æ├ú ─æß╗º ─æiß╗üu kiß╗çn nghiß╗çm thu Giai ─æoß║ín 4.
+- Đối chiếu các phần chính của `docs/design/api-design.md` với route mounting và service implementation: Auth, Public Catalog/Product, Customer Profile/Address, Cart/Sync, Coupon, Customer Checkout/Order, Admin Order/COD, Product/Image, Inventory, Customer Management, Dashboard và AI Visual Search.
+- Xác minh điểm nghi vấn Account → Order: `api-design.md` mục 3 ghi rõ xóa Customer sẽ xóa dữ liệu phụ thuộc theo FK CASCADE/SET NULL, đồng thời giữ Admin Notification/AuditLog/BusinessStatistic. Vì vậy quan hệ `Order.customer onDelete: Cascade` hiện tại là quyết định nghiệp vụ đã được tài liệu hóa, **không xem là defect** trong audit này.
+- Đối chiếu các luồng API đã kiểm tra với contract: Backend lấy actor/customer từ Session; Order/Cart/Coupon không tin customerId hoặc subtotal từ Client; response public Coupon không lộ usedCount/usageLimit; Visual Search bỏ similarity khỏi response; Admin Order không trả idempotencyKey/requestHash hoặc ID Admin nội bộ; Product detail không trả embedding/pending storage key thô.
+- Rà soát DB schema liên quan: UNIQUE customerId + idempotencyKey cho Order/CartSyncRequest; unique ProductVariant theo productId + size; FK OrderItem giữ Product/Variant được tham chiếu; FK InventoryAdjustment giữ Variant và Admin; các index theo customer/status/createdAt và variant/createdAt có mặt trong Prisma schema. Cần tiếp tục đối chiếu migration SQL thực tế để xác nhận drift/schema constraints.
+- Rà soát production startup: chặn khởi động nếu thiếu DATABASE_URL, SESSION_SECRET hoặc FRONTEND_URL; production bật secure cookie; CORS chỉ cho phép frontend origin đã cấu hình; static product upload chỉ expose thư mục products và từ chối dotfiles/index.
+- **Điểm vận hành cần kiểm tra trước triển khai production:** nếu backend đặt sau reverse proxy HTTPS, cần xác nhận cấu hình Express `trust proxy`/cookie secure phù hợp với topology thực tế; hiện chưa thấy cấu hình `trust proxy` trong app. Không tự bật trust proxy khi chưa biết proxy topology vì cấu hình sai có thể ảnh hưởng trust boundary.
+- **Khoảng trống đối chiếu acceptance criteria:** tài liệu nghiệm thu còn có các nhóm chức năng như Notification/AuditLog, cấu hình shipping fee/low-stock threshold, product import/export/copy/bulk actions và một số chức năng Admin mở rộng. Cần lập ma trận AC → API/implementation/test để xác định nhóm nào thuộc phạm vi Backend MVP đã triển khai, nhóm nào còn thiếu; không coi việc có mô tả trong AC là bằng chứng endpoint đã tồn tại.
+- **NFR chưa có bằng chứng nghiệm thu từ regression hiện tại:** mục tiêu API latency 2s/3s và tải đồng thời 20 người dùng/10 request/3 checkout cần kết quả đo riêng; bộ `test:backend` hiện là regression chức năng, không thay thế load/performance test.
+- **Kết quả đợt 2:** chưa phát hiện lỗi contract nghiêm trọng trong các nhóm API đã đối chiếu. Chưa thay đổi runtime code; tiếp tục kiểm tra migration/schema, endpoint inventory còn lại, AI service và ma trận acceptance trước khi chốt báo cáo.
 
 
-### Backend Audit tß╗òng thß╗â ΓÇô ─Éß╗út 4: Notification API v├á AuditLog API (23/12/2026)
+### Backend Audit tổng thể – Đợt 3: Xác nhận khoảng trống API theo API Design (23/12/2026)
 
-- Triß╗ân khai Notification module d├╣ng chung cho Admin v├á Customer tß║íi `backend/src/modules/notifications/`; mount ─æß╗º 6 endpoint cho mß╗ùi role: list/detail/mark-read/read-all/delete/bulk-delete.
-- Notification ─æ╞░ß╗úc scope bß║»t buß╗Öc theo cß║ú `recipientAccountId` v├á `recipientRole` lß║Ñy tß╗½ Session. List c├│ ph├ón trang/filter type/isRead/unreadCount, kh├┤ng tß╗▒ mark-read; detail v├á endpoint mark-read chß╗ë cß║¡p nhß║¡t bß║ún ghi ch╞░a ─æß╗ìc, giß╗» nguy├¬n readAt khi gß╗ìi lß║╖p. Bulk delete trß║ú deletedCount/notDeletedCount; request tß╗½ chß╗æi ID tr├╣ng ─æß╗â tr├ính thß╗æng k├¬ partial sai. Mutation y├¬u cß║ºu CSRF.
-- Bß╗ò sung Notification validation tests v├á HTTP E2E cho role/ownership, filter/pagination, list kh├┤ng mark-read, detail mark-read, idempotent mark-read, read-all, CSRF, delete v├á bulk partial success. ─É─âng k├╜ `test:notifications` trong `test:backend`.
-- Triß╗ân khai Admin AuditLog module tß║íi `backend/src/modules/audit-logs/`: GET list, GET detail v├á GET export. List/detail trß║ú ─æ├║ng c├íc field snapshot theo Data Model; sort createdAt DESC + ID DESC; filter page/limit 10 hoß║╖c 15, action/result/entityType/keyword/from/to. Keyword Product name/code v├á entity label ─æ╞░ß╗úc t├¼m partial match kh├┤ng ph├ón biß╗çt hoa/th╞░ß╗¥ng v├á dß║Ñu tiß║┐ng Viß╗çt bß║▒ng PostgreSQL translate/strpos; query kh├┤ng diß╗àn giß║úi k├╜ tß╗▒ wildcard tß╗½ ng╞░ß╗¥i d├╣ng.
-- AuditLog chß╗ë c├│ read/export endpoints; kh├┤ng c├│ PATCH/DELETE. Admin authorization ─æ╞░ß╗úc ├íp dß╗Ñng bß╗ƒi route group; thao t├íc ─æß╗ìc AuditLog kh├┤ng tß║ío AuditLog mß╗¢i.
-- Export tß║ío workbook XLSX trß╗▒c tiß║┐p bß║▒ng streaming ZIP/XML thuß║ºn Node.js, kh├┤ng th├¬m dependency v├á kh├┤ng ghi file tß║ím. Stream worksheet theo batch 500 bß║ún ghi; filter ├íp dß╗Ñng cho to├án bß╗Ö tß║¡p, kh├┤ng giß╗¢i hß║ín page; snapshot cutoff theo thß╗¥i ─æiß╗âm nhß║¡n request; t├¬n file UTC+7; cß╗Öt ─æ├║ng hß╗úp ─æß╗ông; escape XML, giß╗¢i hß║ín ─æß╗Ö d├ái cell v├á chß╗æng formula injection. Chß║╖n export tr├╣ng trong c├╣ng Session Admin.
-- Sau khi response stream kß║┐t th├║c, hß╗ç thß╗æng ghi AuditLog cho export vß╗¢i sß╗æ l╞░ß╗úng record, filter v├á kß║┐t quß║ú; retry tß╗æi ─æa 3 lß║ºn, hß║┐t retry ghi Technical Log v├á kh├┤ng l├ám rollback file ─æ├ú gß╗¡i. Record export ─æ╞░ß╗úc tß║ío sau stream n├¬n kh├┤ng xuß║Ñt hiß╗çn trong file.
-- Bß╗ò sung validation tests v├á HTTP E2E cho AuditLog list/detail, role authorization, kh├┤ng audit thao t├íc ─æß╗ìc, XLSX ZIP/worksheet content, filename v├á AuditLog event sau export. ─É─âng k├╜ `test:audit-logs` trong `test:backend`.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ─æ├ú th├¬m hai nh├│m v├áo runner nh╞░ng ch╞░a thß╗▒c thi tr├¬n Development DB trong m├┤i tr╞░ß╗¥ng l├ám viß╗çc hiß╗çn tß║íi. Kh├┤ng tuy├¬n bß╗æ c├íc test mß╗¢i PASS cho ─æß║┐n khi chß║íy th├ánh c├┤ng tß║íi m├íy ng╞░ß╗¥i d├╣ng. Bß╗Ö `test:backend` sß║╜ t─âng tß╗½ 12 l├¬n 14 nh├│m sau cß║¡p nhß║¡t n├áy.
-- **Kh├┤ng thay ─æß╗òi Prisma Schema/migration, kh├┤ng th├¬m th╞░ viß╗çn Excel, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.**
-- Viß╗çc c├▓n lß║íi: chß║íy 2 nh├│m test mß╗¢i v├á full regression; xß╗¡ l├╜ lß╗ùi ph├ít sinh; tiß║┐p tß╗Ñc ─æß╗æi chiß║┐u System Configuration (shipping fee/low-stock threshold) v├á NFR load/performance tr╞░ß╗¢c khi chß╗æt Giai ─æoß║ín 4.
+- Đã đối chiếu trực tiếp mục 11 `docs/design/api-design.md` với `backend/src/routes/index.js`, `backend/src/modules/admin/admin.routes.js` và `backend/src/modules/customers/customer.routes.js`.
+- **Khoảng trống đã xác nhận – Notification API chưa được triển khai:** API Design quy định 6 endpoint Admin Notification và 6 endpoint Customer Notification (list/detail/read/read-all/delete/bulk-delete), nhưng hiện không có Notification module và không có route mount tương ứng. Bảng `notifications` đã tồn tại trong initial migration/schema, do đó đây là thiếu phần API/service, không phải thiếu mô hình dữ liệu.
+- **Khoảng trống đã xác nhận – Admin AuditLog API chưa được triển khai:** API Design quy định GET list/detail/export Excel; hiện Admin routes không mount AuditLog module. Bảng `audit_logs` đã có trong schema/migration. Cần triển khai theo hợp đồng immutable/audit export đã mô tả, hoặc đánh dấu rõ ngoài phạm vi release nếu có quyết định thay đổi phạm vi.
+- **Khoảng trống cần đối chiếu tiếp:** API Design mục 9 và Acceptance Criteria ADM-AC-07 yêu cầu quản lý low-stock threshold/shipping fee; module system-config hiện chỉ có service đọc `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`, chưa thấy route Admin cấu hình threshold kho/shipping fee. Tiếp tục kiểm tra data model và yêu cầu chức năng để xác định endpoint/hạng mục nào thuộc backend release hiện tại.
+- **NFR load/performance:** Regression 12 nhóm đã PASS theo xác nhận người dùng nhưng chưa chứng minh NFR-PER-01/02 và NFR-LOAD-01/02/03; cần kế hoạch đo riêng, không đánh đồng unit/integration/E2E với load test.
+- **Migration audit:** đã đọc các migration init, catalog constraints, connect-pg-simple và pending-primary; initial migration có CHECK stock không âm, coupon usedCount hợp lệ, unique primary image, unique PROCESSING embedding history, HNSW vector index và composite FK bảo đảm OrderItem.variant thuộc đúng Product. Migration session có kiểm tra cấu trúc bảng hiện hữu trước khi chấp nhận; chưa thấy drift đã xác nhận từ file migration.
+- **Kết luận tạm thời:** Backend regression hiện tại pass nhưng Backend chưa đủ điều kiện nghiệm thu đầy đủ theo toàn bộ API Design/Acceptance Criteria do Notification và AuditLog APIs chưa có. Không tự ý thu hẹp yêu cầu hoặc bỏ qua các khoảng trống này. Chưa merge vào `main`.
 
 
-### Backend Audit tß╗òng thß╗â ΓÇô ─Éß╗út 5: Admin System Settings (23/12/2026)
+### Backend Audit tổng thể – Đợt 4: Triển khai Notification API (23/12/2026)
 
-- ─Éß╗æi chiß║┐u API Design mß╗Ñc 9/20.10 v├á Data Model mß╗Ñc 8.1: Admin Settings gß╗ôm `shipping_fee` v├á `low_stock_threshold`; gi├í trß╗ï kh├┤ng ├óm; c├│ thß╗â PATCH mß╗Öt hoß║╖c cß║ú hai; shipping fee chß╗ë ├íp dß╗Ñng Order mß╗¢i; low-stock threshold ├íp dß╗Ñng ph├ón loß║íi tß╗ôn kho tß╗½ thß╗¥i ─æiß╗âm thay ─æß╗òi.
-- Triß╗ân khai `GET/PATCH /api/v1/admin/settings` qua module `backend/src/modules/system-config/admin-settings.*`, bß║úo vß╗ç bß║▒ng Admin authentication/authorization v├á CSRF cho PATCH.
-- GET ─æß╗ìc hai SystemConfiguration keys; lowStockThreshold mß║╖c ─æß╗ïnh 5 theo Data Model. Kh├┤ng tß╗▒ ─æß║╖t mß╗Öt gi├í trß╗ï shippingFee kh├┤ng c├│ trong y├¬u cß║ºu: nß║┐u key ch╞░a ─æ╞░ß╗úc cß║Ñu h├¼nh, response trß║ú `shippingFee: null` ─æß╗â Admin c├│ thß╗â thiß║┐t lß║¡p qua PATCH; Checkout hiß╗çn tß║íi vß║½n tß╗½ chß╗æi tß║ío Order khi shipping_fee thiß║┐u/sai cß║Ñu h├¼nh.
-- PATCH nhß║¡n mß╗Öt hoß║╖c cß║ú hai field; kiß╗âm tra sß╗æ nguy├¬n kh├┤ng ├óm v├á giß╗¢i hß║ín kiß╗âu an to├án; d├╣ng transaction + advisory transaction lock theo configKey ─æß╗â tuß║ºn tß╗▒ h├│a cß║¡p nhß║¡t; l╞░u updatedByAdminId; tß║ío mß╗Öt AuditLog tß╗òng hß╗úp trong c├╣ng transaction khi c├│ thay ─æß╗òi; kh├┤ng cß║¡p nhß║¡t/audit nß║┐u gß╗¡i lß║íi c├╣ng gi├í trß╗ï.
-- Bß╗ò sung validation test v├á HTTP E2E: authorization, GET defaults, update cß║ú hai keys, idempotent update kh├┤ng tß║ío AuditLog tr├╣ng, CSRF v├á validation. Test c├│ snapshot/restore SystemConfiguration tr╞░ß╗¢c/sau ─æß╗â kh├┤ng ─æß╗â lß║íi thay ─æß╗òi m├┤i tr╞░ß╗¥ng Development.
-- ─É─âng k├╜ `test:admin-settings` trong `test:backend`. Bß╗Ö runner hiß╗çn dß╗▒ kiß║┐n c├│ 15 nh├│m (12 nh├│m tr╞░ß╗¢c ─æ├│ + Notification + AuditLog + Admin Settings).
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ch╞░a thß╗▒c thi c├íc nh├│m mß╗¢i tr├¬n Development DB trong m├┤i tr╞░ß╗¥ng n├áy; c├íc test chß╗ë ─æ╞░ß╗úc xem l├á ─æ├ú viß║┐t, ch╞░a ─æ╞░ß╗úc x├íc nhß║¡n PASS. Ng╞░ß╗¥i d├╣ng cß║ºn pull nh├ính v├á chß║íy c├íc lß╗çnh test ri├¬ng c├╣ng full regression ─æß╗â x├íc nhß║¡n.
-- **Kh├┤ng thay ─æß╗òi Prisma Schema/migration, kh├┤ng th├¬m dependency, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.**
-- Viß╗çc c├▓n lß║íi sau kiß╗âm thß╗¡: r├á so├ít NFR load/performance v├á ho├án thiß╗çn ma trß║¡n Acceptance Criteria; xß╗¡ l├╜ c├íc lß╗ùi test/runtime ph├ít sinh tr╞░ß╗¢c khi chß╗æt Giai ─æoß║ín 4.
-
-### Sß╗¡a lß╗ùi kiß╗âm thß╗¡ Admin Settings ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run test:admin-settings`: validation PASS 2/2; HTTP E2E thß║Ñt bß║íi ß╗ƒ thao t├íc cß║¡p nhß║¡t vß╗¢i HTTP 500.
-- Nguy├¬n nh├ón: service gß╗ìi `pg_advisory_xact_lock()` (kiß╗âu PostgreSQL `void`) bß║▒ng Prisma `$queryRaw()`; PostgreSQL adapter kh├┤ng deserialize ─æ╞░ß╗úc kiß╗âu trß║ú vß╗ü n├áy.
-- ─É├ú sß╗¡a sang `$executeRaw()`, giß╗» nguy├¬n advisory transaction lock v├á transaction boundary. C├ích gß╗ìi ph├╣ hß╗úp vß╗¢i precedent ─æang c├│ trong `backend/scripts/provision-admin.js`.
-- Commit sß╗¡a lß╗ùi: `b2f1589599581228da599813ed41912fb2540a68` (`fix(settings): execute advisory lock without deserializing void`).
-- **Trß║íng th├íi:** ─æ├ú sß╗¡a tr├¬n `feature/admin-customer-management`; cß║ºn ng╞░ß╗¥i d├╣ng pull v├á chß║íy lß║íi `npm run test:admin-settings`. Ch╞░a x├íc nhß║¡n HTTP E2E PASS v├á ch╞░a chß║íy full regression 15 nh├│m.
-- Kh├┤ng thay ─æß╗òi schema/migration, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
-
-### ─Éiß╗üu chß╗ënh validation Admin Settings ΓÇô 23/12/2026
-
-- Sau khi sß╗¡a advisory lock, ng╞░ß╗¥i d├╣ng chß║íy lß║íi `npm run test:admin-settings`: phß║ºn GET/PATCH v├á audit ─æ├ú ─æi qua; test dß╗½ng ß╗ƒ tr╞░ß╗¥ng hß╗úp `lowStockThreshold: 1.5`, API trß║ú 400 trong khi hß╗úp ─æß╗ông test y├¬u cß║ºu 422.
-- Nguy├¬n nh├ón: Zod `.int()` ph├ít sinh issue `invalid_type`, v├á middleware validation ph├ón loß║íi `invalid_type` l├á request malformed (400). Gi├í trß╗ï sß╗æ thß║¡p ph├ón l├á gi├í trß╗ï c├│ kiß╗âu number hß╗úp lß╗ç nh╞░ng kh├┤ng thß╗Åa quy tß║»c nghiß╗çp vß╗Ñ sß╗æ nguy├¬n, do ─æ├│ cß║ºn 422.
-- ─É├ú thay `.int()` bß║▒ng custom integer refinement sau c├íc kiß╗âm tra min/max, giß╗» nguy├¬n giß╗¢i hß║ín sß╗æ v├á ─æß╗â fractional values ─æ╞░ß╗úc ph├ón loß║íi th├ánh 422. Kh├┤ng thay ─æß╗òi middleware d├╣ng chung, tr├ính ß║únh h╞░ß╗ƒng hß╗úp ─æß╗ông validation c├íc module kh├íc.
-- C├íc commit li├¬n quan: `3c62766`, `e34c0a7`, `fab74c3` (commit mß╗¢i nhß║Ñt chß╗⌐a thß╗⌐ tß╗▒ schema chain ─æ├ú chß╗ënh ─æ├║ng).
-- **Trß║íng th├íi:** cß║ºn pull v├á chß║íy lß║íi `npm run test:admin-settings`; ch╞░a x├íc nhß║¡n PASS. Nß║┐u PASS, chß║íy full regression 15 nh├│m.
-- Kh├┤ng thay ─æß╗òi schema/migration, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
+- Bắt đầu triển khai Notification API trên nhánh `feature/admin-customer-management`, không thay đổi Prisma Schema/migration và không merge vào `main`.
+- Tạo module dùng chung `backend/src/modules/notifications/` gồm validation, service, controller và routes; mount cho Admin tại `/admin/notifications` và Customer tại `/customers/me/notifications`.
+- Hoàn thành các endpoint list/detail/mark-read/read-all/delete/bulk-delete cho cả hai role. Mọi truy vấn và mutation đều scope theo đồng thời `recipientAccountId = req.account.id` và `recipientRole = req.account.role`, tránh đọc hoặc xóa thông báo của tài khoản khác.
+- List hỗ trợ phân trang, lọc theo type/isRead và trả unreadCount; chỉ detail/mark-read/read-all mới cập nhật trạng thái đọc. Bulk delete trả deletedCount/notDeletedCount để thể hiện partial success.
+- Mark-read chỉ cập nhật bản ghi chưa đọc, giữ nguyên readAt gốc khi request lặp lại. Không phát sinh AuditLog cho thao tác đọc/lọc/xóa Notification vì API Design không yêu cầu audit các thao tác này.
+- **Trạng thái:** mã nguồn đã được ghi lên GitHub; chưa chạy được test/runtime trên Development DB trong môi trường này. Cần bổ sung HTTP E2E cho Admin/Customer, kiểm tra ownership, CSRF, filter/pagination, detail-read và bulk partial success trước khi xem hạng mục hoàn tất.
+- AuditLog API/export Excel, System Configuration và load/performance tests vẫn còn trong danh sách công việc. Không tuyên bố Backend đã đủ điều kiện nghiệm thu Giai đoạn 4.
 
 
-### X├íc nhß║¡n Backend Full Regression ΓÇô 23/12/2026
+### Backend Audit tổng thể – Đợt 4: Notification API và AuditLog API (23/12/2026)
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi `npm run test:backend` sau khi cß║¡p nhß║¡t nh├ính `feature/admin-customer-management` v├á x├íc nhß║¡n **to├án bß╗Ö 15/15 nh├│m kiß╗âm thß╗¡ ─æß╗üu PASS**, bao gß╗ôm Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs v├á Admin Settings.
-- Nh╞░ vß║¡y c├íc lß╗ùi Admin Settings li├¬n quan advisory lock v├á ph├ón loß║íi validation ─æ├ú ─æ╞░ß╗úc x├íc nhß║¡n khß║»c phß╗Ñc qua full regression; kh├┤ng c├▓n nh├│m test backend n├áo thß║Ñt bß║íi trong runner hiß╗çn tß║íi.
-- Kß║┐t quß║ú n├áy x├íc nhß║¡n regression chß╗⌐c n─âng/unit/integration/HTTP E2E ─æ╞░ß╗úc ─æ─âng k├╜ trong runner tr├¬n Development DB; kh├┤ng thay thß║┐ kiß╗âm thß╗¡ tß║úi/hiß╗çu n─âng v├á kh├┤ng tß╗▒ chß╗⌐ng minh to├án bß╗Ö Acceptance Criteria ─æ├ú ─æ╞░ß╗úc ─æ├íp ß╗⌐ng.
-- Tiß║┐p tß╗Ñc Backend Audit: lß║¡p ma trß║¡n Acceptance Criteria Γåö API Γåö implementation Γåö test; x├íc minh c├íc hß║íng mß╗Ñc Product Management mß╗ƒ rß╗Öng v├á NFR latency/concurrency; kiß╗âm tra migration/schema thß╗▒c tß║┐ tr├¬n Development DB v├á chuß║⌐n bß╗ï ─æiß╗üu kiß╗çn nghiß╗çm thu.
-- Kh├┤ng thao t├íc Official DB, kh├┤ng thay ─æß╗òi Prisma Schema/migration trong ─æß╗út x├íc nhß║¡n n├áy v├á kh├┤ng merge v├áo `main`. Nh├ính l├ám viß╗çc vß║½n l├á `feature/admin-customer-management`.
-
-
-### ─Éß╗æi chiß║┐u Admin Product Acceptance Criteria ΓÇô ph├ít hiß╗çn khoß║úng trß╗æng API (23/12/2026)
-
-- ─É├ú ─æß╗ìc trß╗▒c tiß║┐p `docs/acceptance-criteria.md` (ADM-AC-16 ─æß║┐n ADM-AC-35), `docs/design/api-design.md` (mß╗Ñc 8) v├á route/controller hiß╗çn tß║íi tr├¬n `feature/admin-customer-management`.
-- `backend/src/modules/products/admin-product.routes.js` hiß╗çn c├│ GET danh s├ích, GET chi tiß║┐t, PATCH metadata, PATCH Product/Variant status, PATCH stock v├á c├íc GET/POST embedding image lifecycle; ch╞░a mount c├íc route tß║ío Product (`POST /admin/products`), bulk-delete, copy mß╗Öt Product, bulk-copy, import v├á export nh╞░ API Design.
-- V├¼ vß║¡y, d├╣ regression hiß╗çn tß║íi PASS, c├íc ti├¬u ch├¡ ADM-AC-17 ─æß║┐n ADM-AC-19 (tß║ío Product v├á kiß╗âm tra create/update), ADM-AC-21 (bulk delete), ADM-AC-25 ─æß║┐n ADM-AC-32 (copy/import/export) ch╞░a c├│ bß║▒ng chß╗⌐ng API t╞░╞íng ß╗⌐ng trong module route hiß╗çn tß║íi. ADM-AC-16/20/23/24 ─æ├ú c├│ mß╗Öt phß║ºn API list/detail/search nh╞░ng cß║ºn ─æß╗æi chiß║┐u ─æß║ºy ─æß╗º c├íc quy tß║»c page size, filter v├á response.
-- ADM-AC-33 ─æß║┐n ADM-AC-35 (ß║⌐n/hiß╗çn/l╞░u cß╗Öt, ph├¡m tß║»t v├á h╞░ß╗¢ng dß║½n ph├¡m tß║»t) l├á tr├ích nhiß╗çm Frontend; ch╞░a thß╗â nghiß╗çm thu ß╗ƒ giai ─æoß║ín Backend.
-- **Kß║┐t luß║¡n:** 15/15 regression PASS chß╗ë x├íc nhß║¡n phß║ím vi test ─æ├ú ─æ─âng k├╜, kh├┤ng ─æß╗ông ngh─⌐a to├án bß╗Ö Admin Product Management 11 chß╗⌐c n─âng ─æ├ú ho├án tß║Ñt. Cß║ºn triß╗ân khai v├á kiß╗âm thß╗¡ c├íc API c├▓n thiß║┐u theo API Design tr╞░ß╗¢c khi chß╗æt Backend acceptance.
-- Ch╞░a sß╗¡a runtime code trong b╞░ß╗¢c ─æß╗æi chiß║┐u n├áy; kh├┤ng thay ─æß╗òi schema/migration, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
+- Triển khai Notification module dùng chung cho Admin và Customer tại `backend/src/modules/notifications/`; mount đủ 6 endpoint cho mỗi role: list/detail/mark-read/read-all/delete/bulk-delete.
+- Notification được scope bắt buộc theo cả `recipientAccountId` và `recipientRole` lấy từ Session. List có phân trang/filter type/isRead/unreadCount, không tự mark-read; detail và endpoint mark-read chỉ cập nhật bản ghi chưa đọc, giữ nguyên readAt khi gọi lặp. Bulk delete trả deletedCount/notDeletedCount; request từ chối ID trùng để tránh thống kê partial sai. Mutation yêu cầu CSRF.
+- Bổ sung Notification validation tests và HTTP E2E cho role/ownership, filter/pagination, list không mark-read, detail mark-read, idempotent mark-read, read-all, CSRF, delete và bulk partial success. Đăng ký `test:notifications` trong `test:backend`.
+- Triển khai Admin AuditLog module tại `backend/src/modules/audit-logs/`: GET list, GET detail và GET export. List/detail trả đúng các field snapshot theo Data Model; sort createdAt DESC + ID DESC; filter page/limit 10 hoặc 15, action/result/entityType/keyword/from/to. Keyword Product name/code và entity label được tìm partial match không phân biệt hoa/thường và dấu tiếng Việt bằng PostgreSQL translate/strpos; query không diễn giải ký tự wildcard từ người dùng.
+- AuditLog chỉ có read/export endpoints; không có PATCH/DELETE. Admin authorization được áp dụng bởi route group; thao tác đọc AuditLog không tạo AuditLog mới.
+- Export tạo workbook XLSX trực tiếp bằng streaming ZIP/XML thuần Node.js, không thêm dependency và không ghi file tạm. Stream worksheet theo batch 500 bản ghi; filter áp dụng cho toàn bộ tập, không giới hạn page; snapshot cutoff theo thời điểm nhận request; tên file UTC+7; cột đúng hợp đồng; escape XML, giới hạn độ dài cell và chống formula injection. Chặn export trùng trong cùng Session Admin.
+- Sau khi response stream kết thúc, hệ thống ghi AuditLog cho export với số lượng record, filter và kết quả; retry tối đa 3 lần, hết retry ghi Technical Log và không làm rollback file đã gửi. Record export được tạo sau stream nên không xuất hiện trong file.
+- Bổ sung validation tests và HTTP E2E cho AuditLog list/detail, role authorization, không audit thao tác đọc, XLSX ZIP/worksheet content, filename và AuditLog event sau export. Đăng ký `test:audit-logs` trong `test:backend`.
+- **Trạng thái kiểm thử:** đã thêm hai nhóm vào runner nhưng chưa thực thi trên Development DB trong môi trường làm việc hiện tại. Không tuyên bố các test mới PASS cho đến khi chạy thành công tại máy người dùng. Bộ `test:backend` sẽ tăng từ 12 lên 14 nhóm sau cập nhật này.
+- **Không thay đổi Prisma Schema/migration, không thêm thư viện Excel, không thao tác Official DB và không merge vào `main`.**
+- Việc còn lại: chạy 2 nhóm test mới và full regression; xử lý lỗi phát sinh; tiếp tục đối chiếu System Configuration (shipping fee/low-stock threshold) và NFR load/performance trước khi chốt Giai đoạn 4.
 
 
-### Triß╗ân khai Admin Product Bulk Delete ΓÇô 23/12/2026
+### Backend Audit tổng thể – Đợt 5: Admin System Settings (23/12/2026)
 
-- Bß╗ò sung `POST /api/v1/admin/products/bulk-delete` tr├¬n nh├ính `feature/admin-customer-management`.
-- Validation: nhß║¡n danh s├ích 1ΓÇô100 Product UUID, tß╗½ chß╗æi ID tr├╣ng v├á field ngo├ái hß╗úp ─æß╗ông; route y├¬u cß║ºu ADMIN th├┤ng qua Admin router v├á CSRF.
-- Xß╗¡ l├╜ tß╗½ng Product trong transaction ri├¬ng ─æß╗â hß╗ù trß╗ú partial success. Kh├│a Product row; tß╗½ chß╗æi hard-delete nß║┐u Product ─æ├ú c├│ OrderItem hoß║╖c bß║Ñt kß╗│ Variant n├áo c├│ InventoryAdjustment. Product ─æß╗º ─æiß╗üu kiß╗çn sß║╜ x├│a CartItem li├¬n quan tr╞░ß╗¢c, sau ─æ├│ x├│a Product.
-- Lß║Ñy ß║únh tr╞░ß╗¢c khi x├│a v├á gß╗ìi lifecycle cleanup sau commit ─æß╗â abort embedding jobs v├á dß╗ìn file ß║únh; lß╗ùi dß╗ìn file ─æ╞░ß╗úc ghi log kß╗╣ thuß║¡t, kh├┤ng b├ío x├│a DB thß║Ñt bß║íi khi Product ─æ├ú x├│a.
-- Ghi mß╗Öt AuditLog tß╗òng hß╗úp cho cß║ú request vß╗¢i sß╗æ l╞░ß╗úng y├¬u cß║ºu/x├│a/thß║Ñt bß║íi v├á chi tiß║┐t kß║┐t quß║ú; partial failure ─æ╞░ß╗úc ─æ├ính dß║Ñu AuditResult FAILURE.
-- Th├¬m unit validation v├á HTTP E2E bao phß╗º quyß╗ün truy cß║¡p, CSRF, payload lß╗ùi, partial success, bß║úo vß╗ç lß╗ïch sß╗¡ tß╗ôn kho, Product kh├┤ng tß╗ôn tß║íi, x├│a CartItem v├á AuditLog tß╗òng hß╗úp. ─É├ú ─æ─âng k├╜ E2E mß╗¢i v├áo `test:admin-product`.
-- **Ch╞░a c├│ kß║┐t quß║ú chß║íy test sau commit**; cß║ºn ng╞░ß╗¥i d├╣ng pull nh├ính v├á chß║íy `npm run test:admin-product` trong Backend Development tr╞░ß╗¢c khi xem t├¡nh n─âng n├áy l├á PASS.
-- Ch╞░a thay ─æß╗òi Prisma Schema/migration, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
+- Đối chiếu API Design mục 9/20.10 và Data Model mục 8.1: Admin Settings gồm `shipping_fee` và `low_stock_threshold`; giá trị không âm; có thể PATCH một hoặc cả hai; shipping fee chỉ áp dụng Order mới; low-stock threshold áp dụng phân loại tồn kho từ thời điểm thay đổi.
+- Triển khai `GET/PATCH /api/v1/admin/settings` qua module `backend/src/modules/system-config/admin-settings.*`, bảo vệ bằng Admin authentication/authorization và CSRF cho PATCH.
+- GET đọc hai SystemConfiguration keys; lowStockThreshold mặc định 5 theo Data Model. Không tự đặt một giá trị shippingFee không có trong yêu cầu: nếu key chưa được cấu hình, response trả `shippingFee: null` để Admin có thể thiết lập qua PATCH; Checkout hiện tại vẫn từ chối tạo Order khi shipping_fee thiếu/sai cấu hình.
+- PATCH nhận một hoặc cả hai field; kiểm tra số nguyên không âm và giới hạn kiểu an toàn; dùng transaction + advisory transaction lock theo configKey để tuần tự hóa cập nhật; lưu updatedByAdminId; tạo một AuditLog tổng hợp trong cùng transaction khi có thay đổi; không cập nhật/audit nếu gửi lại cùng giá trị.
+- Bổ sung validation test và HTTP E2E: authorization, GET defaults, update cả hai keys, idempotent update không tạo AuditLog trùng, CSRF và validation. Test có snapshot/restore SystemConfiguration trước/sau để không để lại thay đổi môi trường Development.
+- Đăng ký `test:admin-settings` trong `test:backend`. Bộ runner hiện dự kiến có 15 nhóm (12 nhóm trước đó + Notification + AuditLog + Admin Settings).
+- **Trạng thái kiểm thử:** chưa thực thi các nhóm mới trên Development DB trong môi trường này; các test chỉ được xem là đã viết, chưa được xác nhận PASS. Người dùng cần pull nhánh và chạy các lệnh test riêng cùng full regression để xác nhận.
+- **Không thay đổi Prisma Schema/migration, không thêm dependency, không thao tác Official DB và không merge vào `main`.**
+- Việc còn lại sau kiểm thử: rà soát NFR load/performance và hoàn thiện ma trận Acceptance Criteria; xử lý các lỗi test/runtime phát sinh trước khi chốt Giai đoạn 4.
 
+### Sửa lỗi kiểm thử Admin Settings – 23/12/2026
 
-### Triß╗ân khai Admin Product Create ΓÇô 23/12/2026
+- Người dùng chạy `npm run test:admin-settings`: validation PASS 2/2; HTTP E2E thất bại ở thao tác cập nhật với HTTP 500.
+- Nguyên nhân: service gọi `pg_advisory_xact_lock()` (kiểu PostgreSQL `void`) bằng Prisma `$queryRaw()`; PostgreSQL adapter không deserialize được kiểu trả về này.
+- Đã sửa sang `$executeRaw()`, giữ nguyên advisory transaction lock và transaction boundary. Cách gọi phù hợp với precedent đang có trong `backend/scripts/provision-admin.js`.
+- Commit sửa lỗi: `b2f1589599581228da599813ed41912fb2540a68` (`fix(settings): execute advisory lock without deserializing void`).
+- **Trạng thái:** đã sửa trên `feature/admin-customer-management`; cần người dùng pull và chạy lại `npm run test:admin-settings`. Chưa xác nhận HTTP E2E PASS và chưa chạy full regression 15 nhóm.
+- Không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
 
-- Bß╗ò sung `POST /api/v1/admin/products` d├╣ng multipart/form-data, CSRF, ADMIN authorization kß║┐ thß╗½a tß╗½ Admin router v├á middleware upload ß║únh hiß╗çn c├│.
-- Validation metadata: t├¬n, m├┤ tß║ú t├╣y chß╗ìn, Category/Team UUID, Season t├╣y chß╗ìn, shirtType, gi├í VND sß╗æ nguy├¬n, danh s├ích size/stock; tß╗½ chß╗æi size tr├╣ng kh├┤ng ph├ón biß╗çt hoa th╞░ß╗¥ng, stock/price ├óm hoß║╖c kh├┤ng nguy├¬n, field ngo├ái hß╗úp ─æß╗ông.
-- Bß║»t buß╗Öc ├¡t nhß║Ñt mß╗Öt ß║únh JPG/JPEG/PNG hß╗úp lß╗ç; tß╗æi ─æa 10 file theo giß╗¢i hß║ín middleware 10 MiB/file. Hß╗ù trß╗ú metadata thß╗⌐ tß╗▒ v├á ß║únh ch├¡nh; nß║┐u kh├┤ng gß╗¡i metadata th├¼ ß║únh ─æß║ºu ti├¬n ─æ╞░ß╗úc chß╗ìn l├ám ß║únh ch├¡nh.
-- Transaction kiß╗âm tra Category/Team ACTIVE v├á Season ACTIVE nß║┐u c├│; tß║ío Product vß╗¢i ProductCode tß╗½ DB sequence, Product/Variant ACTIVE, size chuß║⌐n h├│a uppercase; tß║ío ProductImage PENDING; tß║ío InventoryAdjustment MANUAL cho tß╗½ng Variant c├│ stock ban ─æß║ºu > 0; ghi AuditLog `ADMIN_PRODUCT_CREATED`.
-- Sau commit ─æß╗ìc snapshot Product/Variant/Image rß╗ôi l├¬n lß╗ïch embedding bß║Ñt ─æß╗ông bß╗Ö. Lß╗ùi l├¬n lß╗ïch trß║ú 503 v├á Technical Log nh╞░ng kh├┤ng rollback Product ─æ├ú commit. Nß║┐u transaction thß║Ñt bß║íi, dß╗ìn file ß║únh ─æ├ú finalize.
-- Bß╗ò sung unit validation cho metadata v├á multipart image, HTTP E2E tß║ío Product c├│ 2 size, stock ban ─æß║ºu, ß║únh ch├¡nh, ProductCode sinh tß╗▒ ─æß╗Öng v├á AuditLog. ─É├ú ─æ─âng k├╜ v├áo `test:admin-product`.
-- **Ch╞░a c├│ kß║┐t quß║ú chß║íy test sau c├íc thay ─æß╗òi n├áy**. Cß║ºn chß║íy `npm run test:admin-product` tr╞░ß╗¢c; chß╗ë khi PASS mß╗¢i chß║íy lß║íi `npm run test:backend`.
-- Kß║┐t hß╗úp vß╗¢i Bulk Delete ß╗ƒ mß╗Ñc tr╞░ß╗¢c, hai API mß╗¢i hiß╗çn ─æang chß╗¥ x├íc nhß║¡n kiß╗âm thß╗¡ tr├¬n Development DB. Kh├┤ng thay ─æß╗òi Prisma Schema/migration, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge `main`.
+### Điều chỉnh validation Admin Settings – 23/12/2026
 
-
-### Sß╗¡a fixture Admin Product Bulk Delete E2E ΓÇô 23/12/2026
-
-- Lß║ºn chß║íy ─æß║ºu `npm run test:admin-product`: 16/17 PASS, 1 FAIL tß║íi b╞░ß╗¢c chuß║⌐n bß╗ï fixture InventoryAdjustment trong `admin-product-bulk-delete.http.e2e.test.js`.
-- Nguy├¬n nh├ón: fixture tß║ío InventoryAdjustment vß╗¢i `quantityBefore = quantityAfter = 0`, vi phß║ím CHECK constraint `chk_inventory_adjustments_quantities_different`. ─É├óy l├á lß╗ùi dß╗» liß╗çu test, kh├┤ng phß║úi lß╗ùi endpoint bulk-delete.
-- ─É├ú sß╗¡a fixture: cß║¡p nhß║¡t Variant tß╗ôn kho l├¬n 1, sau ─æ├│ tß║ío MANUAL adjustment tß╗½ 0 l├¬n 1. Giß╗» nguy├¬n mß╗Ñc ─æ├¡ch kiß╗âm thß╗¡ Product c├│ lß╗ïch sß╗¡ ─æiß╗üu chß╗ënh tß╗ôn kho phß║úi bß╗ï bß║úo vß╗ç khi bulk-delete.
-- Commit sß╗¡a test: `da6326a`. **Ch╞░a c├│ kß║┐t quß║ú chß║íy lß║íi**, cß║ºn pull v├á chß║íy lß║íi `npm run test:admin-product`.
-
-
-### X├íc nhß║¡n Admin Product Create/Bulk Delete v├á Full Backend Regression ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:admin-product` sau khi cß║¡p nhß║¡t fixture Bulk Delete: 16/17 test PASS, c├▓n 1 test thß║Ñt bß║íi do dß╗» liß╗çu fixture InventoryAdjustment c├│ quantityBefore v├á quantityAfter c├╣ng bß║▒ng 0, vi phß║ím CHECK constraint `chk_inventory_adjustments_quantities_different`.
-- ─É├ú sß╗¡a fixture trong HTTP E2E: thiß║┐t lß║¡p tß╗ôn kho Variant tß╗½ 0 l├¬n 1 v├á tß║ío InventoryAdjustment MANUAL vß╗¢i quantityBefore = 0, quantityAfter = 1. ─É├óy l├á lß╗ùi chuß║⌐n bß╗ï dß╗» liß╗çu test, kh├┤ng phß║úi lß╗ùi nghiß╗çp vß╗Ñ cß╗ºa API Bulk Delete.
-- Sau ─æ├│ ng╞░ß╗¥i d├╣ng x├íc nhß║¡n `npm run test:admin-product` ─æ├ú chß║íy lß║íi th├ánh c├┤ng (cß║ú 17 test PASS; bao gß╗ôm Product Create, Bulk Delete, validation v├á Admin Product HTTP E2E).
-- Ng╞░ß╗¥i d├╣ng tiß║┐p tß╗Ñc x├íc nhß║¡n `npm run test:backend`: **to├án bß╗Ö 15/15 nh├│m regression PASS** tr├¬n Development DB qua Development Guard. C├íc nh├│m bao gß╗ôm Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs v├á Admin Settings.
-- Kß║┐t quß║ú x├íc nhß║¡n c├íc test unit/validation, integration v├á HTTP E2E hiß╗çn c├│ trong runner ─æß╗üu PASS; kh├┤ng thay thß║┐ kiß╗âm thß╗¡ tß║úi/hiß╗çu n─âng (mß╗Ñc ti├¬u NFR 20 ng╞░ß╗¥i d├╣ng ─æß╗ông thß╗¥i), kiß╗âm thß╗¡ Admin login song song, kiß╗âm thß╗¡ backup/recovery hoß║╖c x├íc nhß║¡n to├án bß╗Ö Acceptance Criteria.
-- Tiß║┐p tß╗Ñc ho├án thiß╗çn c├íc ti├¬u ch├¡ Admin Product Management c├▓n thiß║┐u theo API Design: Copy Product, Bulk Copy, Import/Export; sau ─æ├│ chuyß╗ân sang ─æß╗æi chiß║┐u Frontend criteria ADM-AC-33ΓÇô35 v├á ma trß║¡n Acceptance Criteria to├án hß╗ç thß╗æng.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration trong ─æß╗út sß╗¡a fixture; kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`. Nh├ính l├ám viß╗çc vß║½n l├á `feature/admin-customer-management`.
+- Sau khi sửa advisory lock, người dùng chạy lại `npm run test:admin-settings`: phần GET/PATCH và audit đã đi qua; test dừng ở trường hợp `lowStockThreshold: 1.5`, API trả 400 trong khi hợp đồng test yêu cầu 422.
+- Nguyên nhân: Zod `.int()` phát sinh issue `invalid_type`, và middleware validation phân loại `invalid_type` là request malformed (400). Giá trị số thập phân là giá trị có kiểu number hợp lệ nhưng không thỏa quy tắc nghiệp vụ số nguyên, do đó cần 422.
+- Đã thay `.int()` bằng custom integer refinement sau các kiểm tra min/max, giữ nguyên giới hạn số và để fractional values được phân loại thành 422. Không thay đổi middleware dùng chung, tránh ảnh hưởng hợp đồng validation các module khác.
+- Các commit liên quan: `3c62766`, `e34c0a7`, `fab74c3` (commit mới nhất chứa thứ tự schema chain đã chỉnh đúng).
+- **Trạng thái:** cần pull và chạy lại `npm run test:admin-settings`; chưa xác nhận PASS. Nếu PASS, chạy full regression 15 nhóm.
+- Không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
 
 
-### Triß╗ân khai Admin Product Copy v├á Bulk Copy ΓÇô 23/12/2026
+### Xác nhận Backend Full Regression – 23/12/2026
 
-- Bß║»t ─æß║ºu triß╗ân khai hai endpoint theo API Design tr├¬n `feature/admin-customer-management`:
+- Người dùng đã chạy lại `npm run test:backend` sau khi cập nhật nhánh `feature/admin-customer-management` và xác nhận **toàn bộ 15/15 nhóm kiểm thử đều PASS**, bao gồm Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs và Admin Settings.
+- Như vậy các lỗi Admin Settings liên quan advisory lock và phân loại validation đã được xác nhận khắc phục qua full regression; không còn nhóm test backend nào thất bại trong runner hiện tại.
+- Kết quả này xác nhận regression chức năng/unit/integration/HTTP E2E được đăng ký trong runner trên Development DB; không thay thế kiểm thử tải/hiệu năng và không tự chứng minh toàn bộ Acceptance Criteria đã được đáp ứng.
+- Tiếp tục Backend Audit: lập ma trận Acceptance Criteria ↔ API ↔ implementation ↔ test; xác minh các hạng mục Product Management mở rộng và NFR latency/concurrency; kiểm tra migration/schema thực tế trên Development DB và chuẩn bị điều kiện nghiệm thu.
+- Không thao tác Official DB, không thay đổi Prisma Schema/migration trong đợt xác nhận này và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
+
+
+### Đối chiếu Admin Product Acceptance Criteria – phát hiện khoảng trống API (23/12/2026)
+
+- Đã đọc trực tiếp `docs/acceptance-criteria.md` (ADM-AC-16 đến ADM-AC-35), `docs/design/api-design.md` (mục 8) và route/controller hiện tại trên `feature/admin-customer-management`.
+- `backend/src/modules/products/admin-product.routes.js` hiện có GET danh sách, GET chi tiết, PATCH metadata, PATCH Product/Variant status, PATCH stock và các GET/POST embedding image lifecycle; chưa mount các route tạo Product (`POST /admin/products`), bulk-delete, copy một Product, bulk-copy, import và export như API Design.
+- Vì vậy, dù regression hiện tại PASS, các tiêu chí ADM-AC-17 đến ADM-AC-19 (tạo Product và kiểm tra create/update), ADM-AC-21 (bulk delete), ADM-AC-25 đến ADM-AC-32 (copy/import/export) chưa có bằng chứng API tương ứng trong module route hiện tại. ADM-AC-16/20/23/24 đã có một phần API list/detail/search nhưng cần đối chiếu đầy đủ các quy tắc page size, filter và response.
+- ADM-AC-33 đến ADM-AC-35 (ẩn/hiện/lưu cột, phím tắt và hướng dẫn phím tắt) là trách nhiệm Frontend; chưa thể nghiệm thu ở giai đoạn Backend.
+- **Kết luận:** 15/15 regression PASS chỉ xác nhận phạm vi test đã đăng ký, không đồng nghĩa toàn bộ Admin Product Management 11 chức năng đã hoàn tất. Cần triển khai và kiểm thử các API còn thiếu theo API Design trước khi chốt Backend acceptance.
+- Chưa sửa runtime code trong bước đối chiếu này; không thay đổi schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Triển khai Admin Product Bulk Delete – 23/12/2026
+
+- Bổ sung `POST /api/v1/admin/products/bulk-delete` trên nhánh `feature/admin-customer-management`.
+- Validation: nhận danh sách 1–100 Product UUID, từ chối ID trùng và field ngoài hợp đồng; route yêu cầu ADMIN thông qua Admin router và CSRF.
+- Xử lý từng Product trong transaction riêng để hỗ trợ partial success. Khóa Product row; từ chối hard-delete nếu Product đã có OrderItem hoặc bất kỳ Variant nào có InventoryAdjustment. Product đủ điều kiện sẽ xóa CartItem liên quan trước, sau đó xóa Product.
+- Lấy ảnh trước khi xóa và gọi lifecycle cleanup sau commit để abort embedding jobs và dọn file ảnh; lỗi dọn file được ghi log kỹ thuật, không báo xóa DB thất bại khi Product đã xóa.
+- Ghi một AuditLog tổng hợp cho cả request với số lượng yêu cầu/xóa/thất bại và chi tiết kết quả; partial failure được đánh dấu AuditResult FAILURE.
+- Thêm unit validation và HTTP E2E bao phủ quyền truy cập, CSRF, payload lỗi, partial success, bảo vệ lịch sử tồn kho, Product không tồn tại, xóa CartItem và AuditLog tổng hợp. Đã đăng ký E2E mới vào `test:admin-product`.
+- **Chưa có kết quả chạy test sau commit**; cần người dùng pull nhánh và chạy `npm run test:admin-product` trong Backend Development trước khi xem tính năng này là PASS.
+- Chưa thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
+
+
+### Triển khai Admin Product Create – 23/12/2026
+
+- Bổ sung `POST /api/v1/admin/products` dùng multipart/form-data, CSRF, ADMIN authorization kế thừa từ Admin router và middleware upload ảnh hiện có.
+- Validation metadata: tên, mô tả tùy chọn, Category/Team UUID, Season tùy chọn, shirtType, giá VND số nguyên, danh sách size/stock; từ chối size trùng không phân biệt hoa thường, stock/price âm hoặc không nguyên, field ngoài hợp đồng.
+- Bắt buộc ít nhất một ảnh JPG/JPEG/PNG hợp lệ; tối đa 10 file theo giới hạn middleware 10 MiB/file. Hỗ trợ metadata thứ tự và ảnh chính; nếu không gửi metadata thì ảnh đầu tiên được chọn làm ảnh chính.
+- Transaction kiểm tra Category/Team ACTIVE và Season ACTIVE nếu có; tạo Product với ProductCode từ DB sequence, Product/Variant ACTIVE, size chuẩn hóa uppercase; tạo ProductImage PENDING; tạo InventoryAdjustment MANUAL cho từng Variant có stock ban đầu > 0; ghi AuditLog `ADMIN_PRODUCT_CREATED`.
+- Sau commit đọc snapshot Product/Variant/Image rồi lên lịch embedding bất đồng bộ. Lỗi lên lịch trả 503 và Technical Log nhưng không rollback Product đã commit. Nếu transaction thất bại, dọn file ảnh đã finalize.
+- Bổ sung unit validation cho metadata và multipart image, HTTP E2E tạo Product có 2 size, stock ban đầu, ảnh chính, ProductCode sinh tự động và AuditLog. Đã đăng ký vào `test:admin-product`.
+- **Chưa có kết quả chạy test sau các thay đổi này**. Cần chạy `npm run test:admin-product` trước; chỉ khi PASS mới chạy lại `npm run test:backend`.
+- Kết hợp với Bulk Delete ở mục trước, hai API mới hiện đang chờ xác nhận kiểm thử trên Development DB. Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge `main`.
+
+
+### Sửa fixture Admin Product Bulk Delete E2E – 23/12/2026
+
+- Lần chạy đầu `npm run test:admin-product`: 16/17 PASS, 1 FAIL tại bước chuẩn bị fixture InventoryAdjustment trong `admin-product-bulk-delete.http.e2e.test.js`.
+- Nguyên nhân: fixture tạo InventoryAdjustment với `quantityBefore = quantityAfter = 0`, vi phạm CHECK constraint `chk_inventory_adjustments_quantities_different`. Đây là lỗi dữ liệu test, không phải lỗi endpoint bulk-delete.
+- Đã sửa fixture: cập nhật Variant tồn kho lên 1, sau đó tạo MANUAL adjustment từ 0 lên 1. Giữ nguyên mục đích kiểm thử Product có lịch sử điều chỉnh tồn kho phải bị bảo vệ khi bulk-delete.
+- Commit sửa test: `da6326a`. **Chưa có kết quả chạy lại**, cần pull và chạy lại `npm run test:admin-product`.
+
+
+### Xác nhận Admin Product Create/Bulk Delete và Full Backend Regression – 23/12/2026
+
+- Người dùng đã chạy `npm run test:admin-product` sau khi cập nhật fixture Bulk Delete: 16/17 test PASS, còn 1 test thất bại do dữ liệu fixture InventoryAdjustment có quantityBefore và quantityAfter cùng bằng 0, vi phạm CHECK constraint `chk_inventory_adjustments_quantities_different`.
+- Đã sửa fixture trong HTTP E2E: thiết lập tồn kho Variant từ 0 lên 1 và tạo InventoryAdjustment MANUAL với quantityBefore = 0, quantityAfter = 1. Đây là lỗi chuẩn bị dữ liệu test, không phải lỗi nghiệp vụ của API Bulk Delete.
+- Sau đó người dùng xác nhận `npm run test:admin-product` đã chạy lại thành công (cả 17 test PASS; bao gồm Product Create, Bulk Delete, validation và Admin Product HTTP E2E).
+- Người dùng tiếp tục xác nhận `npm run test:backend`: **toàn bộ 15/15 nhóm regression PASS** trên Development DB qua Development Guard. Các nhóm bao gồm Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs và Admin Settings.
+- Kết quả xác nhận các test unit/validation, integration và HTTP E2E hiện có trong runner đều PASS; không thay thế kiểm thử tải/hiệu năng (mục tiêu NFR 20 người dùng đồng thời), kiểm thử Admin login song song, kiểm thử backup/recovery hoặc xác nhận toàn bộ Acceptance Criteria.
+- Tiếp tục hoàn thiện các tiêu chí Admin Product Management còn thiếu theo API Design: Copy Product, Bulk Copy, Import/Export; sau đó chuyển sang đối chiếu Frontend criteria ADM-AC-33–35 và ma trận Acceptance Criteria toàn hệ thống.
+- Không thay đổi Prisma Schema/migration trong đợt sửa fixture; không thao tác Official DB và không merge vào `main`. Nhánh làm việc vẫn là `feature/admin-customer-management`.
+
+
+### Triển khai Admin Product Copy và Bulk Copy – 23/12/2026
+
+- Bắt đầu triển khai hai endpoint theo API Design trên `feature/admin-customer-management`:
   - `POST /api/v1/admin/products/:productId/copy`
   - `POST /api/v1/admin/products/bulk-copy`
-- Copy tß║ío Product mß╗¢i ─æß╗â Database tß╗▒ sinh ProductCode; sao ch├⌐p metadata (name, description, Category, Team, Season, shirtType, price) v├á danh s├ích size Variant; stock cß╗ºa Variant ─æß║╖t 0; Product v├á Variant ─æß║╖t INACTIVE ─æß╗â kh├┤ng ─æ╞░ß╗úc b├ín tr╞░ß╗¢c khi Admin kiß╗âm tra/k├¡ch hoß║ít.
-- Bulk Copy nhß║¡n 1ΓÇô100 Product UUID duy nhß║Ñt, xß╗¡ l├╜ mß╗ùi nguß╗ôn trong transaction ri├¬ng ─æß╗â c├│ partial success; trß║ú danh s├ích copied/failed v├á summary. Single Copy v├á Bulk Copy y├¬u cß║ºu CSRF, quyß╗ün ADMIN kß║┐ thß╗½a tß╗½ Admin route group.
-- Single Copy ghi AuditLog trong c├╣ng transaction tß║ío Product. Bulk Copy ghi mß╗Öt AuditLog tß╗òng hß╗úp sau khi xß╗¡ l├╜.
-- C├íc commit triß╗ân khai: `b13c442` (service), `4834d57` (controller), `0355b99` (validation), `c27d4a9` v├á `08a822c` (routes).
-- **Ch╞░a c├│ validation/HTTP E2E tests mß╗¢i v├á ch╞░a chß║íy runtime test.** Cß║ºn bß╗ò sung kiß╗âm thß╗¡ source kh├┤ng tß╗ôn tß║íi, metadata/variant copy, stock 0, trß║íng th├íi INACTIVE, CSRF/authorization, duplicate IDs, partial success v├á AuditLog.
-- **Giß╗¢i hß║ín cß║ºn ho├án thiß╗çn:** bß║ún copy hiß╗çn tß║íi ch╞░a sao ch├⌐p ProductImage. Kh├┤ng t├íi sß╗¡ dß╗Ñng trß╗▒c tiß║┐p URL file nguß╗ôn v├¼ c├│ thß╗â khiß║┐n thao t├íc x├│a sß║ún phß║⌐m nguß╗ôn x├│a nhß║ºm ß║únh ─æang ─æ╞░ß╗úc sß║ún phß║⌐m copy tham chiß║┐u. Cß║ºn bß╗ò sung c╞í chß║┐ nh├ón bß║ún file vß║¡t l├╜ an to├án v├á tß║ío ProductImage/embedding lifecycle tr╞░ß╗¢c khi coi Copy ho├án tß║Ñt.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
+- Copy tạo Product mới để Database tự sinh ProductCode; sao chép metadata (name, description, Category, Team, Season, shirtType, price) và danh sách size Variant; stock của Variant đặt 0; Product và Variant đặt INACTIVE để không được bán trước khi Admin kiểm tra/kích hoạt.
+- Bulk Copy nhận 1–100 Product UUID duy nhất, xử lý mỗi nguồn trong transaction riêng để có partial success; trả danh sách copied/failed và summary. Single Copy và Bulk Copy yêu cầu CSRF, quyền ADMIN kế thừa từ Admin route group.
+- Single Copy ghi AuditLog trong cùng transaction tạo Product. Bulk Copy ghi một AuditLog tổng hợp sau khi xử lý.
+- Các commit triển khai: `b13c442` (service), `4834d57` (controller), `0355b99` (validation), `c27d4a9` và `08a822c` (routes).
+- **Chưa có validation/HTTP E2E tests mới và chưa chạy runtime test.** Cần bổ sung kiểm thử source không tồn tại, metadata/variant copy, stock 0, trạng thái INACTIVE, CSRF/authorization, duplicate IDs, partial success và AuditLog.
+- **Giới hạn cần hoàn thiện:** bản copy hiện tại chưa sao chép ProductImage. Không tái sử dụng trực tiếp URL file nguồn vì có thể khiến thao tác xóa sản phẩm nguồn xóa nhầm ảnh đang được sản phẩm copy tham chiếu. Cần bổ sung cơ chế nhân bản file vật lý an toàn và tạo ProductImage/embedding lifecycle trước khi coi Copy hoàn tất.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB và không merge vào `main`.
 
 
-### Ho├án thiß╗çn Admin Product Copy/Bulk Copy ΓÇô nh├ón bß║ún ß║únh v├á bß╗ò sung E2E (23/12/2026)
+### Hoàn thiện Admin Product Copy/Bulk Copy – nhân bản ảnh và bổ sung E2E (23/12/2026)
 
-- N├óng cß║Ñp `copyAdminProduct` v├á `bulkCopyAdminProducts`: ─æß╗ìc tß╗½ng ß║únh hiß╗çn tß║íi cß╗ºa Product nguß╗ôn bß║▒ng storage key ─æ├ú validate; tß║ío file mß╗¢i vß╗¢i UUID mß╗¢i trong `storage/products`; kh├┤ng d├╣ng chung URL/file vß╗¢i Product nguß╗ôn.
-- Transaction kh├│a Product nguß╗ôn, ─æß╗ìc lß║íi metadata/Variant/ProductImage v├á x├íc nhß║¡n danh s├ích ß║únh kh├┤ng ─æß╗òi so vß╗¢i snapshot d├╣ng ─æß╗â chuß║⌐n bß╗ï file. Nß║┐u Product/ß║únh nguß╗ôn ─æ├ú bß╗ï x├│a hoß║╖c thay ─æß╗òi trong l├║c chuß║⌐n bß╗ï, transaction bß╗ï tß╗½ chß╗æi v├á file ß║únh bß║ún sao ─æ╞░ß╗úc dß╗ìn.
-- Tß║ío ProductImage mß╗¢i cho Product copy vß╗¢i URL ─æß╗Öc lß║¡p, giß╗» isPrimary/displayOrder; embeddingStatus bß║»t ─æß║ºu PENDING v├á mß╗ùi ß║únh ─æ╞░ß╗úc ─æ─âng k├╜ qua `startNewImageEmbedding` sau commit. Kh├┤ng copy pending replacement URL; chß╗ë nh├ón bß║ún ß║únh ─æang l├á ß║únh hiß╗çn h├ánh.
-- Nß║┐u t├íc vß╗Ñ embedding kh├┤ng ─æ╞░ß╗úc ─æ─âng k├╜, Product ─æ├ú commit vß║½n ─æ╞░ß╗úc b├ío l├á ─æ├ú copy; tr╞░ß╗¥ng `embeddingScheduling` trß║ú `PARTIAL_FAILURE` ─æß╗â tr├ính b├ío nhß║ºm bß║ún copy thß║Ñt bß║íi v├á tß║ío bß║ún tr├╣ng khi ng╞░ß╗¥i d├╣ng retry. Bulk Copy vß║½n xß╗¡ l├╜ tß╗½ng Product ri├¬ng v├á tß╗òng hß╗úp AuditLog.
-- Bß╗ò sung validation test Bulk Copy: 1ΓÇô100 UUID duy nhß║Ñt, tß╗½ chß╗æi danh s├ích rß╗ùng, tr├╣ng ID, UUID lß╗ùi, field thß╗½a v├á qu├í 100 phß║ºn tß╗¡.
-- Bß╗ò sung `backend/test/admin-product-copy.http.e2e.test.js`: kiß╗âm tra Admin/Customer/Guest, CSRF, metadata v├á Variant copy, ProductCode mß╗¢i, trß║íng th├íi INACTIVE, stock 0, ProductImage URL/file ─æß╗Öc lß║¡p v├á nß╗Öi dung file giß╗æng nguß╗ôn, embedding PENDING, AuditLog, Bulk Copy partial success v├á duplicate ID.
-- ─É─âng k├╜ E2E mß╗¢i trong task `test:admin-product`.
-- C├íc commit phß║ºn ho├án thiß╗çn Copy/Bulk Copy: `9c7b7ae`, `3e57178`, `17123d5`, `23b17ce`, `4eee52d`, `1de11e1`.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ch╞░a thß╗â chß║íy Node/Prisma tr├¬n Development DB tß╗½ phi├¬n l├ám viß╗çc n├áy. C├íc test mß╗¢i chß╗ë ─æ╞░ß╗úc th├¬m v├áo source, ch╞░a ─æ╞░ß╗úc x├íc nhß║¡n PASS. Sau khi pull nh├ính, bß║»t buß╗Öc chß║íy `npm run test:admin-product`; nß║┐u PASS mß╗¢i chß║íy `npm run test:backend`.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a dß╗» liß╗çu/file cß╗Ñc bß╗Ö v├á kh├┤ng merge v├áo `main`.
+- Nâng cấp `copyAdminProduct` và `bulkCopyAdminProducts`: đọc từng ảnh hiện tại của Product nguồn bằng storage key đã validate; tạo file mới với UUID mới trong `storage/products`; không dùng chung URL/file với Product nguồn.
+- Transaction khóa Product nguồn, đọc lại metadata/Variant/ProductImage và xác nhận danh sách ảnh không đổi so với snapshot dùng để chuẩn bị file. Nếu Product/ảnh nguồn đã bị xóa hoặc thay đổi trong lúc chuẩn bị, transaction bị từ chối và file ảnh bản sao được dọn.
+- Tạo ProductImage mới cho Product copy với URL độc lập, giữ isPrimary/displayOrder; embeddingStatus bắt đầu PENDING và mỗi ảnh được đăng ký qua `startNewImageEmbedding` sau commit. Không copy pending replacement URL; chỉ nhân bản ảnh đang là ảnh hiện hành.
+- Nếu tác vụ embedding không được đăng ký, Product đã commit vẫn được báo là đã copy; trường `embeddingScheduling` trả `PARTIAL_FAILURE` để tránh báo nhầm bản copy thất bại và tạo bản trùng khi người dùng retry. Bulk Copy vẫn xử lý từng Product riêng và tổng hợp AuditLog.
+- Bổ sung validation test Bulk Copy: 1–100 UUID duy nhất, từ chối danh sách rỗng, trùng ID, UUID lỗi, field thừa và quá 100 phần tử.
+- Bổ sung `backend/test/admin-product-copy.http.e2e.test.js`: kiểm tra Admin/Customer/Guest, CSRF, metadata và Variant copy, ProductCode mới, trạng thái INACTIVE, stock 0, ProductImage URL/file độc lập và nội dung file giống nguồn, embedding PENDING, AuditLog, Bulk Copy partial success và duplicate ID.
+- Đăng ký E2E mới trong task `test:admin-product`.
+- Các commit phần hoàn thiện Copy/Bulk Copy: `9c7b7ae`, `3e57178`, `17123d5`, `23b17ce`, `4eee52d`, `1de11e1`.
+- **Trạng thái kiểm thử:** chưa thể chạy Node/Prisma trên Development DB từ phiên làm việc này. Các test mới chỉ được thêm vào source, chưa được xác nhận PASS. Sau khi pull nhánh, bắt buộc chạy `npm run test:admin-product`; nếu PASS mới chạy `npm run test:backend`.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
 
-- **Cß║¡p nhß║¡t sau r├á so├ít source:** response Product Copy ─æ├ú include `embeddingStatus` cß╗ºa ß║únh; E2E kh├┤ng giß║ú ─æß╗ïnh worker embedding bß║Ñt ─æß╗ông bß╗Ö lu├┤n dß╗½ng ß╗ƒ PENDING m├á chß║Ñp nhß║¡n c├íc trß║íng th├íi hß╗úp lß╗ç trong lifecycle. Commits bß╗ò sung: `e9ba919`, `468ca68`. Latest branch commit tß║íi thß╗¥i ─æiß╗âm ghi nhß║¡n: `468ca68`.
-
-
-### Admin Product Import/Export ΓÇô triß╗ân khai Backend (23/12/2026)
-
-- Th├¬m `POST /api/v1/admin/products/import` vß╗¢i multipart field `file`; hß╗ù trß╗ú XLSX/JSON/XML, giß╗¢i hß║ín upload 10 MB v├á 5.000 bß║ún ghi.
-- Parser JSON nhß║¡n mß║úng hoß║╖c object `{ products: [] }`; XML nhß║¡n `<products><product>ΓÇª</product></products>` v├á tß╗½ chß╗æi DTD/ENTITY; XLSX ─æß╗ìc worksheet ─æß║ºu ti├¬n theo cß║Ñu tr├║c sheet1/sharedStrings, c├│ giß╗¢i hß║ín giß║úi n├⌐n v├á kiß╗âm tra ─æ╞░ß╗¥ng dß║½n entry ZIP.
-- Mß╗ùi bß║ún ghi validate ─æß╗Öc lß║¡p v├á tß║ío trong transaction ri├¬ng. Category/Team/Season phß║úi ACTIVE; ProductCode lu├┤n do Database sinh, trß║íng th├íi Product/Variant ACTIVE, mß╗ìi stock khß╗ƒi tß║ío bß║▒ng 0 d├╣ file c├│ gß╗¡i stock/status c┼⌐. Kh├┤ng tß║ío InventoryAdjustment cho tß╗ôn kho 0. C├│ AuditLog cho tß╗½ng Product tß║ío th├ánh c├┤ng.
-- Import response gß╗ôm tß╗òng sß╗æ bß║ún ghi, th├ánh c├┤ng/thß║Ñt bß║íi, l├╜ do theo tß╗½ng row v├á nß╗Öi dung JSON ─æß╗â Frontend tß║úi tß╗çp c├íc bß║ún ghi lß╗ùi rß╗ôi chß╗ënh sß╗¡a/import lß║íi.
-- Th├¬m `GET /api/v1/admin/products/export` hß╗ù trß╗ú keyword/status/category/team/season/shirtType v├á sortBy/sortOrder; format XLSX/JSON/XML (mß║╖c ─æß╗ïnh XLSX), giß╗¢i hß║ín 5.000 Product/file.
-- Export XLSX sß╗¡ dß╗Ñng streaming ZIP/XML writer ─æ╞░ß╗úc t├íi sß╗¡ dß╗Ñng tß╗½ module AuditLog; JSON c├│ dß║íng `{ products: [] }`; XML c├│ nested variants. Dß╗» liß╗çu Export kh├┤ng chß╗⌐a ß║únh; Import c┼⌐ng kh├┤ng tß║ío ß║únh, cß║ºn bß╗ò sung ß║únh qua API Product sau khi nhß║¡p.
-- Kh├┤ng th├¬m package, kh├┤ng ─æß╗òi Prisma Schema/migration, kh├┤ng tß║ío ImportHistory; c├íc API kß║┐ thß╗½a Admin authentication, Import y├¬u cß║ºu CSRF.
-- Bß╗ò sung unit tests cho schema, JSON/XML/XLSX parser v├á XLSX round-trip; bß╗ò sung HTTP E2E cho authorization/CSRF, import partial success, ProductCode mß╗¢i, stock 0 v├á export 3 ─æß╗ïnh dß║íng. ─É─âng k├╜ trong `test:admin-product`.
-- Cß║¡p nhß║¡t API Design m├┤ tß║ú hß╗úp ─æß╗ông Import/Export v├á giß╗¢i hß║ín.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** code v├á test mß╗¢i ─æ├ú ─æ╞░ß╗úc push l├¬n branch nh╞░ng ch╞░a chß║íy tr├¬n Development DB. Kß║┐t quß║ú PASS tr╞░ß╗¢c ─æ├│ cß╗ºa user kh├┤ng bao gß╗ôm c├íc thay ─æß╗òi Import/Export n├áy. Sau khi pull, chß║íy `npm run test:admin-product`, rß╗ôi `npm run test:backend`; kiß╗âm tra th├¬m `npm run test:audit-logs` nß║┐u muß╗æn khoanh v├╣ng regression cß╗ºa XLSX writer.
-- Ch╞░a merge v├áo `main`; kh├┤ng thao t├íc Official DB hoß║╖c dß╗» liß╗çu cß╗Ñc bß╗Ö.
-
-- R├á so├ít bß╗ò sung: giß╗¢i hß║ín sß╗æ ZIP entries cß╗ºa XLSX v├á tß╗òng k├¡ch th╞░ß╗¢c XML giß║úi n├⌐n, chß╗ë giß║úi n├⌐n worksheet/sharedStrings cß║ºn thiß║┐t; sanitize control characters khi xuß║Ñt XML; giß╗» thß╗⌐ tß╗▒ Export theo sort cß╗ºa SQL. Latest code commit: `0d7ce33`. C├íc test mß╗¢i vß║½n ─æang chß╗¥ chß║íy ß╗ƒ Development.
-
-### X├íc nhß║¡n Backend Regression v├á khß╗ƒi tß║ío Frontend Admin ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng x├íc nhß║¡n **tß║Ñt cß║ú kß║┐t quß║ú kiß╗âm thß╗¡ vß╗½a chß║íy ─æß╗üu PASS**, sau y├¬u cß║ºu chß║íy `npm run test:admin-product` v├á `npm run test:backend`. Ghi nhß║¡n kß║┐t quß║ú mß╗¢i nhß║Ñt: Admin Product suite PASS v├á Backend full regression PASS (15/15 nh├│m). Kß║┐t quß║ú n├áy bao gß╗ôm c├íc thay ─æß╗òi Copy/Bulk Copy v├á Import/Export ─æ├ú ─æ╞░ß╗úc ─æ─âng k├╜ trong Admin Product test runner.
-- Chuyß╗ân sang Frontend v├¼ `frontend/src/App.jsx` tr╞░ß╗¢c ─æ├│ chß╗ë l├á trang placeholder, ch╞░a c├│ giao diß╗çn quß║ún trß╗ï c├│ thß╗â sß╗¡ dß╗Ñng.
-- ─É├ú triß╗ân khai nß╗ün tß║úng frontend tr├¬n c├╣ng nh├ính:
-  - `frontend/src/services/api.js`: API client d├╣ng `credentials: include`, xß╗¡ l├╜ envelope success/error, lß║Ñy CSRF token v├á gß╗¡i `X-CSRF-Token` cho login/logout mutation; API base lß║Ñy tß╗½ `VITE_API_BASE_URL`, mß║╖c ─æß╗ïnh `http://localhost:5000/api`.
-  - `frontend/src/App.jsx`: kh├┤i phß╗Ñc phi├¬n qua `GET /v1/auth/me`, ─æ─âng nhß║¡p qua CSRF + `POST /v1/auth/login`, chß╗ë cho ph├⌐p t├ái khoß║ún ADMIN v├áo workspace, ─æ─âng xuß║Ñt qua API; trang quß║ún l├╜ sß║ún phß║⌐m gß╗ìi `GET /v1/admin/products`.
-  - Bß║úng sß║ún phß║⌐m hß╗ù trß╗ú keyword, status filter, sort field/order, page size 10/15, pagination v├á trß║íng th├íi loading/error/empty.
-  - Bß╗Ö chß╗ìn ß║⌐n/hiß╗çn cß╗Öt l╞░u preference bß║▒ng localStorage; ph├¡m tß║»t `/` hoß║╖c Ctrl+K t├¼m kiß║┐m, `?` mß╗ƒ trß╗ú gi├║p v├á Esc ─æ├│ng trß╗ú gi├║p/menu. ─É├óy l├á b╞░ß╗¢c triß╗ân khai ban ─æß║ºu cho ADM-AC-33ΓÇô35, ch╞░a thay thß║┐ nghiß╗çm thu ─æß║ºy ─æß╗º theo Acceptance Criteria.
-  - `App.css`, `index.css`, `index.html` ─æ╞░ß╗úc thay tß╗½ giao diß╗çn Vite placeholder sang Admin workspace responsive, metadata tiß║┐ng Viß╗çt.
-- C├íc commit Frontend hiß╗çn tß║íi: `d5ff456` (API client), `ecbe235` (App/login/product workspace), `f4354ba` (styles), `0792695` (global CSS), `6595795` (HTML metadata). Latest branch commit: `6595795095c296e28571163f99dccd9983b4f940`.
-- **Trß║íng th├íi kiß╗âm thß╗¡ Frontend: CH╞»A CHß║áY trong m├┤i tr╞░ß╗¥ng local**. Cß║ºn ng╞░ß╗¥i d├╣ng pull nh├ính rß╗ôi chß║íy `cd frontend; npm run lint; npm run build`. Sau ─æ├│ kiß╗âm tra t├¡ch hß╗úp thß║¡t vß╗¢i Backend ─æang chß║íy tß║íi `http://localhost:5000` v├á `FRONTEND_URL=http://localhost:5173` (hoß║╖c cß║Ñu h├¼nh URL t╞░╞íng ß╗⌐ng).
-- Phß║ím vi hiß╗çn tß║íi ch╞░a c├│ Product detail/create/edit, image management UI, import/export UI, bulk actions hoß║╖c c├íc trang quß║ún trß╗ï kh├íc; n├║t ΓÇ£Th├¬m sß║ún phß║⌐mΓÇ¥ ─æang disabled c├│ chß╗º ─æ├¡ch, kh├┤ng giß║ú lß║¡p chß╗⌐c n─âng ch╞░a triß╗ân khai.
-- Kh├┤ng th├¬m dependency, kh├┤ng ─æß╗òi Prisma Schema/migration, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a dß╗» liß╗çu/file cß╗Ñc bß╗Ö v├á kh├┤ng merge v├áo `main`.
+- **Cập nhật sau rà soát source:** response Product Copy đã include `embeddingStatus` của ảnh; E2E không giả định worker embedding bất đồng bộ luôn dừng ở PENDING mà chấp nhận các trạng thái hợp lệ trong lifecycle. Commits bổ sung: `e9ba919`, `468ca68`. Latest branch commit tại thời điểm ghi nhận: `468ca68`.
 
 
-### Ho├án thiß╗çn Backend Acceptance ΓÇô 23/12/2026 (─æang chß╗¥ kiß╗âm thß╗¡)
+### Admin Product Import/Export – triển khai Backend (23/12/2026)
 
-- X├íc ─æß╗ïnh lß║íi ranh giß╗¢i giai ─æoß║ín: Frontend thuß╗Öc **Giai ─æoß║ín 5**, kh├┤ng phß║úi ─æiß╗üu kiß╗çn ho├án th├ánh Giai ─æoß║ín 4. C├íc commit Frontend Admin ─æ├ú c├│ ß╗ƒ c├╣ng nh├ính chß╗ë ─æ╞░ß╗úc theo d├╡i trong mß╗Ñc Giai ─æoß║ín 5.
-- Bß╗ò sung notification-events.service.js: Notification c├│ retry 3 lß║ºn, delay t─âng dß║ºn, idempotency theo eventKey; AuditLog c├│ retry 3 lß║ºn v├á kh├┤ng throw l├ám rollback nghiß╗çp vß╗Ñ ─æ├ú commit.
-- Bß╗ò sung Admin Notification producers: ─æ╞ín h├áng mß╗¢i, ─æ╞ín Pending Confirmation qu├í 24 giß╗¥ (scheduler qu├⌐t 15 ph├║t/lß║ºn), tß╗ôn kho vß╗½a chuyß╗ân xuß╗æng ng╞░ß╗íng thß║Ñp/hß║┐t h├áng, embedding ß║únh thß║Ñt bß║íi, lß╗ùi chß╗⌐c n─âng quan trß╗ìng ─æß║ít 3 lß║ºn/5 ph├║t v├á cß║únh b├ío bß║úo mß║¡t theo 5 lß║ºn/10 ph├║t.
-- Bß╗ò sung Security AuditLog cho Admin login th├ánh c├┤ng/thß║Ñt bß║íi v├á truy cß║¡p Admin tr├íi quyß╗ün; kh├┤ng kh├│a Admin tß╗▒ ─æß╗Öng. Incident ─æ╞░ß╗úc deduplicate v├á reset khi ghi nhß║¡n recovery th├ánh c├┤ng.
-- Customer Notification hß╗ù trß╗ú lß╗ìc theo nh├│m Order/Account; Admin/Customer notification list mß║╖c ─æß╗ïnh 10 item/trang.
-- T├ích AuditLog/Notification ra sau transaction trong Customer lock/unlock, Admin Profile, Admin Settings, Product create/update/status/stock, Product import/copy/bulk-copy/bulk-delete v├á c├íc luß╗ông Order li├¬n quan; lß╗ùi ghi AuditLog kh├┤ng rollback nghiß╗çp vß╗Ñ ─æ├ú commit.
-- Bß╗ò sung unit tests cho Notification/AuditLog retry, security alert thresholds, recovery/deduplication, overdue-order scheduler v├á embedding failure callback.
-- Bß╗ò sung Auth HTTP E2E cho hai request Admin login thß╗▒c sß╗▒ ─æß╗ông thß╗¥i; bß╗ò sung Checkout HTTP E2E cho ba Customer ─æß║╖t h├áng cß║ính tranh vß╗¢i tß╗ôn kho giß╗¢i hß║ín (2 th├ánh c├┤ng, 1 thß║Ñt bß║íi, kh├┤ng oversell).
-- Bß╗ò sung npm run test:nfr-load: ─æo 20 request ─æß╗ông thß╗¥i, 10 request th├┤ng th╞░ß╗¥ng ─æß╗ông thß╗¥i v├á latency Admin Dashboard tr├¬n Development DB. ─É├óy l├á smoke test cß╗Ñc bß╗Ö; ch╞░a c├│ kß║┐t quß║ú ─æo.
-- **Kiß╗âm thß╗¡ sau c├íc thay ─æß╗òi trong mß╗Ñc n├áy CH╞»A ─É╞»ß╗óC CHß║áY.** Kß║┐t quß║ú 15/15 nh├│m PASS tr╞░ß╗¢c ─æ├│ kh├┤ng bao gß╗ôm c├íc thay ─æß╗òi mß╗¢i n├áy.
-- Cß║ºn chß║íy tr├¬n Backend Development: npm run test:notifications; npm run test:auth; npm run test:admin-product; npm run test:customer-checkout; npm run test:admin-settings; npm run test:backend; npm run test:nfr-load.
-- **Khoß║úng viß╗çc kh├┤ng thuß╗Öc phß║ím vi Backend API Giai ─æoß║ín 4:** automated PostgreSQL backup/restore v├á th├┤ng b├ío nh├│m Backup ─æ╞░ß╗úc ho├án thiß╗çn c├╣ng quy tr├¼nh vß║¡n h├ánh tß║íi Giai ─æoß║ín 8; kiß╗âm thß╗¡ t├¡ch hß╗úp xuy├¬n Frontend/Backend/AI v├á nghiß╗çm thu NFR to├án hß╗ç thß╗æng thuß╗Öc Giai ─æoß║ín 7. API Design kh├┤ng ─æß╗ïnh ngh─⌐a Backup API/BackupLog/BackupHistory.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a dß╗» liß╗çu/file cß╗Ñc bß╗Ö v├á kh├┤ng merge v├áo main.
+- Thêm `POST /api/v1/admin/products/import` với multipart field `file`; hỗ trợ XLSX/JSON/XML, giới hạn upload 10 MB và 5.000 bản ghi.
+- Parser JSON nhận mảng hoặc object `{ products: [] }`; XML nhận `<products><product>…</product></products>` và từ chối DTD/ENTITY; XLSX đọc worksheet đầu tiên theo cấu trúc sheet1/sharedStrings, có giới hạn giải nén và kiểm tra đường dẫn entry ZIP.
+- Mỗi bản ghi validate độc lập và tạo trong transaction riêng. Category/Team/Season phải ACTIVE; ProductCode luôn do Database sinh, trạng thái Product/Variant ACTIVE, mọi stock khởi tạo bằng 0 dù file có gửi stock/status cũ. Không tạo InventoryAdjustment cho tồn kho 0. Có AuditLog cho từng Product tạo thành công.
+- Import response gồm tổng số bản ghi, thành công/thất bại, lý do theo từng row và nội dung JSON để Frontend tải tệp các bản ghi lỗi rồi chỉnh sửa/import lại.
+- Thêm `GET /api/v1/admin/products/export` hỗ trợ keyword/status/category/team/season/shirtType và sortBy/sortOrder; format XLSX/JSON/XML (mặc định XLSX), giới hạn 5.000 Product/file.
+- Export XLSX sử dụng streaming ZIP/XML writer được tái sử dụng từ module AuditLog; JSON có dạng `{ products: [] }`; XML có nested variants. Dữ liệu Export không chứa ảnh; Import cũng không tạo ảnh, cần bổ sung ảnh qua API Product sau khi nhập.
+- Không thêm package, không đổi Prisma Schema/migration, không tạo ImportHistory; các API kế thừa Admin authentication, Import yêu cầu CSRF.
+- Bổ sung unit tests cho schema, JSON/XML/XLSX parser và XLSX round-trip; bổ sung HTTP E2E cho authorization/CSRF, import partial success, ProductCode mới, stock 0 và export 3 định dạng. Đăng ký trong `test:admin-product`.
+- Cập nhật API Design mô tả hợp đồng Import/Export và giới hạn.
+- **Trạng thái kiểm thử:** code và test mới đã được push lên branch nhưng chưa chạy trên Development DB. Kết quả PASS trước đó của user không bao gồm các thay đổi Import/Export này. Sau khi pull, chạy `npm run test:admin-product`, rồi `npm run test:backend`; kiểm tra thêm `npm run test:audit-logs` nếu muốn khoanh vùng regression của XLSX writer.
+- Chưa merge vào `main`; không thao tác Official DB hoặc dữ liệu cục bộ.
 
-### X├íc nhß║¡n Regression Backend v├á NFR Load Smoke ΓÇô 23/12/2026
+- Rà soát bổ sung: giới hạn số ZIP entries của XLSX và tổng kích thước XML giải nén, chỉ giải nén worksheet/sharedStrings cần thiết; sanitize control characters khi xuất XML; giữ thứ tự Export theo sort của SQL. Latest code commit: `0d7ce33`. Các test mới vẫn đang chờ chạy ở Development.
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú x├íc nhß║¡n to├án bß╗Ö lß╗çnh hß╗ôi quy Backend sau ─æß╗út ho├án thiß╗çn cuß╗æi ─æß╗üu PASS: `npm run test:backend`, bao gß╗ôm 15/15 nh├│m regression.
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run test:nfr-load` tr├¬n local Development DB v├á x├íc nhß║¡n PASS: 1/1 test; 20 ng╞░ß╗¥i d├╣ng m├┤ phß╗Ång, 10 request ─æß╗ông thß╗¥i; public API max 236,6 ms, nh├│m 10 request max 81,3 ms, Admin Dashboard max 30,2 ms; tß╗òng thß╗¥i gian test 1.671,8 ms.
-- C├íc sß╗æ liß╗çu tr├¬n l├á **load smoke test cß╗Ñc bß╗Ö**, kh├┤ng thay thß║┐ kiß╗âm thß╗¡ tß║úi production hoß║╖c b├ái kiß╗âm thß╗¡ sß╗⌐c chß╗ïu tß║úi k├⌐o d├ái.
-- Kß║┐t quß║ú n├áy x├íc nhß║¡n regression v├á NFR smoke test thuß╗Öc Backend ─æ├ú ─æß║ít tß║íi m├┤i tr╞░ß╗¥ng local Development DB. Ch╞░a tuy├¬n bß╗æ nghiß╗çm thu to├án bß╗Ö Giai ─æoß║ín 4 cho ─æß║┐n khi ho├án tß║Ñt r├á so├ít cuß╗æi: x├íc nhß║¡n migration status/schema tr├¬n ─æ├║ng Development DB, kiß╗âm tra cß║Ñu h├¼nh session cookie/CSRF/CORS v├á reverse proxy theo m├┤i tr╞░ß╗¥ng triß╗ân khai, r├á so├ít c├íc Acceptance Criteria c├▓n lß║íi v├á cß║¡p nhß║¡t ma trß║¡n truy vß║┐t.- Backup/restore vß║¡n h├ánh thuß╗Öc Giai ─æoß║ín 8; kiß╗âm thß╗¡ t├¡ch hß╗úp FrontendΓÇôBackendΓÇôAI v├á nghiß╗çm thu NFR to├án hß╗ç thß╗æng thuß╗Öc Giai ─æoß║ín 7. Frontend thuß╗Öc Giai ─æoß║ín 5 v├á kh├┤ng phß║úi ─æiß╗üu kiß╗çn ─æß╗â chß╗æt ri├¬ng Backend Giai ─æoß║ín 4.
-- Kh├┤ng thao t├íc Official DB, kh├┤ng thay ─æß╗òi schema/migration trong cß║¡p nhß║¡t tiß║┐n ─æß╗Ö n├áy, kh├┤ng x├│a dß╗» liß╗çu/file cß╗Ñc bß╗Ö v├á kh├┤ng merge v├áo `main`.
+### Xác nhận Backend Regression và khởi tạo Frontend Admin – 23/12/2026
 
-
-### X├íc nhß║¡n Prisma Migration Status v├á r├á so├ít cß║Ñu h├¼nh bß║úo mß║¡t ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run prisma:dev:status` qua Development Guard v├á nhß║¡p ch├¡nh x├íc identity `localhost:5433/nnkb_football_shop_dev`; Prisma x├íc nhß║¡n t├¼m thß║Ñy 6 migrations v├á `Database schema is up to date!`. Shadow database ─æ╞░ß╗úc reset theo thiß║┐t kß║┐ cß╗ºa lß╗çnh status; kh├┤ng c├│ thao t├íc l├¬n Official DB.
-- ─É├ú r├á so├ít source tr├¬n branch `feature/admin-customer-management`:
-  - Session d├╣ng PostgreSQL store; cookie c├│ `HttpOnly=true`, `SameSite=Lax`, `Secure=true` khi `NODE_ENV=production`, thß╗¥i hß║ín 24 giß╗¥.
-  - CORS chß╗ë phß║ún hß╗ôi origin khß╗¢p `FRONTEND_URL`, bß║¡t credentials; production bß║»t buß╗Öc khai b├ío FRONTEND_URL hß╗úp lß╗ç.
-  - CSRF y├¬u cß║ºu Origin hoß║╖c Referer khß╗¢p frontend origin, ─æß╗ông thß╗¥i so s├ính synchronizer token bß║▒ng `timingSafeEqual`.
-  - Production startup y├¬u cß║ºu `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`; development startup nß║íp ri├¬ng `backend/.env.development` v├á kiß╗âm tra ─æ├║ng DB/role Development.
-- ─Éiß╗âm cß║ºn chß╗æt tr╞░ß╗¢c triß╗ân khai thß║¡t: source `app.js` ch╞░a cß║Ñu h├¼nh Express `trust proxy`. Nß║┐u TLS kß║┐t th├║c ß╗ƒ reverse proxy/load balancer, cß║ºn x├íc ─æß╗ïnh topology v├á sß╗æ proxy tin cß║¡y ─æß╗â cß║Ñu h├¼nh ch├¡nh x├íc; kh├┤ng tß╗▒ ─æß║╖t gi├í trß╗ï `trust proxy` khi ch╞░a biß║┐t hß║í tß║ºng. Nß║┐u chß║íy HTTPS trß╗▒c tiß║┐p tß║íi Node, rß╗ºi ro n├áy kh├┤ng ├íp dß╗Ñng theo c├╣ng c├ích.
-- Cß║ºn x├íc nhß║¡n Frontend v├á Backend ─æ╞░ß╗úc triß╗ân khai c├╣ng site hay kh├íc site. Cookie hiß╗çn d├╣ng `SameSite=Lax`; nß║┐u kh├íc site, cß║Ñu h├¼nh cookie/CORS/CSRF cß║ºn ─æ╞░ß╗úc thiß║┐t kß║┐ lß║íi ─æß╗ông bß╗Ö (kh├┤ng tß╗▒ chuyß╗ân sang `SameSite=None` khi ch╞░a c├│ HTTPS v├á topology r├╡ r├áng).
-- `backend/.env.example` ─æ╞░ß╗úc README m├┤ tß║ú l├á cß║Ñu h├¼nh cho `backend/.env` production; development phß║úi d├╣ng ri├¬ng `backend/.env.development.example`. V├¼ vß║¡y kh├┤ng ─æß╗òi template n├áy sang DB Development mß╗Öt c├ích m├╣ qu├íng; phß║úi tiß║┐p tß╗Ñc giß╗» quy tß║»c kh├┤ng sao ch├⌐p URL Official DB sang m├┤i tr╞░ß╗¥ng development.
-- **Trß║íng th├íi Giai ─æoß║ín 4:** regression 15/15 PASS; NFR load smoke PASS; Prisma migration status PASS (6 migrations). Ch╞░a ─æ├ính dß║Ñu ho├án th├ánh cho ─æß║┐n khi chß╗æt topology reverse proxy/cookie, ho├án tß║Ñt truy vß║┐t Acceptance Criteria Backend v├á ghi r├╡ c├íc ti├¬u ch├¡ thuß╗Öc Giai ─æoß║ín 5/7/8 ─æ╞░ß╗úc loß║íi khß╗Åi nghiß╗çm thu ri├¬ng Giai ─æoß║ín 4.
-- Kh├┤ng thay ─æß╗òi source nghiß╗çp vß╗Ñ hoß║╖c Prisma Schema/migration trong lß║ºn cß║¡p nhß║¡t n├áy; kh├┤ng thao t├íc Official DB, kh├┤ng x├│a dß╗» liß╗çu/file cß╗Ñc bß╗Ö v├á kh├┤ng merge v├áo `main`.
+- Người dùng xác nhận **tất cả kết quả kiểm thử vừa chạy đều PASS**, sau yêu cầu chạy `npm run test:admin-product` và `npm run test:backend`. Ghi nhận kết quả mới nhất: Admin Product suite PASS và Backend full regression PASS (15/15 nhóm). Kết quả này bao gồm các thay đổi Copy/Bulk Copy và Import/Export đã được đăng ký trong Admin Product test runner.
+- Chuyển sang Frontend vì `frontend/src/App.jsx` trước đó chỉ là trang placeholder, chưa có giao diện quản trị có thể sử dụng.
+- Đã triển khai nền tảng frontend trên cùng nhánh:
+  - `frontend/src/services/api.js`: API client dùng `credentials: include`, xử lý envelope success/error, lấy CSRF token và gửi `X-CSRF-Token` cho login/logout mutation; API base lấy từ `VITE_API_BASE_URL`, mặc định `http://localhost:5000/api`.
+  - `frontend/src/App.jsx`: khôi phục phiên qua `GET /v1/auth/me`, đăng nhập qua CSRF + `POST /v1/auth/login`, chỉ cho phép tài khoản ADMIN vào workspace, đăng xuất qua API; trang quản lý sản phẩm gọi `GET /v1/admin/products`.
+  - Bảng sản phẩm hỗ trợ keyword, status filter, sort field/order, page size 10/15, pagination và trạng thái loading/error/empty.
+  - Bộ chọn ẩn/hiện cột lưu preference bằng localStorage; phím tắt `/` hoặc Ctrl+K tìm kiếm, `?` mở trợ giúp và Esc đóng trợ giúp/menu. Đây là bước triển khai ban đầu cho ADM-AC-33–35, chưa thay thế nghiệm thu đầy đủ theo Acceptance Criteria.
+  - `App.css`, `index.css`, `index.html` được thay từ giao diện Vite placeholder sang Admin workspace responsive, metadata tiếng Việt.
+- Các commit Frontend hiện tại: `d5ff456` (API client), `ecbe235` (App/login/product workspace), `f4354ba` (styles), `0792695` (global CSS), `6595795` (HTML metadata). Latest branch commit: `6595795095c296e28571163f99dccd9983b4f940`.
+- **Trạng thái kiểm thử Frontend: CHƯA CHẠY trong môi trường local**. Cần người dùng pull nhánh rồi chạy `cd frontend; npm run lint; npm run build`. Sau đó kiểm tra tích hợp thật với Backend đang chạy tại `http://localhost:5000` và `FRONTEND_URL=http://localhost:5173` (hoặc cấu hình URL tương ứng).
+- Phạm vi hiện tại chưa có Product detail/create/edit, image management UI, import/export UI, bulk actions hoặc các trang quản trị khác; nút “Thêm sản phẩm” đang disabled có chủ đích, không giả lập chức năng chưa triển khai.
+- Không thêm dependency, không đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
 
 
-### ─Éß╗ông bß╗Ö README v├á x├íc nhß║¡n phß║ím vi demo local ΓÇô 23/12/2026
+### Hoàn thiện Backend Acceptance – 23/12/2026 (đang chờ kiểm thử)
 
-- L├ám r├╡ m├┤i tr╞░ß╗¥ng demo cß╗ºa nh├│m l├á chß║íy local tr├¬n c├╣ng m├íy: Frontend `localhost:5173`, Backend `localhost:5000`, AI Service `localhost:8000`, PostgreSQL/pgvector qua Docker tß║íi cß╗òng host `5433`. Kh├┤ng cß║ºn hosting/t├¬n miß╗ün c├┤ng khai cho buß╗òi demo tr├¬n m├íy nh├│m.
-- R├á so├ít source cß║Ñu h├¼nh:
-  - Session cookie: `HttpOnly=true`, `SameSite=Lax`, `Secure` phß╗Ñ thuß╗Öc `NODE_ENV`; v├¼ demo d├╣ng HTTP local v├á kh├┤ng chß║íy production mode n├¬n cookie `Secure=false`.
-  - CORS chß╗ë cho ph├⌐p origin khß╗¢p `FRONTEND_URL`, bß║¡t credentials; mß║╖c ─æß╗ïnh development origin l├á `http://localhost:5173`.
-  - CSRF vß║½n ─æ╞░ß╗úc ├íp dß╗Ñng cho request thay ─æß╗òi dß╗» liß╗çu; kh├┤ng tß║»t CSRF khi demo.
-  - Backend lß║»ng nghe cß╗òng `PORT`, mß║╖c ─æß╗ïnh 5000; AI Service theo h╞░ß╗¢ng dß║½n README chß║íy cß╗òng 8000.
-  - Kh├┤ng cß║ºn `trust proxy` khi truy cß║¡p trß╗▒c tiß║┐p localhost, kh├┤ng qua reverse proxy/TLS termination.
-- Cß║¡p nhß║¡t mß╗Ñc 8 README ─æß╗â thay nß╗Öi dung trß║íng th├íi Backend/Auth c┼⌐ ─æ├ú lß╗ùi thß╗¥i bß║▒ng danh s├ích ph├ón hß╗ç hiß╗çn c├│, kß║┐t quß║ú regression 15/15, NFR load smoke, migration status v├á phß║ím vi nghiß╗çm thu c├▓n lß║íi.
-- ─É├ú ─æß╗ìc `docs/acceptance-criteria.md`: c├│ ti├¬u ch├¡ Admin, Customer, Inventory, AI Visual Search v├á NFR; cß║ºn ph├ón loß║íi Backend API so vß╗¢i UI/Frontend, t├¡ch hß╗úp to├án hß╗ç thß╗æng v├á vß║¡n h├ánh backup/restore. Kh├┤ng ─æ├ính dß║Ñu c├íc ti├¬u ch├¡ UI hoß║╖c Stage 7/8 l├á thiß║┐u s├│t cß╗ºa ri├¬ng Backend Giai ─æoß║ín 4.
+- Xác định lại ranh giới giai đoạn: Frontend thuộc **Giai đoạn 5**, không phải điều kiện hoàn thành Giai đoạn 4. Các commit Frontend Admin đã có ở cùng nhánh chỉ được theo dõi trong mục Giai đoạn 5.
+- Bổ sung notification-events.service.js: Notification có retry 3 lần, delay tăng dần, idempotency theo eventKey; AuditLog có retry 3 lần và không throw làm rollback nghiệp vụ đã commit.
+- Bổ sung Admin Notification producers: đơn hàng mới, đơn Pending Confirmation quá 24 giờ (scheduler quét 15 phút/lần), tồn kho vừa chuyển xuống ngưỡng thấp/hết hàng, embedding ảnh thất bại, lỗi chức năng quan trọng đạt 3 lần/5 phút và cảnh báo bảo mật theo 5 lần/10 phút.
+- Bổ sung Security AuditLog cho Admin login thành công/thất bại và truy cập Admin trái quyền; không khóa Admin tự động. Incident được deduplicate và reset khi ghi nhận recovery thành công.
+- Customer Notification hỗ trợ lọc theo nhóm Order/Account; Admin/Customer notification list mặc định 10 item/trang.
+- Tách AuditLog/Notification ra sau transaction trong Customer lock/unlock, Admin Profile, Admin Settings, Product create/update/status/stock, Product import/copy/bulk-copy/bulk-delete và các luồng Order liên quan; lỗi ghi AuditLog không rollback nghiệp vụ đã commit.
+- Bổ sung unit tests cho Notification/AuditLog retry, security alert thresholds, recovery/deduplication, overdue-order scheduler và embedding failure callback.
+- Bổ sung Auth HTTP E2E cho hai request Admin login thực sự đồng thời; bổ sung Checkout HTTP E2E cho ba Customer đặt hàng cạnh tranh với tồn kho giới hạn (2 thành công, 1 thất bại, không oversell).
+- Bổ sung npm run test:nfr-load: đo 20 request đồng thời, 10 request thông thường đồng thời và latency Admin Dashboard trên Development DB. Đây là smoke test cục bộ; chưa có kết quả đo.
+- **Kiểm thử sau các thay đổi trong mục này CHƯA ĐƯỢC CHẠY.** Kết quả 15/15 nhóm PASS trước đó không bao gồm các thay đổi mới này.
+- Cần chạy trên Backend Development: npm run test:notifications; npm run test:auth; npm run test:admin-product; npm run test:customer-checkout; npm run test:admin-settings; npm run test:backend; npm run test:nfr-load.
+- **Khoảng việc không thuộc phạm vi Backend API Giai đoạn 4:** automated PostgreSQL backup/restore và thông báo nhóm Backup được hoàn thiện cùng quy trình vận hành tại Giai đoạn 8; kiểm thử tích hợp xuyên Frontend/Backend/AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. API Design không định nghĩa Backup API/BackupLog/BackupHistory.
+- Không thay đổi Prisma Schema/migration, không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào main.
+
+### Xác nhận Regression Backend và NFR Load Smoke – 23/12/2026
+
+- Người dùng đã xác nhận toàn bộ lệnh hồi quy Backend sau đợt hoàn thiện cuối đều PASS: `npm run test:backend`, bao gồm 15/15 nhóm regression.
+- Người dùng chạy `npm run test:nfr-load` trên local Development DB và xác nhận PASS: 1/1 test; 20 người dùng mô phỏng, 10 request đồng thời; public API max 236,6 ms, nhóm 10 request max 81,3 ms, Admin Dashboard max 30,2 ms; tổng thời gian test 1.671,8 ms.
+- Các số liệu trên là **load smoke test cục bộ**, không thay thế kiểm thử tải production hoặc bài kiểm thử sức chịu tải kéo dài.
+- Kết quả này xác nhận regression và NFR smoke test thuộc Backend đã đạt tại môi trường local Development DB. Chưa tuyên bố nghiệm thu toàn bộ Giai đoạn 4 cho đến khi hoàn tất rà soát cuối: xác nhận migration status/schema trên đúng Development DB, kiểm tra cấu hình session cookie/CSRF/CORS và reverse proxy theo môi trường triển khai, rà soát các Acceptance Criteria còn lại và cập nhật ma trận truy vết.- Backup/restore vận hành thuộc Giai đoạn 8; kiểm thử tích hợp Frontend–Backend–AI và nghiệm thu NFR toàn hệ thống thuộc Giai đoạn 7. Frontend thuộc Giai đoạn 5 và không phải điều kiện để chốt riêng Backend Giai đoạn 4.
+- Không thao tác Official DB, không thay đổi schema/migration trong cập nhật tiến độ này, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+
+### Xác nhận Prisma Migration Status và rà soát cấu hình bảo mật – 23/12/2026
+
+- Người dùng chạy `npm run prisma:dev:status` qua Development Guard và nhập chính xác identity `localhost:5433/nnkb_football_shop_dev`; Prisma xác nhận tìm thấy 6 migrations và `Database schema is up to date!`. Shadow database được reset theo thiết kế của lệnh status; không có thao tác lên Official DB.
+- Đã rà soát source trên branch `feature/admin-customer-management`:
+  - Session dùng PostgreSQL store; cookie có `HttpOnly=true`, `SameSite=Lax`, `Secure=true` khi `NODE_ENV=production`, thời hạn 24 giờ.
+  - CORS chỉ phản hồi origin khớp `FRONTEND_URL`, bật credentials; production bắt buộc khai báo FRONTEND_URL hợp lệ.
+  - CSRF yêu cầu Origin hoặc Referer khớp frontend origin, đồng thời so sánh synchronizer token bằng `timingSafeEqual`.
+  - Production startup yêu cầu `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`; development startup nạp riêng `backend/.env.development` và kiểm tra đúng DB/role Development.
+- Điểm cần chốt trước triển khai thật: source `app.js` chưa cấu hình Express `trust proxy`. Nếu TLS kết thúc ở reverse proxy/load balancer, cần xác định topology và số proxy tin cậy để cấu hình chính xác; không tự đặt giá trị `trust proxy` khi chưa biết hạ tầng. Nếu chạy HTTPS trực tiếp tại Node, rủi ro này không áp dụng theo cùng cách.
+- Cần xác nhận Frontend và Backend được triển khai cùng site hay khác site. Cookie hiện dùng `SameSite=Lax`; nếu khác site, cấu hình cookie/CORS/CSRF cần được thiết kế lại đồng bộ (không tự chuyển sang `SameSite=None` khi chưa có HTTPS và topology rõ ràng).
+- `backend/.env.example` được README mô tả là cấu hình cho `backend/.env` production; development phải dùng riêng `backend/.env.development.example`. Vì vậy không đổi template này sang DB Development một cách mù quáng; phải tiếp tục giữ quy tắc không sao chép URL Official DB sang môi trường development.
+- **Trạng thái Giai đoạn 4:** regression 15/15 PASS; NFR load smoke PASS; Prisma migration status PASS (6 migrations). Chưa đánh dấu hoàn thành cho đến khi chốt topology reverse proxy/cookie, hoàn tất truy vết Acceptance Criteria Backend và ghi rõ các tiêu chí thuộc Giai đoạn 5/7/8 được loại khỏi nghiệm thu riêng Giai đoạn 4.
+- Không thay đổi source nghiệp vụ hoặc Prisma Schema/migration trong lần cập nhật này; không thao tác Official DB, không xóa dữ liệu/file cục bộ và không merge vào `main`.
+
+
+### Đồng bộ README và xác nhận phạm vi demo local – 23/12/2026
+
+- Làm rõ môi trường demo của nhóm là chạy local trên cùng máy: Frontend `localhost:5173`, Backend `localhost:5000`, AI Service `localhost:8000`, PostgreSQL/pgvector qua Docker tại cổng host `5433`. Không cần hosting/tên miền công khai cho buổi demo trên máy nhóm.
+- Rà soát source cấu hình:
+  - Session cookie: `HttpOnly=true`, `SameSite=Lax`, `Secure` phụ thuộc `NODE_ENV`; vì demo dùng HTTP local và không chạy production mode nên cookie `Secure=false`.
+  - CORS chỉ cho phép origin khớp `FRONTEND_URL`, bật credentials; mặc định development origin là `http://localhost:5173`.
+  - CSRF vẫn được áp dụng cho request thay đổi dữ liệu; không tắt CSRF khi demo.
+  - Backend lắng nghe cổng `PORT`, mặc định 5000; AI Service theo hướng dẫn README chạy cổng 8000.
+  - Không cần `trust proxy` khi truy cập trực tiếp localhost, không qua reverse proxy/TLS termination.
+- Cập nhật mục 8 README để thay nội dung trạng thái Backend/Auth cũ đã lỗi thời bằng danh sách phân hệ hiện có, kết quả regression 15/15, NFR load smoke, migration status và phạm vi nghiệm thu còn lại.
+- Đã đọc `docs/acceptance-criteria.md`: có tiêu chí Admin, Customer, Inventory, AI Visual Search và NFR; cần phân loại Backend API so với UI/Frontend, tích hợp toàn hệ thống và vận hành backup/restore. Không đánh dấu các tiêu chí UI hoặc Stage 7/8 là thiếu sót của riêng Backend Giai đoạn 4.
 - Commit README: `ea38251ef4d9195cc06b814f674e4226071417b8` (`docs(readme): refresh backend and local demo status`).
-- Ch╞░a thay ─æß╗òi source nghiß╗çp vß╗Ñ, schema/migration hoß║╖c dß╗» liß╗çu; kh├┤ng truy cß║¡p Official DB; kh├┤ng merge v├áo `main`.
-- C├┤ng viß╗çc tiß║┐p theo: lß║¡p ma trß║¡n truy vß║┐t ti├¬u ch├¡ Backend Giai ─æoß║ín 4 tß╗½ Acceptance Criteria ─æß║┐n module/API/test evidence; x├íc minh tß╗½ng ti├¬u ch├¡ c├▓n thiß║┐u thay v├¼ suy luß║¡n ho├án th├ánh chß╗ë tß╗½ tß╗òng sß╗æ test suite.
+- Chưa thay đổi source nghiệp vụ, schema/migration hoặc dữ liệu; không truy cập Official DB; không merge vào `main`.
+- Công việc tiếp theo: lập ma trận truy vết tiêu chí Backend Giai đoạn 4 từ Acceptance Criteria đến module/API/test evidence; xác minh từng tiêu chí còn thiếu thay vì suy luận hoàn thành chỉ từ tổng số test suite.
 
 
-### Ho├án thiß╗çn AI Visual Search ΓÇô giß╗¢i hß║ín l╞░ß╗út theo Customer v├á IP ΓÇô 23/12/2026
+### Hoàn thiện AI Visual Search – giới hạn lượt theo Customer và IP – 23/12/2026
 
-- ─Éß╗æi chiß║┐u `AI-AC-12` vß╗¢i source ph├ít hiß╗çn tr╞░ß╗¢c thay ─æß╗òi: Visual Search ─æ├ú c├│ IP rate limit 5 request/ph├║t v├á concurrency limit 2, nh╞░ng route ch╞░a nß║íp Session/Customer n├¬n ch╞░a ├íp dß╗Ñng quota ─æß╗Öc lß║¡p theo t├ái khoß║ún Customer.
-- ─É├ú triß╗ân khai tr├¬n nh├ính `feature/admin-customer-management`:
-  - Th├¬m `optional-authenticate.middleware.js`: Guest kh├┤ng c├│ Session tiß║┐p tß╗Ñc truy cß║¡p public endpoint; request c├│ Session ─æ╞░ß╗úc x├íc thß╗▒c qua middleware hiß╗çn h├ánh v├á nß║íp `req.account`, ─æß╗ông thß╗¥i vß║½n ├íp dß╗Ñng quy tß║»c t├ái khoß║ún bß╗ï kh├│a/Session kh├┤ng hß╗úp lß╗ç.
-  - Giß╗» IP limiter 5 request/ph├║t cho mß╗ìi caller.
-  - Th├¬m Customer account limiter 5 request/ph├║t, key theo account ID; chß╗ë ├íp dß╗Ñng cho role CUSTOMER. Admin/Guest kh├┤ng bß╗ï ├íp quota account.
-  - Gß║»n thß╗⌐ tß╗▒ middleware: IP limiter ΓåÆ optional authentication ΓåÆ Customer account limiter ΓåÆ concurrency limiter ΓåÆ upload/validation/controller. Nh╞░ vß║¡y IP quota ─æ╞░ß╗úc kiß╗âm tra tr╞░ß╗¢c khi truy vß║Ñn Account.
-  - Bß╗ò sung unit test cho quota ─æß╗Öc lß║¡p theo Customer (mß╗Öt Customer bß╗ï 429 ß╗ƒ request thß╗⌐ 6, Customer kh├íc vß║½n c├│ quota ri├¬ng, Guest/Admin kh├┤ng chß╗ïu account quota) v├á giß╗¢i hß║ín concurrency tß╗æi ─æa 2, giß║úi ph├│ng slot idempotent tr├¬n finish/close.
-  - ─É─âng k├╜ task `test:ai-visual-search` v├á ─æ╞░a v├áo `test:backend` (dß╗▒ kiß║┐n t─âng tß╗½ 15 l├¬n 16 nh├│m regression sau khi chß║íy x├íc nhß║¡n).
-  - Cß║¡p nhß║¡t API Design m├┤ tß║ú IP quota v├á account quota ─æß╗Öc lß║¡p.
-- C├íc commit triß╗ân khai:
+- Đối chiếu `AI-AC-12` với source phát hiện trước thay đổi: Visual Search đã có IP rate limit 5 request/phút và concurrency limit 2, nhưng route chưa nạp Session/Customer nên chưa áp dụng quota độc lập theo tài khoản Customer.
+- Đã triển khai trên nhánh `feature/admin-customer-management`:
+  - Thêm `optional-authenticate.middleware.js`: Guest không có Session tiếp tục truy cập public endpoint; request có Session được xác thực qua middleware hiện hành và nạp `req.account`, đồng thời vẫn áp dụng quy tắc tài khoản bị khóa/Session không hợp lệ.
+  - Giữ IP limiter 5 request/phút cho mọi caller.
+  - Thêm Customer account limiter 5 request/phút, key theo account ID; chỉ áp dụng cho role CUSTOMER. Admin/Guest không bị áp quota account.
+  - Gắn thứ tự middleware: IP limiter → optional authentication → Customer account limiter → concurrency limiter → upload/validation/controller. Như vậy IP quota được kiểm tra trước khi truy vấn Account.
+  - Bổ sung unit test cho quota độc lập theo Customer (một Customer bị 429 ở request thứ 6, Customer khác vẫn có quota riêng, Guest/Admin không chịu account quota) và giới hạn concurrency tối đa 2, giải phóng slot idempotent trên finish/close.
+  - Đăng ký task `test:ai-visual-search` và đưa vào `test:backend` (dự kiến tăng từ 15 lên 16 nhóm regression sau khi chạy xác nhận).
+  - Cập nhật API Design mô tả IP quota và account quota độc lập.
+- Các commit triển khai:
   - `2e76620471e5abca411d4b6e04e13d1d682b101b` optional authentication middleware.
   - `e2dcd360d4021e6edf121a7a2dec3d05a6b88b99` account rate limiter.
   - `fb7e1fb74f907213cbf1b9319cd7ce67727a370c` route middleware order.
@@ -1213,783 +1213,783 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
   - `4c92f89f9001bc9166ab9d07e0fd423b7de6cabe` npm script.
   - `8c9aea77ac374e20b8919ff8dbcce5e6bc96d6ed` concurrency unit test.
   - `6d4aeb978adf049baffe5525c9f0420bddc6ae58` API Design.
-- **Trß║íng th├íi x├íc minh:** code v├á test ─æ├ú ─æ╞░ß╗úc th├¬m nh╞░ng ch╞░a chß║íy trong m├┤i tr╞░ß╗¥ng local cß╗ºa ng╞░ß╗¥i d├╣ng. Ch╞░a ghi nhß║¡n PASS cho task mß╗¢i hoß║╖c regression tß╗òng thß╗â sau thay ─æß╗òi.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration, kh├┤ng thao t├íc dß╗» liß╗çu Database, kh├┤ng truy cß║¡p Official DB v├á kh├┤ng merge v├áo `main`.
+- **Trạng thái xác minh:** code và test đã được thêm nhưng chưa chạy trong môi trường local của người dùng. Chưa ghi nhận PASS cho task mới hoặc regression tổng thể sau thay đổi.
+- Không thay đổi Prisma Schema/migration, không thao tác dữ liệu Database, không truy cập Official DB và không merge vào `main`.
 
 
-### X├íc nhß║¡n AI Visual Search rate limit v├á Backend Regression 16/16 ΓÇô 23/12/2026
+### Xác nhận AI Visual Search rate limit và Backend Regression 16/16 – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi `npm run test:backend` tr├¬n Development local v├á x├íc nhß║¡n **tß║Ñt cß║ú ─æß╗üu PASS** sau khi th├¬m `test:ai-visual-search` v├áo regression runner.
-- Regression runner hiß╗çn gß╗ôm 16 nh├│m: AI Visual Search, Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs v├á Admin Settings.
-- Kß║┐t quß║ú x├íc nhß║¡n mß╗¢i bao gß╗ôm unit test quota Visual Search 5 request/ph├║t theo IP cho mß╗ìi caller, quota ─æß╗Öc lß║¡p 5 request/ph├║t theo Customer account, v├á concurrency tß╗æi ─æa 2. Guest/Admin kh├┤ng chß╗ïu account quota; mß╗ùi Customer c├│ quota ri├¬ng.
-- README ─æ├ú ─æ╞░ß╗úc ─æß╗ông bß╗Ö tß╗½ 15/15 l├¬n 16/16 nh├│m regression.
-- Kh├┤ng c├│ thay ─æß╗òi Prisma Schema/migration; kh├┤ng cß║ºn reset database. Kh├┤ng thao t├íc Official DB, kh├┤ng x├│a dß╗» liß╗çu/file local v├á kh├┤ng merge v├áo `main`.
-- Tiß║┐p tß╗Ñc r├á so├ít Acceptance Criteria Backend theo module v├á bß║▒ng chß╗⌐ng API/E2E; PASS cß╗ºa regression kh├┤ng tß╗▒ ─æß╗Öng ─æß╗ông ngh─⌐a mß╗ìi ti├¬u ch├¡ nghiß╗çm thu ─æ├ú ─æ╞░ß╗úc chß╗⌐ng minh.
-
-
-### R├á so├ít ORDER-AC-36 ΓÇô bß╗ò sung ng╞░ß╗¥i thß╗▒c hiß╗çn giao thß║Ñt bß║íi ΓÇô 23/12/2026
-
-- ─Éß╗æi chiß║┐u `ORDER-AC-36` vß╗¢i API Customer Order ph├ít hiß╗çn GET `/api/v1/orders/:orderId` ─æ├ú trß║ú `reason` v├á `attemptedAt` trong DeliveryFailure nh╞░ng thiß║┐u t├¬n Admin thß╗▒c hiß╗çn, d├╣ bß║úng `delivery_failures` ─æ├ú c├│ `admin_id` v├á quan hß╗ç Prisma `admin`.
-- Sß╗¡a `customer-order.service.js` ─æß╗â select quan hß╗ç Admin v├á trß║ú `admin.fullName` trong tß╗½ng DeliveryFailure; kh├┤ng cß║ºn th├¬m cß╗Öt, migration hoß║╖c thay ─æß╗òi schema.
-- Bß╗ò sung HTTP E2E trong `test/customer-order.http.e2e.test.js`: tß║ío DeliveryFailure gß║»n Admin fixture, gß╗ìi Customer Order detail v├á assert reason, thß╗¥i ─æiß╗âm, t├¬n Admin. Cleanup fixture theo thß╗⌐ tß╗▒ an to├án.
-- Cß║¡p nhß║¡t API Design m├┤ tß║ú ─æß║ºy ─æß╗º tr╞░ß╗¥ng Admin trong DeliveryFailure.
-- **Trß║íng th├íi kiß╗âm thß╗¡:** ng╞░ß╗¥i d├╣ng ─æ├ú x├íc nhß║¡n `npm run test:backend` PASS to├án bß╗Ö sau khi bß╗ò sung HTTP E2E n├áy. V├¼ `test:customer-order` nß║▒m trong danh s├ích regressionTaskNames, b├ái kiß╗âm thß╗¡ ORDER-AC-36 ─æ├ú ─æ╞░ß╗úc thß╗▒c thi trong lß║ºn regression mß╗¢i nhß║Ñt. Kh├┤ng ghi nhß║¡n lß╗ùi.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration; kh├┤ng thao t├íc Official DB, kh├┤ng x├│a dß╗» liß╗çu/file local v├á kh├┤ng merge v├áo `main`.
-
-### X├íc nhß║¡n Backend Regression sau bß╗ò sung Customer Order E2E ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng x├íc nhß║¡n chß║íy `npm run test:backend` tr├¬n Development local: **to├án bß╗Ö 16/16 nh├│m regression PASS**, kh├┤ng c├│ nh├│m thß║Ñt bß║íi.
-- Regression runner gß╗ìi `test:customer-order`; task n├áy bao gß╗ôm validation tests v├á `test/customer-order.http.e2e.test.js`. Do ─æ├│ HTTP E2E mß╗¢i cho `ORDER-AC-36` (DeliveryFailure reason, attemptedAt v├á t├¬n Admin thß╗▒c hiß╗çn) ─æ├ú ─æ╞░ß╗úc chß║íy trong l╞░ß╗út regression n├áy.
-- Auth HTTP E2E c┼⌐ng PASS trong l╞░ß╗út regression mß╗¢i nhß║Ñt. Tr╞░ß╗¢c ─æ├│ ─æ├ú c├│ mß╗Öt lß║ºn chß║íy ─æ╞ín lß║╗ thß║Ñt bß║íi ß╗ƒ assertion hai Admin login ─æß╗ông thß╗¥i (kß╗│ vß╗ìng 1 session hoß║ít ─æß╗Öng, quan s├ít 2), nh╞░ng lß║ºn chß║íy `test:auth` tiß║┐p theo PASS 9/9 v├á full regression mß╗¢i nhß║Ñt PASS. Ch╞░a ─æß╗º bß║▒ng chß╗⌐ng ─æß╗â kß║┐t luß║¡n nguy├¬n nh├ón gß╗æc ─æ├ú ─æ╞░ß╗úc loß║íi bß╗Å; tiß║┐p tß╗Ñc theo d├╡i nß║┐u lß╗ùi t├íi diß╗àn.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration; kh├┤ng cß║ºn reset Development DB. Kh├┤ng truy cß║¡p Official DB, kh├┤ng x├│a dß╗» liß╗çu/file local v├á kh├┤ng merge v├áo `main`.
-- **Trß║íng th├íi tiß║┐p theo:** tiß║┐p tß╗Ñc kiß╗âm to├ín truy vß║┐t Acceptance Criteria Backend v├á ─æß╗æi chiß║┐u cß║Ñu h├¼nh demo local. Regression PASS l├á bß║▒ng chß╗⌐ng thß╗▒c thi test, kh├┤ng thay thß║┐ viß╗çc r├á so├ít ─æß╗Ö bao phß╗º tß╗½ng AC.
-
-### Mß╗ƒ rß╗Öng truy vß║┐t CUS-AC-50..58 ΓÇô Customer tß╗▒ x├│a t├ái khoß║ún ΓÇô 23/12/2026
-
-- Kiß╗âm tra `customer.service.js`, `customer.routes.js` v├á HTTP E2E hiß╗çn c├│: luß╗ông tß╗▒ x├│a ─æ├ú c├│ kiß╗âm tra Customer ─æang Active qua `authenticate`, x├íc minh mß║¡t khß║⌐u, chß║╖n Order Pending Confirmation/Confirmed/Shipping, transaction x├│a Account v├á thu hß╗ôi session, nh╞░ng bß║▒ng chß╗⌐ng E2E ch╞░a bao phß╗º ─æß║ºy ─æß╗º rollback, ─æ─âng k├╜ lß║íi email, dß╗» liß╗çu giao dß╗ïch phß╗Ñ thuß╗Öc v├á bß║úo to├án thß╗æng k├¬ tß╗òng hß╗úp.
-- Mß╗ƒ rß╗Öng `backend/test/customer-profile-address.http.e2e.test.js` ─æß╗â kiß╗âm tra:
-  - Customer LOCKED kh├┤ng thß╗â gß╗ìi API tß╗▒ x├│a; session bß╗ï thu hß╗ôi.
-  - Nhiß╗üu session cß╗ºa Customer ─æ╞░ß╗úc giß╗» nguy├¬n khi transaction x├│a thß║Ñt bß║íi v├á ─æß╗üu bß╗ï thu hß╗ôi khi x├│a th├ánh c├┤ng.
-  - D├╣ng mß╗Öt quan hß╗ç `SystemConfiguration.updatedByAdminId` c├│ FK RESTRICT l├ám ─æiß╗üu kiß╗çn g├óy lß╗ùi ß╗ƒ b╞░ß╗¢c x├│a Account; x├íc nhß║¡n transaction rollback giß╗» Account, Address, Order, OrderItem, Cart, CartSyncRequest v├á session.
-  - Khi x├│a th├ánh c├┤ng, x├íc nhß║¡n cascade x├│a Address, Cart/CartItem, CartSyncRequest, Order lß╗ïch sß╗¡, OrderItem, OrderStatusHistory, CODPayment, DeliveryFailure v├á Notification Customer.
-  - X├íc nhß║¡n BusinessStatistic tß╗òng hß╗úp vß║½n tß╗ôn tß║íi; thao t├íc x├│a th├ánh c├┤ng kh├┤ng tß║ío AuditLog hoß║╖c Notification Admin.
-  - Session c┼⌐ kh├┤ng thß╗â gß╗ìi API sau khi x├│a; Guest c├│ thß╗â ─æ─âng k├╜ lß║íi bß║▒ng email c┼⌐ v├á nhß║¡n Account ID mß╗¢i.
-- File kiß╗âm thß╗¡ ─æ├ú ─æ╞░ß╗úc cß║¡p nhß║¡t tr├¬n branch `feature/admin-customer-management`; task `test:customer-profile` hiß╗çn ─æ├ú ─æ╞░ß╗úc ─æ─âng k├╜ trong `test:backend`, n├¬n full regression sß║╜ thß╗▒c thi c├íc kiß╗âm tra mß╗¢i.
-- **Trß║íng th├íi x├íc minh:** Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:customer-profile` tr├¬n Development local v├á x├íc nhß║¡n **7/7 PASS**. Log P2003 l├á lß╗ùi FK RESTRICT c├│ chß╗º ─æ├¡ch; test tß╗òng thß╗â th├ánh c├┤ng. Ch╞░a chß║íy lß║íi full regression sau phß║ºn bß╗ò sung AI Visual Search E2E mß╗¢i nhß║Ñt.
-- Kh├┤ng thao t├íc Official DB, kh├┤ng x├│a dß╗» liß╗çu/file local v├á kh├┤ng merge v├áo `main`.
-
-- **Sß╗¡a lß╗ùi sau l╞░ß╗út kiß╗âm thß╗¡ ─æß║ºu ti├¬n:** test gß╗ìi nhß║ºm Prisma delegate `prisma.codPayment`; model `CODPayment` ─æ╞░ß╗úc Prisma Client expose d╞░ß╗¢i t├¬n `prisma.cODPayment`. ─É├ú sß╗¡a tß║íi commit `5a9a967`. Sau khi pull ─æß║┐n `3c26776`, ng╞░ß╗¥i d├╣ng x├íc nhß║¡n `npm run test:customer-profile` PASS 7/7; P2003 l├á lß╗ùi FK c├│ chß╗º ─æ├¡ch v├á test ─æ├ú x├íc nhß║¡n rollback th├ánh c├┤ng.
+- Người dùng đã chạy lại `npm run test:backend` trên Development local và xác nhận **tất cả đều PASS** sau khi thêm `test:ai-visual-search` vào regression runner.
+- Regression runner hiện gồm 16 nhóm: AI Visual Search, Catalog, Auth, Admin Product, Admin Inventory, Admin Order, Customer Checkout, Customer Order, Customer Cart, Customer Profile, Admin Customer, Admin Dashboard, Coupons, Notifications, Audit Logs và Admin Settings.
+- Kết quả xác nhận mới bao gồm unit test quota Visual Search 5 request/phút theo IP cho mọi caller, quota độc lập 5 request/phút theo Customer account, và concurrency tối đa 2. Guest/Admin không chịu account quota; mỗi Customer có quota riêng.
+- README đã được đồng bộ từ 15/15 lên 16/16 nhóm regression.
+- Không có thay đổi Prisma Schema/migration; không cần reset database. Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+- Tiếp tục rà soát Acceptance Criteria Backend theo module và bằng chứng API/E2E; PASS của regression không tự động đồng nghĩa mọi tiêu chí nghiệm thu đã được chứng minh.
 
 
-### Bß╗ò sung AI Visual Search HTTP E2E ΓÇô 23/12/2026
+### Rà soát ORDER-AC-36 – bổ sung người thực hiện giao thất bại – 23/12/2026
 
-- Sau khi Customer Profile tß╗▒ x├│a t├ái khoß║ún ─æ├ú PASS 7/7, tiß║┐p tß╗Ñc r├á so├ít AI Visual Search v├á x├íc ─æß╗ïnh regression tr╞░ß╗¢c mß╗¢i chß╗⌐ng minh quota/concurrency middleware; ch╞░a c├│ HTTP E2E cho upload ß║únh, gß╗ìi AI Service v├á truy vß║Ñn pgvector.
-- Bß╗ò sung backend/test/ai-visual-search.http.e2e.test.js:
-  - Khß╗ƒi tß║ío AI Service giß║ú lß║¡p trong test, x├íc minh endpoint nß╗Öi bß╗Ö v├á X-Internal-Service-Key; trß║ú embedding CLIP 512 chiß╗üu.
-  - Tß║ío fixture Product/ProductImage v├á vector embedding trong Development DB; gß╗¡i multipart image qua API HTTP v├á x├íc nhß║¡n Guest/Customer ─æß╗üu nhß║¡n ─æ├║ng Product match tß╗½ pgvector.
-  - Kiß╗âm tra AI Service trß║ú lß╗ùi 503 ─æ╞░ß╗úc Backend xß╗¡ l├╜ th├ánh lß╗ùi HTTP 500 tß╗òng qu├ít; ß║únh sai ─æß╗ïnh dß║íng v├á request thiß║┐u file bß╗ï tß╗½ chß╗æi tr╞░ß╗¢c khi gß╗ìi AI.
-  - Cleanup fixture Account/Product/Category/Team/session; kh├┤ng thay ─æß╗òi cß║Ñu h├¼nh threshold hiß╗çn c├│.
-- ─É─âng k├╜ HTTP E2E v├áo task test:ai-visual-search, do ─æ├│ ─æ╞░ß╗úc chß║íy c├╣ng npm run test:backend.
-- Trß║íng th├íi: mß╗¢i bß╗ò sung source kiß╗âm thß╗¡; CH╞»A x├íc nhß║¡n chß║íy tr├¬n Development local. Ch╞░a thay ─æß╗òi nghiß╗çp vß╗Ñ API, Prisma Schema/migration hoß║╖c cß║Ñu h├¼nh m├┤i tr╞░ß╗¥ng; kh├┤ng reset DB v├á kh├┤ng truy cß║¡p Official DB.
-- Kh├┤ng x├│a file/dß╗» liß╗çu local v├á kh├┤ng merge v├áo main.
+- Đối chiếu `ORDER-AC-36` với API Customer Order phát hiện GET `/api/v1/orders/:orderId` đã trả `reason` và `attemptedAt` trong DeliveryFailure nhưng thiếu tên Admin thực hiện, dù bảng `delivery_failures` đã có `admin_id` và quan hệ Prisma `admin`.
+- Sửa `customer-order.service.js` để select quan hệ Admin và trả `admin.fullName` trong từng DeliveryFailure; không cần thêm cột, migration hoặc thay đổi schema.
+- Bổ sung HTTP E2E trong `test/customer-order.http.e2e.test.js`: tạo DeliveryFailure gắn Admin fixture, gọi Customer Order detail và assert reason, thời điểm, tên Admin. Cleanup fixture theo thứ tự an toàn.
+- Cập nhật API Design mô tả đầy đủ trường Admin trong DeliveryFailure.
+- **Trạng thái kiểm thử:** người dùng đã xác nhận `npm run test:backend` PASS toàn bộ sau khi bổ sung HTTP E2E này. Vì `test:customer-order` nằm trong danh sách regressionTaskNames, bài kiểm thử ORDER-AC-36 đã được thực thi trong lần regression mới nhất. Không ghi nhận lỗi.
+- Không thay đổi Prisma Schema/migration; không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
 
-- **─Éiß╗üu chß╗ënh sau l╞░ß╗út chß║íy local ─æß║ºu ti├¬n:** Development DB kh├┤ng c├│ row `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`; Backend y├¬u cß║ºu cß║Ñu h├¼nh n├áy v├á trß║ú lß╗ùi khi thiß║┐u. E2E fixture nay tß║ío tß║ím gi├í trß╗ï kiß╗âm thß╗¡ `0.5` chß╗ë khi ch╞░a tß╗ôn tß║íi, giß╗» nguy├¬n row c├│ sß║╡n v├á chß╗ë x├│a row do ch├¡nh test tß║ío. ─É├óy l├á fixture dß╗» liß╗çu trong Development DB, kh├┤ng thay ─æß╗òi nghiß╗çp vß╗Ñ hoß║╖c cß║Ñu h├¼nh m├┤i tr╞░ß╗¥ng. ─É├ú cß║¡p nhß║¡t trong commit `3a40d27`; cß║ºn chß║íy lß║íi `npm run test:ai-visual-search` ─æß╗â x├íc minh.
+### Xác nhận Backend Regression sau bổ sung Customer Order E2E – 23/12/2026
 
+- Người dùng xác nhận chạy `npm run test:backend` trên Development local: **toàn bộ 16/16 nhóm regression PASS**, không có nhóm thất bại.
+- Regression runner gọi `test:customer-order`; task này bao gồm validation tests và `test/customer-order.http.e2e.test.js`. Do đó HTTP E2E mới cho `ORDER-AC-36` (DeliveryFailure reason, attemptedAt và tên Admin thực hiện) đã được chạy trong lượt regression này.
+- Auth HTTP E2E cũng PASS trong lượt regression mới nhất. Trước đó đã có một lần chạy đơn lẻ thất bại ở assertion hai Admin login đồng thời (kỳ vọng 1 session hoạt động, quan sát 2), nhưng lần chạy `test:auth` tiếp theo PASS 9/9 và full regression mới nhất PASS. Chưa đủ bằng chứng để kết luận nguyên nhân gốc đã được loại bỏ; tiếp tục theo dõi nếu lỗi tái diễn.
+- Không thay đổi Prisma Schema/migration; không cần reset Development DB. Không truy cập Official DB, không xóa dữ liệu/file local và không merge vào `main`.
+- **Trạng thái tiếp theo:** tiếp tục kiểm toán truy vết Acceptance Criteria Backend và đối chiếu cấu hình demo local. Regression PASS là bằng chứng thực thi test, không thay thế việc rà soát độ bao phủ từng AC.
 
-### Sß╗¡a fixture AI Visual Search HTTP E2E ΓÇô 23/12/2026
+### Mở rộng truy vết CUS-AC-50..58 – Customer tự xóa tài khoản – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run test:ai-visual-search`: hai unit tests rate limit/concurrency PASS; HTTP E2E dß╗½ng ß╗ƒ INSERT vector vß╗¢i PostgreSQL error `23502` do c├óu SQL th├┤ kh├┤ng truyß╗ün cß╗Öt `id` bß║»t buß╗Öc cß╗ºa `product_image_embeddings`.
-- ─Éß╗æi chiß║┐u Prisma Schema v├á integration test P3.3.2 x├íc nhß║¡n bß║úng y├¬u cß║ºu UUID `id` v├á `updated_at`; Prisma `@default(uuid())` kh├┤ng tß╗▒ ├íp dß╗Ñng cho SQL th├┤.
-- ─É├ú sß╗¡a fixture HTTP E2E ─æß╗â truyß╗ün `randomUUID()` v├áo `id`, ─æß╗ông thß╗¥i ─æß║╖t `updated_at = NOW()`, theo ─æ├║ng mß║½u INSERT cß╗ºa integration test hiß╗çn c├│. Kh├┤ng sß╗¡a API runtime, schema/migration hoß║╖c dß╗» liß╗çu ngo├ái fixture.
-- Commit sß╗¡a: `0f4a496ab70df98a61a5920e381059ed73f63985` (`test(ai): provide required embedding UUID in visual search E2E`).
-- **Trß║íng th├íi:** ─æ├ú push l├¬n `feature/admin-customer-management`; ch╞░a x├íc nhß║¡n chß║íy lß║íi. Sau khi pull, chß║íy `npm run test:ai-visual-search`; nß║┐u PASS tiß║┐p tß╗Ñc `npm run test:backend` v├á `npm run test:nfr-load`.
-- Kh├┤ng reset DB, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
+- Kiểm tra `customer.service.js`, `customer.routes.js` và HTTP E2E hiện có: luồng tự xóa đã có kiểm tra Customer đang Active qua `authenticate`, xác minh mật khẩu, chặn Order Pending Confirmation/Confirmed/Shipping, transaction xóa Account và thu hồi session, nhưng bằng chứng E2E chưa bao phủ đầy đủ rollback, đăng ký lại email, dữ liệu giao dịch phụ thuộc và bảo toàn thống kê tổng hợp.
+- Mở rộng `backend/test/customer-profile-address.http.e2e.test.js` để kiểm tra:
+  - Customer LOCKED không thể gọi API tự xóa; session bị thu hồi.
+  - Nhiều session của Customer được giữ nguyên khi transaction xóa thất bại và đều bị thu hồi khi xóa thành công.
+  - Dùng một quan hệ `SystemConfiguration.updatedByAdminId` có FK RESTRICT làm điều kiện gây lỗi ở bước xóa Account; xác nhận transaction rollback giữ Account, Address, Order, OrderItem, Cart, CartSyncRequest và session.
+  - Khi xóa thành công, xác nhận cascade xóa Address, Cart/CartItem, CartSyncRequest, Order lịch sử, OrderItem, OrderStatusHistory, CODPayment, DeliveryFailure và Notification Customer.
+  - Xác nhận BusinessStatistic tổng hợp vẫn tồn tại; thao tác xóa thành công không tạo AuditLog hoặc Notification Admin.
+  - Session cũ không thể gọi API sau khi xóa; Guest có thể đăng ký lại bằng email cũ và nhận Account ID mới.
+- File kiểm thử đã được cập nhật trên branch `feature/admin-customer-management`; task `test:customer-profile` hiện đã được đăng ký trong `test:backend`, nên full regression sẽ thực thi các kiểm tra mới.
+- **Trạng thái xác minh:** Người dùng đã chạy `npm run test:customer-profile` trên Development local và xác nhận **7/7 PASS**. Log P2003 là lỗi FK RESTRICT có chủ đích; test tổng thể thành công. Chưa chạy lại full regression sau phần bổ sung AI Visual Search E2E mới nhất.
+- Không thao tác Official DB, không xóa dữ liệu/file local và không merge vào `main`.
 
-### X├íc nhß║¡n AI Visual Search HTTP E2E v├á Backend Regression ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng x├íc nhß║¡n chß║íy `npm run test:ai-visual-search`: **3/3 tests PASS**, gß╗ôm:
-  - Customer account rate limit 5 request/ph├║t ─æß╗Öc lß║¡p.
-  - Concurrency giß╗¢i hß║ín tß╗æi ─æa 2 request v├á giß║úi ph├│ng slot ─æ├║ng mß╗Öt lß║ºn.
-  - HTTP E2E Guest/Customer upload ß║únh, gß╗ìi AI Service giß║ú lß║¡p, nhß║¡n embedding 512 chiß╗üu, truy vß║Ñn pgvector v├á x├íc minh kß║┐t quß║ú; kiß╗âm tra cß║ú lß╗ùi AI Service, ß║únh kh├┤ng hß╗úp lß╗ç v├á thiß║┐u file.
-- L╞░ß╗út chß║íy ─æß║ºu gß║╖p lß╗ùi fixture SQL thiß║┐u UUID `id` trong `product_image_embeddings`; ─æ├ú bß╗ò sung `randomUUID()` v├á `updated_at = NOW()`. L╞░ß╗út chß║íy tiß║┐p theo PASS ho├án to├án.
-- Log `AI_SERVICE_AUTH_ERROR` trong E2E l├á lß╗ùi x├íc thß╗▒c AI Service ─æ╞░ß╗úc test cß╗æ ├╜ m├┤ phß╗Ång; test x├íc nhß║¡n Backend xß╗¡ l├╜ lß╗ùi ─æ├║ng v├á vß║½n PASS.
-- Sau ─æ├│ ng╞░ß╗¥i d├╣ng x├íc nhß║¡n **`npm run test:backend` PASS to├án bß╗Ö**, bao gß╗ôm nh├│m AI Visual Search mß╗¢i v├á c├íc nh├│m regression c├▓n lß║íi (16/16 nh├│m).
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration; kh├┤ng y├¬u cß║ºu reset DB. Kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
-- Viß╗çc c├▓n lß║íi tr╞░ß╗¢c nghiß╗çm thu Backend: chß║íy lß║íi NFR load smoke sau thay ─æß╗òi mß╗¢i; thiß║┐t lß║¡p/kiß╗âm tra cß║Ñu h├¼nh threshold vß║¡n h├ánh thß╗▒c tß║┐ cho AI Visual Search (fixture E2E chß╗ë tß║ío gi├í trß╗ï tß║ím khi thiß║┐u, kh├┤ng thay thß║┐ cß║Ñu h├¼nh demo); tiß║┐p tß╗Ñc ma trß║¡n truy vß║┐t Acceptance Criteria Backend.
-
-### X├íc nhß║¡n NFR Load Smoke sau AI Visual Search E2E ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run test:nfr-load` tr├¬n local Development DB v├á x├íc nhß║¡n **1/1 test PASS**.
-- Kß╗ïch bß║ún ghi nhß║¡n 20 ng╞░ß╗¥i d├╣ng m├┤ phß╗Ång, 10 request th├┤ng th╞░ß╗¥ng ─æß╗ông thß╗¥i; public API max **363 ms**, nh├│m 10 request max **109,7 ms**, Admin Dashboard max **40,8 ms**; tß╗òng thß╗¥i gian test **2.185,2 ms**.
-- ─É├óy l├á load smoke test cß╗Ñc bß╗Ö vß╗¢i tß║úi m├┤ phß╗Ång giß╗¢i hß║ín, kh├┤ng phß║úi chß╗⌐ng nhß║¡n tß║úi production hoß║╖c kiß╗âm thß╗¡ tß║úi k├⌐o d├ái.
-- Kß║┐t quß║ú n├áy bß╗ò sung bß║▒ng chß╗⌐ng sau khi th├¬m AI Visual Search HTTP E2E; Backend regression tr╞░ß╗¢c ─æ├│ c┼⌐ng ─æ├ú ─æ╞░ß╗úc ng╞░ß╗¥i d├╣ng x├íc nhß║¡n PASS to├án bß╗Ö 16/16 nh├│m.
-- Kh├┤ng thay ─æß╗òi source nghiß╗çp vß╗Ñ, Prisma Schema/migration hoß║╖c dß╗» liß╗çu; kh├┤ng reset DB, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
-- Viß╗çc c├▓n lß║íi: thiß║┐t lß║¡p/kiß╗âm tra cß║Ñu h├¼nh threshold vß║¡n h├ánh thß╗▒c tß║┐ cho AI Visual Search v├á ho├án thiß╗çn ma trß║¡n truy vß║┐t Acceptance Criteria Backend.
-
-### ─É├¡nh ch├¡nh r├á so├ít cß║Ñu h├¼nh AI Visual Search ΓÇô 23/12/2026
-
-- R├á so├ít lß║íi lß╗ïch sß╗¡ l├ám viß╗çc ng├áy 16/12/2026 x├íc nhß║¡n ng╞░ß╗¥i d├╣ng ─æ├ú tß║ío cß║Ñu h├¼nh Development DB: `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25`, m├┤ tß║ú ΓÇ£Minimum cosine similarity threshold for AI visual search.ΓÇ¥
-- Code hiß╗çn tß║íi ─æ├ú c├│ ─æß║ºy ─æß╗º ─æ╞░ß╗¥ng ─æß╗ìc v├á ├íp dß╗Ñng threshold: `system-config.service.js` ─æß╗ìc/validate SystemConfiguration; `ai.service.js` expose `getVisualSearchThreshold()`; `visual-search.service.js` lß╗ìc cosine similarity theo threshold.
-- `backend/check-config.mjs` l├á script kiß╗âm tra cß║Ñu h├¼nh threshold hiß╗çn c├│.
-- Admin Settings `GET/PATCH /admin/settings` ─æ├ú tß╗ôn tß║íi, nh╞░ng chß╗ë quß║ún l├╜ `shippingFee` v├á `lowStockThreshold`; ch╞░a cung cß║Ñp API chß╗ënh AI threshold. API Design mß╗Ñc 20.10 hiß╗çn m├┤ tß║ú ─æ├║ng hai field n├áy.
-- E2E test chß╗ë tß║ío tß║ím threshold 0.5 khi DB test kh├┤ng c├│ key, bß║úo to├án cß║Ñu h├¼nh c├│ sß║╡n v├á chß╗ë x├│a fixture do test tß║ío. ─É├óy kh├┤ng phß║úi bß║▒ng chß╗⌐ng cß║Ñu h├¼nh Development DB thß╗▒c tß║┐ ─æang thiß║┐u.
-- ─É├¡nh ch├¡nh trß║íng th├íi: kh├┤ng cß║ºn triß╗ân khai lß║íi threshold service hoß║╖c mß║╖c ─æß╗ïnh threshold. Viß╗çc c├▓n lß║íi tr╞░ß╗¢c khi kß║┐t luß║¡n runtime config l├á x├íc minh key/value hiß╗çn ─æang c├│ trong Development DB bß║▒ng `npm run check-config` (script `backend/check-config.mjs`). Mß╗ƒ rß╗Öng Admin Settings ─æß╗â chß╗ënh threshold l├á t├¡nh n─âng mß╗¢i, kh├┤ng phß║úi lß╗ùi thiß║┐u c╞í chß║┐ AI Visual Search hiß╗çn tß║íi.
-
-### Kh├┤i phß╗Ñc c├┤ng cß╗Ñ provision AI Visual Search threshold ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng chß║íy `node check-config.mjs` v├á x├íc nhß║¡n Development DB thiß║┐u `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`; runtime config ch╞░a ─æ╞░ß╗úc provision trong DB hiß╗çn tß║íi.
-- Bß╗ò sung `backend/scripts/ensure-visual-search-threshold.js` v├á npm script `config:visual-search:ensure`.
-- Script chß╗ë chß║Ñp nhß║¡n ─æ├║ng Development DB identity `localhost:5433/nnkb_football_shop_dev`, y├¬u cß║ºu nhß║¡p x├íc nhß║¡n ch├¡nh x├íc tr╞░ß╗¢c khi thao t├íc; kh├┤ng chß║íy migration/reset.
-- Nß║┐u key ch╞░a tß╗ôn tß║íi, script tß║ío cß║Ñu h├¼nh vß╗¢i gi├í trß╗ï ─æ├ú thß╗æng nhß║Ñt tr╞░ß╗¢c ─æ├óy `0.25`; nß║┐u key ─æ├ú tß╗ôn tß║íi, giß╗» nguy├¬n gi├í trß╗ï, kh├┤ng ghi ─æ├¿.
-- Kh├┤ng thay ─æß╗òi Prisma schema/migration; kh├┤ng truy cß║¡p Official DB; kh├┤ng merge v├áo main.
-- Chß╗¥ ng╞░ß╗¥i d├╣ng pull branch v├á chß║íy script provision, sau ─æ├│ x├íc minh bß║▒ng `node check-config.mjs`.
-
-### X├íc minh cß║Ñu h├¼nh AI Visual Search tr├¬n Development DB ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run config:visual-search:ensure`; script x├íc nhß║¡n ─æ├║ng identity `localhost:5433/nnkb_football_shop_dev` v├á tß║ío `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25`.
-- Ng╞░ß╗¥i d├╣ng tiß║┐p tß╗Ñc chß║íy `node check-config.mjs`; kß║┐t quß║ú x├íc nhß║¡n `AI Visual Search threshold: 0.25`.
-- Runtime config AI Visual Search hiß╗çn ─æ├ú ─æ╞░ß╗úc provision v├á x├íc minh tr├¬n Development DB. Kh├┤ng cß║ºn migration hoß║╖c thay ─æß╗òi schema.
-- C├┤ng cß╗Ñ provision c├│ t├¡nh idempotent theo h╞░ß╗¢ng bß║úo to├án: nß║┐u key ─æ├ú tß╗ôn tß║íi th├¼ kh├┤ng ghi ─æ├¿.
-- Kh├┤ng t├íc ─æß╗Öng Official DB; ch╞░a merge v├áo main.
+- **Sửa lỗi sau lượt kiểm thử đầu tiên:** test gọi nhầm Prisma delegate `prisma.codPayment`; model `CODPayment` được Prisma Client expose dưới tên `prisma.cODPayment`. Đã sửa tại commit `5a9a967`. Sau khi pull đến `3c26776`, người dùng xác nhận `npm run test:customer-profile` PASS 7/7; P2003 là lỗi FK có chủ đích và test đã xác nhận rollback thành công.
 
 
-### X├íc nhß║¡n AI Visual Search vß╗¢i threshold Development thß╗▒c tß║┐ ΓÇô 23/12/2026
+### Bổ sung AI Visual Search HTTP E2E – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi `npm run test:ai-visual-search` sau khi provision v├á x├íc minh `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25` tr├¬n Development DB.
-- **Kß║┐t quß║ú: 3/3 tests PASS**:
-  - Customer account rate limit ─æß╗Öc lß║¡p 5 request/ph├║t.
-  - Concurrency tß╗æi ─æa 2 request v├á giß║úi ph├│ng slot ─æ├║ng mß╗Öt lß║ºn.
-  - HTTP E2E Guest/Customer upload ß║únh, tß║ío embedding, truy vß║Ñn vector v├á xß╗¡ l├╜ c├íc tr╞░ß╗¥ng hß╗úp AI Service lß╗ùi, ß║únh kh├┤ng hß╗úp lß╗ç, thiß║┐u file.
-- E2E c├│ log `AI_SERVICE_AUTH_ERROR` v├¼ test chß╗º ─æß╗Öng m├┤ phß╗Ång AI Service authentication/configuration failure; assertion xß╗¡ l├╜ lß╗ùi th├ánh c├┤ng, kh├┤ng phß║úi lß╗ùi runtime c├▓n tß╗ôn tß║íi.
-- Nh╞░ vß║¡y AI Visual Search ─æ├ú c├│ bß║▒ng chß╗⌐ng kiß╗âm thß╗¡ tr├¬n cß║Ñu h├¼nh Development thß╗▒c tß║┐ `0.25`; kh├┤ng chß╗ë dß╗▒a v├áo threshold fixture tß║ím cß╗ºa test.
-- Kh├┤ng thay ─æß╗òi source nghiß╗çp vß╗Ñ, Prisma Schema/migration hoß║╖c dß╗» liß╗çu cß║Ñu h├¼nh; kh├┤ng reset DB, kh├┤ng truy cß║¡p Official DB v├á kh├┤ng merge v├áo `main`.
-- Tiß║┐p tß╗Ñc Stage 4: truy vß║┐t Acceptance Criteria Backend theo module/API/test evidence, r├á so├ít c├íc NFR c├▓n lß║íi v├á x├íc minh lß║íi Prisma migration status tr╞░ß╗¢c khi chß╗æt nghiß╗çm thu.
+- Sau khi Customer Profile tự xóa tài khoản đã PASS 7/7, tiếp tục rà soát AI Visual Search và xác định regression trước mới chứng minh quota/concurrency middleware; chưa có HTTP E2E cho upload ảnh, gọi AI Service và truy vấn pgvector.
+- Bổ sung backend/test/ai-visual-search.http.e2e.test.js:
+  - Khởi tạo AI Service giả lập trong test, xác minh endpoint nội bộ và X-Internal-Service-Key; trả embedding CLIP 512 chiều.
+  - Tạo fixture Product/ProductImage và vector embedding trong Development DB; gửi multipart image qua API HTTP và xác nhận Guest/Customer đều nhận đúng Product match từ pgvector.
+  - Kiểm tra AI Service trả lỗi 503 được Backend xử lý thành lỗi HTTP 500 tổng quát; ảnh sai định dạng và request thiếu file bị từ chối trước khi gọi AI.
+  - Cleanup fixture Account/Product/Category/Team/session; không thay đổi cấu hình threshold hiện có.
+- Đăng ký HTTP E2E vào task test:ai-visual-search, do đó được chạy cùng npm run test:backend.
+- Trạng thái: mới bổ sung source kiểm thử; CHƯA xác nhận chạy trên Development local. Chưa thay đổi nghiệp vụ API, Prisma Schema/migration hoặc cấu hình môi trường; không reset DB và không truy cập Official DB.
+- Không xóa file/dữ liệu local và không merge vào main.
 
-
-### Truy vß║┐t NFR Backend ΓÇô hiß╗çu n─âng, giao dß╗ïch v├á AI ΓÇô 23/12/2026
-
-- ─É├ú ─æß╗æi chiß║┐u `docs/acceptance-criteria.md` mß╗Ñc 7 vß╗¢i test v├á source Backend tr├¬n branch hiß╗çn tß║íi; ghi nhß║¡n bß║▒ng chß╗⌐ng cho nh├│m NFR-AC-01..06:
-  - **NFR-AC-01:** `test:nfr-load` m├┤ phß╗Ång 20 request Product ─æß╗ông thß╗¥i; lß║ºn chß║íy local ─æ╞░ß╗úc ng╞░ß╗¥i d├╣ng x├íc nhß║¡n public API max 363 ms, d╞░ß╗¢i ng╞░ß╗íng 2 gi├óy.
-  - **NFR-AC-02:** c├╣ng b├ái smoke gß╗ìi Admin Dashboard; lß║ºn chß║íy local ghi nhß║¡n 40,8 ms, d╞░ß╗¢i ng╞░ß╗íng 3 gi├óy.
-  - **NFR-AC-03:** smoke test x├íc nhß║¡n 20 request ─æß╗ông thß╗¥i v├á 10 request th├┤ng th╞░ß╗¥ng ─æß╗ông thß╗¥i ─æß╗üu trß║ú HTTP 200; nh├│m 10 request c├│ max 109,7 ms.
-  - **NFR-AC-04:** `customer-checkout.http.e2e.test.js` tß║ío 3 Customer gß╗¡i 3 request ─æß║╖t h├áng ─æß╗ông thß╗¥i cho Variant chß╗ë c├▓n 2 ─æ╞ín vß╗ï; kß║┐t quß║ú 2 ─æ╞ín th├ánh c├┤ng/1 request bß╗ï tß╗½ chß╗æi, tß╗ôn kho vß╗ü 0, c├│ ─æ├║ng 2 InventoryAdjustment. ─É├óy l├á bß║▒ng chß╗⌐ng chß╗æng oversell v├á tß╗ôn kho ├óm.
-  - **NFR-AC-05:** Visual Search concurrency middleware giß╗¢i hß║ín tß╗æi ─æa 2 request ─æang xß╗¡ l├╜; unit test t╞░╞íng ß╗⌐ng PASS trong `test:ai-visual-search`. C├íc request mua sß║»m th├┤ng th╞░ß╗¥ng ─æ╞░ß╗úc kiß╗âm tra ri├¬ng trong NFR load smoke.
-  - **NFR-AC-06:** Backend Visual Search c├│ deadline 30 gi├óy, AbortController hß╗ºy request khi hß║┐t hß║ín/ngß║»t kß║┐t nß╗æi; AI embedding HTTP client c┼⌐ng c├│ timeout 30 gi├óy. HTTP E2E v├á rate-limit/concurrency tests PASS; timeout thß╗▒c tß║┐ 30 gi├óy ch╞░a ─æ╞░ß╗úc m├┤ phß╗Ång chß╗¥ ─æß╗º 30 gi├óy trong l╞░ß╗út test hiß╗çn tß║íi.
-- **Giß╗¢i hß║ín bß║▒ng chß╗⌐ng:** NFR load smoke l├á kiß╗âm thß╗¡ cß╗Ñc bß╗Ö tr├¬n Development DB, kh├┤ng phß║úi kiß╗âm thß╗¡ tß║úi production hoß║╖c tß║úi k├⌐o d├ái. NFR-AC-01..03 c├│ sß╗æ ─æo ─æß╗ïnh l╞░ß╗úng; NFR-AC-04..06 c├│ bß║▒ng chß╗⌐ng E2E/source, nh╞░ng ch╞░a phß║úi kiß╗âm thß╗¡ tß║úi chuy├¬n s├óu cho mß╗ìi kß╗ïch bß║ún.
-- Tiß║┐p tß╗Ñc audit c├íc ti├¬u ch├¡ Backend c├▓n lß║íi: bß║úo mß║¡t/cß║Ñu h├¼nh/logging (NFR-AC-07..12), kiß║┐n tr├║c/khß║ú n─âng kiß╗âm thß╗¡ v├á h╞░ß╗¢ng dß║½n triß╗ân khai (NFR-AC-18..19, 21..22). NFR giao diß╗çn 13..17 thuß╗Öc kiß╗âm thß╗¡ Frontend; h╞░ß╗¢ng dß║½n backup/restore NFR-AC-20 thuß╗Öc vß║¡n h├ánh Giai ─æoß║ín 8.
-- Kh├┤ng thay ─æß╗òi source nghiß╗çp vß╗Ñ, Prisma Schema/migration hoß║╖c dß╗» liß╗çu; kh├┤ng truy cß║¡p Official DB v├á kh├┤ng merge v├áo `main`.
+- **Điều chỉnh sau lượt chạy local đầu tiên:** Development DB không có row `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`; Backend yêu cầu cấu hình này và trả lỗi khi thiếu. E2E fixture nay tạo tạm giá trị kiểm thử `0.5` chỉ khi chưa tồn tại, giữ nguyên row có sẵn và chỉ xóa row do chính test tạo. Đây là fixture dữ liệu trong Development DB, không thay đổi nghiệp vụ hoặc cấu hình môi trường. Đã cập nhật trong commit `3a40d27`; cần chạy lại `npm run test:ai-visual-search` để xác minh.
 
 
-### Bß╗ò sung kiß╗âm chß╗⌐ng NFR-AC-11 ΓÇô AI Service lß╗ùi kh├┤ng ß║únh h╞░ß╗ƒng mua sß║»m ΓÇô 23/12/2026
+### Sửa fixture AI Visual Search HTTP E2E – 23/12/2026
 
-- R├á so├ít AI Visual Search HTTP E2E cho thß║Ñy test ─æ├ú m├┤ phß╗Ång AI Service trß║ú HTTP 503 v├á x├íc nhß║¡n Backend trß║ú lß╗ùi tß╗òng qu├ít, nh╞░ng ch╞░a kiß╗âm tra API mua sß║»m th├┤ng th╞░ß╗¥ng ngay sau t├¼nh huß╗æng ─æ├│.
-- Bß╗ò sung v├áo `backend/test/ai-visual-search.http.e2e.test.js`: sau khi AI Service giß║ú lß║¡p lß╗ùi, test gß╗ìi `GET /api/v1/products?page=1&limit=10` v├á y├¬u cß║ºu HTTP 200.
-- Thay ─æß╗òi chß╗ë bß╗ò sung regression assertion, kh├┤ng sß╗¡a API runtime, kh├┤ng thay Prisma Schema/migration v├á kh├┤ng thay dß╗» liß╗çu/configuration.
-- **Trß║íng th├íi:** ─æ├ú commit l├¬n `feature/admin-customer-management`; chß╗¥ ng╞░ß╗¥i d├╣ng pull v├á chß║íy `npm run test:ai-visual-search` ─æß╗â x├íc nhß║¡n.
-- Kh├┤ng truy cß║¡p Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
+- Người dùng chạy `npm run test:ai-visual-search`: hai unit tests rate limit/concurrency PASS; HTTP E2E dừng ở INSERT vector với PostgreSQL error `23502` do câu SQL thô không truyền cột `id` bắt buộc của `product_image_embeddings`.
+- Đối chiếu Prisma Schema và integration test P3.3.2 xác nhận bảng yêu cầu UUID `id` và `updated_at`; Prisma `@default(uuid())` không tự áp dụng cho SQL thô.
+- Đã sửa fixture HTTP E2E để truyền `randomUUID()` vào `id`, đồng thời đặt `updated_at = NOW()`, theo đúng mẫu INSERT của integration test hiện có. Không sửa API runtime, schema/migration hoặc dữ liệu ngoài fixture.
+- Commit sửa: `0f4a496ab70df98a61a5920e381059ed73f63985` (`test(ai): provide required embedding UUID in visual search E2E`).
+- **Trạng thái:** đã push lên `feature/admin-customer-management`; chưa xác nhận chạy lại. Sau khi pull, chạy `npm run test:ai-visual-search`; nếu PASS tiếp tục `npm run test:backend` và `npm run test:nfr-load`.
+- Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+### Xác nhận AI Visual Search HTTP E2E và Backend Regression – 23/12/2026
+
+- Người dùng xác nhận chạy `npm run test:ai-visual-search`: **3/3 tests PASS**, gồm:
+  - Customer account rate limit 5 request/phút độc lập.
+  - Concurrency giới hạn tối đa 2 request và giải phóng slot đúng một lần.
+  - HTTP E2E Guest/Customer upload ảnh, gọi AI Service giả lập, nhận embedding 512 chiều, truy vấn pgvector và xác minh kết quả; kiểm tra cả lỗi AI Service, ảnh không hợp lệ và thiếu file.
+- Lượt chạy đầu gặp lỗi fixture SQL thiếu UUID `id` trong `product_image_embeddings`; đã bổ sung `randomUUID()` và `updated_at = NOW()`. Lượt chạy tiếp theo PASS hoàn toàn.
+- Log `AI_SERVICE_AUTH_ERROR` trong E2E là lỗi xác thực AI Service được test cố ý mô phỏng; test xác nhận Backend xử lý lỗi đúng và vẫn PASS.
+- Sau đó người dùng xác nhận **`npm run test:backend` PASS toàn bộ**, bao gồm nhóm AI Visual Search mới và các nhóm regression còn lại (16/16 nhóm).
+- Không thay đổi Prisma Schema/migration; không yêu cầu reset DB. Không thao tác Official DB, không xóa file local và không merge vào `main`.
+- Việc còn lại trước nghiệm thu Backend: chạy lại NFR load smoke sau thay đổi mới; thiết lập/kiểm tra cấu hình threshold vận hành thực tế cho AI Visual Search (fixture E2E chỉ tạo giá trị tạm khi thiếu, không thay thế cấu hình demo); tiếp tục ma trận truy vết Acceptance Criteria Backend.
+
+### Xác nhận NFR Load Smoke sau AI Visual Search E2E – 23/12/2026
+
+- Người dùng chạy `npm run test:nfr-load` trên local Development DB và xác nhận **1/1 test PASS**.
+- Kịch bản ghi nhận 20 người dùng mô phỏng, 10 request thông thường đồng thời; public API max **363 ms**, nhóm 10 request max **109,7 ms**, Admin Dashboard max **40,8 ms**; tổng thời gian test **2.185,2 ms**.
+- Đây là load smoke test cục bộ với tải mô phỏng giới hạn, không phải chứng nhận tải production hoặc kiểm thử tải kéo dài.
+- Kết quả này bổ sung bằng chứng sau khi thêm AI Visual Search HTTP E2E; Backend regression trước đó cũng đã được người dùng xác nhận PASS toàn bộ 16/16 nhóm.
+- Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+- Việc còn lại: thiết lập/kiểm tra cấu hình threshold vận hành thực tế cho AI Visual Search và hoàn thiện ma trận truy vết Acceptance Criteria Backend.
+
+### Đính chính rà soát cấu hình AI Visual Search – 23/12/2026
+
+- Rà soát lại lịch sử làm việc ngày 16/12/2026 xác nhận người dùng đã tạo cấu hình Development DB: `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25`, mô tả “Minimum cosine similarity threshold for AI visual search.”
+- Code hiện tại đã có đầy đủ đường đọc và áp dụng threshold: `system-config.service.js` đọc/validate SystemConfiguration; `ai.service.js` expose `getVisualSearchThreshold()`; `visual-search.service.js` lọc cosine similarity theo threshold.
+- `backend/check-config.mjs` là script kiểm tra cấu hình threshold hiện có.
+- Admin Settings `GET/PATCH /admin/settings` đã tồn tại, nhưng chỉ quản lý `shippingFee` và `lowStockThreshold`; chưa cung cấp API chỉnh AI threshold. API Design mục 20.10 hiện mô tả đúng hai field này.
+- E2E test chỉ tạo tạm threshold 0.5 khi DB test không có key, bảo toàn cấu hình có sẵn và chỉ xóa fixture do test tạo. Đây không phải bằng chứng cấu hình Development DB thực tế đang thiếu.
+- Đính chính trạng thái: không cần triển khai lại threshold service hoặc mặc định threshold. Việc còn lại trước khi kết luận runtime config là xác minh key/value hiện đang có trong Development DB bằng `npm run check-config` (script `backend/check-config.mjs`). Mở rộng Admin Settings để chỉnh threshold là tính năng mới, không phải lỗi thiếu cơ chế AI Visual Search hiện tại.
+
+### Khôi phục công cụ provision AI Visual Search threshold – 23/12/2026
+
+- Người dùng chạy `node check-config.mjs` và xác nhận Development DB thiếu `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD`; runtime config chưa được provision trong DB hiện tại.
+- Bổ sung `backend/scripts/ensure-visual-search-threshold.js` và npm script `config:visual-search:ensure`.
+- Script chỉ chấp nhận đúng Development DB identity `localhost:5433/nnkb_football_shop_dev`, yêu cầu nhập xác nhận chính xác trước khi thao tác; không chạy migration/reset.
+- Nếu key chưa tồn tại, script tạo cấu hình với giá trị đã thống nhất trước đây `0.25`; nếu key đã tồn tại, giữ nguyên giá trị, không ghi đè.
+- Không thay đổi Prisma schema/migration; không truy cập Official DB; không merge vào main.
+- Chờ người dùng pull branch và chạy script provision, sau đó xác minh bằng `node check-config.mjs`.
+
+### Xác minh cấu hình AI Visual Search trên Development DB – 23/12/2026
+
+- Người dùng đã chạy `npm run config:visual-search:ensure`; script xác nhận đúng identity `localhost:5433/nnkb_football_shop_dev` và tạo `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25`.
+- Người dùng tiếp tục chạy `node check-config.mjs`; kết quả xác nhận `AI Visual Search threshold: 0.25`.
+- Runtime config AI Visual Search hiện đã được provision và xác minh trên Development DB. Không cần migration hoặc thay đổi schema.
+- Công cụ provision có tính idempotent theo hướng bảo toàn: nếu key đã tồn tại thì không ghi đè.
+- Không tác động Official DB; chưa merge vào main.
 
 
-### X├íc nhß║¡n regression NFR-AC-11 sau sß╗▒ cß╗æ AI Service ΓÇô 23/12/2026
+### Xác nhận AI Visual Search với threshold Development thực tế – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú pull thay ─æß╗òi `64b8b1a` v├á chß║íy lß║íi `npm run test:ai-visual-search` tr├¬n local Development environment.
-- **Kß║┐t quß║ú: 3/3 tests PASS**; trong HTTP E2E, sau khi m├┤ phß╗Ång AI Service lß╗ùi, `GET /api/v1/products?page=1&limit=10` vß║½n trß║ú HTTP 200.
-- Log `AI_SERVICE_AUTH_ERROR` l├á nh├ính lß╗ùi ─æ╞░ß╗úc E2E m├┤ phß╗Ång c├│ chß╗º ─æ├¡ch; test x├íc nhß║¡n Backend xß╗¡ l├╜ lß╗ùi ─æ├║ng v├á Public Product API vß║½n hoß║ít ─æß╗Öng.
-- NFR-AC-11 c├│ th├¬m regression evidence; kh├┤ng thay ─æß╗òi runtime API, Prisma Schema/migration hoß║╖c dß╗» liß╗çu/configuration. Kh├┤ng reset DB, kh├┤ng truy cß║¡p Official DB, kh├┤ng merge `main`.
+- Người dùng đã chạy lại `npm run test:ai-visual-search` sau khi provision và xác minh `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD = 0.25` trên Development DB.
+- **Kết quả: 3/3 tests PASS**:
+  - Customer account rate limit độc lập 5 request/phút.
+  - Concurrency tối đa 2 request và giải phóng slot đúng một lần.
+  - HTTP E2E Guest/Customer upload ảnh, tạo embedding, truy vấn vector và xử lý các trường hợp AI Service lỗi, ảnh không hợp lệ, thiếu file.
+- E2E có log `AI_SERVICE_AUTH_ERROR` vì test chủ động mô phỏng AI Service authentication/configuration failure; assertion xử lý lỗi thành công, không phải lỗi runtime còn tồn tại.
+- Như vậy AI Visual Search đã có bằng chứng kiểm thử trên cấu hình Development thực tế `0.25`; không chỉ dựa vào threshold fixture tạm của test.
+- Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu cấu hình; không reset DB, không truy cập Official DB và không merge vào `main`.
+- Tiếp tục Stage 4: truy vết Acceptance Criteria Backend theo module/API/test evidence, rà soát các NFR còn lại và xác minh lại Prisma migration status trước khi chốt nghiệm thu.
 
 
-### Kiß╗âm to├ín NFR-AC-07..12 v├á gia cß╗æ Technical Logging ΓÇô 23/12/2026
+### Truy vết NFR Backend – hiệu năng, giao dịch và AI – 23/12/2026
 
-- **NFR-AC-07 ΓÇô Secrets/config:** r├á so├ít `.gitignore` v├á v├¡ dß╗Ñ cß║Ñu h├¼nh. `.env`, `.env.*` bß╗ï ignore; chß╗ë cho ph├⌐p commit `.env.example` v├á `backend/.env.development.example`. V├¡ dß╗Ñ chß╗ë chß╗⌐a placeholder, kh├┤ng chß╗⌐a gi├í trß╗ï b├¡ mß║¡t thß╗▒c tß║┐. ─É├óy l├á kiß╗âm tra cß║Ñu h├¼nh v├á nß╗Öi dung tracked files, kh├┤ng thay thß║┐ secret scanning to├án bß╗Ö lß╗ïch sß╗¡ Git.
-- **NFR-AC-08 ΓÇô Backend authorization:** c├│ E2E Auth/Admin AuditLog kiß╗âm tra Guest 401, Customer gß╗ìi Admin API 403, Admin hß╗úp lß╗ç 200; middleware x├íc thß╗▒c session/role chß║íy ß╗ƒ Backend. CSRF unit test kiß╗âm tra origin, token thiß║┐u/sai v├á token hß╗úp lß╗ç.
-- **NFR-AC-09 ΓÇô Transaction integrity:** checkout E2E kiß╗âm tra idempotency v├á 3 Customer cß║ính tranh 2 ─æ╞ín vß╗ï tß╗ôn kho (2 th├ánh c├┤ng, 1 tß╗½ chß╗æi, tß╗ôn kho vß╗ü 0); c├íc E2E Order/Admin Customer/Product tiß║┐p tß╗Ñc kiß╗âm tra rollback/atomicity trong c├íc nghiß╗çp vß╗Ñ t╞░╞íng ß╗⌐ng. Cß║ºn giß╗» regression suite xanh ─æß╗â bß║úo to├án bß║▒ng chß╗⌐ng.
-- **NFR-AC-10 ΓÇô Error response:** error middleware trß║ú envelope lß╗ùi tß╗òng qu├ít cho API; kh├┤ng ─æ╞░a stack trace hoß║╖c nß╗Öi dung lß╗ùi nß╗Öi bß╗Ö v├áo response. C├│ test cho lß╗ùi server v├á JSON malformed; Visual Search E2E x├íc nhß║¡n lß╗ùi upstream kh├┤ng trß║ú partial results.
-- **NFR-AC-11:** ─æ├ú x├íc nhß║¡n ß╗ƒ mß╗Ñc regression tr╞░ß╗¢c ─æ├│: sau AI Service giß║ú lß║¡p lß╗ùi, Public Product API vß║½n HTTP 200.
-- **NFR-AC-12 ΓÇô Technical Logging:** r├á so├ít ph├ít hiß╗çn mß╗Öt sß╗æ n╞íi log trß╗▒c tiß║┐p object Error hoß║╖c ─æß╗ïnh danh t├ái khoß║ún. ─É├ú thay bß║▒ng metadata giß╗¢i hß║ín `errorName`, `errorCode`, `status` hoß║╖c th├┤ng ─æiß╗çp cß╗æ ─æß╗ïnh tß║íi:
+- Đã đối chiếu `docs/acceptance-criteria.md` mục 7 với test và source Backend trên branch hiện tại; ghi nhận bằng chứng cho nhóm NFR-AC-01..06:
+  - **NFR-AC-01:** `test:nfr-load` mô phỏng 20 request Product đồng thời; lần chạy local được người dùng xác nhận public API max 363 ms, dưới ngưỡng 2 giây.
+  - **NFR-AC-02:** cùng bài smoke gọi Admin Dashboard; lần chạy local ghi nhận 40,8 ms, dưới ngưỡng 3 giây.
+  - **NFR-AC-03:** smoke test xác nhận 20 request đồng thời và 10 request thông thường đồng thời đều trả HTTP 200; nhóm 10 request có max 109,7 ms.
+  - **NFR-AC-04:** `customer-checkout.http.e2e.test.js` tạo 3 Customer gửi 3 request đặt hàng đồng thời cho Variant chỉ còn 2 đơn vị; kết quả 2 đơn thành công/1 request bị từ chối, tồn kho về 0, có đúng 2 InventoryAdjustment. Đây là bằng chứng chống oversell và tồn kho âm.
+  - **NFR-AC-05:** Visual Search concurrency middleware giới hạn tối đa 2 request đang xử lý; unit test tương ứng PASS trong `test:ai-visual-search`. Các request mua sắm thông thường được kiểm tra riêng trong NFR load smoke.
+  - **NFR-AC-06:** Backend Visual Search có deadline 30 giây, AbortController hủy request khi hết hạn/ngắt kết nối; AI embedding HTTP client cũng có timeout 30 giây. HTTP E2E và rate-limit/concurrency tests PASS; timeout thực tế 30 giây chưa được mô phỏng chờ đủ 30 giây trong lượt test hiện tại.
+- **Giới hạn bằng chứng:** NFR load smoke là kiểm thử cục bộ trên Development DB, không phải kiểm thử tải production hoặc tải kéo dài. NFR-AC-01..03 có số đo định lượng; NFR-AC-04..06 có bằng chứng E2E/source, nhưng chưa phải kiểm thử tải chuyên sâu cho mọi kịch bản.
+- Tiếp tục audit các tiêu chí Backend còn lại: bảo mật/cấu hình/logging (NFR-AC-07..12), kiến trúc/khả năng kiểm thử và hướng dẫn triển khai (NFR-AC-18..19, 21..22). NFR giao diện 13..17 thuộc kiểm thử Frontend; hướng dẫn backup/restore NFR-AC-20 thuộc vận hành Giai đoạn 8.
+- Không thay đổi source nghiệp vụ, Prisma Schema/migration hoặc dữ liệu; không truy cập Official DB và không merge vào `main`.
+
+
+### Bổ sung kiểm chứng NFR-AC-11 – AI Service lỗi không ảnh hưởng mua sắm – 23/12/2026
+
+- Rà soát AI Visual Search HTTP E2E cho thấy test đã mô phỏng AI Service trả HTTP 503 và xác nhận Backend trả lỗi tổng quát, nhưng chưa kiểm tra API mua sắm thông thường ngay sau tình huống đó.
+- Bổ sung vào `backend/test/ai-visual-search.http.e2e.test.js`: sau khi AI Service giả lập lỗi, test gọi `GET /api/v1/products?page=1&limit=10` và yêu cầu HTTP 200.
+- Thay đổi chỉ bổ sung regression assertion, không sửa API runtime, không thay Prisma Schema/migration và không thay dữ liệu/configuration.
+- **Trạng thái:** đã commit lên `feature/admin-customer-management`; chờ người dùng pull và chạy `npm run test:ai-visual-search` để xác nhận.
+- Không truy cập Official DB, không xóa file local và không merge vào `main`.
+
+
+### Xác nhận regression NFR-AC-11 sau sự cố AI Service – 23/12/2026
+
+- Người dùng đã pull thay đổi `64b8b1a` và chạy lại `npm run test:ai-visual-search` trên local Development environment.
+- **Kết quả: 3/3 tests PASS**; trong HTTP E2E, sau khi mô phỏng AI Service lỗi, `GET /api/v1/products?page=1&limit=10` vẫn trả HTTP 200.
+- Log `AI_SERVICE_AUTH_ERROR` là nhánh lỗi được E2E mô phỏng có chủ đích; test xác nhận Backend xử lý lỗi đúng và Public Product API vẫn hoạt động.
+- NFR-AC-11 có thêm regression evidence; không thay đổi runtime API, Prisma Schema/migration hoặc dữ liệu/configuration. Không reset DB, không truy cập Official DB, không merge `main`.
+
+
+### Kiểm toán NFR-AC-07..12 và gia cố Technical Logging – 23/12/2026
+
+- **NFR-AC-07 – Secrets/config:** rà soát `.gitignore` và ví dụ cấu hình. `.env`, `.env.*` bị ignore; chỉ cho phép commit `.env.example` và `backend/.env.development.example`. Ví dụ chỉ chứa placeholder, không chứa giá trị bí mật thực tế. Đây là kiểm tra cấu hình và nội dung tracked files, không thay thế secret scanning toàn bộ lịch sử Git.
+- **NFR-AC-08 – Backend authorization:** có E2E Auth/Admin AuditLog kiểm tra Guest 401, Customer gọi Admin API 403, Admin hợp lệ 200; middleware xác thực session/role chạy ở Backend. CSRF unit test kiểm tra origin, token thiếu/sai và token hợp lệ.
+- **NFR-AC-09 – Transaction integrity:** checkout E2E kiểm tra idempotency và 3 Customer cạnh tranh 2 đơn vị tồn kho (2 thành công, 1 từ chối, tồn kho về 0); các E2E Order/Admin Customer/Product tiếp tục kiểm tra rollback/atomicity trong các nghiệp vụ tương ứng. Cần giữ regression suite xanh để bảo toàn bằng chứng.
+- **NFR-AC-10 – Error response:** error middleware trả envelope lỗi tổng quát cho API; không đưa stack trace hoặc nội dung lỗi nội bộ vào response. Có test cho lỗi server và JSON malformed; Visual Search E2E xác nhận lỗi upstream không trả partial results.
+- **NFR-AC-11:** đã xác nhận ở mục regression trước đó: sau AI Service giả lập lỗi, Public Product API vẫn HTTP 200.
+- **NFR-AC-12 – Technical Logging:** rà soát phát hiện một số nơi log trực tiếp object Error hoặc định danh tài khoản. Đã thay bằng metadata giới hạn `errorName`, `errorCode`, `status` hoặc thông điệp cố định tại:
   - `backend/src/modules/ai/ai.controller.js`
   - `backend/src/config/session.js`
   - `backend/src/server.js`
   - `backend/src/modules/audit-logs/audit-log.service.js`
   - `backend/src/modules/notifications/security-events.service.js`
-  Nhß╗»ng thay ─æß╗òi n├áy tr├ính ghi stack/raw error v├á accountId v├áo c├íc log ─æ├ú r├á so├ít. C├íc log kh├íc trong notification/image services vß╗æn ─æ├ú giß╗¢i hß║ín tr╞░ß╗¥ng lß╗ùi; vß║½n cß║ºn tiß║┐p tß╗Ñc r├á so├ít c├íc log trong scripts v├á c├íc module c├▓n lß║íi.
-- **Trß║íng th├íi:** thay ─æß╗òi logging ─æ├ú commit tr├¬n `feature/admin-customer-management`; chß╗¥ chß║íy regression local. NFR-AC-07..11 c├│ bß║▒ng chß╗⌐ng source/test nh╞░ m├┤ tß║ú; NFR-AC-12 ─æ╞░ß╗úc gia cß╗æ nh╞░ng ch╞░a tuy├¬n bß╗æ ho├án tß║Ñt audit to├án repo.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB; kh├┤ng reset DB, kh├┤ng truy cß║¡p Official DB v├á kh├┤ng merge `main`.
+  Những thay đổi này tránh ghi stack/raw error và accountId vào các log đã rà soát. Các log khác trong notification/image services vốn đã giới hạn trường lỗi; vẫn cần tiếp tục rà soát các log trong scripts và các module còn lại.
+- **Trạng thái:** thay đổi logging đã commit trên `feature/admin-customer-management`; chờ chạy regression local. NFR-AC-07..11 có bằng chứng source/test như mô tả; NFR-AC-12 được gia cố nhưng chưa tuyên bố hoàn tất audit toàn repo.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không truy cập Official DB và không merge `main`.
 
-### X├íc nhß║¡n NFR Load Smoke sau Backend Regression ΓÇô 23/12/2026
+### Xác nhận NFR Load Smoke sau Backend Regression – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:nfr-load` tr├¬n local Development DB sau ─æß╗út thay ─æß╗òi Technical Logging.
-- **Kß║┐t quß║ú: 1/1 test PASS**, kh├┤ng c├│ test thß║Ñt bß║íi.
-- Sß╗æ liß╗çu lß║ºn chß║íy:
-  - 20 ng╞░ß╗¥i d├╣ng m├┤ phß╗Ång ─æß╗ông thß╗¥i.
-  - 10 request th├┤ng th╞░ß╗¥ng ─æß╗ông thß╗¥i.
+- Người dùng đã chạy `npm run test:nfr-load` trên local Development DB sau đợt thay đổi Technical Logging.
+- **Kết quả: 1/1 test PASS**, không có test thất bại.
+- Số liệu lần chạy:
+  - 20 người dùng mô phỏng đồng thời.
+  - 10 request thông thường đồng thời.
   - Public API max: **493 ms**.
-  - Nh├│m 10 request max: **126,5 ms**.
+  - Nhóm 10 request max: **126,5 ms**.
   - Admin Dashboard max: **36,8 ms**.
-- C├íc sß╗æ ─æo vß║½n thß║Ñp h╞ín ng╞░ß╗íng NFR-AC-01 (2 gi├óy) v├á NFR-AC-02 (3 gi├óy) ─æ├ú n├¬u trong bß╗Ö ti├¬u ch├¡; NFR-AC-03 ghi nhß║¡n c├íc request ─æß╗ông thß╗¥i ho├án tß║Ñt th├ánh c├┤ng.
-- Kß║┐t hß╗úp vß╗¢i l╞░ß╗út x├íc nhß║¡n ngay tr╞░ß╗¢c ─æ├│: `npm run test:backend` PASS to├án bß╗Ö **16/16 nh├│m, 143/143 tests**. Nh╞░ vß║¡y regression Backend v├á NFR load smoke sau ─æß╗út chß╗ënh sß╗¡a logging ─æß╗üu ─æ├ú PASS.
-- Giß╗¢i hß║ín: ─æ├óy l├á load smoke cß╗Ñc bß╗Ö tr├¬n Development DB vß╗¢i tß║úi m├┤ phß╗Ång giß╗¢i hß║ín, kh├┤ng phß║úi kiß╗âm thß╗¡ tß║úi production hoß║╖c kiß╗âm thß╗¡ tß║úi k├⌐o d├ái.
-- Ch╞░a kß║┐t luß║¡n NFR-AC-12 ho├án tß║Ñt audit to├án repo; vß║½n cß║ºn r├á so├ít logging ß╗ƒ scripts/modules c├▓n lß║íi, xß╗¡ l├╜/─æ├ính gi├í cß║únh b├ío `client.query()` khi client ─æang chß║íy query, v├á tiß║┐p tß╗Ñc ma trß║¡n truy vß║┐t Acceptance Criteria/NFR c├▓n mß╗ƒ.
-- Kh├┤ng chß║íy migration/reset, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
+- Các số đo vẫn thấp hơn ngưỡng NFR-AC-01 (2 giây) và NFR-AC-02 (3 giây) đã nêu trong bộ tiêu chí; NFR-AC-03 ghi nhận các request đồng thời hoàn tất thành công.
+- Kết hợp với lượt xác nhận ngay trước đó: `npm run test:backend` PASS toàn bộ **16/16 nhóm, 143/143 tests**. Như vậy regression Backend và NFR load smoke sau đợt chỉnh sửa logging đều đã PASS.
+- Giới hạn: đây là load smoke cục bộ trên Development DB với tải mô phỏng giới hạn, không phải kiểm thử tải production hoặc kiểm thử tải kéo dài.
+- Chưa kết luận NFR-AC-12 hoàn tất audit toàn repo; vẫn cần rà soát logging ở scripts/modules còn lại, xử lý/đánh giá cảnh báo `client.query()` khi client đang chạy query, và tiếp tục ma trận truy vết Acceptance Criteria/NFR còn mở.
+- Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
 
-## Khß║»c phß╗Ñc cß║únh b├ío pg client.query trong Admin Product Bulk Delete ΓÇô 23/12/2026
+## Khắc phục cảnh báo pg client.query trong Admin Product Bulk Delete – 23/12/2026
 
-- ─É├ú truy vß║┐t `NODE_OPTIONS=--trace-deprecation`: stack ─æi qua `PgTransaction.performIO/queryRaw` cß╗ºa `@prisma/adapter-pg`, kh├┤ng trß╗Å tß╗¢i lß╗çnh `client.query()` do ß╗⌐ng dß╗Ñng tß╗▒ gß╗ìi.
-- Nguy├¬n nh├ón cß╗Ñ thß╗â ß╗ƒ `bulkDeleteAdminProducts`: trong interactive transaction, mß╗Öt `tx.product.findUnique()` chß╗ìn ─æß╗ông thß╗¥i ba quan hß╗ç `variants`, `orderItems`, `images`. Prisma Client engine fan-out c├íc relation query ─æß╗ông thß╗¥i tr├¬n c├╣ng mß╗Öt PostgreSQL transaction client; `pg` cß║únh b├ío khi client ─æang thß╗▒c thi query tr╞░ß╗¢c ─æ├│.
-- Workaround ß╗⌐ng dß╗Ñng: t├ích truy vß║Ñn Product, InventoryAdjustment, OrderItem v├á ProductImage th├ánh c├íc lß╗çnh Prisma ri├¬ng, `await` tuß║ºn tß╗▒ trong c├╣ng transaction; kh├┤ng c├▓n nested relation selection trong transaction n├áy. Giß╗» nguy├¬n row lock, kiß╗âm tra lß╗ïch sß╗¡ Order/Inventory, lß║Ñy ß║únh v├á quy tr├¼nh delete/cleanup/audit; kh├┤ng ─æß╗òi schema hoß║╖c migration.
-- ─É├óy l├á workaround cho lß╗ùi concurrency trong Prisma PostgreSQL driver adapter, kh├┤ng phß║úi lß╗ùi dß╗» liß╗çu hoß║╖c lß╗ùi kiß╗âm thß╗¡. Upstream Prisma ─æ├ú c├│ b├ío c├ío c├╣ng stack v├á h╞░ß╗¢ng sß╗¡a bß║▒ng serialization ß╗ƒ adapter; phi├¬n bß║ún project ─æang d├╣ng 7.10.1 ch╞░a c├│ fix ─æ├│.
-- Cß║ºn x├íc nhß║¡n tß║íi m├íy ph├ít triß╗ân bß║▒ng `$env:NODE_OPTIONS="--trace-deprecation"; npm run test:admin-product`, sau ─æ├│ chß║íy `npm run test:backend`. Kß╗│ vß╗ìng 36/36 Admin Product v├á to├án bß╗Ö backend regression PASS, kh├┤ng c├▓n cß║únh b├ío n├áy.
-- Ch╞░a chß║íy migration/reset; kh├┤ng truy cß║¡p Official DB; kh├┤ng merge v├áo `main`.
+- Đã truy vết `NODE_OPTIONS=--trace-deprecation`: stack đi qua `PgTransaction.performIO/queryRaw` của `@prisma/adapter-pg`, không trỏ tới lệnh `client.query()` do ứng dụng tự gọi.
+- Nguyên nhân cụ thể ở `bulkDeleteAdminProducts`: trong interactive transaction, một `tx.product.findUnique()` chọn đồng thời ba quan hệ `variants`, `orderItems`, `images`. Prisma Client engine fan-out các relation query đồng thời trên cùng một PostgreSQL transaction client; `pg` cảnh báo khi client đang thực thi query trước đó.
+- Workaround ứng dụng: tách truy vấn Product, InventoryAdjustment, OrderItem và ProductImage thành các lệnh Prisma riêng, `await` tuần tự trong cùng transaction; không còn nested relation selection trong transaction này. Giữ nguyên row lock, kiểm tra lịch sử Order/Inventory, lấy ảnh và quy trình delete/cleanup/audit; không đổi schema hoặc migration.
+- Đây là workaround cho lỗi concurrency trong Prisma PostgreSQL driver adapter, không phải lỗi dữ liệu hoặc lỗi kiểm thử. Upstream Prisma đã có báo cáo cùng stack và hướng sửa bằng serialization ở adapter; phiên bản project đang dùng 7.10.1 chưa có fix đó.
+- Cần xác nhận tại máy phát triển bằng `$env:NODE_OPTIONS="--trace-deprecation"; npm run test:admin-product`, sau đó chạy `npm run test:backend`. Kỳ vọng 36/36 Admin Product và toàn bộ backend regression PASS, không còn cảnh báo này.
+- Chưa chạy migration/reset; không truy cập Official DB; không merge vào `main`.
 
-## X├íc nhß║¡n Backend Regression sau workaround pg adapter ΓÇô 23/12/2026
+## Xác nhận Backend Regression sau workaround pg adapter – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú cß║¡p nhß║¡t nh├ính v├á chß║íy lß║íi `npm run test:backend`.
-- Kß║┐t quß║ú: **16/16 nh├│m, 143/143 tests PASS**, kh├┤ng c├│ test fail/cancel/skip.
-- Nh├│m Admin Product: **36/36 PASS**; b├ái HTTP E2E bulk delete ho├án tß║Ñt th├ánh c├┤ng.
-- Trong output `test:backend` ─æ╞░ß╗úc gß╗¡i, kh├┤ng thß║Ñy `DeprecationWarning: Calling client.query()` xuß║Ñt hiß╗çn tß║íi nh├│m Admin Product hoß║╖c c├íc nh├│m kh├íc.
-- ─É├óy l├á bß║▒ng chß╗⌐ng regression sau thay ─æß╗òi; ─æß╗â khß║│ng ─æß╗ïnh cß║únh b├ío ─æ├ú ─æ╞░ß╗úc loß║íi bß╗Å trong ─æiß╗üu kiß╗çn truy vß║┐t deprecation, vß║½n n├¬n chß║íy ri├¬ng `$env:NODE_OPTIONS="--trace-deprecation"; npm run test:admin-product` v├á kiß╗âm tra output.
-- C├íc log `AI_SERVICE_AUTH_ERROR`, `P2003`, lß╗ùi embedding v├á notification persistence thuß╗Öc c├íc nh├ính lß╗ùi ─æ╞░ß╗úc test c├│ chß╗º ─æ├¡ch; kh├┤ng l├ám thay ─æß╗òi kß║┐t quß║ú PASS.
-- Kh├┤ng chß║íy migration/reset; kh├┤ng thao t├íc Official DB; kh├┤ng merge v├áo `main`.
-
-
-
-### X├íc nhß║¡n dß╗⌐t ─æiß╗âm cß║únh b├ío pg client.query bß║▒ng deprecation trace ΓÇô 23/12/2026
-
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy ─æ├║ng tr├¼nh tß╗▒ PowerShell: ─æß║╖t `$env:NODE_OPTIONS="--trace-deprecation"`, chß║íy `npm run test:admin-product`, sau ─æ├│ x├│a biß║┐n m├┤i tr╞░ß╗¥ng bß║▒ng `Remove-Item Env:NODE_OPTIONS`.
-- **Kß║┐t quß║ú: 36/36 Admin Product tests PASS**, fail/cancel/skip ─æß╗üu bß║▒ng 0.
-- Output c├│ bß║¡t deprecation trace kh├┤ng xuß║Ñt hiß╗çn `DeprecationWarning: Calling client.query() when the client is already executing a query` v├á kh├┤ng c├│ stack trace deprecation.
-- X├íc nhß║¡n workaround trong `bulkDeleteAdminProducts()` ─æ├ú loß║íi bß╗Å cß║únh b├ío ß╗ƒ kß╗ïch bß║ún t├íi hiß╗çn Admin Product. C├íc log `AI_SERVICE_UNAVAILABLE` v├á `P2003` l├á log tß╗½ c├íc nh├ính lß╗ùi ─æ╞░ß╗úc kiß╗âm thß╗¡ c├│ chß╗º ─æ├¡ch; to├án bß╗Ö test vß║½n PASS.
-- **─É├│ng hß║íng mß╗Ñc ─æiß╗üu tra cß║únh b├ío pg adapter**; kh├┤ng cß║ºn thay ─æß╗òi dependency hoß║╖c tß║»t warning.
-- Regression nß╗ün tr╞░ß╗¢c ─æ├│: `npm run test:backend` 16/16 nh├│m, 143/143 PASS; l╞░ß╗út Admin Product c├│ trace ri├¬ng hiß╗çn tß║íi 36/36 PASS.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB; kh├┤ng reset DB, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
-- Tiß║┐p tß╗Ñc Giai ─æoß║ín 4 vß╗¢i c├íc hß║íng mß╗Ñc c├▓n mß╗ƒ: ho├án thiß╗çn audit NFR-AC-12 logging to├án repo, truy vß║┐t Backend Acceptance Criteria v├á r├á so├ít c├íc NFR-AC c├▓n lß║íi tr╞░ß╗¢c khi lß║¡p bi├¬n bß║ún nghiß╗çm thu.
+- Người dùng đã cập nhật nhánh và chạy lại `npm run test:backend`.
+- Kết quả: **16/16 nhóm, 143/143 tests PASS**, không có test fail/cancel/skip.
+- Nhóm Admin Product: **36/36 PASS**; bài HTTP E2E bulk delete hoàn tất thành công.
+- Trong output `test:backend` được gửi, không thấy `DeprecationWarning: Calling client.query()` xuất hiện tại nhóm Admin Product hoặc các nhóm khác.
+- Đây là bằng chứng regression sau thay đổi; để khẳng định cảnh báo đã được loại bỏ trong điều kiện truy vết deprecation, vẫn nên chạy riêng `$env:NODE_OPTIONS="--trace-deprecation"; npm run test:admin-product` và kiểm tra output.
+- Các log `AI_SERVICE_AUTH_ERROR`, `P2003`, lỗi embedding và notification persistence thuộc các nhánh lỗi được test có chủ đích; không làm thay đổi kết quả PASS.
+- Không chạy migration/reset; không thao tác Official DB; không merge vào `main`.
 
 
-### R├á so├ít NFR-AC-18..22 v├á ho├án thiß╗çn cß║Ñu h├¼nh AI Service ΓÇô 23/12/2026
 
-- ─Éß╗æi chiß║┐u trß╗▒c tiß║┐p mß╗Ñc 7 trong `docs/acceptance-criteria.md` vß╗¢i t├ái liß╗çu kiß║┐n tr├║c, README, package scripts v├á cß║Ñu h├¼nh runtime:
-  - **NFR-AC-18 ΓÇô Cß║Ñu tr├║c/ranh giß╗¢i kiß║┐n tr├║c:** c├│ `docs/design/architecture.md` m├┤ tß║ú Frontend React/Vite, Backend Express Modular Monolith, PostgreSQL/pgvector v├á AI Service FastAPI; x├íc ─æß╗ïnh Backend l├á ─æß║ºu mß╗æi nghiß╗çp vß╗Ñ v├á th├ánh phß║ºn duy nhß║Ñt truy cß║¡p Database. README v├á cß║Ñu tr├║c th╞░ mß╗Ñc phß║ún ├ính c├╣ng ranh giß╗¢i. C├│ bß║▒ng chß╗⌐ng t├ái liß╗çu/source; ch╞░a phß║úi kiß╗âm to├ín dependency to├án bß╗Ö module.
-  - **NFR-AC-19 ΓÇô Kiß╗âm thß╗¡ ─æß╗Öc lß║¡p:** `backend/package.json` c├│ c├íc script test theo nh├│m cho Auth, Inventory, Checkout, Order, AI Visual Search v├á c├íc ph├ón hß╗ç Backend kh├íc; `npm run test:backend` ─æ├ú ─æ╞░ß╗úc ng╞░ß╗¥i d├╣ng x├íc nhß║¡n 16/16 nh├│m, 143/143 tests PASS. Bß║▒ng chß╗⌐ng kiß╗âm thß╗¡ Backend ─æß╗Öc lß║¡p c├│; phß║ím vi ti├¬u ch├¡ NFR n├áy kh├┤ng ─æ╞░ß╗úc d├╣ng ─æß╗â kß║┐t luß║¡n kiß╗âm thß╗¡ Frontend ─æ├ú ho├án tß║Ñt.
-  - **NFR-AC-21 ΓÇô H╞░ß╗¢ng dß║½n c├ái ─æß║╖t/chß║íy:** README c├│ h╞░ß╗¢ng dß║½n Docker Compose/PostgreSQL, Backend, AI Service, Frontend, biß║┐n m├┤i tr╞░ß╗¥ng v├á endpoint health. R├á so├ít ph├ít hiß╗çn thiß║┐u h╞░ß╗¢ng dß║½n tß║ío/cß║Ñu h├¼nh kh├│a nß╗Öi bß╗Ö AI Service; ─æ├ú bß╗ò sung h╞░ß╗¢ng dß║½n ß╗ƒ README.
-  - **NFR-AC-22 ΓÇô Th├┤ng b├ío thiß║┐u cß║Ñu h├¼nh/phß╗Ñ thuß╗Öc:** Backend production startup kiß╗âm tra c├íc biß║┐n bß║»t buß╗Öc `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`; Development Guard b├ío r├╡ khi thiß║┐u file/cß║Ñu h├¼nh hoß║╖c sai Development DB identity. AI embedding API trß║ú lß╗ùi 503 nß║┐u thiß║┐u `INTERNAL_SERVICE_KEY`, 401 nß║┐u kh├│a kh├┤ng hß╗úp lß╗ç; Backend trß║ú m├ú lß╗ùi tß╗òng qu├ít x├íc ─æß╗ïnh AI Service config/auth. Tuy nhi├¬n c├ích nß║íp env tr╞░ß╗¢c ─æ├óy dß╗▒a v├áo working directory, trong khi README khß╗ƒi chß║íy Uvicorn tß╗½ project root; ─æ├óy l├á ─æiß╗âm cß║Ñu h├¼nh cß║ºn sß╗¡a ─æß╗â th├┤ng b├ío/kiß╗âm tra hoß║ít ─æß╗Öng ß╗òn ─æß╗ïnh.
-- ─É├ú sß╗¡a:
-  - `ai-service/.env.example`: bß╗ò sung `INTERNAL_SERVICE_KEY` placeholder; file local `ai-service/.env` ─æ╞░ß╗úc `.gitignore` loß║íi trß╗½ bß╗ƒi quy tß║»c `.env`.
-  - `ai-service/app/main.py`: nß║íp `ai-service/.env` theo ─æ╞░ß╗¥ng dß║½n tuyß╗çt ─æß╗æi t├¡nh tß╗½ file m├ú nguß╗ôn, kh├┤ng phß╗Ñ thuß╗Öc working directory.
-  - `README.md`: h╞░ß╗¢ng dß║½n tß║ío `ai-service/.env` v├á d├╣ng c├╣ng mß╗Öt gi├í trß╗ï local giß╗»a `INTERNAL_SERVICE_KEY` cß╗ºa AI Service v├á `AI_SERVICE_INTERNAL_KEY` cß╗ºa Backend; n├¬u r├╡ HTTP 503 khi thiß║┐u kh├│a v├á HTTP 401 khi kh├│a kh├┤ng khß╗¢p.
-- **Trß║íng th├íi:** NFR-AC-18/19/21 c├│ bß║▒ng chß╗⌐ng t├ái liß╗çu/source/test n├¬u tr├¬n. NFR-AC-22 ─æ├ú ─æ╞░ß╗úc gia cß╗æ vß╗ü t├ái liß╗çu v├á c├ích nß║íp cß║Ñu h├¼nh nh╞░ng cß║ºn ng╞░ß╗¥i d├╣ng pull v├á x├íc minh khß╗ƒi ─æß╗Öng AI Service + gß╗ìi embedding thß╗▒c tß║┐ tr╞░ß╗¢c khi ─æ├│ng ti├¬u ch├¡. NFR-AC-12 technical logging vß║½n c├▓n mß╗ƒ, chß╗¥ audit to├án repo.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB; kh├┤ng reset DB, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo `main`.
+### Xác nhận dứt điểm cảnh báo pg client.query bằng deprecation trace – 23/12/2026
+
+- Người dùng đã chạy đúng trình tự PowerShell: đặt `$env:NODE_OPTIONS="--trace-deprecation"`, chạy `npm run test:admin-product`, sau đó xóa biến môi trường bằng `Remove-Item Env:NODE_OPTIONS`.
+- **Kết quả: 36/36 Admin Product tests PASS**, fail/cancel/skip đều bằng 0.
+- Output có bật deprecation trace không xuất hiện `DeprecationWarning: Calling client.query() when the client is already executing a query` và không có stack trace deprecation.
+- Xác nhận workaround trong `bulkDeleteAdminProducts()` đã loại bỏ cảnh báo ở kịch bản tái hiện Admin Product. Các log `AI_SERVICE_UNAVAILABLE` và `P2003` là log từ các nhánh lỗi được kiểm thử có chủ đích; toàn bộ test vẫn PASS.
+- **Đóng hạng mục điều tra cảnh báo pg adapter**; không cần thay đổi dependency hoặc tắt warning.
+- Regression nền trước đó: `npm run test:backend` 16/16 nhóm, 143/143 PASS; lượt Admin Product có trace riêng hiện tại 36/36 PASS.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB và không merge vào `main`.
+- Tiếp tục Giai đoạn 4 với các hạng mục còn mở: hoàn thiện audit NFR-AC-12 logging toàn repo, truy vết Backend Acceptance Criteria và rà soát các NFR-AC còn lại trước khi lập biên bản nghiệm thu.
 
 
-### X├íc nhß║¡n NFR-AC-22 ΓÇô kiß╗âm thß╗¡ embedding thß╗▒c tß║┐ qua Backend ΓÇô 23/12/2026
+### Rà soát NFR-AC-18..22 và hoàn thiện cấu hình AI Service – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú pull commit `9962531`, tß║ío `ai-service/.env` tß╗½ `.env.example` nß║┐u ch╞░a tß╗ôn tß║íi v├á x├íc minh an to├án rß║▒ng `AI_SERVICE_INTERNAL_KEY` trong `backend/.env.development` tr├╣ng ch├¡nh x├íc vß╗¢i `INTERNAL_SERVICE_KEY` trong `ai-service/.env`; kh├┤ng hiß╗ân thß╗ï gi├í trß╗ï b├¡ mß║¡t trong output.
-- AI Service ─æ╞░ß╗úc khß╗ƒi ─æß╗Öng tß╗½ th╞░ mß╗Ñc gß╗æc bß║▒ng Uvicorn; log x├íc nhß║¡n model `openai/clip-vit-base-patch32` tß║úi th├ánh c├┤ng tr├¬n CUDA v├á application startup ho├án tß║Ñt. `GET /api/health` trß║ú `success=True`, `status=healthy`.
-- Backend ─æ╞░ß╗úc khß╗ƒi ─æß╗Öng tr├¬n cß╗òng 5000; `GET /api/ai/health` trß║ú `success=True`, th├┤ng b├ío Backend kß║┐t nß╗æi AI Service th├ánh c├┤ng.
-- Kiß╗âm thß╗¡ t├¡ch hß╗úp embedding thß║¡t: ng╞░ß╗¥i d├╣ng gß╗¡i ß║únh `ai-service/test_image.jpg` tß╗¢i `POST /api/v1/ai/visual-search` qua Backend. API trß║ú HTTP 200, `success=true`, `No matching products found.`, `products=[]`. ─Éiß╗üu n├áy chß╗⌐ng minh ß║únh ─æ├ú ─æi qua luß╗ông upload/validation, Backend gß╗ìi AI Service bß║▒ng internal key, AI Service tß║ío embedding CLIP hß╗úp lß╗ç v├á Backend ho├án tß║Ñt truy vß║Ñn vector; danh s├ích rß╗ùng chß╗ë cho biß║┐t ch╞░a c├│ sß║ún phß║⌐m ph├╣ hß╗úp trong dß╗» liß╗çu hiß╗çn tß║íi, kh├┤ng phß║úi lß╗ùi.
-- **Kß║┐t luß║¡n:** NFR-AC-22 ─æ├ú c├│ bß║▒ng chß╗⌐ng local cho cß║Ñu h├¼nh kh├│a, khß╗ƒi ─æß╗Öng AI Service, health check hai chiß╗üu v├á y├¬u cß║ºu embedding thß╗▒c tß║┐. ─É├│ng phß║ºn x├íc minh cß║Ñu h├¼nh/khß║ú n─âng giao tiß║┐p BackendΓÇôAI Service cß╗ºa NFR-AC-22.
-- Giß╗¢i hß║ín: lß║ºn gß╗ìi n├áy ch╞░a chß╗⌐ng minh chß║Ñt l╞░ß╗úng t├¼m kiß║┐m/─æß╗Ö ch├¡nh x├íc semantic v├¼ kh├┤ng c├│ sß║ún phß║⌐m t╞░╞íng ─æß╗ông trong dß╗» liß╗çu; ti├¬u ch├¡ chß║Ñt l╞░ß╗úng AI cß║ºn ─æ╞░ß╗úc ─æ├ính gi├í ri├¬ng bß║▒ng bß╗Ö fixture/─æ├ính gi├í ─æ├ú c├│.
-- Kh├┤ng thay ─æß╗òi source runtime, Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB; kh├┤ng reset DB, kh├┤ng truy cß║¡p Official DB v├á kh├┤ng merge v├áo `main`.
-
-
-### Tiß║┐p tß╗Ñc audit NFR-AC-12 ΓÇô chuß║⌐n h├│a log trong script chß║⌐n ─æo├ín ΓÇô 23/12/2026
-
-- Tiß║┐p tß╗Ñc r├á so├ít m├ú nguß╗ôn tr├¬n branch `feature/admin-customer-management`, tß║¡p trung c├íc ─æ╞░ß╗¥ng log lß╗ùi ngo├ái request lifecycle.
-- Ph├ít hiß╗çn ba ─æiß╗âm chß║⌐n ─æo├ín c├▓n in trß╗▒c tiß║┐p ─æß╗æi t╞░ß╗úng lß╗ùi, c├│ khß║ú n─âng ─æ╞░a th├┤ng tin nß╗Öi bß╗Ö tß╗½ Prisma/PostgreSQL ra terminal:
-  - `backend/check-config.mjs` ΓÇô lß╗ùi ─æß╗ìc cß║Ñu h├¼nh ng╞░ß╗íng AI Visual Search.
-  - `backend/check-visual-search-data.mjs` ΓÇô lß╗ùi truy vß║Ñn thß╗æng k├¬ dß╗» liß╗çu Visual Search.
-  - `backend/src/config/test-db.js` ΓÇô lß╗ùi kiß╗âm tra kß║┐t nß╗æi PostgreSQL.
-- ─É├ú sß╗¡a cß║ú ba: chß╗ë ghi th├┤ng ─æiß╗çp cß╗æ ─æß╗ïnh c├╣ng `errorName` v├á `errorCode` ─æ├ú giß╗¢i hß║ín kiß╗âu; kh├┤ng in stack, message nguy├¬n bß║ún, connection string, query params hoß║╖c ─æß╗æi t╞░ß╗úng lß╗ùi ─æß║ºy ─æß╗º. Script kiß╗âm tra DB c┼⌐ng bß╗Å in kß║┐t quß║ú query kh├┤ng cß║ºn thiß║┐t.
-- ─É├ú r├á so├ít lß║íi c├íc ─æiß╗âm log quan trß╗ìng ─æ├ú biß║┐t trong Backend: error middleware chß╗ë ghi metadata an to├án; AI Visual Search chß╗ë ghi t├¬n lß╗ùi/m├ú lß╗ùi/status; session pool v├á shutdown chß╗ë ghi t├¬n lß╗ùi/m├ú lß╗ùi; notification/security event writer chß╗ë ghi metadata giß╗¢i hß║ín. Product image lifecycle vß║½n ghi storage key c├╣ng m├ú/t├¬n lß╗ùi ─æß╗â ─æiß╗üu tra cleanup; cß║ºn ─æ├ính gi├í th├¬m storage key c├│ ─æ╞░ß╗úc xem l├á dß╗» liß╗çu nß╗Öi bß╗Ö cß║ºn che trong m├┤i tr╞░ß╗¥ng triß╗ân khai hay kh├┤ng.
-- **Trß║íng th├íi NFR-AC-12: ─æang xß╗¡ l├╜, ch╞░a ─æ├│ng.** ─É├ú xß╗¡ l├╜ ba ─æiß╗âm lß╗Ö raw error trong script chß║⌐n ─æo├ín; vß║½n cß║ºn ho├án tß║Ñt r├á so├ít to├án bß╗Ö scripts/modules v├á kiß╗âm tra c├íc log c├│ thß╗â chß╗⌐a dß╗» liß╗çu c├í nh├ón hoß║╖c b├¡ mß║¡t, sau ─æ├│ chß║íy regression tß║íi m├íy ph├ít triß╗ân.
-- C├íc thay ─æß╗òi chß╗ë li├¬n quan logging/diagnostic output; kh├┤ng thay ─æß╗òi nghiß╗çp vß╗Ñ, Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB. Kh├┤ng chß║íy migration/reset, kh├┤ng truy cß║¡p Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
-### Tiß║┐p tß╗Ñc audit NFR-AC-12 ΓÇô chuß║⌐n h├│a Product Image failure metadata v├á production startup ΓÇô 23/12/2026
-
-- Truy vß║┐t luß╗ông Product Image Embedding tß╗½ lifecycle service ─æß║┐n Admin Notification v├á ph├ít hiß╗çn tr╞░ß╗¥ng errorCode ─æang nhß║¡n chuß╗ùi th├┤ng b├ío ─æ├ú format (Embedding processing failed (CODE).) thay v├¼ m├ú lß╗ùi thuß║ºn. D├╣ nß╗Öi dung ─æ├ú ─æ╞░ß╗úc giß╗¢i hß║ín an to├án, c├ích ─æß║╖t t├¬n n├áy l├ám sai hß╗úp ─æß╗ông metadata v├á khiß║┐n th├┤ng b├ío Admin ghi ΓÇ£M├ú lß╗ùiΓÇ¥ k├¿m cß║ú c├óu m├┤ tß║ú.
-- ─É├ú t├ích r├╡ hai gi├í trß╗ï:
-  - getSafeFailureCode(error) chß╗ë trß║ú m├ú theo allowlist h├¼nh dß║íng [A-Z0-9_]{1,80}, fallback EMBEDDING_PROCESSING_FAILED.
-  - getSafeFailureMessage(error) d├╣ng c├óu th├┤ng b├ío cß╗æ ─æß╗ïnh ─æß╗â l╞░u trß║íng th├íi thß║Ñt bß║íi trong EmbeddingHistory.
-  - Callback notification v├á log warning nhß║¡n m├ú lß╗ùi thuß║ºn, kh├┤ng nhß║¡n c├óu m├┤ tß║ú.
-- R├á so├ít backend/scripts/run-production.js: ph├ít hiß╗çn catch startup in trß╗▒c tiß║┐p error.message, c├│ thß╗â l├ám lß╗Ö chi tiß║┐t cß║Ñu h├¼nh/kß║┐t nß╗æi tß╗½ lß╗ùi khß╗ƒi ─æß╗Öng. ─É├ú thay bß║▒ng th├┤ng ─æiß╗çp cß╗æ ─æß╗ïnh c├╣ng errorName v├á errorCode ─æ├ú giß╗¢i hß║ín; kh├┤ng in raw message hoß║╖c stack.
-- **Trß║íng th├íi NFR-AC-12:** ─æ├ú xß╗¡ l├╜ th├¬m hai ─æiß╗âm logging/diagnostic. Ch╞░a ─æ├│ng ti├¬u ch├¡ v├¼ cß║ºn tiß║┐p tß╗Ñc audit to├án bß╗Ö callsites, ─æß║╖c biß╗çt c├íc log chß╗⌐a storage key, request/account metadata v├á lß╗ùi ─æ╞░ß╗úc chuyß╗ân tiß║┐p tß╗½ dependency.
-- C├íc thay ─æß╗òi kh├┤ng sß╗¡a nghiß╗çp vß╗Ñ, schema/migration hoß║╖c dß╗» liß╗çu DB. Ch╞░a chß║íy migration/reset, kh├┤ng thao t├íc Official DB v├á kh├┤ng merge v├áo main.
-### Mß╗ƒ rß╗Öng audit NFR-AC-12 ΓÇô launcher Backend/Prisma development ΓÇô 23/12/2026
-
-- R├á so├ít th├¬m c├íc entrypoint `run-development.js`, `run-development-task.js` v├á `prisma-development.js`; cß║ú ba ─æß╗üu in trß╗▒c tiß║┐p `error.message` khi khß╗ƒi ─æß╗Öng hoß║╖c x├íc thß╗▒c m├┤i tr╞░ß╗¥ng thß║Ñt bß║íi.
-- ─É├ú chuß║⌐n h├│a cß║ú ba entrypoint: th├┤ng b├ío cß╗æ ─æß╗ïnh, chß╗ë k├¿m `errorName` v├á `errorCode` qua c├╣ng quy tß║»c allowlist `[A-Z0-9_]{1,80}`; kh├┤ng ─æ╞░a raw error message/stack v├áo terminal.
-- Giß╗» nguy├¬n Development Guard, x├íc nhß║¡n ─æ├║ng database identity, x├íc nhß║¡n reset v├á c├ích gß╗ìi Prisma CLI; thay ─æß╗òi chß╗ë t├íc ─æß╗Öng diagnostic output.
-- NFR-AC-12 vß║½n mß╗ƒ: tiß║┐p tß╗Ñc r├á so├ít c├íc logger c├▓n lß║íi trong request middleware, server shutdown, service nghiß╗çp vß╗Ñ v├á scripts kiß╗âm thß╗¡/chß║⌐n ─æo├ín; sau ─æ├│ cß║ºn chß║íy test ph├╣ hß╗úp tr├¬n m├íy local.
-### R├á so├ít tiß║┐p error middleware ΓÇô 23/12/2026
-
-- Kiß╗âm tra `error.middleware.js`: c├íc log kh├┤ng in raw error object/message; tuy nhi├¬n `errorCode` cß╗ºa monitoring failure v├á unhandled error mß╗¢i chß╗ë kiß╗âm tra kiß╗âu string, ch╞░a giß╗¢i hß║ín ─æß╗ïnh dß║íng.
-- ─É├ú bß╗ò sung allowlist `[A-Z0-9_]{1,80}` cho cß║ú hai nh├ính; gi├í trß╗ï kh├┤ng hß╗úp lß╗ç chuyß╗ân th├ánh `UNKNOWN`. AppError response vß║½n giß╗» nguy├¬n hß╗úp ─æß╗ông API, kh├┤ng thay ─æß╗òi status/code/message trß║ú cho client.
-- `server.js` ─æ├ú ─æ╞░ß╗úc kiß╗âm tra: shutdown logs chß╗ë ghi errorName/errorCode, kh├┤ng ghi raw error object/message. Tiß║┐p tß╗Ñc audit c├íc script test/seed v├á module nghiß╗çp vß╗Ñ c├▓n lß║íi tr╞░ß╗¢c khi kß║┐t luß║¡n NFR-AC-12.
-
-### Sß╗¡a sai lß╗çch Product Image errorCode trong log ΓÇô 23/12/2026
-
-- Sau khi x├íc nhß║¡n local HEAD v├á origin c├╣ng ß╗ƒ commit `d567a99`, truy vß║┐t trß╗▒c tiß║┐p `product-image-embedding.lifecycle.js` cho thß║Ñy callback Admin Notification ─æ├ú d├╣ng m├ú lß╗ùi thuß║ºn, nh╞░ng nh├ính `logger.warn('Product image embedding failed.')` vß║½n gß╗ìi nhß║ºm `getSafeFailureMessage(error)`.
-- Sß╗¡a log warning d├╣ng `getSafeFailureCode(error)`; c├óu m├┤ tß║ú cß╗æ ─æß╗ïnh tiß║┐p tß╗Ñc chß╗ë d├╣ng cho `EmbeddingHistory.errorMessage`.
-- Bß╗ò sung assertion trong lifecycle test ─æß╗â x├íc nhß║¡n log metadata chß╗⌐a m├ú `AI_SERVICE_UNAVAILABLE` thuß║ºn, kh├┤ng chß╗⌐a chuß╗ùi m├┤ tß║ú ─æ├ú format.
-- ─É├óy l├á lß╗ùi c├▓n s├│t trong mß╗Öt callsite, kh├┤ng phß║úi do local branch ch╞░a pull. NFR-AC-12 vß║½n mß╗ƒ cho ─æß║┐n khi audit to├án bß╗Ö callsites/scripts v├á ng╞░ß╗¥i d├╣ng chß║íy test x├íc nhß║¡n.
-- Chß╗ë thay ─æß╗òi logging v├á test; kh├┤ng thay ─æß╗òi nghiß╗çp vß╗Ñ, Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB. Kh├┤ng reset DB, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
+- Đối chiếu trực tiếp mục 7 trong `docs/acceptance-criteria.md` với tài liệu kiến trúc, README, package scripts và cấu hình runtime:
+  - **NFR-AC-18 – Cấu trúc/ranh giới kiến trúc:** có `docs/design/architecture.md` mô tả Frontend React/Vite, Backend Express Modular Monolith, PostgreSQL/pgvector và AI Service FastAPI; xác định Backend là đầu mối nghiệp vụ và thành phần duy nhất truy cập Database. README và cấu trúc thư mục phản ánh cùng ranh giới. Có bằng chứng tài liệu/source; chưa phải kiểm toán dependency toàn bộ module.
+  - **NFR-AC-19 – Kiểm thử độc lập:** `backend/package.json` có các script test theo nhóm cho Auth, Inventory, Checkout, Order, AI Visual Search và các phân hệ Backend khác; `npm run test:backend` đã được người dùng xác nhận 16/16 nhóm, 143/143 tests PASS. Bằng chứng kiểm thử Backend độc lập có; phạm vi tiêu chí NFR này không được dùng để kết luận kiểm thử Frontend đã hoàn tất.
+  - **NFR-AC-21 – Hướng dẫn cài đặt/chạy:** README có hướng dẫn Docker Compose/PostgreSQL, Backend, AI Service, Frontend, biến môi trường và endpoint health. Rà soát phát hiện thiếu hướng dẫn tạo/cấu hình khóa nội bộ AI Service; đã bổ sung hướng dẫn ở README.
+  - **NFR-AC-22 – Thông báo thiếu cấu hình/phụ thuộc:** Backend production startup kiểm tra các biến bắt buộc `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_URL`; Development Guard báo rõ khi thiếu file/cấu hình hoặc sai Development DB identity. AI embedding API trả lỗi 503 nếu thiếu `INTERNAL_SERVICE_KEY`, 401 nếu khóa không hợp lệ; Backend trả mã lỗi tổng quát xác định AI Service config/auth. Tuy nhiên cách nạp env trước đây dựa vào working directory, trong khi README khởi chạy Uvicorn từ project root; đây là điểm cấu hình cần sửa để thông báo/kiểm tra hoạt động ổn định.
+- Đã sửa:
+  - `ai-service/.env.example`: bổ sung `INTERNAL_SERVICE_KEY` placeholder; file local `ai-service/.env` được `.gitignore` loại trừ bởi quy tắc `.env`.
+  - `ai-service/app/main.py`: nạp `ai-service/.env` theo đường dẫn tuyệt đối tính từ file mã nguồn, không phụ thuộc working directory.
+  - `README.md`: hướng dẫn tạo `ai-service/.env` và dùng cùng một giá trị local giữa `INTERNAL_SERVICE_KEY` của AI Service và `AI_SERVICE_INTERNAL_KEY` của Backend; nêu rõ HTTP 503 khi thiếu khóa và HTTP 401 khi khóa không khớp.
+- **Trạng thái:** NFR-AC-18/19/21 có bằng chứng tài liệu/source/test nêu trên. NFR-AC-22 đã được gia cố về tài liệu và cách nạp cấu hình nhưng cần người dùng pull và xác minh khởi động AI Service + gọi embedding thực tế trước khi đóng tiêu chí. NFR-AC-12 technical logging vẫn còn mở, chờ audit toàn repo.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB và không merge vào `main`.
 
 
-### Tiß║┐p tß╗Ñc audit NFR-AC-12 ΓÇô script fixture, seed v├á catalog backfill ΓÇô 23/12/2026
+### Xác nhận NFR-AC-22 – kiểm thử embedding thực tế qua Backend – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi `npm run test:backend` sau khi cß║¡p nhß║¡t nh├ính; **16/16 nh├│m, 143/143 tests PASS**, kh├┤ng fail/cancel/skip. Admin Product 36/36 PASS v├á log Product Image ─æ├ú hiß╗ân thß╗ï m├ú thuß║ºn `AI_REQUEST_ABORTED`, x├íc nhß║¡n lß╗ùi format errorCode ─æ├ú ─æ╞░ß╗úc sß╗¡a.
-- Audit th├¬m c├íc entrypoint chß║íy thß╗º c├┤ng v├á ph├ít hiß╗çn ba catch block c├▓n in raw `error.message`: `backend/scripts/prepare-product-image-e2e.js`, `backend/scripts/seed-p1-products.js` v├á `backend/src/modules/catalog/backfill-normalized-names.js`.
-- ─É├ú chuß║⌐n h├│a output lß╗ùi cß╗ºa ba script: th├┤ng ─æiß╗çp cß╗æ ─æß╗ïnh, chß╗ë ghi `errorName` v├á `errorCode` qua allowlist `[A-Z0-9_]{1,80}`; cleanup failure cß╗ºa fixture c┼⌐ng kh├┤ng in raw message.
-- C├íc thay ─æß╗òi ch╞░a ─æ╞░ß╗úc ng╞░ß╗¥i d├╣ng chß║íy kiß╗âm thß╗¡; NFR-AC-12 tiß║┐p tß╗Ñc mß╗ƒ. Cß║ºn kiß╗âm tra tiß║┐p c├íc script provisioning/diagnostic, c├íc log chß╗⌐a storage key hoß║╖c ─æß╗ïnh danh v├á c├íc error message ─æ╞░ß╗úc ─æ╞░a ra health response.
-- Kh├┤ng thay ─æß╗òi nghiß╗çp vß╗Ñ, Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB. Kh├┤ng chß║íy migration/reset, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
-
-
-### Giß║úm metadata nß╗Öi bß╗Ö trong Product Image cleanup logs ΓÇô 23/12/2026
-
-- Tiß║┐p tß╗Ñc r├á so├ít Product Image lifecycle: hai log cleanup/reference-check c├▓n ghi trß╗▒c tiß║┐p `storageKey`, tß╗⌐c ─æ╞░ß╗¥ng dß║½n nß╗Öi bß╗Ö trong v├╣ng l╞░u trß╗» ß║únh.
-- ─É├ú bß╗Å storage key khß╗Åi hai log; giß╗» th├┤ng ─æiß╗çp cß╗æ ─æß╗ïnh v├á `errorName` ─æß╗â chß║⌐n ─æo├ín loß║íi lß╗ùi m├á kh├┤ng ph├ít t├ín internal storage path.
-- NFR-AC-12 vß║½n mß╗ƒ cho ─æß║┐n khi ng╞░ß╗¥i d├╣ng cß║¡p nhß║¡t branch v├á chß║íy regression sau c├íc thay ─æß╗òi logging mß╗¢i, ─æß╗ông thß╗¥i ho├án tß║Ñt r├á so├ít c├íc script/entrypoint c├▓n lß║íi.
+- Người dùng đã pull commit `9962531`, tạo `ai-service/.env` từ `.env.example` nếu chưa tồn tại và xác minh an toàn rằng `AI_SERVICE_INTERNAL_KEY` trong `backend/.env.development` trùng chính xác với `INTERNAL_SERVICE_KEY` trong `ai-service/.env`; không hiển thị giá trị bí mật trong output.
+- AI Service được khởi động từ thư mục gốc bằng Uvicorn; log xác nhận model `openai/clip-vit-base-patch32` tải thành công trên CUDA và application startup hoàn tất. `GET /api/health` trả `success=True`, `status=healthy`.
+- Backend được khởi động trên cổng 5000; `GET /api/ai/health` trả `success=True`, thông báo Backend kết nối AI Service thành công.
+- Kiểm thử tích hợp embedding thật: người dùng gửi ảnh `ai-service/test_image.jpg` tới `POST /api/v1/ai/visual-search` qua Backend. API trả HTTP 200, `success=true`, `No matching products found.`, `products=[]`. Điều này chứng minh ảnh đã đi qua luồng upload/validation, Backend gọi AI Service bằng internal key, AI Service tạo embedding CLIP hợp lệ và Backend hoàn tất truy vấn vector; danh sách rỗng chỉ cho biết chưa có sản phẩm phù hợp trong dữ liệu hiện tại, không phải lỗi.
+- **Kết luận:** NFR-AC-22 đã có bằng chứng local cho cấu hình khóa, khởi động AI Service, health check hai chiều và yêu cầu embedding thực tế. Đóng phần xác minh cấu hình/khả năng giao tiếp Backend–AI Service của NFR-AC-22.
+- Giới hạn: lần gọi này chưa chứng minh chất lượng tìm kiếm/độ chính xác semantic vì không có sản phẩm tương đồng trong dữ liệu; tiêu chí chất lượng AI cần được đánh giá riêng bằng bộ fixture/đánh giá đã có.
+- Không thay đổi source runtime, Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không truy cập Official DB và không merge vào `main`.
 
 
-### Tiß║┐p tß╗Ñc audit NFR-AC-10/12 ΓÇô ß║⌐n lß╗ùi dependency khß╗Åi AI health response ΓÇô 23/12/2026
+### Tiếp tục audit NFR-AC-12 – chuẩn hóa log trong script chẩn đoán – 23/12/2026
 
-- R├á so├ít endpoint `GET /api/ai/health` ph├ít hiß╗çn `checkAIService()` gh├⌐p trß╗▒c tiß║┐p `error.message` tß╗½ Axios v├áo Error mß╗¢i v├á controller trß║ú nguy├¬n th├┤ng b├ío ─æ├│ cho client. Khi AI Service mß║Ñt kß║┐t nß╗æi, nß╗Öi dung c├│ thß╗â tiß║┐t lß╗Ö URL/host hoß║╖c chi tiß║┐t transport nß╗Öi bß╗Ö.
-- ─É├ú sß╗¡a `backend/src/modules/ai/ai.service.js`: lß╗ùi dependency ─æ╞░ß╗úc chuyß╗ân th├ánh `AppError(503, AI_SERVICE_UNAVAILABLE, ...)` vß╗¢i th├┤ng ─æiß╗çp cß╗æ ─æß╗ïnh; kh├┤ng giß╗» hoß║╖c ghi lß║íi raw error message.
-- ─É├ú sß╗¡a `backend/src/modules/ai/ai.controller.js`: health endpoint lu├┤n trß║ú th├┤ng b├ío tß╗òng qu├ít `AI Service is unavailable.` khi dependency lß╗ùi; kh├┤ng phß║ún chiß║┐u message tß╗½ exception.
-- Ph├ón loß║íi: xß╗¡ l├╜ trß╗▒c tiß║┐p NFR-AC-10 (kh├┤ng tiß║┐t lß╗Ö chi tiß║┐t nß╗Öi bß╗Ö trong response) v├á giß║úm rß╗ºi ro log/diagnostic theo NFR-AC-12. Ch╞░a ─æ├│ng hai ti├¬u ch├¡ cho ─æß║┐n khi r├á so├ít to├án repo v├á kiß╗âm thß╗¡ nh├ính AI health lß╗ùi.
-- Kh├┤ng thay ─æß╗òi API success payload, nghiß╗çp vß╗Ñ Visual Search, schema/migration hoß║╖c dß╗» liß╗çu DB. Kh├┤ng reset DB, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
+- Tiếp tục rà soát mã nguồn trên branch `feature/admin-customer-management`, tập trung các đường log lỗi ngoài request lifecycle.
+- Phát hiện ba điểm chẩn đoán còn in trực tiếp đối tượng lỗi, có khả năng đưa thông tin nội bộ từ Prisma/PostgreSQL ra terminal:
+  - `backend/check-config.mjs` – lỗi đọc cấu hình ngưỡng AI Visual Search.
+  - `backend/check-visual-search-data.mjs` – lỗi truy vấn thống kê dữ liệu Visual Search.
+  - `backend/src/config/test-db.js` – lỗi kiểm tra kết nối PostgreSQL.
+- Đã sửa cả ba: chỉ ghi thông điệp cố định cùng `errorName` và `errorCode` đã giới hạn kiểu; không in stack, message nguyên bản, connection string, query params hoặc đối tượng lỗi đầy đủ. Script kiểm tra DB cũng bỏ in kết quả query không cần thiết.
+- Đã rà soát lại các điểm log quan trọng đã biết trong Backend: error middleware chỉ ghi metadata an toàn; AI Visual Search chỉ ghi tên lỗi/mã lỗi/status; session pool và shutdown chỉ ghi tên lỗi/mã lỗi; notification/security event writer chỉ ghi metadata giới hạn. Product image lifecycle vẫn ghi storage key cùng mã/tên lỗi để điều tra cleanup; cần đánh giá thêm storage key có được xem là dữ liệu nội bộ cần che trong môi trường triển khai hay không.
+- **Trạng thái NFR-AC-12: đang xử lý, chưa đóng.** Đã xử lý ba điểm lộ raw error trong script chẩn đoán; vẫn cần hoàn tất rà soát toàn bộ scripts/modules và kiểm tra các log có thể chứa dữ liệu cá nhân hoặc bí mật, sau đó chạy regression tại máy phát triển.
+- Các thay đổi chỉ liên quan logging/diagnostic output; không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không chạy migration/reset, không truy cập Official DB, không xóa file local và không merge vào `main`.
+### Tiếp tục audit NFR-AC-12 – chuẩn hóa Product Image failure metadata và production startup – 23/12/2026
 
+- Truy vết luồng Product Image Embedding từ lifecycle service đến Admin Notification và phát hiện trường errorCode đang nhận chuỗi thông báo đã format (Embedding processing failed (CODE).) thay vì mã lỗi thuần. Dù nội dung đã được giới hạn an toàn, cách đặt tên này làm sai hợp đồng metadata và khiến thông báo Admin ghi “Mã lỗi” kèm cả câu mô tả.
+- Đã tách rõ hai giá trị:
+  - getSafeFailureCode(error) chỉ trả mã theo allowlist hình dạng [A-Z0-9_]{1,80}, fallback EMBEDDING_PROCESSING_FAILED.
+  - getSafeFailureMessage(error) dùng câu thông báo cố định để lưu trạng thái thất bại trong EmbeddingHistory.
+  - Callback notification và log warning nhận mã lỗi thuần, không nhận câu mô tả.
+- Rà soát backend/scripts/run-production.js: phát hiện catch startup in trực tiếp error.message, có thể làm lộ chi tiết cấu hình/kết nối từ lỗi khởi động. Đã thay bằng thông điệp cố định cùng errorName và errorCode đã giới hạn; không in raw message hoặc stack.
+- **Trạng thái NFR-AC-12:** đã xử lý thêm hai điểm logging/diagnostic. Chưa đóng tiêu chí vì cần tiếp tục audit toàn bộ callsites, đặc biệt các log chứa storage key, request/account metadata và lỗi được chuyển tiếp từ dependency.
+- Các thay đổi không sửa nghiệp vụ, schema/migration hoặc dữ liệu DB. Chưa chạy migration/reset, không thao tác Official DB và không merge vào main.
+### Mở rộng audit NFR-AC-12 – launcher Backend/Prisma development – 23/12/2026
 
-### Mß╗ƒ rß╗Öng audit NFR-AC-12 ΓÇô chuß║⌐n h├│a error metadata ß╗ƒ Notification v├á Admin Provisioning ΓÇô 23/12/2026
+- Rà soát thêm các entrypoint `run-development.js`, `run-development-task.js` và `prisma-development.js`; cả ba đều in trực tiếp `error.message` khi khởi động hoặc xác thực môi trường thất bại.
+- Đã chuẩn hóa cả ba entrypoint: thông báo cố định, chỉ kèm `errorName` và `errorCode` qua cùng quy tắc allowlist `[A-Z0-9_]{1,80}`; không đưa raw error message/stack vào terminal.
+- Giữ nguyên Development Guard, xác nhận đúng database identity, xác nhận reset và cách gọi Prisma CLI; thay đổi chỉ tác động diagnostic output.
+- NFR-AC-12 vẫn mở: tiếp tục rà soát các logger còn lại trong request middleware, server shutdown, service nghiệp vụ và scripts kiểm thử/chẩn đoán; sau đó cần chạy test phù hợp trên máy local.
+### Rà soát tiếp error middleware – 23/12/2026
 
-- Kiß╗âm tra trß╗▒c tiß║┐p c├íc callsite log c├▓n lß║íi trong Notification/AuditLog writers, Security Event recorder v├á script cß║Ñp t├ái khoß║ún Admin.
-- Ph├ít hiß╗çn `notification-events.service.js` chß╗ë kiß╗âm tra kiß╗âu string ─æß╗æi vß╗¢i `errorCode`, c├▓n `security-events.service.js` c┼⌐ng ghi trß╗▒c tiß║┐p `error.code`; c├íc gi├í trß╗ï bß║Ñt th╞░ß╗¥ng c├│ thß╗â mang nß╗Öi dung ngo├ái ─æß╗ïnh dß║íng m├ú lß╗ùi. ─É├ú giß╗¢i hß║ín error code theo `[A-Z0-9_]{1,80}`, t├¬n lß╗ùi theo `[A-Za-z][A-Za-z0-9_]{0,63}`, fallback an to├án.
-- Trong `provision-admin.js`, c├íc m├ú lß╗ùi tß╗½ nh├ính lß╗ùi kh├┤ng dß╗▒ kiß║┐n v├á lß╗ùi Prisma disconnect ─æ╞░ß╗úc in trß╗▒c tiß║┐p. ─É├ú bß╗ò sung helper lß╗ìc m├ú lß╗ùi v├á ├íp dß╗Ñng cho cß║ú hai ─æ╞░ß╗¥ng output. C├íc ProvisioningError do ß╗⌐ng dß╗Ñng tß╗▒ tß║ío vß║½n giß╗» th├┤ng b├ío h╞░ß╗¢ng dß║½n c├│ kiß╗âm so├ít; output th├ánh c├┤ng vß║½n cung cß║Ñp th├┤ng tin t├ái khoß║ún cho ng╞░ß╗¥i vß║¡n h├ánh CLI.
-- ─É├ú r├á so├ít c├íc log ß╗ƒ Product Image service/lifecycle: kh├┤ng thß║Ñy raw error message, stack hoß║╖c storage key ß╗ƒ c├íc callsite ─æ├ú kiß╗âm tra; metadata cleanup chß╗ë gß╗ôm error code/name v├á ID phß╗Ñc vß╗Ñ ─æß╗æi so├ít.
-- C├íc thay ─æß╗òi ch╞░a ─æ╞░ß╗úc chß║íy test tr├¬n m├íy local. NFR-AC-12 tiß║┐p tß╗Ñc mß╗ƒ cho ─æß║┐n khi ho├án tß║Ñt audit v├á chß║íy regression li├¬n quan.
-- Kh├┤ng thay ─æß╗òi nghiß╗çp vß╗Ñ, Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB; kh├┤ng reset DB, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
+- Kiểm tra `error.middleware.js`: các log không in raw error object/message; tuy nhiên `errorCode` của monitoring failure và unhandled error mới chỉ kiểm tra kiểu string, chưa giới hạn định dạng.
+- Đã bổ sung allowlist `[A-Z0-9_]{1,80}` cho cả hai nhánh; giá trị không hợp lệ chuyển thành `UNKNOWN`. AppError response vẫn giữ nguyên hợp đồng API, không thay đổi status/code/message trả cho client.
+- `server.js` đã được kiểm tra: shutdown logs chỉ ghi errorName/errorCode, không ghi raw error object/message. Tiếp tục audit các script test/seed và module nghiệp vụ còn lại trước khi kết luận NFR-AC-12.
 
+### Sửa sai lệch Product Image errorCode trong log – 23/12/2026
 
-### Tiß║┐p tß╗Ñc hardening NFR-AC-12 ΓÇô middleware, shutdown v├á Product Image metadata ΓÇô 23/12/2026
-
-- Mß╗ƒ rß╗Öng kiß╗âm tra metadata ß╗ƒ error middleware: chuß║⌐n h├│a cß║ú `errorName` v├á `errorCode` theo allowlist tr╞░ß╗¢c khi ghi log, bao gß╗ôm AppError, lß╗ùi monitoring v├á lß╗ùi kh├┤ng xß╗¡ l├╜. API error envelope v├á th├┤ng ─æiß╗çp nghiß╗çp vß╗Ñ kh├┤ng bß╗ï thay ─æß╗òi.
-- R├á so├ít shutdown flow cß╗ºa Backend: thay c├íc tr╞░ß╗¥ng error name/code lß║Ñy trß╗▒c tiß║┐p tß╗½ dependency bß║▒ng helper lß╗ìc metadata; worker shutdown kh├┤ng c├▓n ghi trß╗▒c tiß║┐p t├¬n lß╗ùi t├╣y ├╜.
-- R├á so├ít Product Image Admin service v├á embedding lifecycle: giß╗¢i hß║ín t├¬n lß╗ùi trong cleanup/scheduling/worker logs; giß╗» m├ú lß╗ùi ─æ├ú chuß║⌐n h├│a v├á UUID cß║ºn thiß║┐t ─æß╗â li├¬n kß║┐t lß╗ïch sß╗¡ xß╗¡ l├╜; kh├┤ng ghi storage key hoß║╖c raw message/stack.
-- Notification event logs ─æ├ú bß╗Å eventKey nß╗Öi bß╗Ö (c├│ thß╗â chß╗⌐a ID t├ái khoß║ún/─æß╗æi t╞░ß╗úng), giß╗» type/action, entity type, attempt v├á metadata lß╗ùi ─æ├ú lß╗ìc. Notification/AuditLog error metadata v├á Security Event error metadata ─æß╗üu giß╗¢i hß║ín t├¬n/m├ú lß╗ùi.
-- Bß╗ò sung `backend/src/modules/ai/ai.controller.test.js` ─æß╗â kiß╗âm tra khi Axios n├⌐m lß╗ùi chß╗⌐a URL nß╗Öi bß╗Ö v├á chuß╗ùi giß║ú lß║¡p credential, endpoint AI health vß║½n trß║ú 503 vß╗¢i th├┤ng ─æiß╗çp tß╗òng qu├ít; th├¬m test n├áy v├áo nh├│m `test:ai-visual-search` ─æß╗â chß║íy trong full backend regression.
-- C├íc thay ─æß╗òi source/test vß╗½a n├¬u ch╞░a ─æ╞░ß╗úc chß║íy tr├¬n m├íy local. NFR-AC-10/12 ch╞░a ─æ├│ng cho ─æß║┐n khi ng╞░ß╗¥i d├╣ng pull branch, chß║íy nh├│m AI v├á full regression; tiß║┐p tß╗Ñc r├á so├ít c├íc callsite c├▓n lß║íi tr╞░ß╗¢c nghiß╗çm thu.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB; kh├┤ng chß║íy migration/reset, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
-
-
-### R├á so├ít tiß║┐p c├íc script E2E/chß║⌐n ─æo├ín Backend ΓÇô 23/12/2026
-
-- Mß╗ƒ rß╗Öng t├¼m kiß║┐m c├íc callsite `console.*` v├á `logger.*` trong Backend, ─æß╗æi chiß║┐u nß╗Öi dung thß╗▒c tß║┐ tr├¬n ─æ├║ng feature branch.
-- ─É├ú thay diagnostic message c├│ thß╗â chß╗⌐a nß╗Öi dung tß╗½ dependency bß║▒ng metadata giß╗¢i hß║ín trong c├íc script `team-http-e2e.js`, `season-http-e2e.js` v├á `test-product-image-embedding.integration.js`; kh├┤ng c├▓n in nguy├¬n `error.message` hoß║╖c chuß╗ùi lß╗ùi ─æ├ú lß╗ìc ch╞░a ─æß║ºy ─æß╗º.
-- Chuß║⌐n h├│a th├¬m lß╗ùi trong `prepare-product-image-e2e.js` v├á `seed-p1-products.js`; t├¬n lß╗ùi v├á m├ú lß╗ùi ─æß╗üu qua allowlist.
-- C├íc script `ai-embedding.test.js`, `image-storage.test.js` v├á `test-visual-search.mjs` ─æ├ú ─æ╞░ß╗úc r├á so├ít/sß╗¡a ─æß╗â kh├┤ng in raw error message hoß║╖c error object khi thß║Ñt bß║íi.
-- Session PostgreSQL pool v├á Admin login advisory-lock logs ─æ├ú d├╣ng metadata t├¬n/m├ú lß╗ùi c├│ giß╗¢i hß║ín. Security Event recorder ─æ├ú chuß║⌐n h├│a cß║ú hai nh├ính lß╗ùi AuditLog v├á notification writer.
-- Nhß╗»ng output chß║⌐n ─æo├ín vß║½n giß╗» kß║┐t quß║ú PASS/FAIL, m├ú HTTP, m├ú lß╗ùi an to├án v├á ─æß╗ïnh danh fixture cß║ºn thiß║┐t; kh├┤ng ghi connection string, stack trace, credential hoß║╖c nß╗Öi dung exception t├╣y ├╜.
-- NFR-AC-12 vß║½n ch╞░a ─æ├│ng: source/test mß╗¢i ch╞░a ─æ╞░ß╗úc chß║íy local; tiß║┐p tß╗Ñc r├á so├ít callsites c├▓n lß║íi v├á sau ─æ├│ y├¬u cß║ºu x├íc nhß║¡n regression.
-- Kh├┤ng thay ─æß╗òi nghiß╗çp vß╗Ñ, Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB; kh├┤ng chß║íy migration/reset, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
-
-
-### Bß╗ò sung kiß╗âm thß╗¡ bß║úo vß╗ç Technical Logging ΓÇô 23/12/2026
-
-- Mß╗ƒ rß╗Öng `notification-events.service.test.js`: m├┤ phß╗Ång dependency trß║ú vß╗ü error name/code c├│ newline, chuß╗ùi credential v├á connection string; x├íc nhß║¡n logger chß╗ë nhß║¡n fallback `Error`/`UNKNOWN`, kh├┤ng lß╗Ö message v├á kh├┤ng ghi eventKey.
-- Mß╗ƒ rß╗Öng `security-events.service.test.js`: m├┤ phß╗Ång AuditLog/Notification writer n├⌐m lß╗ùi chß╗⌐a dß╗» liß╗çu giß║ú lß║¡p nhß║íy cß║úm; x├íc nhß║¡n cß║ú hai nh├ính log ─æß╗üu giß╗¢i hß║ín error name/code v├á kh├┤ng ph├ít t├ín nß╗Öi dung exception.
-- C├íc test mß╗¢i ─æ╞░ß╗úc ─æß║╖t trong hai file vß╗æn ─æ├ú thuß╗Öc nh├│m `test:notifications`, kh├┤ng cß║ºn th├¬m script mß╗¢i.
-- Kß║┐t quß║ú kiß╗âm thß╗¡ local ch╞░a c├│; cß║ºn pull branch v├á chß║íy `npm run test:notifications`, `npm run test:ai-visual-search`, sau ─æ├│ `npm run test:backend` ─æß╗â x├íc nhß║¡n to├án bß╗Ö thay ─æß╗òi.
-- NFR-AC-12 vß║½n mß╗ƒ cho ─æß║┐n khi x├íc nhß║¡n test v├á ho├án tß║Ñt ma trß║¡n r├á so├ít to├án repo.
+- Sau khi xác nhận local HEAD và origin cùng ở commit `d567a99`, truy vết trực tiếp `product-image-embedding.lifecycle.js` cho thấy callback Admin Notification đã dùng mã lỗi thuần, nhưng nhánh `logger.warn('Product image embedding failed.')` vẫn gọi nhầm `getSafeFailureMessage(error)`.
+- Sửa log warning dùng `getSafeFailureCode(error)`; câu mô tả cố định tiếp tục chỉ dùng cho `EmbeddingHistory.errorMessage`.
+- Bổ sung assertion trong lifecycle test để xác nhận log metadata chứa mã `AI_SERVICE_UNAVAILABLE` thuần, không chứa chuỗi mô tả đã format.
+- Đây là lỗi còn sót trong một callsite, không phải do local branch chưa pull. NFR-AC-12 vẫn mở cho đến khi audit toàn bộ callsites/scripts và người dùng chạy test xác nhận.
+- Chỉ thay đổi logging và test; không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
 
 
-### Ho├án thiß╗çn v├▓ng r├á so├ít metadata c├íc entrypoint v├á diagnostic scripts ΓÇô 23/12/2026
+### Tiếp tục audit NFR-AC-12 – script fixture, seed và catalog backfill – 23/12/2026
 
-- Kiß╗âm tra lß║íi c├íc helper metadata ß╗ƒ `run-development.js`, `run-development-task.js`, `run-production.js`, `prisma-development.js`, `backfill-normalized-names.js`, `prepare-product-image-e2e.js`, `seed-p1-products.js`, `check-config.mjs`, `check-visual-search-data.mjs` v├á `config/test-db.js`.
-- Chuß║⌐n h├│a `errorName` theo `[A-Za-z][A-Za-z0-9_]{0,63}` v├á `errorCode` theo `[A-Z0-9_]{1,80}`; metadata kh├┤ng hß╗úp lß╗ç chuyß╗ân vß╗ü gi├í trß╗ï fallback. Kh├┤ng log raw error message, stack hoß║╖c error object.
-- ─É├ú ─æß╗æi chiß║┐u c├íc ─æiß╗âm `console.error` c├▓n lß║íi ─æ╞░ß╗úc t├¼m thß║Ñy qua code search: error middleware, AI controller, session pool, Backend shutdown, Product Image lifecycle/Admin service, Notification/Security event writers v├á c├íc script E2E/chß║⌐n ─æo├ín. C├íc callsite ─æ├ú kiß╗âm tra chß╗ë ghi th├┤ng ─æiß╗çp cß╗æ ─æß╗ïnh v├á metadata giß╗¢i hß║ín; c├íc test file d├╣ng error message cho assertion kh├┤ng ph├ít ra nß╗Öi dung ─æ├│ nh╞░ log.
-- C├íc thao t├íc vß╗½a thß╗▒c hiß╗çn l├á source/test/documentation commits tr├¬n feature branch. Ch╞░a c├│ x├íc nhß║¡n chß║íy local sau to├án bß╗Ö ─æß╗út chß╗ënh sß╗¡a; NFR-AC-12 ch╞░a ─æ╞░ß╗úc ─æ├│ng.
-- Tiß║┐p tß╗Ñc cß║ºn: kiß╗âm tra diff/t├¡nh nhß║Ñt qu├ín cuß╗æi, cß║¡p nhß║¡t branch tß║íi m├íy ph├ít triß╗ân v├á chß║íy c├íc nh├│m test li├¬n quan c├╣ng full regression; sau ─æ├│ mß╗¢i lß║¡p kß║┐t luß║¡n nghiß╗çm thu NFR-AC-12.
-- Kh├┤ng thay ─æß╗òi Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB; kh├┤ng chß║íy migration/reset, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
-
-
-### Giß║úm dß╗» liß╗çu ─æß╗ïnh danh trong output cß║Ñp Admin ΓÇô 23/12/2026
-
-- R├á so├ít NFR-AC-12 ß╗ƒ script provisioning: output th├ánh c├┤ng tr╞░ß╗¢c ─æ├óy in email v├á UUID cß╗ºa Admin vß╗½a tß║ío. ─É├óy l├á th├┤ng tin ─æß╗ïnh danh kh├┤ng cß║ºn thiß║┐t cho x├íc nhß║¡n thao t├íc.
-- ─É├ú ─æß╗òi th├┤ng b├ío th├ánh c├┤ng chß╗ë x├íc nhß║¡n role, trß║íng th├íi v├á Database identity; kh├┤ng in email hoß║╖c Account ID. Th├┤ng tin n├áy vß║½n c├│ thß╗â ─æ╞░ß╗úc kiß╗âm tra qua luß╗ông ─æ─âng nhß║¡p/tra cß╗⌐u Admin c├│ ph├ón quyß╗ün.
-- C├íc lß╗ùi provisioning do ß╗⌐ng dß╗Ñng chß╗º ─æß╗Öng tß║ío vß║½n trß║ú h╞░ß╗¢ng dß║½n cß╗Ñ thß╗â; lß╗ùi ngo├ái dß╗▒ kiß║┐n chß╗ë hiß╗ân thß╗ï m├ú lß╗ùi ─æ├ú lß╗ìc.
-- NFR-AC-12 tiß║┐p tß╗Ñc chß╗¥ x├íc nhß║¡n test local sau to├án bß╗Ö ─æß╗út hardening.
+- Người dùng đã chạy lại `npm run test:backend` sau khi cập nhật nhánh; **16/16 nhóm, 143/143 tests PASS**, không fail/cancel/skip. Admin Product 36/36 PASS và log Product Image đã hiển thị mã thuần `AI_REQUEST_ABORTED`, xác nhận lỗi format errorCode đã được sửa.
+- Audit thêm các entrypoint chạy thủ công và phát hiện ba catch block còn in raw `error.message`: `backend/scripts/prepare-product-image-e2e.js`, `backend/scripts/seed-p1-products.js` và `backend/src/modules/catalog/backfill-normalized-names.js`.
+- Đã chuẩn hóa output lỗi của ba script: thông điệp cố định, chỉ ghi `errorName` và `errorCode` qua allowlist `[A-Z0-9_]{1,80}`; cleanup failure của fixture cũng không in raw message.
+- Các thay đổi chưa được người dùng chạy kiểm thử; NFR-AC-12 tiếp tục mở. Cần kiểm tra tiếp các script provisioning/diagnostic, các log chứa storage key hoặc định danh và các error message được đưa ra health response.
+- Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
 
 
-### Trß║íng th├íi b├án giao kiß╗âm thß╗¡ sau ─æß╗út audit logging ΓÇô 23/12/2026
+### Giảm metadata nội bộ trong Product Image cleanup logs – 23/12/2026
 
-- ─É├ú r├á so├ít c├íc callsite log kß╗╣ thuß║¡t Backend ─æ╞░ß╗úc t├¼m thß║Ñy trong source, middleware, services, runtime scripts, E2E/diagnostic scripts v├á notification/security writers. C├íc ─æ╞░ß╗¥ng log ─æ├ú kiß╗âm tra kh├┤ng ghi mß║¡t khß║⌐u, token, Session ID, API Key, raw error message, stack trace, connection string hoß║╖c storage key; metadata lß╗ùi ─æ╞░ß╗úc giß╗¢i hß║ín bß║▒ng allowlist. AuditLog vß║½n l├á luß╗ông l╞░u trß╗» ri├¬ng v├á c├│ thß╗â ghi IP/User-Agent c╞í bß║ún theo ti├¬u ch├¡ AUD-AC-03.
-- ─É├ú giß║úm ─æß╗ïnh danh kh├┤ng cß║ºn thiß║┐t trong log/output: bß╗Å Notification eventKey v├á email/Account ID khß╗Åi provisioning success output. UUID Product Image vß║½n giß╗» ß╗ƒ log worker ─æß╗â li├¬n kß║┐t job/history, kh├┤ng phß║úi dß╗» liß╗çu c├í nh├ón; kh├┤ng ghi storage path.
-- ─É├ú th├¬m 2 test mß╗¢i v├áo nh├│m regression hiß╗çn c├│: AI health error response sanitization v├á Security Event log metadata sanitization. ─É├ú mß╗ƒ rß╗Öng Notification event writer test ─æß╗â x├íc nhß║¡n kh├┤ng lß╗Ö error message/credential/eventKey. Tß╗òng sß╗æ test dß╗▒ kiß║┐n t─âng tß╗½ 143 l├¬n 145; ─æ├óy l├á sß╗æ dß╗▒ kiß║┐n, ch╞░a ─æ╞░ß╗úc x├íc nhß║¡n chß║íy local.
-- **NFR-AC-12: code audit ─æ├ú xß╗¡ l├╜ c├íc ph├ít hiß╗çn hiß╗çn c├│, nh╞░ng ch╞░a ─æ╞░ß╗úc nghiß╗çm thu/─æ├│ng** cho ─æß║┐n khi local regression x├íc nhß║¡n to├án bß╗Ö source/test mß╗¢i. NFR-AC-10 c┼⌐ng cß║ºn x├íc nhß║¡n nh├│m AI health test.
-- Lß╗çnh x├íc nhß║¡n sau khi pull: `npm run test:ai-visual-search`, `npm run test:notifications`, rß╗ôi `npm run test:backend`. Kß╗│ vß╗ìng 16 nh├│m v├á 145 test nß║┐u kh├┤ng c├│ test kh├íc ─æ╞░ß╗úc th├¬m/bß╗Å; cß║ºn c─ân cß╗⌐ output thß╗▒c tß║┐ ─æß╗â kß║┐t luß║¡n.
-- Kh├┤ng chß║íy migration/reset, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
+- Tiếp tục rà soát Product Image lifecycle: hai log cleanup/reference-check còn ghi trực tiếp `storageKey`, tức đường dẫn nội bộ trong vùng lưu trữ ảnh.
+- Đã bỏ storage key khỏi hai log; giữ thông điệp cố định và `errorName` để chẩn đoán loại lỗi mà không phát tán internal storage path.
+- NFR-AC-12 vẫn mở cho đến khi người dùng cập nhật branch và chạy regression sau các thay đổi logging mới, đồng thời hoàn tất rà soát các script/entrypoint còn lại.
 
 
-### Sß╗¡a assertion kiß╗âm thß╗¡ Security Event logging ΓÇô 23/12/2026
+### Tiếp tục audit NFR-AC-10/12 – ẩn lỗi dependency khỏi AI health response – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run test:notifications`: 19/20 test PASS; test mß╗¢i `security event logs constrain untrusted error names and codes` FAIL tß║íi assertion ─æß╗ìc `entry[1].errorName`.
-- ─Éß╗æi chiß║┐u trß╗▒c tiß║┐p service v├á test cho thß║Ñy ─æ├óy l├á lß╗ùi cß╗ºa test: Security Event recorder c├│ th├¬m log cß║únh b├ío cß╗æ ─æß╗ïnh khi AuditLog kh├┤ng ─æ╞░ß╗úc persist; log n├áy chß╗ë c├│ message, kh├┤ng cß║ºn metadata object. Test c┼⌐ ├íp dß╗Ñng assertion metadata cho mß╗ìi log entry n├¬n truy cß║¡p nhß║ºm `undefined`, trong khi hai nh├ính dependency error ─æ├ú ─æ╞░ß╗úc xß╗¡ l├╜ bß║▒ng metadata an to├án.
-- ─É├ú sß╗¡a test lß╗ìc c├íc log entry thß╗▒c sß╗▒ c├│ metadata object, x├íc nhß║¡n ─æ├║ng 6 entry metadata tß╗½ 5 lß╗ùi AuditLog v├á 1 lß╗ùi notification writer ─æß╗üu c├│ `errorName=Error`, `errorCode=UNKNOWN`; vß║½n kiß╗âm tra to├án bß╗Ö log kh├┤ng chß╗⌐a secret hoß║╖c private error message.
+- Rà soát endpoint `GET /api/ai/health` phát hiện `checkAIService()` ghép trực tiếp `error.message` từ Axios vào Error mới và controller trả nguyên thông báo đó cho client. Khi AI Service mất kết nối, nội dung có thể tiết lộ URL/host hoặc chi tiết transport nội bộ.
+- Đã sửa `backend/src/modules/ai/ai.service.js`: lỗi dependency được chuyển thành `AppError(503, AI_SERVICE_UNAVAILABLE, ...)` với thông điệp cố định; không giữ hoặc ghi lại raw error message.
+- Đã sửa `backend/src/modules/ai/ai.controller.js`: health endpoint luôn trả thông báo tổng quát `AI Service is unavailable.` khi dependency lỗi; không phản chiếu message từ exception.
+- Phân loại: xử lý trực tiếp NFR-AC-10 (không tiết lộ chi tiết nội bộ trong response) và giảm rủi ro log/diagnostic theo NFR-AC-12. Chưa đóng hai tiêu chí cho đến khi rà soát toàn repo và kiểm thử nhánh AI health lỗi.
+- Không thay đổi API success payload, nghiệp vụ Visual Search, schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Mở rộng audit NFR-AC-12 – chuẩn hóa error metadata ở Notification và Admin Provisioning – 23/12/2026
+
+- Kiểm tra trực tiếp các callsite log còn lại trong Notification/AuditLog writers, Security Event recorder và script cấp tài khoản Admin.
+- Phát hiện `notification-events.service.js` chỉ kiểm tra kiểu string đối với `errorCode`, còn `security-events.service.js` cũng ghi trực tiếp `error.code`; các giá trị bất thường có thể mang nội dung ngoài định dạng mã lỗi. Đã giới hạn error code theo `[A-Z0-9_]{1,80}`, tên lỗi theo `[A-Za-z][A-Za-z0-9_]{0,63}`, fallback an toàn.
+- Trong `provision-admin.js`, các mã lỗi từ nhánh lỗi không dự kiến và lỗi Prisma disconnect được in trực tiếp. Đã bổ sung helper lọc mã lỗi và áp dụng cho cả hai đường output. Các ProvisioningError do ứng dụng tự tạo vẫn giữ thông báo hướng dẫn có kiểm soát; output thành công vẫn cung cấp thông tin tài khoản cho người vận hành CLI.
+- Đã rà soát các log ở Product Image service/lifecycle: không thấy raw error message, stack hoặc storage key ở các callsite đã kiểm tra; metadata cleanup chỉ gồm error code/name và ID phục vụ đối soát.
+- Các thay đổi chưa được chạy test trên máy local. NFR-AC-12 tiếp tục mở cho đến khi hoàn tất audit và chạy regression liên quan.
+- Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Tiếp tục hardening NFR-AC-12 – middleware, shutdown và Product Image metadata – 23/12/2026
+
+- Mở rộng kiểm tra metadata ở error middleware: chuẩn hóa cả `errorName` và `errorCode` theo allowlist trước khi ghi log, bao gồm AppError, lỗi monitoring và lỗi không xử lý. API error envelope và thông điệp nghiệp vụ không bị thay đổi.
+- Rà soát shutdown flow của Backend: thay các trường error name/code lấy trực tiếp từ dependency bằng helper lọc metadata; worker shutdown không còn ghi trực tiếp tên lỗi tùy ý.
+- Rà soát Product Image Admin service và embedding lifecycle: giới hạn tên lỗi trong cleanup/scheduling/worker logs; giữ mã lỗi đã chuẩn hóa và UUID cần thiết để liên kết lịch sử xử lý; không ghi storage key hoặc raw message/stack.
+- Notification event logs đã bỏ eventKey nội bộ (có thể chứa ID tài khoản/đối tượng), giữ type/action, entity type, attempt và metadata lỗi đã lọc. Notification/AuditLog error metadata và Security Event error metadata đều giới hạn tên/mã lỗi.
+- Bổ sung `backend/src/modules/ai/ai.controller.test.js` để kiểm tra khi Axios ném lỗi chứa URL nội bộ và chuỗi giả lập credential, endpoint AI health vẫn trả 503 với thông điệp tổng quát; thêm test này vào nhóm `test:ai-visual-search` để chạy trong full backend regression.
+- Các thay đổi source/test vừa nêu chưa được chạy trên máy local. NFR-AC-10/12 chưa đóng cho đến khi người dùng pull branch, chạy nhóm AI và full regression; tiếp tục rà soát các callsite còn lại trước nghiệm thu.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Rà soát tiếp các script E2E/chẩn đoán Backend – 23/12/2026
+
+- Mở rộng tìm kiếm các callsite `console.*` và `logger.*` trong Backend, đối chiếu nội dung thực tế trên đúng feature branch.
+- Đã thay diagnostic message có thể chứa nội dung từ dependency bằng metadata giới hạn trong các script `team-http-e2e.js`, `season-http-e2e.js` và `test-product-image-embedding.integration.js`; không còn in nguyên `error.message` hoặc chuỗi lỗi đã lọc chưa đầy đủ.
+- Chuẩn hóa thêm lỗi trong `prepare-product-image-e2e.js` và `seed-p1-products.js`; tên lỗi và mã lỗi đều qua allowlist.
+- Các script `ai-embedding.test.js`, `image-storage.test.js` và `test-visual-search.mjs` đã được rà soát/sửa để không in raw error message hoặc error object khi thất bại.
+- Session PostgreSQL pool và Admin login advisory-lock logs đã dùng metadata tên/mã lỗi có giới hạn. Security Event recorder đã chuẩn hóa cả hai nhánh lỗi AuditLog và notification writer.
+- Những output chẩn đoán vẫn giữ kết quả PASS/FAIL, mã HTTP, mã lỗi an toàn và định danh fixture cần thiết; không ghi connection string, stack trace, credential hoặc nội dung exception tùy ý.
+- NFR-AC-12 vẫn chưa đóng: source/test mới chưa được chạy local; tiếp tục rà soát callsites còn lại và sau đó yêu cầu xác nhận regression.
+- Không thay đổi nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Bổ sung kiểm thử bảo vệ Technical Logging – 23/12/2026
+
+- Mở rộng `notification-events.service.test.js`: mô phỏng dependency trả về error name/code có newline, chuỗi credential và connection string; xác nhận logger chỉ nhận fallback `Error`/`UNKNOWN`, không lộ message và không ghi eventKey.
+- Mở rộng `security-events.service.test.js`: mô phỏng AuditLog/Notification writer ném lỗi chứa dữ liệu giả lập nhạy cảm; xác nhận cả hai nhánh log đều giới hạn error name/code và không phát tán nội dung exception.
+- Các test mới được đặt trong hai file vốn đã thuộc nhóm `test:notifications`, không cần thêm script mới.
+- Kết quả kiểm thử local chưa có; cần pull branch và chạy `npm run test:notifications`, `npm run test:ai-visual-search`, sau đó `npm run test:backend` để xác nhận toàn bộ thay đổi.
+- NFR-AC-12 vẫn mở cho đến khi xác nhận test và hoàn tất ma trận rà soát toàn repo.
+
+
+### Hoàn thiện vòng rà soát metadata các entrypoint và diagnostic scripts – 23/12/2026
+
+- Kiểm tra lại các helper metadata ở `run-development.js`, `run-development-task.js`, `run-production.js`, `prisma-development.js`, `backfill-normalized-names.js`, `prepare-product-image-e2e.js`, `seed-p1-products.js`, `check-config.mjs`, `check-visual-search-data.mjs` và `config/test-db.js`.
+- Chuẩn hóa `errorName` theo `[A-Za-z][A-Za-z0-9_]{0,63}` và `errorCode` theo `[A-Z0-9_]{1,80}`; metadata không hợp lệ chuyển về giá trị fallback. Không log raw error message, stack hoặc error object.
+- Đã đối chiếu các điểm `console.error` còn lại được tìm thấy qua code search: error middleware, AI controller, session pool, Backend shutdown, Product Image lifecycle/Admin service, Notification/Security event writers và các script E2E/chẩn đoán. Các callsite đã kiểm tra chỉ ghi thông điệp cố định và metadata giới hạn; các test file dùng error message cho assertion không phát ra nội dung đó như log.
+- Các thao tác vừa thực hiện là source/test/documentation commits trên feature branch. Chưa có xác nhận chạy local sau toàn bộ đợt chỉnh sửa; NFR-AC-12 chưa được đóng.
+- Tiếp tục cần: kiểm tra diff/tính nhất quán cuối, cập nhật branch tại máy phát triển và chạy các nhóm test liên quan cùng full regression; sau đó mới lập kết luận nghiệm thu NFR-AC-12.
+- Không thay đổi Prisma Schema/migration hoặc dữ liệu DB; không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Giảm dữ liệu định danh trong output cấp Admin – 23/12/2026
+
+- Rà soát NFR-AC-12 ở script provisioning: output thành công trước đây in email và UUID của Admin vừa tạo. Đây là thông tin định danh không cần thiết cho xác nhận thao tác.
+- Đã đổi thông báo thành công chỉ xác nhận role, trạng thái và Database identity; không in email hoặc Account ID. Thông tin này vẫn có thể được kiểm tra qua luồng đăng nhập/tra cứu Admin có phân quyền.
+- Các lỗi provisioning do ứng dụng chủ động tạo vẫn trả hướng dẫn cụ thể; lỗi ngoài dự kiến chỉ hiển thị mã lỗi đã lọc.
+- NFR-AC-12 tiếp tục chờ xác nhận test local sau toàn bộ đợt hardening.
+
+
+### Trạng thái bàn giao kiểm thử sau đợt audit logging – 23/12/2026
+
+- Đã rà soát các callsite log kỹ thuật Backend được tìm thấy trong source, middleware, services, runtime scripts, E2E/diagnostic scripts và notification/security writers. Các đường log đã kiểm tra không ghi mật khẩu, token, Session ID, API Key, raw error message, stack trace, connection string hoặc storage key; metadata lỗi được giới hạn bằng allowlist. AuditLog vẫn là luồng lưu trữ riêng và có thể ghi IP/User-Agent cơ bản theo tiêu chí AUD-AC-03.
+- Đã giảm định danh không cần thiết trong log/output: bỏ Notification eventKey và email/Account ID khỏi provisioning success output. UUID Product Image vẫn giữ ở log worker để liên kết job/history, không phải dữ liệu cá nhân; không ghi storage path.
+- Đã thêm 2 test mới vào nhóm regression hiện có: AI health error response sanitization và Security Event log metadata sanitization. Đã mở rộng Notification event writer test để xác nhận không lộ error message/credential/eventKey. Tổng số test dự kiến tăng từ 143 lên 145; đây là số dự kiến, chưa được xác nhận chạy local.
+- **NFR-AC-12: code audit đã xử lý các phát hiện hiện có, nhưng chưa được nghiệm thu/đóng** cho đến khi local regression xác nhận toàn bộ source/test mới. NFR-AC-10 cũng cần xác nhận nhóm AI health test.
+- Lệnh xác nhận sau khi pull: `npm run test:ai-visual-search`, `npm run test:notifications`, rồi `npm run test:backend`. Kỳ vọng 16 nhóm và 145 test nếu không có test khác được thêm/bỏ; cần căn cứ output thực tế để kết luận.
+- Không chạy migration/reset, không thao tác Official DB, không xóa file local và không merge vào `main`.
+
+
+### Sửa assertion kiểm thử Security Event logging – 23/12/2026
+
+- Người dùng chạy `npm run test:notifications`: 19/20 test PASS; test mới `security event logs constrain untrusted error names and codes` FAIL tại assertion đọc `entry[1].errorName`.
+- Đối chiếu trực tiếp service và test cho thấy đây là lỗi của test: Security Event recorder có thêm log cảnh báo cố định khi AuditLog không được persist; log này chỉ có message, không cần metadata object. Test cũ áp dụng assertion metadata cho mọi log entry nên truy cập nhầm `undefined`, trong khi hai nhánh dependency error đã được xử lý bằng metadata an toàn.
+- Đã sửa test lọc các log entry thực sự có metadata object, xác nhận đúng 6 entry metadata từ 5 lỗi AuditLog và 1 lỗi notification writer đều có `errorName=Error`, `errorCode=UNKNOWN`; vẫn kiểm tra toàn bộ log không chứa secret hoặc private error message.
 - Commit: `02ff2a81fd1f76f06f0f2ab30e57cba46317ff25` (`test(notifications): handle safe logs without metadata`).
-- Ch╞░a c├│ kß║┐t quß║ú chß║íy lß║íi tr├¬n m├íy local. Cß║ºn pull feature branch v├á chß║íy lß║íi `npm run test:notifications`; nß║┐u PASS th├¼ tiß║┐p tß╗Ñc `npm run test:ai-visual-search` v├á `npm run test:backend`. NFR-AC-12 v├á NFR-AC-10 vß║½n ch╞░a ─æ├│ng cho ─æß║┐n khi regression x├íc nhß║¡n.
-- Chß╗ë sß╗¡a assertion test v├á t├ái liß╗çu tiß║┐n ─æß╗Ö; kh├┤ng thay ─æß╗òi runtime nghiß╗çp vß╗Ñ, Prisma Schema/migration hoß║╖c dß╗» liß╗çu DB. Kh├┤ng reset DB, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
+- Chưa có kết quả chạy lại trên máy local. Cần pull feature branch và chạy lại `npm run test:notifications`; nếu PASS thì tiếp tục `npm run test:ai-visual-search` và `npm run test:backend`. NFR-AC-12 và NFR-AC-10 vẫn chưa đóng cho đến khi regression xác nhận.
+- Chỉ sửa assertion test và tài liệu tiến độ; không thay đổi runtime nghiệp vụ, Prisma Schema/migration hoặc dữ liệu DB. Không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
 
 
-### X├íc nhß║¡n Backend Full Regression sau ─æß╗út hardening Technical Logging ΓÇô 23/12/2026
+### Xác nhận Backend Full Regression sau đợt hardening Technical Logging – 23/12/2026
 
-- Ng╞░ß╗¥i d├╣ng x├íc nhß║¡n chß║íy `npm run test:backend` th├ánh c├┤ng sau khi pull commit sß╗¡a assertion Security Event logging.
-- Kß║┐t quß║ú thß╗▒c tß║┐: **16/16 nh├│m, 145/145 tests PASS**, kh├┤ng c├│ test fail/cancel/skip.
-- Chi tiß║┐t theo nh├│m: AI Visual Search 4; Catalog 17; Auth 9; Admin Product 36; Admin Inventory 4; Admin Order 6; Customer Checkout 7; Customer Order 7; Customer Cart 5; Customer Profile 7; Admin Customer 5; Admin Dashboard 5; Coupons 6; Notifications 20; Audit Logs 4; Admin Settings 3.
-- Kß║┐t quß║ú x├íc nhß║¡n hai kiß╗âm thß╗¡ mß╗¢i: AI Health kh├┤ng phß║ún chiß║┐u lß╗ùi dependency chß╗⌐a URL/credential; Security Event logging giß╗¢i hß║ín metadata lß╗ùi v├á kh├┤ng lß╗Ö nß╗Öi dung exception. Notification writer regression c┼⌐ng PASS trong nh├│m Notifications.
-- **NFR-AC-10:** ─æ├ú c├│ bß║▒ng chß╗⌐ng test AI Health error response (503, th├┤ng ─æiß╗çp tß╗òng qu├ít), kß║┐t hß╗úp error middleware/API error tests v├á AI Visual Search HTTP E2E. C├│ thß╗â ─æ├ính dß║Ñu ─æß║ít ß╗ƒ phß║ím vi Backend code/test; kiß╗âm thß╗¡ xuy├¬n Frontend v├á m├┤i tr╞░ß╗¥ng triß╗ân khai vß║½n thuß╗Öc Giai ─æoß║ín 7.
-- **NFR-AC-12:** regression mß╗¢i PASS; kß║┐t hß╗úp code audit callsites logger/console, chuß║⌐n h├│a error metadata, loß║íi bß╗Å raw error message/stack/credential/storage key v├á giß║úm dß╗» liß╗çu ─æß╗ïnh danh thß╗½a trong output. ─É├ính dß║Ñu ─æß║ít ß╗ƒ phß║ím vi Backend source/scripts ─æ├ú r├á so├ít; tiß║┐p tß╗Ñc giß╗» checklist kiß╗âm tra cß║Ñu h├¼nh log thß╗▒c tß║┐ khi triß╗ân khai.
-- Tß╗òng test Backend hiß╗çn x├íc nhß║¡n l├á 145, t─âng tß╗½ 143 do 2 test bß╗ò sung (AI Health v├á Security Event logging). Kh├┤ng d├╣ng sß╗æ l╞░ß╗úng test l├ám bß║▒ng chß╗⌐ng thay thß║┐ truy vß║┐t Acceptance Criteria.
-- Viß╗çc tiß║┐p theo cß╗ºa Giai ─æoß║ín 4: ho├án tß║Ñt ma trß║¡n truy vß║┐t Backend Acceptance Criteria ─æß║┐n API/module/test evidence; kiß╗âm tra topology cookie/CSRF/CORS/reverse proxy theo demo local; ─æß╗æi chiß║┐u migration status tr├¬n Development DB bß║▒ng wrapper an to├án khi cß║ºn. Kh├┤ng k├⌐o ti├¬u ch├¡ Frontend (Giai ─æoß║ín 5), t├¡ch hß╗úp to├án hß╗ç thß╗æng (Giai ─æoß║ín 7) hoß║╖c backup/restore vß║¡n h├ánh (Giai ─æoß║ín 8) v├áo phß║ím vi nghiß╗çm thu ri├¬ng Backend.
-- Kh├┤ng thay ─æß╗òi schema/migration hoß║╖c dß╗» liß╗çu DB trong ─æß╗út x├íc nhß║¡n n├áy; kh├┤ng reset DB, kh├┤ng thao t├íc Official DB, kh├┤ng x├│a file local v├á kh├┤ng merge v├áo `main`.
+- Người dùng xác nhận chạy `npm run test:backend` thành công sau khi pull commit sửa assertion Security Event logging.
+- Kết quả thực tế: **16/16 nhóm, 145/145 tests PASS**, không có test fail/cancel/skip.
+- Chi tiết theo nhóm: AI Visual Search 4; Catalog 17; Auth 9; Admin Product 36; Admin Inventory 4; Admin Order 6; Customer Checkout 7; Customer Order 7; Customer Cart 5; Customer Profile 7; Admin Customer 5; Admin Dashboard 5; Coupons 6; Notifications 20; Audit Logs 4; Admin Settings 3.
+- Kết quả xác nhận hai kiểm thử mới: AI Health không phản chiếu lỗi dependency chứa URL/credential; Security Event logging giới hạn metadata lỗi và không lộ nội dung exception. Notification writer regression cũng PASS trong nhóm Notifications.
+- **NFR-AC-10:** đã có bằng chứng test AI Health error response (503, thông điệp tổng quát), kết hợp error middleware/API error tests và AI Visual Search HTTP E2E. Có thể đánh dấu đạt ở phạm vi Backend code/test; kiểm thử xuyên Frontend và môi trường triển khai vẫn thuộc Giai đoạn 7.
+- **NFR-AC-12:** regression mới PASS; kết hợp code audit callsites logger/console, chuẩn hóa error metadata, loại bỏ raw error message/stack/credential/storage key và giảm dữ liệu định danh thừa trong output. Đánh dấu đạt ở phạm vi Backend source/scripts đã rà soát; tiếp tục giữ checklist kiểm tra cấu hình log thực tế khi triển khai.
+- Tổng test Backend hiện xác nhận là 145, tăng từ 143 do 2 test bổ sung (AI Health và Security Event logging). Không dùng số lượng test làm bằng chứng thay thế truy vết Acceptance Criteria.
+- Việc tiếp theo của Giai đoạn 4: hoàn tất ma trận truy vết Backend Acceptance Criteria đến API/module/test evidence; kiểm tra topology cookie/CSRF/CORS/reverse proxy theo demo local; đối chiếu migration status trên Development DB bằng wrapper an toàn khi cần. Không kéo tiêu chí Frontend (Giai đoạn 5), tích hợp toàn hệ thống (Giai đoạn 7) hoặc backup/restore vận hành (Giai đoạn 8) vào phạm vi nghiệm thu riêng Backend.
+- Không thay đổi schema/migration hoặc dữ liệu DB trong đợt xác nhận này; không reset DB, không thao tác Official DB, không xóa file local và không merge vào `main`.
 
 
-### Cß║¡p nhß║¡t r├á so├ít nghiß╗çm thu Backend (23/12/2026)
+### Cập nhật rà soát nghiệm thu Backend (23/12/2026)
 
-- ─É├ú tß║ío `docs/backend-acceptance-traceability.md` ─æß╗â nß╗æi nh├│m Acceptance Criteria vß╗¢i module/API, test suite v├á bß║▒ng chß╗⌐ng thß╗▒c thi. Ma trß║¡n ph├ón biß╗çt r├╡ PASS ß╗ƒ cß║Ñp suite, PARTIAL, OPEN v├á c├íc ti├¬u ch├¡ DEFERRED sang Giai ─æoß║ín 5/7/8; kh├┤ng tuy├¬n bß╗æ mß╗ìi AC ─æß╗üu c├│ assertion ri├¬ng.
-- ─É├ú x├íc ─æß╗ïnh c├íc khoß║úng trß╗æng cß║ºn xß╗¡ l├╜ tr╞░ß╗¢c khi ─æ├│ng Giai ─æoß║ín 4: CUS-AC-50ΓÇô58 (Customer self-delete), COD-AC-01ΓÇô06, c├íc nh├ính Order delivery-failure/COD ch╞░a c├│ bß║▒ng chß╗⌐ng E2E ─æß║ºy ─æß╗º, NFR-AC-06 (30-second deadline ch╞░a bao tr├╣m DB threshold lookup v├á ch╞░a c├│ timeout test deterministic), NFR-AC-07 (ch╞░a secret-scan to├án Git history).
-- R├á so├ít cß║Ñu h├¼nh demo local: cookie HttpOnly/SameSite=Lax/Secure=false ß╗ƒ development/HTTP; CORS allowlist theo FRONTEND_URL v├á credentials; CSRF kiß╗âm tra Origin/Referer v├á session-bound token bß║▒ng timingSafeEqual. Kh├┤ng cß║ºn trust proxy trong topology localhost trß╗▒c tiß║┐p.
-- ─É├ú l├ám r├╡ `backend/.env.example` l├á template production placeholder, kh├┤ng thß╗â kß║┐t nß╗æi nhß║ºm database nß║┐u ch╞░a thay placeholder; demo local chß╗ë d├╣ng `backend/.env.development.example` ΓåÆ `backend/.env.development` vß╗¢i `nnkb_dev_user` v├á `nnkb_football_shop_dev`. README ─æ├ú ─æ╞░ß╗úc ─æß╗ông bß╗Ö.
-- Prisma evidence gß║ºn nhß║Ñt vß║½n l├á 6 migrations up-to-date tr├¬n Development DB. Kh├┤ng chß║íy migration/reset trong ─æß╗út cß║¡p nhß║¡t t├ái liß╗çu n├áy; kh├┤ng truy cß║¡p Official DB.
-- Giai ─æoß║ín 4 ch╞░a ─æ╞░ß╗úc ─æ├│ng cho ─æß║┐n khi c├íc mß╗Ñc OPEN/PARTIAL trong ma trß║¡n ─æ╞░ß╗úc giß║úi quyß║┐t hoß║╖c c├│ bi├¬n bß║ún chuyß╗ân ─æ├║ng giai ─æoß║ín. Regression 145/145 l├á bß║▒ng chß╗⌐ng test suite, kh├┤ng thay thß║┐ viß╗çc x├íc minh tß╗½ng ti├¬u ch├¡ ch╞░a c├│ test cß╗Ñ thß╗â.
+- Đã tạo `docs/backend-acceptance-traceability.md` để nối nhóm Acceptance Criteria với module/API, test suite và bằng chứng thực thi. Ma trận phân biệt rõ PASS ở cấp suite, PARTIAL, OPEN và các tiêu chí DEFERRED sang Giai đoạn 5/7/8; không tuyên bố mọi AC đều có assertion riêng.
+- Đã xác định các khoảng trống cần xử lý trước khi đóng Giai đoạn 4: CUS-AC-50–58 (Customer self-delete), COD-AC-01–06, các nhánh Order delivery-failure/COD chưa có bằng chứng E2E đầy đủ, NFR-AC-06 (30-second deadline chưa bao trùm DB threshold lookup và chưa có timeout test deterministic), NFR-AC-07 (chưa secret-scan toàn Git history).
+- Rà soát cấu hình demo local: cookie HttpOnly/SameSite=Lax/Secure=false ở development/HTTP; CORS allowlist theo FRONTEND_URL và credentials; CSRF kiểm tra Origin/Referer và session-bound token bằng timingSafeEqual. Không cần trust proxy trong topology localhost trực tiếp.
+- Đã làm rõ `backend/.env.example` là template production placeholder, không thể kết nối nhầm database nếu chưa thay placeholder; demo local chỉ dùng `backend/.env.development.example` → `backend/.env.development` với `nnkb_dev_user` và `nnkb_football_shop_dev`. README đã được đồng bộ.
+- Prisma evidence gần nhất vẫn là 6 migrations up-to-date trên Development DB. Không chạy migration/reset trong đợt cập nhật tài liệu này; không truy cập Official DB.
+- Giai đoạn 4 chưa được đóng cho đến khi các mục OPEN/PARTIAL trong ma trận được giải quyết hoặc có biên bản chuyển đúng giai đoạn. Regression 145/145 là bằng chứng test suite, không thay thế việc xác minh từng tiêu chí chưa có test cụ thể.
 
-### Bß╗ò sung sau khi kiß╗âm tra s├óu Acceptance Criteria v├á timeout AI (23/12/2026)
+### Bổ sung sau khi kiểm tra sâu Acceptance Criteria và timeout AI (23/12/2026)
 
-- ─É├ú kiß╗âm tra trß╗▒c tiß║┐p `backend/src/modules/customers/customer.routes.js` v├á `customer.service.js`: Customer self-delete c├│ endpoint `DELETE /api/v1/customers/me`, y├¬u cß║ºu CSRF + current password, kh├│a Account trong transaction, chß║╖n khi c├▓n Order Pending Confirmation/Confirmed/Shipping, x├│a session c├╣ng transaction v├á x├│a account/data phß╗Ñ thuß╗Öc. `test/customer-profile-address.http.e2e.test.js` ─æ├ú kiß╗âm tra wrong password, active-order guard, transaction rollback, x├│a dß╗» liß╗çu, thu hß╗ôi tß║Ñt cß║ú session v├á ─æ─âng k├╜ lß║íi email; v├¼ vß║¡y CUS-AC-50ΓÇô58 ─æ╞░ß╗úc n├óng tß╗½ OPEN l├¬n PASS ΓÇô suite.
-- ─É├ú kiß╗âm tra `admin-order.routes.js`, `admin-order.service.js` v├á `test/admin-order.http.e2e.test.js`: test 6/6 bao gß╗ôm Admin confirm, ship, ghi nhß║¡n 3 lß║ºn delivery failure, tß╗½ chß╗æi lß║ºn thß╗⌐ t╞░, cancel sau ─æß╗º 3 lß║ºn k├¿m ho├án kho/Coupon, deliver v├á COD payment tß╗½ snapshot; x├íc nhß║¡n duplicate COD bß╗ï tß╗½ chß╗æi. Ma trß║¡n ─æ├ú cß║¡p nhß║¡t ORDER-AC-17ΓÇô37 v├á ADM-AC-08ΓÇô10/68ΓÇô72 th├ánh PASS ΓÇô suite; COD-AC-01ΓÇô06 c├│ bß║▒ng chß╗⌐ng happy path + duplicate.
-- Ph├ít hiß╗çn NFR-AC-06: tr╞░ß╗¢c ─æ├óy viß╗çc ─æß╗ìc `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD` diß╗àn ra ngo├ái transaction timeout cß╗ºa vector search. ─É├ú sß╗¡a `getVisualSearchSimilarityThreshold(client)` nhß║¡n Prisma transaction client; Visual Search hiß╗çn thiß║┐t lß║¡p PostgreSQL `statement_timeout`, ─æß╗ìc threshold v├á truy vß║Ñn pgvector trong c├╣ng transaction c├│ `maxWait`/`timeout` t├¡nh theo deadline c├▓n lß║íi.
-- ─É├ú th├¬m `backend/src/modules/ai/visual-search.service.test.js` vß╗¢i 2 test: threshold lookup nß║▒m trong transaction c├│ giß╗¢i hß║ín thß╗¥i gian; nß║┐u deadline gß║ºn hß║┐t th├¼ kh├┤ng mß╗ƒ transaction. ─É├ú ─æ─âng k├╜ test mß╗¢i v├áo `test:ai-visual-search` v├á `test:backend`.
-- **Ch╞░a c├│ kß║┐t quß║ú chß║íy local cho thay ─æß╗òi timeout mß╗¢i.** Baseline 145/145 PASS ─æ╞░ß╗úc x├íc nhß║¡n tr╞░ß╗¢c c├íc commit sß╗¡a timeout v├á th├¬m 2 test; sau khi pull, sß╗æ l╞░ß╗úng regression dß╗▒ kiß║┐n t─âng l├¬n 147 tests nß║┐u c├íc nh├│m c├▓n lß║íi kh├┤ng ─æß╗òi. Chß╗ë ─æ├ính dß║Ñu NFR-AC-06 PASS sau khi ng╞░ß╗¥i d├╣ng chß║íy test v├á cung cß║Ñp output.
+- Đã kiểm tra trực tiếp `backend/src/modules/customers/customer.routes.js` và `customer.service.js`: Customer self-delete có endpoint `DELETE /api/v1/customers/me`, yêu cầu CSRF + current password, khóa Account trong transaction, chặn khi còn Order Pending Confirmation/Confirmed/Shipping, xóa session cùng transaction và xóa account/data phụ thuộc. `test/customer-profile-address.http.e2e.test.js` đã kiểm tra wrong password, active-order guard, transaction rollback, xóa dữ liệu, thu hồi tất cả session và đăng ký lại email; vì vậy CUS-AC-50–58 được nâng từ OPEN lên PASS – suite.
+- Đã kiểm tra `admin-order.routes.js`, `admin-order.service.js` và `test/admin-order.http.e2e.test.js`: test 6/6 bao gồm Admin confirm, ship, ghi nhận 3 lần delivery failure, từ chối lần thứ tư, cancel sau đủ 3 lần kèm hoàn kho/Coupon, deliver và COD payment từ snapshot; xác nhận duplicate COD bị từ chối. Ma trận đã cập nhật ORDER-AC-17–37 và ADM-AC-08–10/68–72 thành PASS – suite; COD-AC-01–06 có bằng chứng happy path + duplicate.
+- Phát hiện NFR-AC-06: trước đây việc đọc `AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD` diễn ra ngoài transaction timeout của vector search. Đã sửa `getVisualSearchSimilarityThreshold(client)` nhận Prisma transaction client; Visual Search hiện thiết lập PostgreSQL `statement_timeout`, đọc threshold và truy vấn pgvector trong cùng transaction có `maxWait`/`timeout` tính theo deadline còn lại.
+- Đã thêm `backend/src/modules/ai/visual-search.service.test.js` với 2 test: threshold lookup nằm trong transaction có giới hạn thời gian; nếu deadline gần hết thì không mở transaction. Đã đăng ký test mới vào `test:ai-visual-search` và `test:backend`.
+- **Chưa có kết quả chạy local cho thay đổi timeout mới.** Baseline 145/145 PASS được xác nhận trước các commit sửa timeout và thêm 2 test; sau khi pull, số lượng regression dự kiến tăng lên 147 tests nếu các nhóm còn lại không đổi. Chỉ đánh dấu NFR-AC-06 PASS sau khi người dùng chạy test và cung cấp output.
 
-### Bß╗ò sung kiß╗âm thß╗¡ ├óm cho Order/COD (23/12/2026)
+### Bổ sung kiểm thử âm cho Order/COD (23/12/2026)
 
-- ─É├ú bß╗ò sung v├áo `test/admin-order.http.e2e.test.js` kiß╗âm tra Admin kh├┤ng thß╗â hß╗ºy Order Shipping tr╞░ß╗¢c khi ─æß╗º 3 lß║ºn giao thß║Ñt bß║íi (`DELIVERY_FAILURE_COUNT_INVALID`), trß║íng th├íi vß║½n giß╗» SHIPPING.
-- ─É├ú bß╗ò sung kiß╗âm tra kh├┤ng thß╗â x├íc nhß║¡n thu COD khi Order c├▓n SHIPPING (`COD_PAYMENT_NOT_ELIGIBLE`); kh├┤ng tß║ío CODPayment v├á paymentStatus vß║½n UNPAID.
-- ─É├óy l├á hai assertion mß╗¢i trong E2E hiß╗çn c├│, kh├┤ng t─âng sß╗æ l╞░ß╗úng test case cß╗ºa suite; `npm run test:admin-order` cß║ºn ─æ╞░ß╗úc chß║íy lß║íi tr├¬n Dev DB ─æß╗â x├íc nhß║¡n. Ma trß║¡n ─æ├ính dß║Ñu hai nh├│m AC n├áy PARTIAL cho ─æß║┐n khi c├│ kß║┐t quß║ú mß╗¢i.
+- Đã bổ sung vào `test/admin-order.http.e2e.test.js` kiểm tra Admin không thể hủy Order Shipping trước khi đủ 3 lần giao thất bại (`DELIVERY_FAILURE_COUNT_INVALID`), trạng thái vẫn giữ SHIPPING.
+- Đã bổ sung kiểm tra không thể xác nhận thu COD khi Order còn SHIPPING (`COD_PAYMENT_NOT_ELIGIBLE`); không tạo CODPayment và paymentStatus vẫn UNPAID.
+- Đây là hai assertion mới trong E2E hiện có, không tăng số lượng test case của suite; `npm run test:admin-order` cần được chạy lại trên Dev DB để xác nhận. Ma trận đánh dấu hai nhóm AC này PARTIAL cho đến khi có kết quả mới.
 
-### Kiß╗âm tra snapshot cß║Ñu h├¼nh b├¡ mß║¡t (23/12/2026)
+### Kiểm tra snapshot cấu hình bí mật (23/12/2026)
 
-- ─É├ú liß╗çt k├¬ tree cß╗ºa branch v├á r├á so├ít 5 file env template ─æang ─æ╞░ß╗úc track: root `.env.example`, `ai-service/.env.example`, `backend/.env.development.example`, `backend/.env.example`, `frontend/.env.example`. C├íc gi├í trß╗ï credential/key l├á placeholder; `backend/.env.example` hiß╗çn d├╣ng URL placeholder kh├┤ng thß╗â kß║┐t nß╗æi trß╗▒c tiß║┐p.
-- `.gitignore` c├│ `.env`, `.env.*`, chß╗ë mß╗ƒ lß║íi `.env.example` v├á `backend/.env.development.example`; c├íc file env thß╗▒c tß║┐ bß╗ï ignore.
-- ─É├óy chß╗ë l├á r├á so├ít snapshot hiß╗çn tß║íi, kh├┤ng phß║úi full Git history secret scan. NFR-AC-07 vß║½n OPEN cho ─æß║┐n khi chß║íy secret scanner tr├¬n to├án lß╗ïch sß╗¡ Git.
+- Đã liệt kê tree của branch và rà soát 5 file env template đang được track: root `.env.example`, `ai-service/.env.example`, `backend/.env.development.example`, `backend/.env.example`, `frontend/.env.example`. Các giá trị credential/key là placeholder; `backend/.env.example` hiện dùng URL placeholder không thể kết nối trực tiếp.
+- `.gitignore` có `.env`, `.env.*`, chỉ mở lại `.env.example` và `backend/.env.development.example`; các file env thực tế bị ignore.
+- Đây chỉ là rà soát snapshot hiện tại, không phải full Git history secret scan. NFR-AC-07 vẫn OPEN cho đến khi chạy secret scanner trên toàn lịch sử Git.
 
-### Sß╗¡a lß╗ùi test AI Visual Search sau lß║ºn chß║íy local (23/12/2026)
+### Sửa lỗi test AI Visual Search sau lần chạy local (23/12/2026)
 
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run test:ai-visual-search`: 4/6 PASS, 2 unit tests lß╗ùi ngay ß╗ƒ `t.mock.method(prisma, '$transaction', ...)` v├¼ Prisma client import kh├┤ng expose method theo c├ích Node Test MockTracker y├¬u cß║ºu; ch╞░a phß║úi lß╗ùi logic deadline.
-- ─É├ú sß╗¡a `searchProductsByImage(queryEmbedding, deadlineAt, database = prisma)` ─æß╗â inject database client; production vß║½n d├╣ng Prisma singleton mß║╖c ─æß╗ïnh, test d├╣ng database stub ─æß╗Öc lß║¡p, kh├┤ng mock global Prisma.
-- Viß║┐t lß║íi 2 unit tests ─æß╗â x├íc nhß║¡n threshold lookup v├á vector query chß║íy trong c├╣ng transaction, transaction options c├│ giß╗¢i hß║ín, v├á deadline hß║┐t th├¼ kh├┤ng mß╗ƒ transaction. Kh├┤ng thay ─æß╗òi HTTP contract hay cß║Ñu h├¼nh DB.
-- ─É├ú ─æ─âng k├╜ test mß╗¢i trong runner; chß╗¥ ng╞░ß╗¥i d├╣ng pull v├á chß║íy lß║íi `npm run test:ai-visual-search`; sau ─æ├│ mß╗¢i chß║íy Admin Order v├á full backend regression.
+- Người dùng chạy `npm run test:ai-visual-search`: 4/6 PASS, 2 unit tests lỗi ngay ở `t.mock.method(prisma, '$transaction', ...)` vì Prisma client import không expose method theo cách Node Test MockTracker yêu cầu; chưa phải lỗi logic deadline.
+- Đã sửa `searchProductsByImage(queryEmbedding, deadlineAt, database = prisma)` để inject database client; production vẫn dùng Prisma singleton mặc định, test dùng database stub độc lập, không mock global Prisma.
+- Viết lại 2 unit tests để xác nhận threshold lookup và vector query chạy trong cùng transaction, transaction options có giới hạn, và deadline hết thì không mở transaction. Không thay đổi HTTP contract hay cấu hình DB.
+- Đã đăng ký test mới trong runner; chờ người dùng pull và chạy lại `npm run test:ai-visual-search`; sau đó mới chạy Admin Order và full backend regression.
 
 
-### X├íc nhß║¡n Full Backend Regression sau sß╗¡a deadline AI (23/12/2026)
+### Xác nhận Full Backend Regression sau sửa deadline AI (23/12/2026)
 
-- Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy `npm run test:backend` tr├¬n nh├ính `feature/admin-customer-management` v├á cung cß║Ñp output ─æß║ºy ─æß╗º.
-- Kß║┐t quß║ú: **16/16 nh├│m, 147/147 tests PASS, 0 failed**. AI Visual Search 6/6, Catalog 17/17, Auth 9/9, Admin Product 36/36, Admin Inventory 4/4, Admin Order 6/6, Customer Checkout 7/7, Customer Order 7/7, Customer Cart 5/5, Customer Profile 7/7, Admin Customer 5/5, Admin Dashboard 5/5, Coupons 6/6, Notifications 20/20, Audit Logs 4/4 v├á Admin Settings 3/3.
-- Hai unit tests deadline Visual Search ─æ├ú PASS: threshold ─æ╞░ß╗úc ─æß╗ìc b├¬n trong transaction c├│ giß╗¢i hß║ín thß╗¥i gian; deadline ─æ├ú hß║┐t th├¼ kh├┤ng mß╗ƒ transaction.
-- Hai negative assertions mß╗¢i trong Admin Order E2E c┼⌐ng ─æ├ú chß║íy trong suite 6/6: chß║╖n cancel khi ch╞░a ─æß╗º delivery failures v├á chß║╖n x├íc nhß║¡n COD khi Order c├▓n SHIPPING.
-- C├íc log `AI_SERVICE_AUTH_ERROR`, `P2003` v├á `AI_REQUEST_ABORTED` l├á log tß╗½ c├íc t├¼nh huß╗æng lß╗ùi ─æ╞░ß╗úc test m├┤ phß╗Ång; to├án bß╗Ö test vß║½n PASS.
-- NFR-AC-06 c├│ thß╗â chuyß╗ân sang PASS cho bß║▒ng chß╗⌐ng Backend test/unit transaction hiß╗çn c├│; ch╞░a c├│ wall-clock E2E chß╗⌐ng minh to├án bß╗Ö request bß╗ï giß╗¢i hß║ín ─æ├║ng 30 gi├óy nß║┐u ti├¬u ch├¡ y├¬u cß║ºu kiß╗âm tra ß╗ƒ mß╗⌐c ─æ├│.
-- NFR-AC-07 vß║½n OPEN: cß║ºn full Git history secret scan. C├íc checkpoint P3.4 v├á Development DB migration status vß║½n cß║ºn r├á so├ít cuß╗æi tr╞░ß╗¢c khi ─æ├│ng Giai ─æoß║ín 4.
+- Người dùng đã chạy `npm run test:backend` trên nhánh `feature/admin-customer-management` và cung cấp output đầy đủ.
+- Kết quả: **16/16 nhóm, 147/147 tests PASS, 0 failed**. AI Visual Search 6/6, Catalog 17/17, Auth 9/9, Admin Product 36/36, Admin Inventory 4/4, Admin Order 6/6, Customer Checkout 7/7, Customer Order 7/7, Customer Cart 5/5, Customer Profile 7/7, Admin Customer 5/5, Admin Dashboard 5/5, Coupons 6/6, Notifications 20/20, Audit Logs 4/4 và Admin Settings 3/3.
+- Hai unit tests deadline Visual Search đã PASS: threshold được đọc bên trong transaction có giới hạn thời gian; deadline đã hết thì không mở transaction.
+- Hai negative assertions mới trong Admin Order E2E cũng đã chạy trong suite 6/6: chặn cancel khi chưa đủ delivery failures và chặn xác nhận COD khi Order còn SHIPPING.
+- Các log `AI_SERVICE_AUTH_ERROR`, `P2003` và `AI_REQUEST_ABORTED` là log từ các tình huống lỗi được test mô phỏng; toàn bộ test vẫn PASS.
+- NFR-AC-06 có thể chuyển sang PASS cho bằng chứng Backend test/unit transaction hiện có; chưa có wall-clock E2E chứng minh toàn bộ request bị giới hạn đúng 30 giây nếu tiêu chí yêu cầu kiểm tra ở mức đó.
+- NFR-AC-07 vẫn OPEN: cần full Git history secret scan. Các checkpoint P3.4 và Development DB migration status vẫn cần rà soát cuối trước khi đóng Giai đoạn 4.
 
 
-### Checkpoint Development Database cuß╗æi Giai ─æoß║ín 4 (23/12/2026)
+### Checkpoint Development Database cuối Giai đoạn 4 (23/12/2026)
 
-- Ng╞░ß╗¥i d├╣ng chß║íy `npm run prisma:dev:status` v├á x├íc nhß║¡n Prisma nhß║¡n diß╗çn **6 migrations**; kß║┐t quß║ú cuß╗æi: **Database schema is up to date!**
-- Development DB ─æ╞░ß╗úc x├íc nhß║¡n ─æ├║ng identity `localhost:5433/nnkb_football_shop_dev`; shadow DB `localhost:5433/nnkb_football_shop_dev_shadow` ─æ╞░ß╗úc reset theo c╞í chß║┐ kiß╗âm tra migration cß╗ºa Prisma.
-- Kh├┤ng c├│ thao t├íc reset Development DB hoß║╖c Official DB. Giß╗» Prisma/Prisma Client 7.10.1; th├┤ng b├ío Prisma 8.0.0-rc.46 chß╗ë l├á bß║ún cß║¡p nhß║¡t t├╣y chß╗ìn, kh├┤ng n├óng cß║Ñp trong giai ─æoß║ín nghiß╗çm thu.
-- P3.4 image lifecycle c├│ c├íc test thuß╗Öc Admin Product suite; full regression vß╗½a x├íc nhß║¡n Admin Product 36/36 PASS.
-- Viß╗çc c├▓n mß╗ƒ ─æß╗â kß║┐t luß║¡n Giai ─æoß║ín 4: NFR-AC-07 ΓÇô qu├⌐t secret tr├¬n to├án bß╗Ö Git history. Kh├┤ng tuy├¬n bß╗æ PASS chß╗ë dß╗▒a tr├¬n r├á so├ít env templates.
+- Người dùng chạy `npm run prisma:dev:status` và xác nhận Prisma nhận diện **6 migrations**; kết quả cuối: **Database schema is up to date!**
+- Development DB được xác nhận đúng identity `localhost:5433/nnkb_football_shop_dev`; shadow DB `localhost:5433/nnkb_football_shop_dev_shadow` được reset theo cơ chế kiểm tra migration của Prisma.
+- Không có thao tác reset Development DB hoặc Official DB. Giữ Prisma/Prisma Client 7.10.1; thông báo Prisma 8.0.0-rc.46 chỉ là bản cập nhật tùy chọn, không nâng cấp trong giai đoạn nghiệm thu.
+- P3.4 image lifecycle có các test thuộc Admin Product suite; full regression vừa xác nhận Admin Product 36/36 PASS.
+- Việc còn mở để kết luận Giai đoạn 4: NFR-AC-07 – quét secret trên toàn bộ Git history. Không tuyên bố PASS chỉ dựa trên rà soát env templates.
 
 
-### Secret scan to├án bß╗Ö Git history ΓÇô NFR-AC-07 (23/12/2026)
+### Secret scan toàn bộ Git history – NFR-AC-07 (23/12/2026)
 
-- Ng╞░ß╗¥i d├╣ng c├ái Gitleaks **8.30.1** qua WinGet v├á chß║íy trß╗▒c tiß║┐p executable do PowerShell ch╞░a nhß║¡n PATH alias.
-- Lß╗çnh qu├⌐t: `gitleaks git --log-opts="--all" --redact --report-format json --report-path "$env:TEMP\nnkb-gitleaks-report.json" .` (thß╗▒c tß║┐ report path do ng╞░ß╗¥i d├╣ng chß║íy l├á `$env:TEMP\nnbk-gitleaks-report.json`? Kiß╗âm tra lß║íi: t├¬n ch├¡nh x├íc l├á `nnkb-gitleaks-report.json`).
-- Kß║┐t quß║ú ng╞░ß╗¥i d├╣ng cung cß║Ñp: **823 commits scanned**, khoß║úng **2.59 MB** ─æ╞░ß╗úc qu├⌐t, **`no leaks found`**.
-- **NFR-AC-07: PASS ΓÇô Gitleaks Git history scan** trong phß║ím vi refs c├│ sß║╡n tß║íi thß╗¥i ─æiß╗âm chß║íy (`--all`). B├ío c├ío JSON nß║▒m trong th╞░ mß╗Ñc TEMP cß╗Ñc bß╗Ö, kh├┤ng ─æ╞░a v├áo repository.
-- Giß╗¢i hß║ín: ─æ├óy l├á kß║┐t quß║ú theo bß╗Ö quy tß║»c Gitleaks v├á refs local c├│ sß║╡n; kh├┤ng phß║úi chß╗⌐ng nhß║¡n an to├án tuyß╗çt ─æß╗æi hay x├íc minh c├íc refs ch╞░a ─æ╞░ß╗úc fetch.
+- Người dùng cài Gitleaks **8.30.1** qua WinGet và chạy trực tiếp executable do PowerShell chưa nhận PATH alias.
+- Lệnh quét: `gitleaks git --log-opts="--all" --redact --report-format json --report-path "$env:TEMP\nnkb-gitleaks-report.json" .` (thực tế report path do người dùng chạy là `$env:TEMP\nnbk-gitleaks-report.json`? Kiểm tra lại: tên chính xác là `nnkb-gitleaks-report.json`).
+- Kết quả người dùng cung cấp: **823 commits scanned**, khoảng **2.59 MB** được quét, **`no leaks found`**.
+- **NFR-AC-07: PASS – Gitleaks Git history scan** trong phạm vi refs có sẵn tại thời điểm chạy (`--all`). Báo cáo JSON nằm trong thư mục TEMP cục bộ, không đưa vào repository.
+- Giới hạn: đây là kết quả theo bộ quy tắc Gitleaks và refs local có sẵn; không phải chứng nhận an toàn tuyệt đối hay xác minh các refs chưa được fetch.
 
-## 8. Cß║¡p nhß║¡t Giai ─æoß║ín 5 ΓÇô Frontend Foundation (23/12/2026)
+## 8. Cập nhật Giai đoạn 5 – Frontend Foundation (23/12/2026)
 
-### F5.1 ΓÇô Nß╗ün tß║úng Frontend
+### F5.1 – Nền tảng Frontend
 
-- ─É├ú x├íc nhß║¡n nh├ính triß╗ân khai `feature/frontend-foundation` bß║»t ─æß║ºu tß╗½ commit t├¡ch hß╗úp Backend `3813d770ee5e3113ba9247987fffce1ca1cf19e4`; nh├ính `main` kh├┤ng bß╗ï thay ─æß╗òi.
-- ─É├ú chß╗æt React Router DOM 7.18.8 l├ám th╞░ viß╗çn ─æß╗ïnh tuyß║┐n, giß╗» nguy├¬n React 19, Vite 8, JavaScript v├á Bootstrap 5.
-- ─É├ú bß╗ò sung ─æß╗ïnh tuyß║┐n cho trang c├┤ng khai, ─æ─âng nhß║¡p Customer, ─æ─âng nhß║¡p Admin, khu vß╗▒c Customer ─æ╞░ß╗úc bß║úo vß╗ç v├á khu vß╗▒c Admin ─æ╞░ß╗úc bß║úo vß╗ç theo Role.
-- ─É├ú ─æ╞░a kh├┤i phß╗Ñc phi├¬n qua `GET /v1/auth/me`, ─æ─âng nhß║¡p, ─æ─âng xuß║Ñt v├á kiß╗âm tra Role v├áo Auth Provider d├╣ng chung.
-- Route ─æ╞░ß╗úc bß║úo vß╗ç giß╗» lß║íi ─æ╞░ß╗¥ng dß║½n ng╞░ß╗¥i d├╣ng ─æß╗ïnh truy cß║¡p ─æß╗â ─æiß╗üu h╞░ß╗¢ng sau ─æ─âng nhß║¡p; t├ái khoß║ún sai Role ─æ╞░ß╗úc chuyß╗ân vß╗ü khu vß╗▒c ph├╣ hß╗úp. Backend vß║½n l├á nguß╗ôn x├íc thß╗▒c v├á ph├ón quyß╗ün cuß╗æi c├╣ng.
-- Giß╗» nguy├¬n Product Workspace hiß╗çn c├│, bao gß╗ôm t├¼m kiß║┐m, lß╗ìc, sß║»p xß║┐p, ph├ón trang, t├╣y chß╗ënh cß╗Öt v├á ph├¡m tß║»t; ─æiß╗üu chß╗ënh dependency Hook ─æß╗â kh├┤ng d├╣ng refresh counter nh╞░ dependency giß║ú trong callback.
-- Bß╗ò sung Public Layout v├á Customer Layout mß╗⌐c nß╗ün tß║úng. Trang t├ái khoß║ún Customer hiß╗çn chß╗ë l├á ─æiß╗âm v├áo c├│ bß║úo vß╗ç session; ch╞░a triß╗ân khai hß╗ô s╞í, ─æß╗ïa chß╗ë, giß╗Å h├áng hoß║╖c ─æ╞ín h├áng.
-- API client bß╗ò sung c╞í chß║┐ gß╗Öp y├¬u cß║ºu lß║Ñy CSRF token ─æß╗ông thß╗¥i, tr├ính nhiß╗üu request khß╗ƒi tß║ío token tr├╣ng nhau; tiß║┐p tß╗Ñc d├╣ng cookie session v├á `credentials: include`.
-- **Ch╞░a x├íc nhß║¡n lint/build sau thay ─æß╗òi.** Cß║ºn chß║íy `npm run lint` v├á `npm run build` tß║íi m├íy ph├ít triß╗ân tr╞░ß╗¢c khi ─æ├ính dß║Ñu F5.1 ho├án th├ánh.
-- Dependency `react-router-dom@7.18.8` ─æ├ú ─æ╞░ß╗úc c├ái tß║íi working tree local. Package manifest ─æ╞░ß╗úc cß║¡p nhß║¡t trong thay ─æß╗òi F5.1; lockfile local do npm tß║ío phß║úi ─æ╞░ß╗úc giß╗» nguy├¬n v├á ─æ╞░a v├áo ─æß╗ông bß╗Ö tß║íi m├íy ph├ít triß╗ân.
-- Kh├┤ng truy cß║¡p Database, kh├┤ng chß║íy migration/reset, kh├┤ng thay ─æß╗òi Backend hoß║╖c AI Service trong F5.1.
+- Đã xác nhận nhánh triển khai `feature/frontend-foundation` bắt đầu từ commit tích hợp Backend `3813d770ee5e3113ba9247987fffce1ca1cf19e4`; nhánh `main` không bị thay đổi.
+- Đã chốt React Router DOM 7.18.8 làm thư viện định tuyến, giữ nguyên React 19, Vite 8, JavaScript và Bootstrap 5.
+- Đã bổ sung định tuyến cho trang công khai, đăng nhập Customer, đăng nhập Admin, khu vực Customer được bảo vệ và khu vực Admin được bảo vệ theo Role.
+- Đã đưa khôi phục phiên qua `GET /v1/auth/me`, đăng nhập, đăng xuất và kiểm tra Role vào Auth Provider dùng chung.
+- Route được bảo vệ giữ lại đường dẫn người dùng định truy cập để điều hướng sau đăng nhập; tài khoản sai Role được chuyển về khu vực phù hợp. Backend vẫn là nguồn xác thực và phân quyền cuối cùng.
+- Giữ nguyên Product Workspace hiện có, bao gồm tìm kiếm, lọc, sắp xếp, phân trang, tùy chỉnh cột và phím tắt; điều chỉnh dependency Hook để không dùng refresh counter như dependency giả trong callback.
+- Bổ sung Public Layout và Customer Layout mức nền tảng. Trang tài khoản Customer hiện chỉ là điểm vào có bảo vệ session; chưa triển khai hồ sơ, địa chỉ, giỏ hàng hoặc đơn hàng.
+- API client bổ sung cơ chế gộp yêu cầu lấy CSRF token đồng thời, tránh nhiều request khởi tạo token trùng nhau; tiếp tục dùng cookie session và `credentials: include`.
+- **Chưa xác nhận lint/build sau thay đổi.** Cần chạy `npm run lint` và `npm run build` tại máy phát triển trước khi đánh dấu F5.1 hoàn thành.
+- Dependency `react-router-dom@7.18.8` đã được cài tại working tree local. Package manifest được cập nhật trong thay đổi F5.1; lockfile local do npm tạo phải được giữ nguyên và đưa vào đồng bộ tại máy phát triển.
+- Không truy cập Database, không chạy migration/reset, không thay đổi Backend hoặc AI Service trong F5.1.
 
 
-### Cß║¡p nhß║¡t thiß║┐t kß║┐ giao diß╗çn Frontend ΓÇô 23/12/2026
+### Cập nhật thiết kế giao diện Frontend – 23/12/2026
 
-- ─É├ú triß╗ân khai ─æß╗út thiß║┐t kß║┐ lß║íi giao diß╗çn tr├¬n branch `feature/frontend-foundation`, kh├┤ng thay ─æß╗òi `main` v├á kh├┤ng sß╗¡a hß╗úp ─æß╗ông API/luß╗ông x├íc thß╗▒c.
-- ─Éß╗ïnh h╞░ß╗¢ng thß╗ï gi├íc: **Football Editorial / NNKB Football Culture**; bß║úng m├áu xanh ─æen ΓÇô xanh neon ΓÇô nß╗ün giß║Ñy s├íng, typography ─æß║¡m, bß╗æ cß╗Ñc tß║íp ch├¡ thß╗â thao v├á responsive.
-- ─É├ú thiß║┐t kß║┐ lß║íi trang chß╗º: announcement bar, navigation, hero, collection cards, brand manifesto, lß╗úi ├¡ch dß╗ïch vß╗Ñ v├á footer.
-- ─É├ú thiß║┐t kß║┐ lß║íi m├án h├¼nh Customer/Admin Login, Customer Account; cß║¡p nhß║¡t title/theme metadata.
-- Giß╗» nguy├¬n ProductWorkspace, API client, Router, session restore v├á role guards.
-- Commit: `352a3ae51cee49636e2d8346a23b9deafbd9b097` ΓÇô `feat(frontend): redesign NNKB storefront experience`.
-- **Ch╞░a x├íc nhß║¡n lint/build hoß║╖c kiß╗âm thß╗¡ tr├¼nh duyß╗çt local**; cß║ºn chß║íy `npm run lint` v├á `npm run build` trong th╞░ mß╗Ñc `frontend` tr╞░ß╗¢c khi nghiß╗çm thu.
-- L╞░u ├╜: c├íc thß║╗ collection hiß╗çn l├á lß╗æi dß║½n ─æß║┐n ─æ─âng nhß║¡p; ch╞░a hiß╗ân thß╗ï sß║ún phß║⌐m thß║¡t v├¼ Public Product Listing API ch╞░a ─æ╞░ß╗úc t├¡ch hß╗úp v├áo m├án h├¼nh n├áy.
+- Đã triển khai đợt thiết kế lại giao diện trên branch `feature/frontend-foundation`, không thay đổi `main` và không sửa hợp đồng API/luồng xác thực.
+- Định hướng thị giác: **Football Editorial / NNKB Football Culture**; bảng màu xanh đen – xanh neon – nền giấy sáng, typography đậm, bố cục tạp chí thể thao và responsive.
+- Đã thiết kế lại trang chủ: announcement bar, navigation, hero, collection cards, brand manifesto, lợi ích dịch vụ và footer.
+- Đã thiết kế lại màn hình Customer/Admin Login, Customer Account; cập nhật title/theme metadata.
+- Giữ nguyên ProductWorkspace, API client, Router, session restore và role guards.
+- Commit: `352a3ae51cee49636e2d8346a23b9deafbd9b097` – `feat(frontend): redesign NNKB storefront experience`.
+- **Chưa xác nhận lint/build hoặc kiểm thử trình duyệt local**; cần chạy `npm run lint` và `npm run build` trong thư mục `frontend` trước khi nghiệm thu.
+- Lưu ý: các thẻ collection hiện là lối dẫn đến đăng nhập; chưa hiển thị sản phẩm thật vì Public Product Listing API chưa được tích hợp vào màn hình này.
 
 
-## Cß║¡p nhß║¡t Frontend ΓÇô 12SPORT (23/12/2026)
-- Theo y├¬u cß║ºu mß╗¢i, th╞░╞íng hiß╗çu hiß╗ân thß╗ï ─æ╞░ß╗úc ─æß╗òi th├ánh **12SPORT**; t├¬n repository, m├ú dß╗▒ ├ín v├á kiß║┐n tr├║c kß╗╣ thuß║¡t vß║½n giß╗» NNKB-Football-Shop.
-- Bß║»t ─æß║ºu thß╗¡ nghiß╗çm h╞░ß╗¢ng thiß║┐t kß║┐ Premium Football Performance dß╗▒a tr├¬n prompt tham khß║úo: nß╗ün ─æen #0B0B0B, panel #151515, card #222222, ─æß╗Å #E53935, chß╗» trß║»ng/x├ím v├á typography Manrope.
-- ─É├ú cß║¡p nhß║¡t nhß║¡n diß╗çn ß╗ƒ Public Header, trang chß╗º, nß╗Öi dung th╞░╞íng hiß╗çu, Customer Account, Footer v├á metadata tr├¼nh duyß╗çt.
-- Hero ─æ╞░ß╗úc chuyß╗ân th├┤ng ─æiß╗çp sang ΓÇ£BUILT FOR THE GAME.ΓÇ¥; c├íc khu vß╗▒c collection, manifesto, benefits, login v├á customer shell ─æ╞░ß╗úc ─æß╗ông bß╗Ö dark/red.
-- Giß╗» React + Vite + JavaScript + Bootstrap 5, React Router, Auth/CSRF v├á Admin Product Workspace hiß╗çn c├│; kh├┤ng thay ─æß╗òi Backend/API.
-- ─É├óy l├á l├ít cß║»t thiß║┐t kß║┐ ─æß║ºu ti├¬n (Homepage/brand foundation), ch╞░a phß║úi to├án bß╗Ö Frontend. Product listing/detail, Cart/Checkout, Customer profile/order/address v├á responsive QA tiß║┐p tß╗Ñc ß╗ƒ c├íc b╞░ß╗¢c sau.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA trong m├┤i tr╞░ß╗¥ng local cß╗ºa ng╞░ß╗¥i d├╣ng; cß║ºn x├íc minh sau khi pull branch.
+## Cập nhật Frontend – 12SPORT (23/12/2026)
+- Theo yêu cầu mới, thương hiệu hiển thị được đổi thành **12SPORT**; tên repository, mã dự án và kiến trúc kỹ thuật vẫn giữ NNKB-Football-Shop.
+- Bắt đầu thử nghiệm hướng thiết kế Premium Football Performance dựa trên prompt tham khảo: nền đen #0B0B0B, panel #151515, card #222222, đỏ #E53935, chữ trắng/xám và typography Manrope.
+- Đã cập nhật nhận diện ở Public Header, trang chủ, nội dung thương hiệu, Customer Account, Footer và metadata trình duyệt.
+- Hero được chuyển thông điệp sang “BUILT FOR THE GAME.”; các khu vực collection, manifesto, benefits, login và customer shell được đồng bộ dark/red.
+- Giữ React + Vite + JavaScript + Bootstrap 5, React Router, Auth/CSRF và Admin Product Workspace hiện có; không thay đổi Backend/API.
+- Đây là lát cắt thiết kế đầu tiên (Homepage/brand foundation), chưa phải toàn bộ Frontend. Product listing/detail, Cart/Checkout, Customer profile/order/address và responsive QA tiếp tục ở các bước sau.
+- Chưa chạy lint/build hoặc browser QA trong môi trường local của người dùng; cần xác minh sau khi pull branch.
 
 
-### Ticker strip 12SPORT ΓÇô 23/12/2026
+### Ticker strip 12SPORT – 23/12/2026
 
-- Chuyß╗ân ticker th├┤ng ─æiß╗çp th╞░╞íng hiß╗çu sang cß║Ñu tr├║c hai nh├│m nß╗Öi dung giß╗æng nhau ─æß╗â tß║ío v├▓ng chß║íy li├¬n tß╗Ñc, kh├┤ng bß╗ï khoß║úng trß╗æng khi lß║╖p.
-- C─ân ─æß╗üu khoß║úng c├ích giß╗»a th├┤ng ─æiß╗çp v├á k├╜ hiß╗çu; tß║ím dß╗½ng khi r├¬ chuß╗Öt, ─æß╗ông thß╗¥i t├┤n trß╗ìng thiß║┐t lß║¡p `prefers-reduced-motion` cß╗ºa thiß║┐t bß╗ï.
-- Chß╗ë thay ─æß╗òi giao diß╗çn Frontend; kh├┤ng ß║únh h╞░ß╗ƒng API, Auth hoß║╖c Backend.
+- Chuyển ticker thông điệp thương hiệu sang cấu trúc hai nhóm nội dung giống nhau để tạo vòng chạy liên tục, không bị khoảng trống khi lặp.
+- Căn đều khoảng cách giữa thông điệp và ký hiệu; tạm dừng khi rê chuột, đồng thời tôn trọng thiết lập `prefers-reduced-motion` của thiết bị.
+- Chỉ thay đổi giao diện Frontend; không ảnh hưởng API, Auth hoặc Backend.
 
 
-### ─Éiß╗üu chß╗ënh ticker ΓÇô chuyß╗ân ─æß╗Öng li├¬n tß╗Ñc (23/12/2026)
+### Điều chỉnh ticker – chuyển động liên tục (23/12/2026)
 
-- Sß╗¡a ticker ─æß╗â lu├┤n chß║íy marquee v├┤ hß║ín vß╗¢i tß╗æc ─æß╗Ö tuyß║┐n t├¡nh; bß╗Å c╞í chß║┐ dß╗½ng khi hover v├á bß╗Å CSS tß║»t animation theo `prefers-reduced-motion`, tr├ính tr╞░ß╗¥ng hß╗úp ticker ─æß╗⌐ng y├¬n do con trß╗Å hoß║╖c thiß║┐t lß║¡p hß╗ç ─æiß╗üu h├ánh.
-- D├╣ng `translate3d` v├á giß╗» hai nh├│m nß╗Öi dung lß║╖p c├╣ng cß║Ñu tr├║c ─æß╗â v├▓ng lß║╖p liß╗ün mß║ích.
+- Sửa ticker để luôn chạy marquee vô hạn với tốc độ tuyến tính; bỏ cơ chế dừng khi hover và bỏ CSS tắt animation theo `prefers-reduced-motion`, tránh trường hợp ticker đứng yên do con trỏ hoặc thiết lập hệ điều hành.
+- Dùng `translate3d` và giữ hai nhóm nội dung lặp cùng cấu trúc để vòng lặp liền mạch.
 
 
-### ─Éiß╗üu chß╗ënh Public Header v├á nhß║¡n diß╗çn logo ΓÇô 23/12/2026
+### Điều chỉnh Public Header và nhận diện logo – 23/12/2026
 
-- Gß╗í li├¬n kß║┐t **Quß║ún trß╗ï** khß╗Åi Public Header; route `/admin/login`, Admin Login v├á ph├ón quyß╗ün Admin vß║½n ─æ╞░ß╗úc giß╗» nguy├¬n.
-- ─Éß╗òi nh├ún n├║t **T├ái khoß║ún** th├ánh **─É─âng nhß║¡p**, giß╗» nguy├¬n ─æ├¡ch `/login`.
-- Loß║íi bß╗Å biß╗âu t╞░ß╗úng chß╗» **N** nß╗ün ─æß╗Å khß╗Åi c├íc vß╗ï tr├¡ nhß║¡n diß╗çn th╞░╞íng hiß╗çu (Public Header, Footer, Login v├á Admin sidebar); giß╗» t├¬n chß╗» **12SPORT** c├╣ng d├▓ng m├┤ tß║ú th╞░╞íng hiß╗çu.
-- Chß╗ë thay ─æß╗òi JSX giao diß╗çn v├á t├ái liß╗çu tiß║┐n ─æß╗Ö; kh├┤ng thay ─æß╗òi API, session, CSRF hoß║╖c role guard.
+- Gỡ liên kết **Quản trị** khỏi Public Header; route `/admin/login`, Admin Login và phân quyền Admin vẫn được giữ nguyên.
+- Đổi nhãn nút **Tài khoản** thành **Đăng nhập**, giữ nguyên đích `/login`.
+- Loại bỏ biểu tượng chữ **N** nền đỏ khỏi các vị trí nhận diện thương hiệu (Public Header, Footer, Login và Admin sidebar); giữ tên chữ **12SPORT** cùng dòng mô tả thương hiệu.
+- Chỉ thay đổi JSX giao diện và tài liệu tiến độ; không thay đổi API, session, CSRF hoặc role guard.
 
 
-### Bß║»t ─æß║ºu thiß║┐t kß║┐ lß║íi Admin ΓÇô 23/12/2026
+### Bắt đầu thiết kế lại Admin – 23/12/2026
 
-- R├á so├ít Admin hiß╗çn tß║íi tr├¬n `feature/frontend-foundation`: phß║ím vi giao diß╗çn ─æ├ú c├│ l├á Admin Login v├á Product Workspace; Product Workspace ─æang d├╣ng sidebar navy v├á bß║úng s├íng, ch╞░a c├│ bß╗Ö khung ─æiß╗üu h╞░ß╗¢ng cho c├íc ph├ón hß╗ç Admin kh├íc.
-- Bß║»t ─æß║ºu chuyß╗ân Admin sang h╞░ß╗¢ng **12SPORT Control**: nß╗ün ─æen, panel than, ─æ╞░ß╗¥ng viß╗ün x├ím, ─æiß╗âm nhß║Ñn ─æß╗Å; typography Manrope; sidebar v├á topbar theo phong c├ích back-office.
-- ─Éß╗út ─æß║ºu tß║¡p trung l├ám mß╗¢i Admin shell, sidebar, breadcrumb, trang Quß║ún l├╜ sß║ún phß║⌐m, thß║╗ th├┤ng tin danh s├ích, toolbar, bß║úng v├á responsive mobile.
-- Giß╗» nguy├¬n logic lß║Ñy danh s├ích sß║ún phß║⌐m, t├¼m kiß║┐m, lß╗ìc trß║íng th├íi, sß║»p xß║┐p, ph├ón trang, t├╣y chß╗ënh cß╗Öt, ph├¡m tß║»t, Auth/session, CSRF v├á role guard. Kh├┤ng th├¬m dß╗» liß╗çu giß║ú, kh├┤ng hiß╗ân thß╗ï n├║t tß║ío sß║ún phß║⌐m ch╞░a c├│ xß╗¡ l├╜.
-- Kh├┤ng thay ─æß╗òi Backend, API contract, Database hoß║╖c nh├ính `main`.
-- Ch╞░a x├íc nhß║¡n lint/build hoß║╖c kiß╗âm thß╗¡ giao diß╗çn tr├¬n tr├¼nh duyß╗çt local; cß║ºn chß║íy `npm run lint` v├á `npm run build` trong `frontend` sau khi pull.
+- Rà soát Admin hiện tại trên `feature/frontend-foundation`: phạm vi giao diện đã có là Admin Login và Product Workspace; Product Workspace đang dùng sidebar navy và bảng sáng, chưa có bộ khung điều hướng cho các phân hệ Admin khác.
+- Bắt đầu chuyển Admin sang hướng **12SPORT Control**: nền đen, panel than, đường viền xám, điểm nhấn đỏ; typography Manrope; sidebar và topbar theo phong cách back-office.
+- Đợt đầu tập trung làm mới Admin shell, sidebar, breadcrumb, trang Quản lý sản phẩm, thẻ thông tin danh sách, toolbar, bảng và responsive mobile.
+- Giữ nguyên logic lấy danh sách sản phẩm, tìm kiếm, lọc trạng thái, sắp xếp, phân trang, tùy chỉnh cột, phím tắt, Auth/session, CSRF và role guard. Không thêm dữ liệu giả, không hiển thị nút tạo sản phẩm chưa có xử lý.
+- Không thay đổi Backend, API contract, Database hoặc nhánh `main`.
+- Chưa xác nhận lint/build hoặc kiểm thử giao diện trên trình duyệt local; cần chạy `npm run lint` và `npm run build` trong `frontend` sau khi pull.
 
 
-### Admin Dashboard kß║┐t nß╗æi API thß║¡t ΓÇô 23/12/2026
+### Admin Dashboard kết nối API thật – 23/12/2026
 
-- Bß╗ò sung h├ám Frontend `getAdminDashboard` gß╗ìi `GET /api/v1/admin/dashboard` qua request client hiß╗çn c├│, giß╗» cookie session v├á xß╗¡ l├╜ lß╗ùi thß╗æng nhß║Ñt.
-- Bß╗ò sung trang Tß╗òng quan Admin: chß╗ìn 7 ng├áy / 6 th├íng; KPI doanh thu v├á ─æ╞ín theo thß╗æng k├¬, biß║┐n thß╗â hoß║ít ─æß╗Öng, cß║únh b├ío tß╗ôn kho; biß╗âu ─æß╗ô doanh thu; top sß║ún phß║⌐m; ph├ón bß╗ò trß║íng th├íi ─æ╞ín.
-- Dß╗» liß╗çu lß║Ñy trß╗▒c tiß║┐p tß╗½ `admin-dashboard.service.js`; kh├┤ng tß║ío sß╗æ liß╗çu giß║ú. C├│ trß║íng th├íi tß║úi, lß╗ùi v├á l├ám mß╗¢i.
-- Th├¬m ─æiß╗üu h╞░ß╗¢ng Tß╗òng quan v├á Sß║ún phß║⌐m trong sidebar; route Dashboard nß║▒m trong `RequireAuth roles=['ADMIN']`.
-- Giß╗» nguy├¬n API v├á logic Product Workspace; kh├┤ng sß╗¡a Backend/Database.
-- Ch╞░a chß║íy lint/build hoß║╖c browser E2E tß║íi m├íy local. Cß║ºn x├íc minh sau khi pull.
+- Bổ sung hàm Frontend `getAdminDashboard` gọi `GET /api/v1/admin/dashboard` qua request client hiện có, giữ cookie session và xử lý lỗi thống nhất.
+- Bổ sung trang Tổng quan Admin: chọn 7 ngày / 6 tháng; KPI doanh thu và đơn theo thống kê, biến thể hoạt động, cảnh báo tồn kho; biểu đồ doanh thu; top sản phẩm; phân bổ trạng thái đơn.
+- Dữ liệu lấy trực tiếp từ `admin-dashboard.service.js`; không tạo số liệu giả. Có trạng thái tải, lỗi và làm mới.
+- Thêm điều hướng Tổng quan và Sản phẩm trong sidebar; route Dashboard nằm trong `RequireAuth roles=['ADMIN']`.
+- Giữ nguyên API và logic Product Workspace; không sửa Backend/Database.
+- Chưa chạy lint/build hoặc browser E2E tại máy local. Cần xác minh sau khi pull.
 
 
-### ─Éiß╗üu chß╗ënh n├║t L├ám mß╗¢i trang Admin Dashboard ΓÇô 23/12/2026
+### Điều chỉnh nút Làm mới trang Admin Dashboard – 23/12/2026
 
-- N├║t L├ám mß╗¢i phß║ún ├ính trß║íng th├íi request: kh├│a khi dß╗» liß╗çu ─æang tß║úi, ─æß╗òi nh├ún th├ánh ΓÇ£─Éang l├ám mß╗¢iΓÇªΓÇ¥ v├á xoay biß╗âu t╞░ß╗úng.
-- Giß╗» nguy├¬n API `GET /api/v1/admin/dashboard`, bß╗Ö lß╗ìc kß╗│ thß╗æng k├¬ v├á c╞í chß║┐ hß╗ºy request c┼⌐ bß║▒ng AbortController; sau khi request kß║┐t th├║c hoß║╖c lß╗ùi, n├║t tß╗▒ hoß║ít ─æß╗Öng lß║íi.
-- Chß╗ë thay ─æß╗òi trß║úi nghiß╗çm t╞░╞íng t├íc v├á CSS Frontend; kh├┤ng sß╗¡a Backend, API contract hoß║╖c Database.
-- Ch╞░a chß║íy lint/build hoß║╖c kiß╗âm thß╗¡ tr├¼nh duyß╗çt local; cß║ºn x├íc minh tß║íi m├íy ph├ít triß╗ân sau khi pull.
+- Nút Làm mới phản ánh trạng thái request: khóa khi dữ liệu đang tải, đổi nhãn thành “Đang làm mới…” và xoay biểu tượng.
+- Giữ nguyên API `GET /api/v1/admin/dashboard`, bộ lọc kỳ thống kê và cơ chế hủy request cũ bằng AbortController; sau khi request kết thúc hoặc lỗi, nút tự hoạt động lại.
+- Chỉ thay đổi trải nghiệm tương tác và CSS Frontend; không sửa Backend, API contract hoặc Database.
+- Chưa chạy lint/build hoặc kiểm thử trình duyệt local; cần xác minh tại máy phát triển sau khi pull.
 
 
-### ─Éß╗ông bß╗Ö n├║t L├ám mß╗¢i giß╗»a Admin Dashboard v├á Sß║ún phß║⌐m ΓÇô 23/12/2026
+### Đồng bộ nút Làm mới giữa Admin Dashboard và Sản phẩm – 23/12/2026
 
-- Chuß║⌐n h├│a n├║t L├ám mß╗¢i tr├¬n trang Tß╗òng quan d├╣ng c├╣ng markup, class CSS v├á h├ánh vi vß╗¢i n├║t tr├¬n trang Sß║ún phß║⌐m.
-- Cß║ú hai trang c├╣ng c├│ chiß╗üu rß╗Öng tß╗æi thiß╗âu, icon xoay khi tß║úi, nh├ún ΓÇ£─Éang l├ám mß╗¢iΓÇªΓÇ¥, trß║íng th├íi disabled v├á `aria-busy` trong thß╗¥i gian request.
-- Kh├┤ng thay ─æß╗òi bß╗Ö lß╗ìc, API, logic tß║úi dß╗» liß╗çu hoß║╖c c├íc chß╗⌐c n─âng kh├íc cß╗ºa hai trang.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Chuẩn hóa nút Làm mới trên trang Tổng quan dùng cùng markup, class CSS và hành vi với nút trên trang Sản phẩm.
+- Cả hai trang cùng có chiều rộng tối thiểu, icon xoay khi tải, nhãn “Đang làm mới…”, trạng thái disabled và `aria-busy` trong thời gian request.
+- Không thay đổi bộ lọc, API, logic tải dữ liệu hoặc các chức năng khác của hai trang.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
 
-### Khß║»c phß╗Ñc giß║¡t khi chuyß╗ân Admin v├á kh├│a thao t├íc L├ám mß╗¢i ΓÇô 23/12/2026
+### Khắc phục giật khi chuyển Admin và khóa thao tác Làm mới – 23/12/2026
 
-- Bß╗ò sung cache dß╗» liß╗çu Frontend trong bß╗Ö nhß╗¢ cho danh s├ích sß║ún phß║⌐m theo bß╗Ö lß╗ìc/ph├ón trang v├á Dashboard theo kß╗│ thß╗æng k├¬; khi quay lß║íi trang ─æ├ú tß║úi, giao diß╗çn hiß╗ân thß╗ï dß╗» liß╗çu ─æ├ú c├│ ngay thay v├¼ chß╗¥ request rß╗ôi dß╗▒ng lß║íi to├án bß╗Ö nß╗Öi dung.
-- Giß╗¢i hß║ín cache danh s├ích sß║ún phß║⌐m tß╗æi ─æa 20 bß╗Ö lß╗ìc gß║ºn nhß║Ñt ─æß╗â tr├ính t─âng bß╗Ö nhß╗¢ kh├┤ng kiß╗âm so├ít.
-- Khi danh s├ích sß║ún phß║⌐m ─æang tß║úi lß║íi, giß╗» nguy├¬n c├íc d├▓ng dß╗» liß╗çu hiß╗çn c├│; chß╗ë d├╣ng trß║íng th├íi ΓÇ£─Éang tß║úiΓÇ¥ khi ch╞░a c├│ dß╗» liß╗çu, tr├ính bß║úng co lß║íi rß╗ôi bung ra g├óy giß║¡t bß╗æ cß╗Ñc.
-- Th├¬m kh├│a ─æß╗ông bß╗Ö bß║▒ng useRef cho n├║t L├ám mß╗¢i tr├¬n cß║ú Dashboard v├á Sß║ún phß║⌐m. Kh├│a ─æ╞░ß╗úc ─æß║╖t ngay trong click handler, tr╞░ß╗¢c khi React render; c├íc lß║ºn nhß║Ñn tiß║┐p theo bß╗ï bß╗Å qua cho ─æß║┐n khi request ho├án tß║Ñt.
-- N├║t vß║½n d├╣ng chung markup/CSS, disabled v├á aria-busy; lß╗ùi request c┼⌐ng kß║┐t th├║c trß║íng th├íi l├ám mß╗¢i v├á mß╗ƒ kh├│a n├║t.
-- Kh├┤ng thay ─æß╗òi API, Backend, Database, Auth hoß║╖c ph├ón quyß╗ün. Dß╗» liß╗çu cache chß╗ë tß╗ôn tß║íi trong phi├¬n tab hiß╗çn tß║íi; ng╞░ß╗¥i d├╣ng c├│ thß╗â chß╗º ─æß╗Öng tß║úi mß╗¢i bß║▒ng n├║t L├ám mß╗¢i.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Bổ sung cache dữ liệu Frontend trong bộ nhớ cho danh sách sản phẩm theo bộ lọc/phân trang và Dashboard theo kỳ thống kê; khi quay lại trang đã tải, giao diện hiển thị dữ liệu đã có ngay thay vì chờ request rồi dựng lại toàn bộ nội dung.
+- Giới hạn cache danh sách sản phẩm tối đa 20 bộ lọc gần nhất để tránh tăng bộ nhớ không kiểm soát.
+- Khi danh sách sản phẩm đang tải lại, giữ nguyên các dòng dữ liệu hiện có; chỉ dùng trạng thái “Đang tải” khi chưa có dữ liệu, tránh bảng co lại rồi bung ra gây giật bố cục.
+- Thêm khóa đồng bộ bằng useRef cho nút Làm mới trên cả Dashboard và Sản phẩm. Khóa được đặt ngay trong click handler, trước khi React render; các lần nhấn tiếp theo bị bỏ qua cho đến khi request hoàn tất.
+- Nút vẫn dùng chung markup/CSS, disabled và aria-busy; lỗi request cũng kết thúc trạng thái làm mới và mở khóa nút.
+- Không thay đổi API, Backend, Database, Auth hoặc phân quyền. Dữ liệu cache chỉ tồn tại trong phiên tab hiện tại; người dùng có thể chủ động tải mới bằng nút Làm mới.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
 
-### Chuß║⌐n h├│a n├║t L├ám mß╗¢i th├ánh component d├╣ng chung ΓÇô 23/12/2026
+### Chuẩn hóa nút Làm mới thành component dùng chung – 23/12/2026
 
-- Tß║ío component AdminRefreshButton d├╣ng chung cho Dashboard v├á Quß║ún l├╜ sß║ún phß║⌐m; component tß╗▒ kh├│a ─æß╗ông bß╗Ö ngay khi click, chuyß╗ân sang disabled v├á nh├ún ΓÇ£─Éang l├ám mß╗¢iΓÇªΓÇ¥ cho ─æß║┐n khi t├íc vß╗Ñ tß║úi dß╗» liß╗çu kß║┐t th├║c.
-- Component quß║ún l├╜ kh├│a click ri├¬ng bß║▒ng useRef, n├¬n c├íc lß║ºn nhß║Ñn li├¬n tiß║┐p bß╗ï chß║╖n ngay cß║ú tr╞░ß╗¢c khi React cß║¡p nhß║¡t giao diß╗çn; trß║íng th├íi ─æ╞░ß╗úc mß╗ƒ lß║íi khi t├íc vß╗Ñ ho├án tß║Ñt.
-- Cß╗æ ─æß╗ïnh k├¡ch th╞░ß╗¢c n├║t ß╗ƒ cß║ú hai trang (136px), kh├┤ng ─æß╗òi chiß╗üu rß╗Öng khi nh├ún chuyß╗ân tß╗½ ΓÇ£L├ám mß╗¢iΓÇ¥ sang ΓÇ£─Éang l├ám mß╗¢iΓÇªΓÇ¥.
-- Cß╗æ ─æß╗ïnh select kß╗│ thß╗æng k├¬ Dashboard ß╗ƒ 170px v├á ng─ân flex co gi├ún n├║t/select khi trß║íng th├íi loading thay ─æß╗òi; tr├¬n m├án h├¼nh nhß╗Å c├íc control giß╗» k├¡ch th╞░ß╗¢c x├íc ─æß╗ïnh v├á tß╗▒ xuß╗æng d├▓ng nß║┐u thiß║┐u chß╗ù.
-- Kh├┤ng thay ─æß╗òi API/Backend/Database. Ch╞░a chß║íy lint/build/browser QA tß║íi m├íy local.
+- Tạo component AdminRefreshButton dùng chung cho Dashboard và Quản lý sản phẩm; component tự khóa đồng bộ ngay khi click, chuyển sang disabled và nhãn “Đang làm mới…” cho đến khi tác vụ tải dữ liệu kết thúc.
+- Component quản lý khóa click riêng bằng useRef, nên các lần nhấn liên tiếp bị chặn ngay cả trước khi React cập nhật giao diện; trạng thái được mở lại khi tác vụ hoàn tất.
+- Cố định kích thước nút ở cả hai trang (136px), không đổi chiều rộng khi nhãn chuyển từ “Làm mới” sang “Đang làm mới…”.
+- Cố định select kỳ thống kê Dashboard ở 170px và ngăn flex co giãn nút/select khi trạng thái loading thay đổi; trên màn hình nhỏ các control giữ kích thước xác định và tự xuống dòng nếu thiếu chỗ.
+- Không thay đổi API/Backend/Database. Chưa chạy lint/build/browser QA tại máy local.
 
 
-### Sß╗¡a triß╗çt ─æß╗â kh├│a n├║t L├ám mß╗¢i Dashboard ΓÇô 23/12/2026
+### Sửa triệt để khóa nút Làm mới Dashboard – 23/12/2026
 
-- Sß╗¡a component d├╣ng chung AdminRefreshButton: kh├┤ng c├▓n tß╗▒ nhß║ú kh├│a chß╗ë v├¼ nhß║¡n trß║íng th├íi loading=false ß╗ƒ lß║ºn render/effect ban ─æß║ºu; chß╗ë mß╗ƒ kh├│a sau khi ─æ├ú quan s├ít thß║Ñy t├íc vß╗Ñ chuyß╗ân tß╗½ ─æang tß║úi sang ho├án tß║Ñt.
-- ─Éß╗ông bß╗Ö v├▓ng ─æß╗¥i tß║úi Dashboard vß╗¢i trang Sß║ún phß║⌐m: d├╣ng c├╣ng khoß║úng chß╗¥ 250ms, cleanup timer v├á abort request khi component ─æß╗òi kß╗│ hoß║╖c unmount; kh├│a ─æ╞░ß╗úc giß╗» trong suß╗æt khoß║úng chß╗¥ v├á request.
-- Giß╗» kh├│a ─æß╗ông bß╗Ö ß╗ƒ handler cß║Ñp trang v├á kh├│a tß╗⌐c thß╗¥i trong component, ng─ân nhiß╗üu lß║ºn click tr╞░ß╗¢c khi React kß╗ïp render.
-- Kh├┤ng thay ─æß╗òi API/Backend/Database. Ch╞░a chß║íy lint/build/browser QA tß║íi m├íy local.
+- Sửa component dùng chung AdminRefreshButton: không còn tự nhả khóa chỉ vì nhận trạng thái loading=false ở lần render/effect ban đầu; chỉ mở khóa sau khi đã quan sát thấy tác vụ chuyển từ đang tải sang hoàn tất.
+- Đồng bộ vòng đời tải Dashboard với trang Sản phẩm: dùng cùng khoảng chờ 250ms, cleanup timer và abort request khi component đổi kỳ hoặc unmount; khóa được giữ trong suốt khoảng chờ và request.
+- Giữ khóa đồng bộ ở handler cấp trang và khóa tức thời trong component, ngăn nhiều lần click trước khi React kịp render.
+- Không thay đổi API/Backend/Database. Chưa chạy lint/build/browser QA tại máy local.
 
 
-### Admin Catalog Management ΓÇô Danh mß╗Ñc v├á ─Éß╗Öi b├│ng (23/12/2026)
+### Admin Catalog Management – Danh mục và Đội bóng (23/12/2026)
 
-- Bß╗ò sung m├án h├¼nh quß║ún trß╗ï d├╣ng chung cho Category v├á Team tß║íi `/admin/catalog`, t├¡ch hß╗úp v├áo sidebar Admin.
-- Kß║┐t nß╗æi API Admin hiß╗çn c├│: danh s├ích c├│ t├¼m kiß║┐m/lß╗ìc trß║íng th├íi/ph├ón trang; tß║ío mß╗¢i; cß║¡p nhß║¡t t├¬n/m├┤ tß║ú; bß║¡t/tß║»t ACTIVE/INACTIVE.
-- C├íc thao t├íc ghi sß╗¡ dß╗Ñng CSRF token v├á session hiß╗çn tß║íi; giß╗» nguy├¬n Backend, API contract, Database v├á ph├ón quyß╗ün ADMIN.
-- C├│ trß║íng th├íi loading, lß╗ùi API, danh s├ích rß╗ùng, trß║íng th├íi l╞░u v├á hß╗Öp thoß║íi tß║ío/sß╗¡a; kh├┤ng sß╗¡ dß╗Ñng dß╗» liß╗çu giß║ú.
-- Ch╞░a triß╗ân khai Season trong l├ít cß║»t n├áy; sß║╜ bß╗ò sung sau khi r├á so├ít ri├¬ng hß╗úp ─æß╗ông Season API.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Bổ sung màn hình quản trị dùng chung cho Category và Team tại `/admin/catalog`, tích hợp vào sidebar Admin.
+- Kết nối API Admin hiện có: danh sách có tìm kiếm/lọc trạng thái/phân trang; tạo mới; cập nhật tên/mô tả; bật/tắt ACTIVE/INACTIVE.
+- Các thao tác ghi sử dụng CSRF token và session hiện tại; giữ nguyên Backend, API contract, Database và phân quyền ADMIN.
+- Có trạng thái loading, lỗi API, danh sách rỗng, trạng thái lưu và hộp thoại tạo/sửa; không sử dụng dữ liệu giả.
+- Chưa triển khai Season trong lát cắt này; sẽ bổ sung sau khi rà soát riêng hợp đồng Season API.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
 
-### Chuß║⌐n h├│a n├║t l├ám mß╗¢i Admin th├ánh phß║ºn d├╣ng chung (23/12/2026)
+### Chuẩn hóa nút làm mới Admin thành phần dùng chung (23/12/2026)
 
-- Sß╗¡a m├án h├¼nh Danh mß╗Ñc/─Éß╗Öi b├│ng ─æß╗â d├╣ng ─æ├║ng component `AdminRefreshButton` d├╣ng chung, giß╗æng Tß╗òng quan v├á Sß║ún phß║⌐m; loß║íi bß╗Å n├║t l├ám mß╗¢i tß╗▒ viß║┐t ri├¬ng tß║íi trang Catalog.
-- Catalog ├íp dß╗Ñng kh├│a ─æß╗ông bß╗Ö trong l├║c request ─æang chß║íy, bß║¡t trß║íng th├íi loading ngay khi nhß║Ñn, bß╗Å qua click lß║╖p v├á chß╗ë mß╗ƒ kh├│a sau khi request ho├án tß║Ñt.
-- Quy ╞░ß╗¢c cho c├íc m├án h├¼nh Admin mß╗¢i: bß║»t buß╗Öc d├╣ng `<AdminRefreshButton loading={loading} onRefresh={handleRefresh} />`; kh├┤ng tß║ío n├║t refresh ri├¬ng. Component d├╣ng chung quß║ún l├╜ trß║íng th├íi kh├│a/disabled/nh├ún/icon; trang chß╗ë cung cß║Ñp callback l├ám mß╗¢i dß╗» liß╗çu.
-- ─É├ú kiß╗âm tra cß║Ñu tr├║c nguß╗ôn v├á c├íc call-site tr├¬n branch; ch╞░a chß║íy lint/build hoß║╖c browser QA tr├¬n m├íy local.
+- Sửa màn hình Danh mục/Đội bóng để dùng đúng component `AdminRefreshButton` dùng chung, giống Tổng quan và Sản phẩm; loại bỏ nút làm mới tự viết riêng tại trang Catalog.
+- Catalog áp dụng khóa đồng bộ trong lúc request đang chạy, bật trạng thái loading ngay khi nhấn, bỏ qua click lặp và chỉ mở khóa sau khi request hoàn tất.
+- Quy ước cho các màn hình Admin mới: bắt buộc dùng `<AdminRefreshButton loading={loading} onRefresh={handleRefresh} />`; không tạo nút refresh riêng. Component dùng chung quản lý trạng thái khóa/disabled/nhãn/icon; trang chỉ cung cấp callback làm mới dữ liệu.
+- Đã kiểm tra cấu trúc nguồn và các call-site trên branch; chưa chạy lint/build hoặc browser QA trên máy local.
 
-### ─Éß╗ông bß╗Ö sidebar giß╗»a c├íc trang Admin ΓÇô 23/12/2026
+### Đồng bộ sidebar giữa các trang Admin – 23/12/2026
 
-- T├ích sidebar Admin th├ánh component d├╣ng chung AdminSidebar, ─æ╞░ß╗úc sß╗¡ dß╗Ñng tr├¬n Tß╗òng quan, Sß║ún phß║⌐m v├á Danh mß╗Ñc/─Éß╗Öi b├│ng.
-- Cß║ú ba trang lu├┤n hiß╗ân thß╗ï ─æß║ºy ─æß╗º ba mß╗Ñc ─æiß╗üu h╞░ß╗¢ng: Tß╗òng quan, Sß║ún phß║⌐m, Danh mß╗Ñc & ─Éß╗Öi b├│ng; kh├┤ng c├▓n khai b├ío menu ri├¬ng g├óy thiß║┐u hoß║╖c tr├╣ng mß╗Ñc.
-- Trß║íng th├íi active ─æ╞░ß╗úc x├íc ─æß╗ïnh theo URL hiß╗çn tß║íi; khi chuyß╗ân trang chß╗ë ─æß╗òi mß╗Ñc ─æ╞░ß╗úc t├┤ s├íng, kh├┤ng l├ám biß║┐n mß║Ñt c├íc mß╗Ñc c├▓n lß║íi.
-- Kh├┤ng thay ─æß╗òi route, API, Backend, Database, x├íc thß╗▒c hoß║╖c ph├ón quyß╗ün.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Tách sidebar Admin thành component dùng chung AdminSidebar, được sử dụng trên Tổng quan, Sản phẩm và Danh mục/Đội bóng.
+- Cả ba trang luôn hiển thị đầy đủ ba mục điều hướng: Tổng quan, Sản phẩm, Danh mục & Đội bóng; không còn khai báo menu riêng gây thiếu hoặc trùng mục.
+- Trạng thái active được xác định theo URL hiện tại; khi chuyển trang chỉ đổi mục được tô sáng, không làm biến mất các mục còn lại.
+- Không thay đổi route, API, Backend, Database, xác thực hoặc phân quyền.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
 
-### Admin Catalog ΓÇô Quß║ún l├╜ m├╣a giß║úi (23/12/2026)
+### Admin Catalog – Quản lý mùa giải (23/12/2026)
 
-- Mß╗ƒ rß╗Öng m├án h├¼nh `/admin/catalog` vß╗¢i tab M├╣a giß║úi, b├¬n cß║ính Danh mß╗Ñc ├ío v├á ─Éß╗Öi b├│ng.
-- Kß║┐t nß╗æi c├íc endpoint Admin Season ─æ├ú c├│: `GET/POST /api/v1/admin/seasons`, `PATCH /:seasonId` v├á `PATCH /:seasonId/status`; giß╗» nguy├¬n session, CSRF v├á ph├ón quyß╗ün ADMIN.
-- Danh s├ích hß╗ù trß╗ú t├¼m kiß║┐m, lß╗ìc trß║íng th├íi, ph├ón trang, hiß╗ân thß╗ï khoß║úng n─âm v├á trß║íng th├íi; hß╗ù trß╗ú tß║ío/sß╗¡a t├¬n, m├┤ tß║ú, n─âm bß║»t ─æß║ºu v├á n─âm kß║┐t th├║c, bß║¡t/tß║»t ACTIVE/INACTIVE.
-- Frontend kiß╗âm tra n─âm hß╗úp lß╗ç v├á bß║úo ─æß║úm n─âm kß║┐t th├║c kh├┤ng nhß╗Å h╞ín n─âm bß║»t ─æß║ºu tr╞░ß╗¢c khi gß╗¡i; Backend vß║½n l├á nguß╗ôn x├íc thß╗▒c cuß╗æi c├╣ng.
-- T├íi sß╗¡ dß╗Ñng API client, AdminSidebar, AdminRefreshButton, bß║úng, hß╗Öp thoß║íi v├á trß║íng th├íi giao diß╗çn sß║╡n c├│. Kh├┤ng thay ─æß╗òi Backend, API contract, Database hoß║╖c migration.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tr├¬n m├íy local; cß║ºn x├íc minh sau khi pull.
+- Mở rộng màn hình `/admin/catalog` với tab Mùa giải, bên cạnh Danh mục áo và Đội bóng.
+- Kết nối các endpoint Admin Season đã có: `GET/POST /api/v1/admin/seasons`, `PATCH /:seasonId` và `PATCH /:seasonId/status`; giữ nguyên session, CSRF và phân quyền ADMIN.
+- Danh sách hỗ trợ tìm kiếm, lọc trạng thái, phân trang, hiển thị khoảng năm và trạng thái; hỗ trợ tạo/sửa tên, mô tả, năm bắt đầu và năm kết thúc, bật/tắt ACTIVE/INACTIVE.
+- Frontend kiểm tra năm hợp lệ và bảo đảm năm kết thúc không nhỏ hơn năm bắt đầu trước khi gửi; Backend vẫn là nguồn xác thực cuối cùng.
+- Tái sử dụng API client, AdminSidebar, AdminRefreshButton, bảng, hộp thoại và trạng thái giao diện sẵn có. Không thay đổi Backend, API contract, Database hoặc migration.
+- Chưa chạy lint/build hoặc browser QA trên máy local; cần xác minh sau khi pull.
 
 
-### Admin Inventory ΓÇô Quß║ún l├╜ kho h├áng (23/12/2026)
+### Admin Inventory – Quản lý kho hàng (23/12/2026)
 
-- Bß╗ò sung m├án h├¼nh `/admin/inventory` v├á mß╗Ñc Kho h├áng trong sidebar d├╣ng chung.
-- Tab Tß╗ôn kho hiß╗çn tß║íi kß║┐t nß╗æi `GET /api/v1/admin/inventory`: t├¼m kiß║┐m theo t├¬n/m├ú sß║ún phß║⌐m, lß╗ìc k├¡ch cß╗í, trß║íng th├íi sß║ún phß║⌐m/biß║┐n thß╗â, h├áng sß║»p hß║┐t v├á hß║┐t h├áng; hiß╗ân thß╗ï sß╗æ l╞░ß╗úng tß╗ôn, ng╞░ß╗íng cß║únh b├ío, ph├ón trang.
-- Cho ph├⌐p ─æiß╗üu chß╗ënh sß╗æ l╞░ß╗úng tß╗ôn cß╗ºa biß║┐n thß╗â qua endpoint hiß╗çn c├│ `PATCH /api/v1/admin/products/:productId/variants/:variantId/stock`; gß╗¡i sß╗æ tß╗ôn mß╗Ñc ti├¬u, y├¬u cß║ºu sß╗æ nguy├¬n kh├┤ng ├óm, sß╗¡ dß╗Ñng CSRF/session. Backend ghi nhß║¡n loß║íi MANUAL v├á l╞░u lß╗ïch sß╗¡ theo logic hiß╗çn c├│.
-- Tab Lß╗ïch sß╗¡ ─æiß╗üu chß╗ënh kß║┐t nß╗æi `GET /api/v1/admin/inventory/adjustments`, lß╗ìc theo nguß╗ôn biß║┐n ─æß╗Öng v├á khoß║úng ng├áy; hiß╗ân thß╗ï sß╗æ l╞░ß╗úng tr╞░ß╗¢c/sau, ch├¬nh lß╗çch, sß║ún phß║⌐m, k├¡ch cß╗í v├á m├ú ─æ╞ín li├¬n quan.
-- C├íc tab d├╣ng chung AdminSidebar v├á AdminRefreshButton; giß╗» nguy├¬n Backend, API contract, Database, migration v├á ph├ón quyß╗ün ADMIN.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tr├¬n m├íy local; cß║ºn x├íc minh sau khi pull.
+- Bổ sung màn hình `/admin/inventory` và mục Kho hàng trong sidebar dùng chung.
+- Tab Tồn kho hiện tại kết nối `GET /api/v1/admin/inventory`: tìm kiếm theo tên/mã sản phẩm, lọc kích cỡ, trạng thái sản phẩm/biến thể, hàng sắp hết và hết hàng; hiển thị số lượng tồn, ngưỡng cảnh báo, phân trang.
+- Cho phép điều chỉnh số lượng tồn của biến thể qua endpoint hiện có `PATCH /api/v1/admin/products/:productId/variants/:variantId/stock`; gửi số tồn mục tiêu, yêu cầu số nguyên không âm, sử dụng CSRF/session. Backend ghi nhận loại MANUAL và lưu lịch sử theo logic hiện có.
+- Tab Lịch sử điều chỉnh kết nối `GET /api/v1/admin/inventory/adjustments`, lọc theo nguồn biến động và khoảng ngày; hiển thị số lượng trước/sau, chênh lệch, sản phẩm, kích cỡ và mã đơn liên quan.
+- Các tab dùng chung AdminSidebar và AdminRefreshButton; giữ nguyên Backend, API contract, Database, migration và phân quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA trên máy local; cần xác minh sau khi pull.
 
 
-### Fix Admin Dashboard ΓÇô Thiß║┐u helper ─æß╗ïnh dß║íng doanh thu (23/12/2026)
+### Fix Admin Dashboard – Thiếu helper định dạng doanh thu (23/12/2026)
 
-- Bß╗ò sung `formatCompactNumber()` d├╣ng `Intl.NumberFormat` vß╗¢i locale `vi-VN` v├á compact notation; d├╣ng chung cho KPI doanh thu v├á biß╗âu ─æß╗ô doanh thu.
-- Khß║»c phß╗Ñc lß╗ùi runtime `ReferenceError: formatCompactNumber is not defined` khiß║┐n `AdminDashboardWorkspace` crash v├á giao diß╗çn quß║ún trß╗ï c├│ thß╗â trß║»ng/─æen.
-- Chß╗ë thay ─æß╗òi frontend helper v├á tiß║┐n ─æß╗Ö; kh├┤ng thay ─æß╗òi Backend/API/Database.
-- Cß║ºn pull commit, chß║íy lint/build v├á tß║úi lß║íi trang ─æß╗â x├íc minh tr├¬n local.
+- Bổ sung `formatCompactNumber()` dùng `Intl.NumberFormat` với locale `vi-VN` và compact notation; dùng chung cho KPI doanh thu và biểu đồ doanh thu.
+- Khắc phục lỗi runtime `ReferenceError: formatCompactNumber is not defined` khiến `AdminDashboardWorkspace` crash và giao diện quản trị có thể trắng/đen.
+- Chỉ thay đổi frontend helper và tiến độ; không thay đổi Backend/API/Database.
+- Cần pull commit, chạy lint/build và tải lại trang để xác minh trên local.
 
 
-### Admin Orders ΓÇô Quß║ún l├╜ ─æ╞ín h├áng (23/12/2026)
+### Admin Orders – Quản lý đơn hàng (23/12/2026)
 
-- Bß╗ò sung m├án h├¼nh \`/admin/orders\` v├á mß╗Ñc ─É╞ín h├áng trong sidebar d├╣ng chung.
-- Danh s├ích kß║┐t nß╗æi \`GET /api/v1/admin/orders\`: t├¼m kiß║┐m m├ú ─æ╞ín/t├¬n/email/sß╗æ ─æiß╗çn thoß║íi kh├ích h├áng; lß╗ìc trß║íng th├íi ─æ╞ín, trß║íng th├íi thanh to├ín, khoß║úng ng├áy; sß║»p xß║┐p v├á ph├ón trang.
-- Chi tiß║┐t kß║┐t nß╗æi \`GET /api/v1/admin/orders/:orderId\`, hiß╗ân thß╗ï ng╞░ß╗¥i nhß║¡n, kh├ích h├áng, snapshot sß║ún phß║⌐m/k├¡ch cß╗í/sß╗æ l╞░ß╗úng/gi├í, tß╗òng tiß╗ün/giß║úm gi├í/vß║¡n chuyß╗ân, lß╗ïch sß╗¡ trß║íng th├íi v├á c├íc lß║ºn giao thß║Ñt bß║íi.
-- T├¡ch hß╗úp c├íc mutation hiß╗çn c├│ vß╗¢i CSRF/session: x├íc nhß║¡n, tß╗½ chß╗æi (bß║»t buß╗Öc l├╜ do), b├án giao vß║¡n chuyß╗ân, x├íc nhß║¡n giao th├ánh c├┤ng, ghi nhß║¡n giao thß║Ñt bß║íi (bß║»t buß╗Öc l├╜ do), hß╗ºy sau ─æß╗º ba lß║ºn giao thß║Ñt bß║íi (bß║»t buß╗Öc l├╜ do), x├íc nhß║¡n thu COD sau khi giao th├ánh c├┤ng.
-- Chß╗ë hiß╗ân thß╗ï thao t├íc ph├╣ hß╗úp vß╗¢i trß║íng th├íi ─æ╞ín; Backend tiß║┐p tß╗Ñc x├íc thß╗▒c v├á thß╗▒c hiß╗çn transaction/ho├án kho/Coupon/thß╗æng k├¬/notification theo nghiß╗çp vß╗Ñ hiß╗çn c├│.
-- Sß╗¡ dß╗Ñng AdminSidebar v├á AdminRefreshButton d├╣ng chung; kh├┤ng sß╗¡a Backend, API contract, Database, migration hoß║╖c quyß╗ün ADMIN.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Bổ sung màn hình \`/admin/orders\` và mục Đơn hàng trong sidebar dùng chung.
+- Danh sách kết nối \`GET /api/v1/admin/orders\`: tìm kiếm mã đơn/tên/email/số điện thoại khách hàng; lọc trạng thái đơn, trạng thái thanh toán, khoảng ngày; sắp xếp và phân trang.
+- Chi tiết kết nối \`GET /api/v1/admin/orders/:orderId\`, hiển thị người nhận, khách hàng, snapshot sản phẩm/kích cỡ/số lượng/giá, tổng tiền/giảm giá/vận chuyển, lịch sử trạng thái và các lần giao thất bại.
+- Tích hợp các mutation hiện có với CSRF/session: xác nhận, từ chối (bắt buộc lý do), bàn giao vận chuyển, xác nhận giao thành công, ghi nhận giao thất bại (bắt buộc lý do), hủy sau đủ ba lần giao thất bại (bắt buộc lý do), xác nhận thu COD sau khi giao thành công.
+- Chỉ hiển thị thao tác phù hợp với trạng thái đơn; Backend tiếp tục xác thực và thực hiện transaction/hoàn kho/Coupon/thống kê/notification theo nghiệp vụ hiện có.
+- Sử dụng AdminSidebar và AdminRefreshButton dùng chung; không sửa Backend, API contract, Database, migration hoặc quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
 
-### Admin Customers ΓÇô Quß║ún l├╜ kh├ích h├áng (23/12/2026)
+### Admin Customers – Quản lý khách hàng (23/12/2026)
 
-- Bß╗ò sung m├án h├¼nh \`/admin/customers\` v├á mß╗Ñc Kh├ích h├áng trong AdminSidebar d├╣ng chung.
-- Danh s├ích kß║┐t nß╗æi \`GET /api/v1/admin/customers\`: t├¼m kiß║┐m t├¬n/email/sß╗æ ─æiß╗çn thoß║íi, lß╗ìc ACTIVE/LOCKED, sß║»p xß║┐p mß╗¢i nhß║Ñt/c┼⌐ nhß║Ñt v├á ph├ón trang 10.
-- Hß╗ô s╞í kß║┐t nß╗æi \`GET /api/v1/admin/customers/:customerId\`: th├┤ng tin li├¬n hß╗ç, ng├áy tham gia, ─æß╗ïa chß╗ë giao h├áng (─æß╗ïa chß╗ë mß║╖c ─æß╗ïnh tr╞░ß╗¢c), tß╗òng ─æ╞ín, ph├ón bß╗ò trß║íng th├íi ─æ╞ín v├á doanh thu/sß╗æ ─æ╞ín DELIVERED.
-- Lß╗ïch sß╗¡ ─æ╞ín kß║┐t nß╗æi \`GET /api/v1/admin/customers/:customerId/orders\`, hß╗ù trß╗ú lß╗ìc trß║íng th├íi ─æ╞ín/thanh to├ín v├á ph├ón trang; hiß╗ân thß╗ï m├ú ─æ╞ín, ng├áy ─æß║╖t, sß╗æ sß║ún phß║⌐m v├á tß╗òng tiß╗ün.
-- T├¡ch hß╗úp kh├│a/mß╗ƒ kh├│a qua \`PATCH /api/v1/admin/customers/:customerId/status\` vß╗¢i CSRF/session. Kh├│a bß║»t buß╗Öc l├╜ do (tß╗æi ─æa 500 k├╜ tß╗▒); Backend thu hß╗ôi Session, ghi AuditLog v├á ph├ít ─æ├║ng mß╗Öt Customer Notification theo nghiß╗çp vß╗Ñ hiß╗çn c├│. Mß╗ƒ kh├│a kh├┤ng y├¬u cß║ºu l├╜ do.
-- Kh├┤ng cung cß║Ñp chß╗ënh sß╗¡a hß╗ô s╞í, ─æß║╖t lß║íi mß║¡t khß║⌐u hoß║╖c x├│a kh├ích h├áng; giß╗» nguy├¬n Backend, API contract, Database, migration v├á quyß╗ün ADMIN.
-- D├╣ng AdminSidebar v├á AdminRefreshButton d├╣ng chung. Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Bổ sung màn hình \`/admin/customers\` và mục Khách hàng trong AdminSidebar dùng chung.
+- Danh sách kết nối \`GET /api/v1/admin/customers\`: tìm kiếm tên/email/số điện thoại, lọc ACTIVE/LOCKED, sắp xếp mới nhất/cũ nhất và phân trang 10.
+- Hồ sơ kết nối \`GET /api/v1/admin/customers/:customerId\`: thông tin liên hệ, ngày tham gia, địa chỉ giao hàng (địa chỉ mặc định trước), tổng đơn, phân bổ trạng thái đơn và doanh thu/số đơn DELIVERED.
+- Lịch sử đơn kết nối \`GET /api/v1/admin/customers/:customerId/orders\`, hỗ trợ lọc trạng thái đơn/thanh toán và phân trang; hiển thị mã đơn, ngày đặt, số sản phẩm và tổng tiền.
+- Tích hợp khóa/mở khóa qua \`PATCH /api/v1/admin/customers/:customerId/status\` với CSRF/session. Khóa bắt buộc lý do (tối đa 500 ký tự); Backend thu hồi Session, ghi AuditLog và phát đúng một Customer Notification theo nghiệp vụ hiện có. Mở khóa không yêu cầu lý do.
+- Không cung cấp chỉnh sửa hồ sơ, đặt lại mật khẩu hoặc xóa khách hàng; giữ nguyên Backend, API contract, Database, migration và quyền ADMIN.
+- Dùng AdminSidebar và AdminRefreshButton dùng chung. Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
-### Admin Coupons ΓÇô Quß║ún l├╜ m├ú giß║úm gi├í (23/12/2026)
+### Admin Coupons – Quản lý mã giảm giá (23/12/2026)
 
-- Bß╗ò sung m├án h├¼nh `/admin/coupons` v├á mß╗Ñc M├ú giß║úm gi├í trong AdminSidebar d├╣ng chung.
-- Kß║┐t nß╗æi c├íc endpoint Admin Coupon hiß╗çn c├│: danh s├ích c├│ t├¼m kiß║┐m theo m├ú, lß╗ìc trß║íng th├íi/loß║íi giß║úm, sß║»p xß║┐p theo hß║ín d├╣ng hoß║╖c ng├áy tß║ío, ph├ón trang; xem chi tiß║┐t; tß║ío mß╗¢i; chß╗ënh sß╗¡a; bß║¡t/tß║»t trß║íng th├íi.
-- Form tß║ío/sß╗¡a hß╗ù trß╗ú m├ú, m├┤ tß║ú, loß║íi giß║úm (phß║ºn tr─âm/sß╗æ tiß╗ün), gi├í trß╗ï giß║úm, ─æ╞ín tß╗æi thiß╗âu, mß╗⌐c giß║úm tß╗æi ─æa, thß╗¥i gian hiß╗çu lß╗▒c v├á giß╗¢i hß║ín l╞░ß╗út d├╣ng. M├ú ─æ╞░ß╗úc chuß║⌐n h├│a chß╗» hoa; khi sß╗¡a kh├┤ng cho ─æß╗òi code theo ─æ├║ng API contract.
-- Frontend kiß╗âm tra dß╗» liß╗çu c╞í bß║ún tr╞░ß╗¢c khi gß╗¡i; Backend vß║½n l├á nguß╗ôn x├íc thß╗▒c cuß╗æi c├╣ng ─æß╗æi vß╗¢i m├ú tr├╣ng, ng├áy hiß╗çu lß╗▒c, phß║ºn tr─âm tß╗æi ─æa, giß╗¢i hß║ín l╞░ß╗út d├╣ng so vß╗¢i usedCount v├á ─æiß╗üu kiß╗çn k├¡ch hoß║ít lß║íi.
-- C├íc thao t├íc ghi sß╗¡ dß╗Ñng CSRF/session hiß╗çn tß║íi; t├íi sß╗¡ dß╗Ñng AdminSidebar, AdminRefreshButton, bß║úng, ph├ón trang v├á dialog chung. Kh├┤ng thay ─æß╗òi Backend, API contract, Database, migration hoß║╖c quyß╗ün ADMIN.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Bổ sung màn hình `/admin/coupons` và mục Mã giảm giá trong AdminSidebar dùng chung.
+- Kết nối các endpoint Admin Coupon hiện có: danh sách có tìm kiếm theo mã, lọc trạng thái/loại giảm, sắp xếp theo hạn dùng hoặc ngày tạo, phân trang; xem chi tiết; tạo mới; chỉnh sửa; bật/tắt trạng thái.
+- Form tạo/sửa hỗ trợ mã, mô tả, loại giảm (phần trăm/số tiền), giá trị giảm, đơn tối thiểu, mức giảm tối đa, thời gian hiệu lực và giới hạn lượt dùng. Mã được chuẩn hóa chữ hoa; khi sửa không cho đổi code theo đúng API contract.
+- Frontend kiểm tra dữ liệu cơ bản trước khi gửi; Backend vẫn là nguồn xác thực cuối cùng đối với mã trùng, ngày hiệu lực, phần trăm tối đa, giới hạn lượt dùng so với usedCount và điều kiện kích hoạt lại.
+- Các thao tác ghi sử dụng CSRF/session hiện tại; tái sử dụng AdminSidebar, AdminRefreshButton, bảng, phân trang và dialog chung. Không thay đổi Backend, API contract, Database, migration hoặc quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
-### Admin Audit Log ΓÇô Nhß║¡t k├╜ hoß║ít ─æß╗Öng (23/12/2026)
+### Admin Audit Log – Nhật ký hoạt động (23/12/2026)
 
-- Bß╗ò sung m├án h├¼nh `/admin/audit-logs` v├á mß╗Ñc Nhß║¡t k├╜ hoß║ít ─æß╗Öng trong AdminSidebar d├╣ng chung.
-- Kß║┐t nß╗æi API Admin AuditLog: danh s├ích ph├ón trang (10/15 bß║ún ghi), lß╗ìc theo m├ú h├ánh ─æß╗Öng, loß║íi ─æß╗æi t╞░ß╗úng, kß║┐t quß║ú, tß╗½ kh├│a sß║ún phß║⌐m v├á khoß║úng ng├áy; xem chi tiß║┐t bß║ún ghi bß║Ñt biß║┐n.
-- Chi tiß║┐t hiß╗ân thß╗ï ng╞░ß╗¥i thß╗▒c hiß╗çn, thß╗¥i gian, ─æß╗æi t╞░ß╗úng, kß║┐t quß║ú, l├╜ do, dß╗» liß╗çu c┼⌐/mß╗¢i v├á metadata; dß╗» liß╗çu JSON ─æ╞░ß╗úc tr├¼nh b├áy dß║íng chß╗ë ─æß╗ìc.
-- T├¡ch hß╗úp xuß║Ñt XLSX theo ─æ├║ng bß╗Ö lß╗ìc ─æang ├íp dß╗Ñng; tß║úi trß╗▒c tiß║┐p stream tß╗½ Backend, Backend tiß║┐p tß╗Ñc ghi nhß║¡n sß╗▒ kiß╗çn xuß║Ñt v├á ng─ân nhiß╗üu export ─æß╗ông thß╗¥i tr├¬n c├╣ng Session.
-- T├¼m kiß║┐m t├¬n/m├ú sß║ún phß║⌐m v├á nh├ún sß║ún phß║⌐m do Backend hß╗ù trß╗ú; kh├┤ng gß╗¡i y├¬u cß║ºu sß╗¡a/x├│a AuditLog. C├íc request ─æß╗ìc giß╗» session hiß╗çn tß║íi; kh├┤ng thay ─æß╗òi Backend, API contract, Database, migration hoß║╖c ph├ón quyß╗ün ADMIN.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Bổ sung màn hình `/admin/audit-logs` và mục Nhật ký hoạt động trong AdminSidebar dùng chung.
+- Kết nối API Admin AuditLog: danh sách phân trang (10/15 bản ghi), lọc theo mã hành động, loại đối tượng, kết quả, từ khóa sản phẩm và khoảng ngày; xem chi tiết bản ghi bất biến.
+- Chi tiết hiển thị người thực hiện, thời gian, đối tượng, kết quả, lý do, dữ liệu cũ/mới và metadata; dữ liệu JSON được trình bày dạng chỉ đọc.
+- Tích hợp xuất XLSX theo đúng bộ lọc đang áp dụng; tải trực tiếp stream từ Backend, Backend tiếp tục ghi nhận sự kiện xuất và ngăn nhiều export đồng thời trên cùng Session.
+- Tìm kiếm tên/mã sản phẩm và nhãn sản phẩm do Backend hỗ trợ; không gửi yêu cầu sửa/xóa AuditLog. Các request đọc giữ session hiện tại; không thay đổi Backend, API contract, Database, migration hoặc phân quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
-### Admin Settings ΓÇô C├ái ─æß║╖t hß╗ç thß╗æng (23/12/2026)
+### Admin Settings – Cài đặt hệ thống (23/12/2026)
 
-- Bß╗ò sung m├án h├¼nh `/admin/settings` v├á mß╗Ñc C├ái ─æß║╖t trong AdminSidebar d├╣ng chung.
-- Kß║┐t nß╗æi `GET/PATCH /api/v1/admin/settings` ─æß╗â ─æß╗ìc/cß║¡p nhß║¡t ph├¡ vß║¡n chuyß╗ân mß║╖c ─æß╗ïnh v├á ng╞░ß╗íng cß║únh b├ío tß╗ôn kho.
-- Ph├¡ vß║¡n chuyß╗ân ─æ╞░ß╗úc giß║úi th├¡ch r├╡ chß╗ë ├íp dß╗Ñng cho ─æ╞ín h├áng tß║ío mß╗¢i; snapshot ─æ╞ín ─æ├ú tß╗ôn tß║íi kh├┤ng bß╗ï thay ─æß╗òi. Backend hiß╗çn kh├┤ng hß╗ù trß╗ú x├│a cß║Ñu h├¼nh ph├¡ ─æ├ú l╞░u n├¬n Frontend kh├┤ng giß║ú lß║¡p thao t├íc x├│a.
-- Kiß╗âm tra sß╗æ nguy├¬n kh├┤ng ├óm v├á giß╗¢i hß║ín an to├án tr╞░ß╗¢c khi gß╗¡i; Backend tiß║┐p tß╗Ñc x├íc thß╗▒c, transaction h├│a cß║¡p nhß║¡t v├á ghi AuditLog khi c├│ thay ─æß╗òi. Request ghi d├╣ng CSRF/session hiß╗çn tß║íi.
-- C├│ trß║íng th├íi tß║úi, lß╗ùi, l╞░u, th├┤ng b├ío cß║¡p nhß║¡t/no-op v├á n├║t l├ám mß╗¢i d├╣ng chung. Kh├┤ng thay ─æß╗òi Backend, API contract, Database, migration hoß║╖c ph├ón quyß╗ün ADMIN.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Bổ sung màn hình `/admin/settings` và mục Cài đặt trong AdminSidebar dùng chung.
+- Kết nối `GET/PATCH /api/v1/admin/settings` để đọc/cập nhật phí vận chuyển mặc định và ngưỡng cảnh báo tồn kho.
+- Phí vận chuyển được giải thích rõ chỉ áp dụng cho đơn hàng tạo mới; snapshot đơn đã tồn tại không bị thay đổi. Backend hiện không hỗ trợ xóa cấu hình phí đã lưu nên Frontend không giả lập thao tác xóa.
+- Kiểm tra số nguyên không âm và giới hạn an toàn trước khi gửi; Backend tiếp tục xác thực, transaction hóa cập nhật và ghi AuditLog khi có thay đổi. Request ghi dùng CSRF/session hiện tại.
+- Có trạng thái tải, lỗi, lưu, thông báo cập nhật/no-op và nút làm mới dùng chung. Không thay đổi Backend, API contract, Database, migration hoặc phân quyền ADMIN.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
-### Admin Products ΓÇô Ho├án thiß╗çn quß║ún l├╜ sß║ún phß║⌐m (23/12/2026)
+### Admin Products – Hoàn thiện quản lý sản phẩm (23/12/2026)
 
-- Mß╗ƒ rß╗Öng `/admin/products` vß╗¢i bß╗Ö lß╗ìc theo trß║íng th├íi, danh mß╗Ñc, ─æß╗Öi b├│ng, m├╣a giß║úi v├á loß║íi ├ío; giß╗» t├¼m kiß║┐m, sß║»p xß║┐p, ph├ón trang, t├╣y chß╗ënh cß╗Öt v├á cache danh s├ích.
-- Bß╗ò sung tß║ío sß║ún phß║⌐m vß╗¢i metadata, 1ΓÇô20 biß║┐n thß╗â k├¡ch cß╗í v├á tß╗ôn kho ban ─æß║ºu, tß╗æi thiß╗âu mß╗Öt ß║únh ch├¡nh; upload JPG/PNG theo giß╗¢i hß║ín Backend. ProductCode tiß║┐p tß╗Ñc do Backend sinh.
-- Bß╗ò sung chß╗ënh sß╗¡a metadata theo ─æ├║ng field thay ─æß╗òi, th├¬m/x├│a ß║únh, chß╗ìn ß║únh ch├¡nh; kh├┤ng gß╗¡i lß║íi c├íc tham chiß║┐u danh mß╗Ñc/─æß╗Öi b├│ng/m├╣a giß║úi kh├┤ng ─æß╗òi ─æß╗â tr├ính tß╗½ chß╗æi dß╗» liß╗çu c┼⌐ ─æ├ú INACTIVE.
-- Bß╗ò sung quß║ún l├╜ biß║┐n thß╗â hiß╗çn c├│: ─æiß╗üu chß╗ënh tß╗ôn kho qua API InventoryAdjustment, bß║¡t/tß║»t trß║íng th├íi; kh├┤ng tß╗▒ tß║ío/x├│a k├¡ch cß╗í v├¼ Backend ch╞░a cung cß║Ñp mutation t╞░╞íng ß╗⌐ng.
-- Bß╗ò sung trß║íng th├íi Product, sao ch├⌐p mß╗Öt sß║ún phß║⌐m, sao ch├⌐p h├áng loß║ít v├á x├│a h├áng loß║ít. UI n├¬u r├╡ bß║ún sao mß║╖c ─æß╗ïnh INACTIVE/tß╗ôn kho 0; x├│a c├│ thß╗â bß╗ï tß╗½ chß╗æi nß║┐u c├│ lß╗ïch sß╗¡ Order hoß║╖c Inventory.
-- Bß╗ò sung lß╗ïch sß╗¡ embedding v├á retry cho ß║únh FAILED ─æß╗º ─æiß╗üu kiß╗çn; giß╗» nguy├¬n quy tr├¼nh xß╗¡ l├╜ embedding v├á storage ph├¡a Backend.
-- Bß╗ò sung import XLSX/JSON/XML (tß╗æi ─æa 10 MB), tß║úi file JSON lß╗ùi tß╗½ng d├▓ng; export XLSX theo bß╗Ö lß╗ìc (Backend giß╗¢i hß║ín 5.000 sß║ún phß║⌐m/lß║ºn). Th├┤ng b├ío r├╡ import khß╗ƒi tß║ío tß╗ôn kho biß║┐n thß╗â bß║▒ng 0.
-- D├╣ng API/CSRF/session v├á quyß╗ün ADMIN hiß╗çn c├│; kh├┤ng thay ─æß╗òi Backend, API contract, Database hoß║╖c migration.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn x├íc minh sau khi pull.
+- Mở rộng `/admin/products` với bộ lọc theo trạng thái, danh mục, đội bóng, mùa giải và loại áo; giữ tìm kiếm, sắp xếp, phân trang, tùy chỉnh cột và cache danh sách.
+- Bổ sung tạo sản phẩm với metadata, 1–20 biến thể kích cỡ và tồn kho ban đầu, tối thiểu một ảnh chính; upload JPG/PNG theo giới hạn Backend. ProductCode tiếp tục do Backend sinh.
+- Bổ sung chỉnh sửa metadata theo đúng field thay đổi, thêm/xóa ảnh, chọn ảnh chính; không gửi lại các tham chiếu danh mục/đội bóng/mùa giải không đổi để tránh từ chối dữ liệu cũ đã INACTIVE.
+- Bổ sung quản lý biến thể hiện có: điều chỉnh tồn kho qua API InventoryAdjustment, bật/tắt trạng thái; không tự tạo/xóa kích cỡ vì Backend chưa cung cấp mutation tương ứng.
+- Bổ sung trạng thái Product, sao chép một sản phẩm, sao chép hàng loạt và xóa hàng loạt. UI nêu rõ bản sao mặc định INACTIVE/tồn kho 0; xóa có thể bị từ chối nếu có lịch sử Order hoặc Inventory.
+- Bổ sung lịch sử embedding và retry cho ảnh FAILED đủ điều kiện; giữ nguyên quy trình xử lý embedding và storage phía Backend.
+- Bổ sung import XLSX/JSON/XML (tối đa 10 MB), tải file JSON lỗi từng dòng; export XLSX theo bộ lọc (Backend giới hạn 5.000 sản phẩm/lần). Thông báo rõ import khởi tạo tồn kho biến thể bằng 0.
+- Dùng API/CSRF/session và quyền ADMIN hiện có; không thay đổi Backend, API contract, Database hoặc migration.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần xác minh sau khi pull.
 
 
 
-### Admin Products ΓÇô Tß╗ò chß╗⌐c lß║íi khu vß╗▒c heading actions (23/12/2026)
+### Admin Products – Tổ chức lại khu vực heading actions (23/12/2026)
 
-- Sß║»p xß║┐p lß║íi cß╗Ñm thao t├íc ─æß║ºu trang Quß║ún l├╜ sß║ún phß║⌐m theo hai cß║Ñp: thao t├íc ch├¡nh (L├ám mß╗¢i, Th├¬m sß║ún phß║⌐m) v├á c├┤ng cß╗Ñ dß╗» liß╗çu (chß╗ìn ─æß╗ïnh dß║íng, Xuß║Ñt file, Nhß║¡p dß╗» liß╗çu).
-- Gom nh├│m nhß║¡p/xuß║Ñt trong mß╗Öt v├╣ng c├┤ng cß╗Ñ ri├¬ng, th├¬m nh├ún ph├ón khu v├á ph├ón cß║Ñp n├║t ─æß╗â thao t├íc ch├¡nh nß╗òi bß║¡t h╞ín.
-- Tß╗æi ╞░u responsive: tß╗▒ xuß╗æng d├▓ng ß╗ƒ m├án h├¼nh trung b├¼nh, chuyß╗ân c├┤ng cß╗Ñ nhß║¡p/xuß║Ñt th├ánh bß╗æ cß╗Ñc dß╗ìc tr├¬n mobile v├á tr├ính tr├án ß╗ƒ m├án h├¼nh hß║╣p.
-- Chß╗ë thay ─æß╗òi markup v├á CSS cß╗ºa khu vß╗▒c heading actions; giß╗» nguy├¬n handler, state, API, ─æß╗ïnh dß║íng XLSX/JSON/XML v├á luß╗ông import hiß╗çn tß║íi.
-- Ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local; cß║ºn pull v├á x├íc minh hiß╗ân thß╗ï tr├¬n desktop/mobile.
+- Sắp xếp lại cụm thao tác đầu trang Quản lý sản phẩm theo hai cấp: thao tác chính (Làm mới, Thêm sản phẩm) và công cụ dữ liệu (chọn định dạng, Xuất file, Nhập dữ liệu).
+- Gom nhóm nhập/xuất trong một vùng công cụ riêng, thêm nhãn phân khu và phân cấp nút để thao tác chính nổi bật hơn.
+- Tối ưu responsive: tự xuống dòng ở màn hình trung bình, chuyển công cụ nhập/xuất thành bố cục dọc trên mobile và tránh tràn ở màn hình hẹp.
+- Chỉ thay đổi markup và CSS của khu vực heading actions; giữ nguyên handler, state, API, định dạng XLSX/JSON/XML và luồng import hiện tại.
+- Chưa chạy lint/build hoặc browser QA tại máy local; cần pull và xác minh hiển thị trên desktop/mobile.
 
 
-### Admin Audit Logs ΓÇô ─Éß╗ông bß╗Ö bß╗æ cß╗Ñc n├║t xuß║Ñt file (23/12/2026)
+### Admin Audit Logs – Đồng bộ bố cục nút xuất file (23/12/2026)
 
-- Tß╗ò chß╗⌐c lß║íi heading actions cß╗ºa trang Nhß║¡t k├╜ hoß║ít ─æß╗Öng theo c├╣ng ng├┤n ngß╗» giao diß╗çn vß╗¢i trang Quß║ún l├╜ sß║ún phß║⌐m.
-- ─Éß║╖t n├║t L├ám mß╗¢i ─æß╗Öc lß║¡p; gom n├║t Xuß║Ñt Excel trong mß╗Öt v├╣ng c├┤ng cß╗Ñ c├│ nh├ún XUß║ñT Dß╗« LIß╗åU.
-- Bß╗ò sung responsive cho tablet/mobile, giß╗» nguy├¬n trß║íng th├íi exporting, handler exportLogs v├á API xuß║Ñt nhß║¡t k├╜.
-- Chß╗ë thay ─æß╗òi JSX/CSS v├á t├ái liß╗çu tiß║┐n ─æß╗Ö; ch╞░a chß║íy lint/build hoß║╖c browser QA tß║íi m├íy local.
+- Tổ chức lại heading actions của trang Nhật ký hoạt động theo cùng ngôn ngữ giao diện với trang Quản lý sản phẩm.
+- Đặt nút Làm mới độc lập; gom nút Xuất Excel trong một vùng công cụ có nhãn XUẤT DỮ LIỆU.
+- Bổ sung responsive cho tablet/mobile, giữ nguyên trạng thái exporting, handler exportLogs và API xuất nhật ký.
+- Chỉ thay đổi JSX/CSS và tài liệu tiến độ; chưa chạy lint/build hoặc browser QA tại máy local.
 
 
-### Admin Audit Logs ΓÇô Bß╗ò sung xuß║Ñt JSON/XML (23/12/2026)
+### Admin Audit Logs – Bổ sung xuất JSON/XML (23/12/2026)
 
-- Bß╗ò sung lß╗▒a chß╗ìn ─æß╗ïnh dß║íng XLSX, JSON v├á XML tß║íi heading cß╗ºa trang Nhß║¡t k├╜ hoß║ít ─æß╗Öng.
-- Mß╗ƒ rß╗Öng API export bß║▒ng query `format=xlsx|json|xml`; mß║╖c ─æß╗ïnh XLSX ─æß╗â t╞░╞íng th├¡ch ng╞░ß╗úc.
-- Backend stream JSON/XML tß╗½ c├╣ng snapshot v├á bß╗Ö lß╗ìc AuditLog; XML escape nß╗Öi dung, object fields ─æ╞░ß╗úc serialize JSON; giß╗» audit event export v├á giß╗¢i hß║ín ─æß╗ông thß╗¥i hiß╗çn c├│.
-- E2E regression XLSX hiß╗çn c├│ ─æ╞░ß╗úc giß╗» nguy├¬n; cß║ºn bß╗ò sung/chß║íy kiß╗âm thß╗¡ HTTP JSON/XML tß║íi local c├╣ng `npm run test:admin-audit-log` v├á `npm run test:backend`, sau ─æ├│ lint/build frontend.
+- Bổ sung lựa chọn định dạng XLSX, JSON và XML tại heading của trang Nhật ký hoạt động.
+- Mở rộng API export bằng query `format=xlsx|json|xml`; mặc định XLSX để tương thích ngược.
+- Backend stream JSON/XML từ cùng snapshot và bộ lọc AuditLog; XML escape nội dung, object fields được serialize JSON; giữ audit event export và giới hạn đồng thời hiện có.
+- E2E regression XLSX hiện có được giữ nguyên; cần bổ sung/chạy kiểm thử HTTP JSON/XML tại local cùng `npm run test:admin-audit-log` và `npm run test:backend`, sau đó lint/build frontend.
 
 
-### Admin Products ΓÇô ─É├ính dß║Ñu t├¬n sß║ún phß║⌐m ─æ╞░ß╗úc sao ch├⌐p (23/12/2026)
+### Admin Products – Đánh dấu tên sản phẩm được sao chép (23/12/2026)
 
-- Khi sao ch├⌐p mß╗Öt sß║ún phß║⌐m hoß║╖c sao ch├⌐p h├áng loß║ít, t├¬n bß║ún sao ─æ╞░ß╗úc tß║ío vß╗¢i hß║¡u tß╗æ `_COPY` ß╗ƒ cuß╗æi ─æß╗â dß╗à ph├ón biß╗çt vß╗¢i sß║ún phß║⌐m gß╗æc.
-- Giß╗» nguy├¬n trß║íng th├íi mß║╖c ─æß╗ïnh INACTIVE, tß╗ôn kho 0, biß║┐n thß╗â, metadata v├á c╞í chß║┐ nh├ón bß║ún ß║únh ─æß╗Öc lß║¡p; chß╗ë thay ─æß╗òi t├¬n cß╗ºa bß║ún sao.
-- Bß║úo ─æß║úm hß║¡u tß╗æ `_COPY` vß║½n ─æ╞░ß╗úc giß╗» nß║┐u t├¬n gß╗æc ─æß║ít giß╗¢i hß║ín 200 k├╜ tß╗▒ bß║▒ng c├ích giß╗¢i hß║ín phß║ºn t├¬n tr╞░ß╗¢c hß║¡u tß╗æ.
-- Cß║¡p nhß║¡t HTTP E2E assertion cho t├¬n sß║ún phß║⌐m sau khi copy. Ch╞░a chß║íy kiß╗âm thß╗¡ tß║íi m├íy local; cß║ºn pull v├á chß║íy `npm run test:admin-product-copy` (nß║┐u script ─æ╞░ß╗úc khai b├ío) hoß║╖c runner t╞░╞íng ß╗⌐ng, sau ─æ├│ `npm run test:backend`.
+- Khi sao chép một sản phẩm hoặc sao chép hàng loạt, tên bản sao được tạo với hậu tố `_COPY` ở cuối để dễ phân biệt với sản phẩm gốc.
+- Giữ nguyên trạng thái mặc định INACTIVE, tồn kho 0, biến thể, metadata và cơ chế nhân bản ảnh độc lập; chỉ thay đổi tên của bản sao.
+- Bảo đảm hậu tố `_COPY` vẫn được giữ nếu tên gốc đạt giới hạn 200 ký tự bằng cách giới hạn phần tên trước hậu tố.
+- Cập nhật HTTP E2E assertion cho tên sản phẩm sau khi copy. Chưa chạy kiểm thử tại máy local; cần pull và chạy `npm run test:admin-product-copy` (nếu script được khai báo) hoặc runner tương ứng, sau đó `npm run test:backend`.
 
-### Giai ─æoß║ín 5 ΓÇô Chuß║⌐n bß╗ï dß╗» liß╗çu DEMO cho trang quß║ún trß╗ï (23/12/2026)
+### Giai đoạn 5 – Chuẩn bị dữ liệu DEMO cho trang quản trị (23/12/2026)
 
-- Bß╗ò sung lß╗çnh `npm run seed:admin-demo`, chß║íy th├┤ng qua `run-development-task.js` ─æß╗â nß║íp v├á x├íc thß╗▒c cß║Ñu h├¼nh Development DB tr╞░ß╗¢c khi khß╗ƒi tß║ío Prisma. Script chß╗ë chß║íy vß╗¢i ─æß╗ïnh danh `localhost:5433/nnkb_football_shop_dev`; kh├┤ng chß║íy tr├¬n database ch├¡nh.
-- Seed c├│ thß╗â chß║íy lß║íi: d├╣ng c├íc m├ú sß║ún phß║⌐m, email kh├ích h├áng, t├¬n danh mß╗Ñc/─æß╗Öi b├│ng v├á kh├│a idempotency c├│ tiß╗ün tß╗æ DEMO; kh├┤ng x├│a dß╗» liß╗çu ng╞░ß╗¥i d├╣ng v├á kh├┤ng tß║ío tr├╣ng ─æ╞ín khi chß║íy lß║íi.
-- Dß╗» liß╗çu dß╗▒ kiß║┐n gß╗ôm 3 Category, 3 Team, 3 Season, 5 sß║ún phß║⌐m, biß║┐n thß╗â nhiß╗üu mß╗⌐c tß╗ôn kho, 3 kh├ích h├áng/─æß╗ïa chß╗ë v├á 7 ─æ╞ín h├áng bao phß╗º ─æß╗º 6 trß║íng th├íi (c├│ 2 ─æ╞ín DELIVERED: mß╗Öt gß║ºn ─æ├óy, mß╗Öt khoß║úng 2 th├íng tr╞░ß╗¢c). ─É╞ín c├│ OrderItem, OrderStatusHistory, InventoryAdjustment v├á CODPayment ph├╣ hß╗úp trß║íng th├íi.
-- Bß╗ò sung BusinessStatistic cho doanh thu gß║ºn ─æ├óy, doanh thu lß╗ïch sß╗¡ v├á sß║ún phß║⌐m b├ín chß║íy ─æß╗â Dashboard hiß╗ân thß╗ï sß╗æ liß╗çu theo c╞í chß║┐ thß╗æng k├¬ hiß╗çn c├│.
-- ─É├ú th├¬m m├ú nguß╗ôn seed v├á ─æ─âng k├╜ script/task tr├¬n nh├ính `feature/admin-demo-data`. Ch╞░a chß║íy ─æ╞░ß╗úc seed tr├¬n Development DB cß╗ºa m├íy ng╞░ß╗¥i d├╣ng; cß║ºn kiß╗âm thß╗¡ thß╗▒c tß║┐ sau khi pull. Kh├┤ng thay ─æß╗òi schema hoß║╖c migration.
+- Bổ sung lệnh `npm run seed:admin-demo`, chạy thông qua `run-development-task.js` để nạp và xác thực cấu hình Development DB trước khi khởi tạo Prisma. Script chỉ chạy với định danh `localhost:5433/nnkb_football_shop_dev`; không chạy trên database chính.
+- Seed có thể chạy lại: dùng các mã sản phẩm, email khách hàng, tên danh mục/đội bóng và khóa idempotency có tiền tố DEMO; không xóa dữ liệu người dùng và không tạo trùng đơn khi chạy lại.
+- Dữ liệu dự kiến gồm 3 Category, 3 Team, 3 Season, 5 sản phẩm, biến thể nhiều mức tồn kho, 3 khách hàng/địa chỉ và 7 đơn hàng bao phủ đủ 6 trạng thái (có 2 đơn DELIVERED: một gần đây, một khoảng 2 tháng trước). Đơn có OrderItem, OrderStatusHistory, InventoryAdjustment và CODPayment phù hợp trạng thái.
+- Bổ sung BusinessStatistic cho doanh thu gần đây, doanh thu lịch sử và sản phẩm bán chạy để Dashboard hiển thị số liệu theo cơ chế thống kê hiện có.
+- Đã thêm mã nguồn seed và đăng ký script/task trên nhánh `feature/admin-demo-data`. Chưa chạy được seed trên Development DB của máy người dùng; cần kiểm thử thực tế sau khi pull. Không thay đổi schema hoặc migration.
 
-### 2026-12-24 ΓÇô Sß╗¡a delegate CODPayment trong seed dß╗» liß╗çu DEMO
-- ─Éß╗æi chiß║┐u `schema.prisma` x├íc nhß║¡n model t├¬n `CODPayment`; Prisma Client tß║ío delegate `cODPayment` (hß║í chß╗» c├íi ─æß║ºu, giß╗» nguy├¬n c├íc chß╗» hoa tiß║┐p theo).
-- Sß╗¡a preflight delegate v├á lß╗çnh tß║ío COD payment trong `backend/scripts/seed-admin-demo.js` tß╗½ `codPayment` th├ánh `cODPayment`.
-- Ch╞░a x├íc nhß║¡n seed th├ánh c├┤ng tr├¬n m├íy ph├ít triß╗ân; cß║ºn chß║íy lß║íi `npm run seed:admin-demo` sau khi pull commit.
-- R├á so├ít th├¬m t├¡nh to├án vß║╣n dß╗» liß╗çu: ─æß╗ìc tß╗ôn kho mß╗¢i nhß║Ñt trong transaction tr╞░ß╗¢c mß╗ùi ─æ╞ín ─æß╗â tr├ính d├╣ng sß╗æ tß╗ôn c┼⌐; chß╗ë tß║ío thß╗æng k├¬ mß║½u khi kh├│a duy nhß║Ñt ch╞░a tß╗ôn tß║íi, kh├┤ng ghi ─æ├¿ sß╗æ liß╗çu thß║¡t.
+### 2026-12-24 – Sửa delegate CODPayment trong seed dữ liệu DEMO
+- Đối chiếu `schema.prisma` xác nhận model tên `CODPayment`; Prisma Client tạo delegate `cODPayment` (hạ chữ cái đầu, giữ nguyên các chữ hoa tiếp theo).
+- Sửa preflight delegate và lệnh tạo COD payment trong `backend/scripts/seed-admin-demo.js` từ `codPayment` thành `cODPayment`.
+- Chưa xác nhận seed thành công trên máy phát triển; cần chạy lại `npm run seed:admin-demo` sau khi pull commit.
+- Rà soát thêm tính toàn vẹn dữ liệu: đọc tồn kho mới nhất trong transaction trước mỗi đơn để tránh dùng số tồn cũ; chỉ tạo thống kê mẫu khi khóa duy nhất chưa tồn tại, không ghi đè số liệu thật.
 
-### 2026-12-24 ΓÇô C─ân chiß╗üu rß╗Öng khung Checkout trong C├ái ─æß║╖t
-- Bß╗Å giß╗¢i hß║ín `max-width: 900px` cß╗ºa `.settings-panel`; ─æß║╖t `width: 100%; max-width: none` ─æß╗â khung Checkout/Vß║¡n chuyß╗ân rß╗Öng bß║▒ng khung thß╗æng k├¬ ph├¡a tr├¬n trong c├╣ng v├╣ng nß╗Öi dung.
-- Chß╗ë thay ─æß╗òi CSS tr├¼nh b├áy, kh├┤ng ß║únh h╞░ß╗ƒng API hoß║╖c dß╗» liß╗çu c├ái ─æß║╖t.
+### 2026-12-24 – Căn chiều rộng khung Checkout trong Cài đặt
+- Bỏ giới hạn `max-width: 900px` của `.settings-panel`; đặt `width: 100%; max-width: none` để khung Checkout/Vận chuyển rộng bằng khung thống kê phía trên trong cùng vùng nội dung.
+- Chỉ thay đổi CSS trình bày, không ảnh hưởng API hoặc dữ liệu cài đặt.
 
-### 2026-12-24 ΓÇô Giai ─æoß║ín 5 Frontend: bß║»t ─æß║ºu giao diß╗çn kh├ích h├áng / Shop
-- Chuyß╗ân trß╗ìng t├óm sau khi ho├án thiß╗çn phß║ím vi giao diß╗çn Admin sang storefront kh├ích h├áng 12SPORT.
-- Ho├án thiß╗çn trang Shop tß║íi `/shop`: lß║Ñy danh s├ích sß║ún phß║⌐m ─æang ACTIVE tß╗½ Public Product API; ─æß╗ông bß╗Ö danh mß╗Ñc, ─æß╗Öi b├│ng, m├╣a giß║úi; t├¼m kiß║┐m theo tß╗½ kh├│a/m├ú sß║ún phß║⌐m; lß╗ìc loß║íi ├ío; sß║»p xß║┐p theo mß╗¢i nhß║Ñt/gi├í/t├¬n; ph├ón trang 12 sß║ún phß║⌐m.
-- Bß╗ò sung trß║íng th├íi tß║úi, lß╗ùi, danh s├ích trß╗æng, ß║únh sß║ún phß║⌐m ch├¡nh v├á responsive desktop/mobile. ─Éiß╗üu h╞░ß╗¢ng tß╗½ Header v├á CTA trang chß╗º sang Shop.
-- Bß╗ò sung API client c├┤ng khai d├╣ng endpoint `GET /v1/products`, `GET /v1/categories`, `GET /v1/teams`, `GET /v1/seasons`; kh├┤ng thay ─æß╗òi Backend/API contract.
-- Ch╞░a x├íc minh lint/build hoß║╖c chß║íy tr├¼nh duyß╗çt tr├¬n m├íy local; b╞░ß╗¢c tiß║┐p theo l├á kiß╗âm tra UI vß╗¢i Development DB ─æ├ú seed DEMO, sau ─æ├│ triß╗ân khai Product Detail.
+### 2026-12-24 – Giai đoạn 5 Frontend: bắt đầu giao diện khách hàng / Shop
+- Chuyển trọng tâm sau khi hoàn thiện phạm vi giao diện Admin sang storefront khách hàng 12SPORT.
+- Hoàn thiện trang Shop tại `/shop`: lấy danh sách sản phẩm đang ACTIVE từ Public Product API; đồng bộ danh mục, đội bóng, mùa giải; tìm kiếm theo từ khóa/mã sản phẩm; lọc loại áo; sắp xếp theo mới nhất/giá/tên; phân trang 12 sản phẩm.
+- Bổ sung trạng thái tải, lỗi, danh sách trống, ảnh sản phẩm chính và responsive desktop/mobile. Điều hướng từ Header và CTA trang chủ sang Shop.
+- Bổ sung API client công khai dùng endpoint `GET /v1/products`, `GET /v1/categories`, `GET /v1/teams`, `GET /v1/seasons`; không thay đổi Backend/API contract.
+- Chưa xác minh lint/build hoặc chạy trình duyệt trên máy local; bước tiếp theo là kiểm tra UI với Development DB đã seed DEMO, sau đó triển khai Product Detail.
 
 
 ### 2026-12-24 – Shop: bổ sung ảnh nền mờ cho khu vực giới thiệu
