@@ -2074,3 +2074,14 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Nút thao tác trên trang Chi tiết sản phẩm sử dụng hành động “THÊM VÀO GIỎ HÀNG”, không tạo đơn hàng trực tiếp. Với Customer đã đăng nhập, thao tác gọi API thêm sản phẩm vào Customer Cart.
 - Lưu ý: Guest Cart (lưu LocalStorage, xem/cập nhật/xóa và đồng bộ sau đăng nhập) vẫn là hạng mục cần triển khai riêng; hiện tại khách chưa đăng nhập chưa thể thêm sản phẩm bằng luồng Guest Cart.
 - Chưa chạy lint/build hoặc browser QA sau thay đổi.
+
+### 2026-12-24 – Giai đoạn 5 Frontend: triển khai Guest Cart và đồng bộ sau đăng nhập
+
+- Bổ sung `frontend/src/services/guest-cart.js`: Guest Cart phiên bản hóa trong `localStorage`, gộp cùng Variant, tăng/giảm số lượng 1–99, xóa từng dòng/xóa toàn bộ; lưu snapshot tên sản phẩm, mã, size, giá, ảnh và trạng thái/tồn kho tại thời điểm thêm.
+- Trang chi tiết sản phẩm cho phép Guest thêm vào giỏ mà không cần đăng nhập; Customer tiếp tục dùng API Customer Cart; Admin không được dùng giỏ hàng.
+- Chuyển route `/cart` ra khỏi `RequireAuth`, hiển thị cùng giao diện cho Guest và Customer. Guest có thể xem/sửa/xóa giỏ hàng; số lượng vượt tồn kho vẫn được giữ và hiển thị cảnh báo, không tự giảm.
+- Guest nhấn “TIẾP TỤC ĐẶT HÀNG” sẽ thấy thông báo yêu cầu đăng nhập và liên kết đăng nhập do người dùng chủ động bấm; không tự chuyển trang. Nút Customer vẫn giữ trạng thái “SẮP HOÀN THIỆN”/disabled như phạm vi Checkout hiện tại.
+- Bổ sung `POST /v1/cart/sync` ở API client với `Idempotency-Key`; sau khi Customer đăng nhập hoặc khôi phục Session, Frontend gửi các dòng Guest Cart lên Backend. Chỉ xóa LocalStorage sau response thành công; nếu lỗi thì giữ dữ liệu và thông báo để thử lại. Warning từ Backend khi bỏ qua Variant không hợp lệ được thông báo cho người dùng.
+- Không thay đổi Backend API, Database, Prisma schema hoặc migration cho luồng đồng bộ; sử dụng đúng hợp đồng `/cart/sync` đã có.
+- Bổ sung `npm run provision:customer-test` cho môi trường Development: chỉ cho phép database `localhost:5433/nnkb_football_shop_dev`, yêu cầu xác nhận chính xác database và nhập mật khẩu ẩn hai lần; tạo hoặc đặt lại tài khoản `customer.test@nnkb.test` với role CUSTOMER/ACTIVE, thu hồi Session cũ khi đặt lại. Không in hoặc lưu mật khẩu vào repository.
+- Chưa chạy lint/build, Backend command hoặc browser QA trong môi trường local của người dùng; cần pull nhánh, kiểm tra Frontend và chạy lệnh provision để khôi phục tài khoản Customer test với mật khẩu mới do người dùng tự đặt.
