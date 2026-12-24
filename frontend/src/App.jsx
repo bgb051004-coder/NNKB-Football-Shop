@@ -504,7 +504,7 @@ function ProductWorkspace({ account, onLogout }) {
     const controller = new AbortController();
     const timer = window.setTimeout(() => loadProducts(controller.signal), 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [loadProducts, refreshKey]);
+  }, [loadProducts, refreshKey, page, limit, keyword, status, categoryId, teamId, seasonId, shirtType, sortBy, sortOrder]);
 
   useEffect(() => {
     localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify(columns.filter((column) => column.visible).map((column) => column.key)));
