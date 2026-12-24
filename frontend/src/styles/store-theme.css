@@ -327,6 +327,7 @@
   .admin-shell.theme-control .product-table tbody td { max-width: 90px; }
   .admin-shell.theme-control .product-table tbody td:has(.product-name) { max-width: 160px; }
   .admin-shell.theme-control .product-table .product-name { min-width: 130px; }
+  .admin-shell.theme-control .product-table tbody td:has(.status-pill) { text-overflow: clip; }
 }
 
 /* Điện thoại: nút và bộ lọc xếp hai cột để bảng không bị đẩy xuống quá xa */
