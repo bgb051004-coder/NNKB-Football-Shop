@@ -13,7 +13,7 @@ const AccountPage = lazy(() => import('./pages/CustomerAccountPage'));
 const CartPage = lazy(() => import('./pages/public/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const LoginPage = lazy(() => import('./pages/public/LoginPage'));
-const ProductPage = lazy(() => import('./pages/public/ProductDetailPage'));
+const ProductPage = lazy(() => import('./store/ProductPage'));
 const RegisterPage = lazy(() => import('./pages/public/RegisterPage'));
 
 // Khách mua hàng không phải tải mã của trang quản trị.
