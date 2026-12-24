@@ -6,6 +6,7 @@ import {
   startAdminNotificationJobs,
   stopAdminNotificationJobs,
 } from './modules/notifications/admin-notification-jobs.runtime.js';
+import { notificationStreams } from './modules/notifications/notification-stream.js';
 import { bankTransferExpiryJob } from './modules/orders/bank-transfer-expiry.job.js';
 import {
   initializeProductImageEmbeddingLifecycle,
@@ -41,6 +42,9 @@ async function shutdown(signal) {
 
   isShuttingDown = true;
   console.log(`\nReceived ${signal}. Shutting down gracefully...`);
+
+  // Open streams never finish by themselves and would keep the server alive.
+  notificationStreams.closeAll();
 
   server.close(async (error) => {
     if (error) {

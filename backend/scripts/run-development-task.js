@@ -134,7 +134,9 @@ const tasks = {
     'src/modules/notifications/notification-events.service.test.js',
     'src/modules/notifications/security-events.service.test.js',
     'src/modules/notifications/admin-notification-jobs.runtime.test.js',
+    'src/modules/notifications/notification-stream.test.js',
     'test/notification.http.e2e.test.js',
+    'test/notification-stream.http.e2e.test.js',
   ],
   'test:audit-logs': [
     '--test',

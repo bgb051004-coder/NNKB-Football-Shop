@@ -228,7 +228,7 @@ export async function startHttpE2E(label) {
   }
 
   return {
-    prisma, suffix, request, close,
+    prisma, suffix, baseUrl, request, close,
     createAccount, createSession, createCatalog, createSeason, createProduct, createOrder, createCoupon,
     createAddress, checkout, ensureShippingFee,
   };

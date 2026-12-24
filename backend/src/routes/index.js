@@ -11,6 +11,7 @@ import publicOrderTrackingRoutes from '../modules/orders/public-order-tracking.r
 import customerOrderRoutes from '../modules/orders/customer-order.routes.js';
 import publicCheckoutRoutes from '../modules/checkout/public-checkout.routes.js';
 import customerCartRoutes from '../modules/cart/cart.routes.js';
+import notificationStreamRoutes from '../modules/notifications/notification-stream.routes.js';
 import customerRoutes from '../modules/customers/customer.routes.js';
 import { publicRouter as publicCouponRoutes, customerRouter as customerCouponRoutes } from '../modules/coupons/coupon.routes.js';
 
@@ -41,5 +42,6 @@ router.use('/v1/orders', publicOrderTrackingRoutes);
 router.use('/v1/orders', customerOrderRoutes);
 router.use('/v1/cart', customerCartRoutes);
 router.use('/v1/customers', customerRoutes);
+router.use('/v1/notifications', notificationStreamRoutes);
 
 export default router;
