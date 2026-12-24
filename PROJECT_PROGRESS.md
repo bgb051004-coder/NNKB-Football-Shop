@@ -2232,3 +2232,11 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Sau đăng ký thành công, tự đăng nhập và chuyển về /home; nếu Guest Cart đang có dữ liệu thì dùng luồng đồng bộ hiện có, chỉ xóa Guest Cart khi Backend xác nhận thành công.
 - Bổ sung liên kết qua lại giữa trang Đăng nhập và Đăng ký; giữ nguyên luồng đăng nhập Admin.
 - Chưa chạy lint/build hoặc browser QA local; cần kiểm tra đăng ký hợp lệ, email trùng, validation lỗi và đồng bộ Guest Cart.
+
+### 2026-12-24 – UX: bảo đảm lỗi đăng ký luôn hiển thị và chống gửi lặp
+
+- Chuyển thông báo lỗi đăng ký sang banner cố định phía trên viewport; người dùng vẫn nhìn thấy dù đã cuộn form xuống cuối trang.
+- Banner dùng role=alert, aria-live=assertive, có tiêu đề và nội dung lỗi rõ ràng; khi lỗi xuất hiện, trang tự cuộn lên đầu và focus thông báo.
+- Khóa đồng bộ thao tác submit ngay khi bắt đầu gửi yêu cầu, kết hợp trạng thái busy để chặn nhấn lặp; nút chuyển trạng thái “ĐANG TẠO TÀI KHOẢN…” và bị vô hiệu hóa trong lúc xử lý.
+- Không thay đổi quy tắc validation hoặc API đăng ký.
+- Chưa chạy lint/build hoặc browser QA local.
