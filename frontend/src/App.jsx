@@ -2389,7 +2389,7 @@ function ProductDetailPage() {
         <div className="product-detail-meta"><span>MÙA GIẢI</span><strong>{product.season?.name || 'FOOTBALL COLLECTION'}</strong></div>
         {product.description && <div className="product-detail-description"><span>MÔ TẢ SẢN PHẨM</span><p>{product.description}</p></div>}
         <div className="product-size-block"><div><span>CHỌN KÍCH CỠ</span><small>Vui lòng chọn size trước khi thêm vào giỏ.</small></div><div className="product-size-options">{variants.map((variant) => <button type="button" key={variant.id} className={selectedVariant === variant.id ? 'is-selected' : ''} onClick={() => { setSelectedVariant(variant.id); setError(''); }}>{variant.size}</button>)}</div>{variants.length === 0 && <p className="product-no-size">Hiện chưa có kích cỡ khả dụng.</p>}</div>
-        <button className="product-size-guide-trigger" type="button" onClick={() => setShowSizeGuide(true)}>XEM BẢNG KÍCH CỠ <span aria-hidden="true">↗</span></button>
+        <button className="product-size-guide-trigger" type="button" onClick={() => setShowSizeGuide(true)}>XEM BẢNG KÍCH CỠ</button>
         {showSizeGuide && <div className="size-guide-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowSizeGuide(false); }}>
           <section className="size-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="size-guide-title">
             <div className="size-guide-heading"><div><span className="section-kicker">12SPORT / SIZE GUIDE</span><h2 id="size-guide-title">BẢNG KÍCH CỠ</h2><p>Thông số tham khảo khi chọn áo bóng đá.</p></div><button type="button" className="size-guide-close" onClick={() => setShowSizeGuide(false)} aria-label="Đóng bảng kích cỡ">×</button></div>
