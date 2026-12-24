@@ -6,7 +6,7 @@ import PageLoading from './components/PageLoading';
 import { useAuth } from './context/auth-context';
 import AuthProvider from './context/AuthProvider';
 import HomePage from './store/HomePage';
-import ShopPage from './pages/public/ShopPage';
+import ShopPage from './store/ShopPage';
 import StoreLayout from './store/StoreLayout';
 
 const AccountPage = lazy(() => import('./pages/CustomerAccountPage'));
