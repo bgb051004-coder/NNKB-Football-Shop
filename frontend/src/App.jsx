@@ -5,6 +5,10 @@ import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
 import CustomerAccountPage from './pages/CustomerAccountPage';
 
+function emitCartUpdated() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('12sport:cart-updated'));
+}
+
 const DEFAULT_COLUMNS = [
   { key: 'productCode', label: 'Mã sản phẩm', visible: true },
   { key: 'name', label: 'Tên sản phẩm', visible: true },
@@ -1906,6 +1910,7 @@ function AuthProvider({ children }) {
         guestCart.syncKey
       );
       clearGuestCart();
+      emitCartUpdated();
       return syncResult?.warnings?.length
         ? 'Đã đồng bộ giỏ hàng; một số kích cỡ không còn hợp lệ nên đã được bỏ qua. Vui lòng kiểm tra lại giỏ hàng.'
         : '';
@@ -1957,6 +1962,37 @@ function RequireAuth({ roles }) {
   return <Outlet />;
 }
 
+
+function CartCount() {
+  const { account, checkingSession } = useAuth();
+  const [count, setCount] = useState(0);
+  const refreshCount = useCallback(async () => {
+    try {
+      const snapshot = account?.role === 'CUSTOMER'
+        ? await getCustomerCart()
+        : getGuestCartSnapshot();
+      setCount((snapshot?.items || []).reduce((total, item) => total + Number(item.quantity || 0), 0));
+    } catch {
+      setCount(0);
+    }
+  }, [account]);
+
+  useEffect(() => {
+    if (checkingSession) return undefined;
+    const timer = window.setTimeout(() => refreshCount(), 0);
+    const handleCartUpdated = () => refreshCount();
+    window.addEventListener('12sport:cart-updated', handleCartUpdated);
+    window.addEventListener('storage', handleCartUpdated);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('12sport:cart-updated', handleCartUpdated);
+      window.removeEventListener('storage', handleCartUpdated);
+    };
+  }, [checkingSession, refreshCount]);
+
+  return <span className="header-count-badge" aria-label={count + ' sản phẩm trong giỏ hàng'}>{count > 99 ? '99+' : count}</span>;
+}
+
 function NotificationMenu() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
@@ -1980,10 +2016,9 @@ function NotificationMenu() {
   }, []);
 
   useEffect(() => {
-    if (!open) return undefined;
     const timer = window.setTimeout(() => loadNotifications(), 0);
     return () => window.clearTimeout(timer);
-  }, [open, loadNotifications]);
+  }, [loadNotifications]);
 
   async function markRead(notification) {
     if (notification.isRead || busyId) return;
@@ -2014,7 +2049,7 @@ function NotificationMenu() {
   }
 
   return <div className="notification-menu">
-    <button className="header-notification-button" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-haspopup="dialog">
+    <button className="header-notification-button" type="button" onClick={() => { const nextOpen = !open; setOpen(nextOpen); if (nextOpen) loadNotifications(); }} aria-expanded={open} aria-haspopup="dialog">
       <span aria-hidden="true">♧</span> Thông báo
       {unreadCount > 0 && <span className="notification-count">{unreadCount > 99 ? '99+' : unreadCount}</span>}
     </button>
@@ -2042,12 +2077,12 @@ function PublicLayout() {
       <Link className="public-brand" to="/home"><span className="brand-word">12SPORT<small>FOOTBALL APPAREL</small></span></Link>
       <nav className="main-nav" aria-label="Điều hướng chính">
         <Link to="/shop">Cửa hàng</Link>
-        <Link to="/cart">Giỏ hàng</Link>
-        {!customer && <a href="/home#story">Câu chuyện</a>}
+        <Link className="header-cart-link" to="/cart">Giỏ hàng <CartCount /></Link>
+        {customer ? <NotificationMenu /> : <a href="/home#story">Câu chuyện</a>}
       </nav>
       <div className="header-actions">
         {customer
-          ? <><Link className="header-login customer-name-link" to="/account" aria-label="Mở tài khoản">{account.fullName || account.email}</Link><NotificationMenu /></>
+          ? <Link className="header-login customer-name-link" to="/account" aria-label="Mở tài khoản">{account.fullName || account.email}</Link>
           : <Link className="header-login" to="/login">Đăng nhập <span>↗</span></Link>}
       </div>
     </header>
@@ -2319,6 +2354,7 @@ function ProductDetailPage() {
       } else {
         await addCustomerCartItem(selectedVariant, quantity);
       }
+      emitCartUpdated();
       setCartMessage('ĐÃ THÊM SẢN PHẨM VÀO GIỎ HÀNG.');
     } catch (requestError) {
       setError(requestError.message || 'Không thể thêm sản phẩm vào giỏ hàng.');
@@ -2413,6 +2449,7 @@ function CartPage() {
         const snapshot = await updateCustomerCartItem(item.cartItemId, quantity);
         setCart(snapshot || { items: [], subtotal: 0, warnings: [] });
       } else setCart(updateGuestCartItem(item.variantId, quantity));
+      emitCartUpdated();
     } catch (requestError) { setError(requestError.message || 'Không thể cập nhật số lượng.'); }
     finally { setBusyItemId(''); }
   }
@@ -2429,6 +2466,7 @@ function CartPage() {
           return { ...current, items, subtotal: items.reduce((sum, entry) => sum + Number(entry.lineTotal || 0), 0), warnings: (current.warnings || []).filter((entry) => entry.variantId !== item.variantId) };
         });
       } else setCart(removeGuestCartItem(item.variantId));
+      emitCartUpdated();
       setNotice('Đã xóa sản phẩm khỏi giỏ hàng.');
     } catch (requestError) { setError(requestError.message || 'Không thể xóa sản phẩm khỏi giỏ hàng.'); }
     finally { setBusyItemId(''); }
@@ -2441,6 +2479,7 @@ function CartPage() {
     try {
       if (isCustomer) await clearCustomerCart();
       else clearGuestCart();
+      emitCartUpdated();
       setCart({ items: [], subtotal: 0, warnings: [] });
       setNotice('Đã làm trống giỏ hàng.');
     } catch (requestError) { setError(requestError.message || 'Không thể làm trống giỏ hàng.'); }
@@ -2485,7 +2524,6 @@ function CartPage() {
           {hasBlockedItems && <p className="cart-summary-warning">Có sản phẩm không còn khả dụng hoặc vượt tồn kho. Hãy điều chỉnh giỏ hàng trước khi đặt hàng.</p>}
           <button className="cart-checkout-button" type="button" disabled={Boolean(account)} onClick={handleCheckout}>{account ? 'TIẾP TỤC ĐẶT HÀNG · SẮP HOÀN THIỆN' : 'TIẾP TỤC ĐẶT HÀNG'}</button>
           <p className="cart-summary-note">{account ? 'Chức năng đặt hàng sẽ được mở khi quy trình Checkout hoàn thiện.' : 'Bạn có thể thêm sản phẩm vào giỏ hàng mà chưa cần đăng nhập. Đăng nhập chỉ bắt buộc khi đặt hàng.'}</p>
-          <Link className="cart-continue-link" to="/shop">← TIẾP TỤC KHÁM PHÁ</Link>
         </aside>
       </div>
     </>}
