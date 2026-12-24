@@ -108,6 +108,18 @@ export async function getCustomerCart({ signal } = {}) {
   return request('/v1/cart', { signal });
 }
 
+export async function getPublicCheckoutConfig({ signal } = {}) {
+  return request('/v1/checkout/config', { signal });
+}
+
+export async function validateCustomerCoupon(code) {
+  return request('/v1/coupons/validate', { method: 'POST', csrf: true, body: JSON.stringify({ code }) });
+}
+
+export async function createCustomerOrder(body, idempotencyKey) {
+  return request('/v1/orders', { method: 'POST', csrf: true, headers: { 'Idempotency-Key': idempotencyKey }, body: JSON.stringify(body) });
+}
+
 export async function updateCustomerCartItem(cartItemId, quantity) {
   return request('/v1/cart/items/' + encodeURIComponent(cartItemId), {
     method: 'PATCH',
