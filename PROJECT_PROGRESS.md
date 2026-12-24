@@ -2272,3 +2272,12 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Bổ sung tinh chỉnh cho màn hình rất hẹp (390px trở xuống), gồm khoảng cách điều hướng, kích thước chữ, CTA và chiều cao Collection card.
 - Không thay đổi API, Backend, Database, dữ liệu sản phẩm, luồng xác thực hoặc nghiệp vụ mua hàng.
 - Đã cập nhật trên nhánh `feature/frontend-foundation`. Chưa chạy `npm run lint`, `npm run build` và chưa kiểm thử trực quan trên các viewport thật; cần xác nhận tại máy local sau khi pull.
+
+
+### 2026-12-24 – Frontend: sửa React lint tại luồng lỗi đăng ký
+
+- Sửa `react-hooks/set-state-in-effect` trong `CustomerRegisterPage`: không còn gọi `setFieldErrors`/`setFormError` đồng bộ từ effect để ánh xạ lỗi API.
+- Lỗi API hiện được phân loại thành lỗi trường hoặc lỗi biểu mẫu bằng giá trị dẫn xuất trực tiếp khi render; không tạo thêm lượt cập nhật state sau effect.
+- Khi người dùng sửa một trường, component yêu cầu component cha xóa lỗi API cũ và đồng thời xóa lỗi validation cục bộ của trường đó; giữ nguyên hiển thị lỗi ngay dưới trường tương ứng.
+- Giữ nguyên khóa chống gửi form trùng và quy tắc validation hiện tại.
+- Chưa thể chạy ESLint/build trong môi trường GitHub; cần chạy lại `npm run lint` và `npm run build` tại máy local sau khi pull.
