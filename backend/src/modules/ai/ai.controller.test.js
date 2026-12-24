@@ -2,26 +2,30 @@ import assert from 'node:assert/strict';
 import axios from 'axios';
 import test from 'node:test';
 
-import { getAIHealth } from './ai.controller.js';
+import {
+  getAIHealth,
+  isLikelyFootballJersey,
+  MIN_JERSEY_MARGIN,
+} from './ai.controller.js';
+
+test('jersey gate accepts the observed jersey fixture margin and rejects unrelated images', () => {
+  assert.equal(MIN_JERSEY_MARGIN, 0.05);
+  assert.equal(isLikelyFootballJersey(0.073284), true);
+  assert.equal(isLikelyFootballJersey(0.099440), true);
+  assert.equal(isLikelyFootballJersey(-0.015312), false);
+  assert.equal(isLikelyFootballJersey(Number.NaN), false);
+  assert.equal(isLikelyFootballJersey(undefined), false);
+});
 
 test('AI health response does not expose dependency error details', async (t) => {
   const internalDetail = 'connect ECONNREFUSED https://internal-user:secret@ai.internal:8000';
-
-  t.mock.method(axios, 'get', async () => {
-    throw new Error(internalDetail);
-  });
+  t.mock.method(axios, 'get', async () => { throw new Error(internalDetail); });
 
   const response = {
     statusCode: null,
     body: null,
-    status(statusCode) {
-      this.statusCode = statusCode;
-      return this;
-    },
-    json(body) {
-      this.body = body;
-      return this;
-    },
+    status(statusCode) { this.statusCode = statusCode; return this; },
+    json(body) { this.body = body; return this; },
   };
 
   await getAIHealth({}, response);

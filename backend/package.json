@@ -38,7 +38,9 @@
     "test:ai-visual-search": "node scripts/run-development-task.js test:ai-visual-search",
     "config:visual-search:ensure": "node scripts/ensure-visual-search-threshold.js",
     "seed:admin-demo": "node scripts/run-development-task.js seed:admin-demo",
-    "diagnose:visual-search": "node scripts/run-development-task.js diagnose:visual-search"
+    "diagnose:visual-search": "node scripts/run-development-task.js diagnose:visual-search",
+    "evaluate:visual-search": "node scripts/run-development-task.js evaluate:visual-search",
+    "evaluate:visual-search:fixtures": "node scripts/run-development-task.js evaluate:visual-search:fixtures"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

@@ -2313,3 +2313,13 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Cập nhật bố cục responsive cho tablet/mobile; giữ nguyên tiêu đề, nội dung giới thiệu, các lợi ích và liên kết khám phá bộ sưu tập.
 - Không thay đổi API, Backend, Database hoặc nghiệp vụ mua hàng.
 - Chưa chạy lint/build hoặc browser QA local.
+
+
+### 2026-12-24 – Tích hợp AI Visual Search PR #18, #19 và #20 vào main
+
+- Đối chiếu các nhánh PR với main trước khi tích hợp; không merge snapshot nhánh cũ vì các nhánh PR được tạo từ base đã lùi xa main. Chỉ đưa các thay đổi AI liên quan vào tree hiện tại, giữ nguyên các module Backend/Frontend mới hơn.
+- PR #18: bổ sung `npm run evaluate:visual-search`, công cụ read-only đánh giá retrieval trên Development DB; xác nhận đúng database/user và yêu cầu nhập chính xác danh tính DB trước khi đọc embeddings.
+- PR #19: bổ sung HSV histogram 19 bins; rerank candidate bằng 70% CLIP + 30% màu, tối đa 60 ảnh candidate, gộp theo Product, lọc score gap 0.16 và trả tối đa 3 Product. Không tự đổi CLIP threshold.
+- PR #20: bổ sung zero-shot jersey relevance margin từ CLIP text prompts; Backend chỉ truy vấn catalog khi margin đạt ngưỡng thử nghiệm 0.05. Margin là cosine-similarity difference, không phải xác suất. Bổ sung `npm run evaluate:visual-search:fixtures` để đánh giá positive, hard-negative và unrelated fixture trên Development DB; cập nhật Python evaluator với query-level maximum catalog score, TP/FP/FN/TN, recall và false-positive-rate theo threshold sweep.
+- Bổ sung unit test cho phân biệt màu và jersey gate; cập nhật HTTP E2E dùng PNG hợp lệ, kiểm tra ảnh không phải áo và reset IP quota trong phạm vi test. Mở rộng `test:ai-visual-search` để chạy color test.
+- Cập nhật API Design và README nhãn fixture. Không thay đổi Prisma schema, migration, dữ liệu hoặc threshold cấu hình. Cần chạy lại Backend AI tests, Python evaluator và fixture evaluator trên môi trường local/GPU sau khi pull; chưa tuyên bố các kiểm thử mới đã PASS.

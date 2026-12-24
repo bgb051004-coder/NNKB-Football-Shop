@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHmac, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import test, { after } from 'node:test';
+import sharp from 'sharp';
 import { loadDevelopmentEnvironment } from '../src/config/development-environment.js';
 
 loadDevelopmentEnvironment();
@@ -10,10 +11,12 @@ const [
   { default: app },
   { default: prisma },
   { closeSessionPool, querySessionStore },
+  { visualSearchRateLimit },
 ] = await Promise.all([
   import('../src/app.js'),
   import('../src/config/prisma.js'),
   import('../src/config/session.js'),
+  import('../src/middlewares/visual-search-rate-limit.middleware.js'),
 ]);
 
 const suffix = randomUUID();
@@ -22,15 +25,20 @@ const internalKey = process.env.AI_SERVICE_INTERNAL_KEY;
 const ids = { sessions: [] };
 const thresholdConfigKey = 'AI_VISUAL_SEARCH_SIMILARITY_THRESHOLD';
 const queryVector = Array.from({ length: 512 }, (_, index) => index === 0 ? 1 : 0);
-const pngBuffer = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
-  'base64',
-);
+const pngBuffer = await sharp({
+  create: {
+    width: 32,
+    height: 32,
+    channels: 3,
+    background: { r: 220, g: 25, b: 35 },
+  },
+}).png().toBuffer();
 
 let backendServer;
 let aiServer;
 let baseUrl;
 let aiMode = 'success';
+let aiJerseyMargin = 0.1;
 let aiRequestCount = 0;
 
 async function createSession(accountId) {
@@ -213,6 +221,7 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
         embedding: queryVector,
         modelName: 'openai/clip-vit-base-patch32',
         dimensions: 512,
+        jerseyMargin: aiJerseyMargin,
       }));
     });
   });
@@ -245,6 +254,13 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.products[0].id, product.id);
 
+  // A non-jersey classification is rejected before PostgreSQL catalog retrieval.
+  aiJerseyMargin = 0.01;
+  result = await sendImage(null);
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.deepEqual(result.data.products, []);
+  aiJerseyMargin = 0.1;
+
   // An upstream AI error is translated into the documented generic backend failure.
   aiMode = 'http-error';
   result = await sendImage(null);
@@ -262,6 +278,11 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
     'Public Product API must remain available when AI Service fails.',
   );
 
+  // Reset only this test server's IP quota so validation assertions reach the
+  // upload/validation middleware instead of being masked by the five-request limit.
+  // Production rate-limit settings and the independent Customer quota are unchanged.
+  visualSearchRateLimit.resetKey('127.0.0.1');
+
   // Invalid image bytes and a missing file are rejected before contacting AI Service.
   const requestsBeforeValidation = aiRequestCount;
   aiMode = 'success';
@@ -273,7 +294,7 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
   assert.equal(result.response.status, 400, JSON.stringify(result.data));
   assert.equal(aiRequestCount, requestsBeforeValidation);
 
-  assert.equal(aiRequestCount, 3);
+  assert.equal(aiRequestCount, 4);
 });
 
 after(async () => {

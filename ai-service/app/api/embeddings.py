@@ -1,4 +1,3 @@
-
 import hmac
 import os
 from io import BytesIO
@@ -7,12 +6,31 @@ from fastapi import APIRouter, File, Header, HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
 
 from app.core.clip_model import MODEL_NAME
-from app.services.embedding_service import generate_image_embedding
+from app.services.embedding_service import (
+    generate_image_embedding,
+    score_image_text_prompts,
+)
 
 router = APIRouter()
 
 MAX_IMAGE_SIZE = 10 * 1024 * 1024
 ALLOWED_FORMATS = {"JPEG", "PNG"}
+
+JERSEY_PROMPTS = [
+    "a photograph of a soccer jersey",
+    "a football club team shirt",
+    "a close-up photograph of a professional football kit top",
+    "a person wearing a soccer team jersey",
+    "the front of a football team match shirt",
+]
+NON_JERSEY_PROMPTS = [
+    "a landscape photograph",
+    "a pet animal",
+    "a household object",
+    "a plain casual t-shirt",
+    "a car",
+    "a plate of food",
+]
 
 
 @router.post("/image")
@@ -60,11 +78,19 @@ async def generate_embedding(
             image_data = uploaded_image.copy()
 
         embedding = generate_image_embedding(image_data)
+        prompt_scores = score_image_text_prompts(
+            image_data,
+            JERSEY_PROMPTS + NON_JERSEY_PROMPTS,
+        )
+        jersey_score = max(prompt_scores[:len(JERSEY_PROMPTS)])
+        non_jersey_score = max(prompt_scores[len(JERSEY_PROMPTS):])
+        jersey_margin = jersey_score - non_jersey_score
 
         return {
             "embedding": embedding,
             "modelName": MODEL_NAME,
-            "dimensions": len(embedding)
+            "dimensions": len(embedding),
+            "jerseyMargin": jersey_margin,
         }
 
     except UnidentifiedImageError:

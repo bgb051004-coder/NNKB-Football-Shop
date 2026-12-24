@@ -841,7 +841,7 @@ Trả một bản ghi đầy đủ theo snapshot đã lưu. AuditLog bất biế
 
 **Actor:** Guest hoặc Customer. IP limiter 5 request/phút áp dụng cho mọi caller. Optional Session authentication nạp account nếu có; Customer đã đăng nhập chịu thêm account limiter độc lập 5 request/phút, trong khi Guest không cần đăng nhập. Tối đa 2 tác vụ đồng thời; timeout 30 giây.
 
-**Luồng xử lý:** Frontend gửi ảnh đến Node Backend; Node xác thực loại/kích thước, gọi Python FastAPI tạo CLIP query embedding; Node Backend truy vấn pgvector. Python không kết nối PostgreSQL. Chỉ Product ACTIVE được trả về; tối đa 10 kết quả vượt threshold.
+**Luồng xử lý:** Frontend gửi ảnh đến Node Backend; Node xác thực loại/kích thước, gọi Python FastAPI tạo CLIP query embedding; Node Backend truy vấn pgvector. Python không kết nối PostgreSQL. Chỉ Product ACTIVE được trả về; tối đa 3 kết quả sau khi kết hợp CLIP similarity và độ tương đồng màu HSV; kết quả cách quá xa điểm tổng hợp tốt nhất bị loại. Ngưỡng cấu hình vẫn được áp dụng cho CLIP candidate retrieval.
 
 **Response 200 – data**
 ```json
