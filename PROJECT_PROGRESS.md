@@ -2085,3 +2085,14 @@ Ng╞░ß╗¥i d├╣ng ─æ├ú chß║íy lß║íi ba bß╗Ö HTTP E2E 
 - Không thay đổi Backend API, Database, Prisma schema hoặc migration cho luồng đồng bộ; sử dụng đúng hợp đồng `/cart/sync` đã có.
 - Bổ sung `npm run provision:customer-test` cho môi trường Development: chỉ cho phép database `localhost:5433/nnkb_football_shop_dev`, yêu cầu xác nhận chính xác database và nhập mật khẩu ẩn hai lần; tạo hoặc đặt lại tài khoản `customer.test@nnkb.test` với role CUSTOMER/ACTIVE, thu hồi Session cũ khi đặt lại. Không in hoặc lưu mật khẩu vào repository.
 - Chưa chạy lint/build, Backend command hoặc browser QA trong môi trường local của người dùng; cần pull nhánh, kiểm tra Frontend và chạy lệnh provision để khôi phục tài khoản Customer test với mật khẩu mới do người dùng tự đặt.
+
+### 2026-12-24 – Giai đoạn 5 Frontend: đồng bộ Public Header, Customer Header và trang chủ
+
+- Gộp nội dung “Dịch vụ” (chọn áo dễ dàng, mua sắm thuận tiện, cộng đồng) vào chính section “Câu chuyện”; xóa section benefits riêng và bỏ anchor Dịch vụ khỏi điều hướng.
+- Public Header sắp xếp “Cửa hàng – Giỏ hàng – Câu chuyện”; Giỏ hàng là liên kết điều hướng thông thường, không còn dùng kiểu nút nổi bật như Đăng nhập.
+- Khi Customer đăng nhập, dùng chung Public Header: “Cửa hàng – Giỏ hàng – Tài khoản”; phần CTA bên phải hiển thị tên Customer và dẫn đến trang Tài khoản. Bỏ nút Đăng xuất khỏi Header.
+- Đưa thao tác Đăng xuất vào trang Tài khoản; đăng xuất xong quay về /home.
+- Chuyển trang chủ chính thức sang /home; / chuyển hướng về /home; logo, breadcrumb, liên kết trở về cửa hàng và wildcard fallback được cập nhật.
+- Đăng nhập Customer thành công (hoặc mở trang đăng nhập khi đã có Customer session) chuyển đến /home; luồng Admin vẫn chuyển đến /admin.
+- Tái sử dụng PublicLayout cho trang Tài khoản Customer để header không thay đổi giữa các trang.
+- Chưa chạy lint/build hoặc browser QA local; cần pull nhánh và kiểm tra responsive/header, điều hướng / → /home, login/logout.
