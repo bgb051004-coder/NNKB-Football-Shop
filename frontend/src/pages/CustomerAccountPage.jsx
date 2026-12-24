@@ -25,8 +25,8 @@ const statusClass = {
 };
 const blankAddress = { recipientName: '', recipientPhone: '', province: '', ward: '', detailAddress: '', isDefault: false };
 
-function AccountField({ label, value, onChange, type = 'text', required = false, placeholder = '' }) {
-  return <label className="account-field"><span>{label}</span><input className="form-control" type={type} value={value} onChange={onChange} required={required} placeholder={placeholder} /></label>;
+function AccountField({ label, value, onChange, type = 'text', required = false, placeholder = '', error = '', inputMode }) {
+  return <label className="account-field"><span>{label}</span><input className={'form-control' + (error ? ' is-invalid' : '')} type={type} value={value} onChange={onChange} required={required} placeholder={placeholder} inputMode={inputMode} aria-invalid={Boolean(error)} />{error && <small className="account-field-error" role="alert">{error}</small>}</label>;
 }
 
 export default function CustomerAccountPage({ account, signOut }) {
@@ -40,6 +40,8 @@ export default function CustomerAccountPage({ account, signOut }) {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [orderHistory, setOrderHistory] = useState([]);
   const [profileDraft, setProfileDraft] = useState({ fullName: '', phone: '' });
+  const [profilePhoneError, setProfilePhoneError] = useState('');
+  const [addressPhoneError, setAddressPhoneError] = useState('');
   const [addressDraft, setAddressDraft] = useState(blankAddress);
   const [editingAddressId, setEditingAddressId] = useState(null);
   const [showAddressForm, setShowAddressForm] = useState(false);
@@ -77,8 +79,19 @@ export default function CustomerAccountPage({ account, signOut }) {
     catch (e) { setError(e.message || 'Không thể đăng xuất.'); }
   }
 
+  function validatePhone(value, required = false) {
+    const phone = String(value || '').trim();
+    if (!phone && !required) return '';
+    if (!/^0\\d{9}$/.test(phone)) return 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0 (ví dụ: 0912345678).';
+    return '';
+  }
+
   async function saveProfile(event) {
-    event.preventDefault(); setSaving(true); setError(''); setNotice('');
+    event.preventDefault();
+    const phoneError = validatePhone(profileDraft.phone);
+    setProfilePhoneError(phoneError);
+    if (phoneError) return;
+    setSaving(true); setError(''); setNotice('');
     try {
       const result = await updateCustomerProfile({ fullName: profileDraft.fullName.trim(), phone: profileDraft.phone.trim() || null });
       setProfile(result.customer);
@@ -90,15 +103,19 @@ export default function CustomerAccountPage({ account, signOut }) {
 
   function startAddAddress() {
     setEditingAddressId(null); setAddressDraft({ ...blankAddress, recipientName: profile?.fullName || '', recipientPhone: profile?.phone || '' });
-    setShowAddressForm(true); setError(''); setNotice('');
+    setAddressPhoneError(''); setShowAddressForm(true); setError(''); setNotice('');
   }
   function startEditAddress(address) {
     setEditingAddressId(address.id);
     setAddressDraft({ recipientName: address.recipientName, recipientPhone: address.recipientPhone, province: address.province, ward: address.ward, detailAddress: address.detailAddress, isDefault: address.isDefault });
-    setShowAddressForm(true); setError(''); setNotice('');
+    setAddressPhoneError(''); setShowAddressForm(true); setError(''); setNotice('');
   }
   async function saveAddress(event) {
-    event.preventDefault(); setSaving(true); setError(''); setNotice('');
+    event.preventDefault();
+    const phoneError = validatePhone(addressDraft.recipientPhone, true);
+    setAddressPhoneError(phoneError);
+    if (phoneError) return;
+    setSaving(true); setError(''); setNotice('');
     try {
       if (editingAddressId) await updateCustomerAddress(editingAddressId, addressDraft);
       else await createCustomerAddress(addressDraft);
@@ -172,7 +189,7 @@ export default function CustomerAccountPage({ account, signOut }) {
             <p className="account-section-intro">Cập nhật thông tin liên hệ để 12SPORT hỗ trợ bạn tốt hơn trong mỗi đơn hàng.</p>
             <form className="account-form-grid" onSubmit={saveProfile}>
               <AccountField label="HỌ VÀ TÊN" value={profileDraft.fullName} onChange={(e) => setProfileDraft((v) => ({ ...v, fullName: e.target.value }))} required placeholder="Tên người nhận"/>
-              <AccountField label="SỐ ĐIỆN THOẠI" value={profileDraft.phone} onChange={(e) => setProfileDraft((v) => ({ ...v, phone: e.target.value }))} placeholder="0912345678"/>
+              <AccountField label="SỐ ĐIỆN THOẠI" value={profileDraft.phone} onChange={(e) => { setProfileDraft((v) => ({ ...v, phone: e.target.value })); if (profilePhoneError) setProfilePhoneError(validatePhone(e.target.value)); }} placeholder="0912345678" error={profilePhoneError} inputMode="numeric"/>
               <label className="account-field full"><span>ĐỊA CHỈ EMAIL</span><input className="form-control" value={profile?.email || ''} disabled/><small>Email đăng nhập hiện chưa hỗ trợ thay đổi.</small></label>
               <div className="account-form-actions"><button className="account-primary-button" type="submit" disabled={saving}>{saving ? 'ĐANG LƯU…' : 'LƯU THAY ĐỔI'} <span>↗</span></button></div>
             </form>
@@ -185,7 +202,7 @@ export default function CustomerAccountPage({ account, signOut }) {
               <div className="account-section-heading compact"><h3>{editingAddressId ? 'CHỈNH SỬA ĐỊA CHỈ' : 'ĐỊA CHỈ MỚI'}</h3><button type="button" onClick={() => setShowAddressForm(false)}>ĐÓNG ×</button></div>
               <div className="account-form-grid">
                 <AccountField label="TÊN NGƯỜI NHẬN" value={addressDraft.recipientName} onChange={(e) => setAddressDraft((v) => ({ ...v, recipientName: e.target.value }))} required/>
-                <AccountField label="SỐ ĐIỆN THOẠI" value={addressDraft.recipientPhone} onChange={(e) => setAddressDraft((v) => ({ ...v, recipientPhone: e.target.value }))} required placeholder="0912345678"/>
+                <AccountField label="SỐ ĐIỆN THOẠI" value={addressDraft.recipientPhone} onChange={(e) => { setAddressDraft((v) => ({ ...v, recipientPhone: e.target.value })); if (addressPhoneError) setAddressPhoneError(validatePhone(e.target.value, true)); }} required placeholder="0912345678" error={addressPhoneError} inputMode="numeric"/>
                 <AccountField label="TỈNH / THÀNH PHỐ" value={addressDraft.province} onChange={(e) => setAddressDraft((v) => ({ ...v, province: e.target.value }))} required/>
                 <AccountField label="PHƯỜNG / XÃ" value={addressDraft.ward} onChange={(e) => setAddressDraft((v) => ({ ...v, ward: e.target.value }))} required/>
                 <AccountField label="ĐỊA CHỈ CHI TIẾT" value={addressDraft.detailAddress} onChange={(e) => setAddressDraft((v) => ({ ...v, detailAddress: e.target.value }))} required placeholder="Số nhà, tên đường…"/>
