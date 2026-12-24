@@ -206,7 +206,7 @@ export default function CheckoutPage() {
         </section>
         <section className="checkout-section checkout-payment">
           <div className="checkout-section-heading"><div><span className="section-kicker">03 / PAYMENT</span><h2>PHƯƠNG THỨC THANH TOÁN</h2></div></div>
-          <div className="checkout-cod-card"><span className="checkout-cod-icon">₫</span><div><strong>THANH TOÁN KHI NHẬN HÀNG (COD)</strong><p>Bạn thanh toán trực tiếp cho đơn vị vận chuyển khi nhận được sản phẩm.</p></div><span className="checkout-cod-selected">COD</span></div>
+          <div className="checkout-cod-card"><span className="checkout-cod-icon">COD</span><div><strong>THANH TOÁN KHI NHẬN HÀNG (COD)</strong><p>Bạn thanh toán trực tiếp cho đơn vị vận chuyển khi nhận được sản phẩm.</p></div><span className="checkout-cod-selected">ĐÃ CHỌN</span></div>
         </section>
       </div>
       <aside className="checkout-summary">
