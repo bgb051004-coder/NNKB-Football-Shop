@@ -1521,3 +1521,16 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
   .collection-card{height:280px}
   .collection-info h3{font-size:32px}
 }
+
+
+/* Compact guest login action in the public header without changing customer account link sizing. */
+.public-header .header-actions > .header-login:not(.customer-name-link) {
+  gap: 8px;
+  padding: 8px 12px;
+}
+@media (max-width: 640px) {
+  .public-header .header-actions > .header-login:not(.customer-name-link) {
+    gap: 6px;
+    padding: 7px 9px;
+  }
+}
