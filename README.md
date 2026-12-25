@@ -4,6 +4,30 @@ Website bán áo bóng đá: khách xem, thử và đặt mua áo; quản trị 
 
 ![Trang chủ 12SPORT](docs/screenshots/trang-chu.jpg)
 
+## Giao diện
+
+**Cửa hàng**
+
+| Danh sách áo | Chi tiết áo |
+|---|---|
+| ![Danh sách áo](docs/screenshots/danh-sach.jpg) | ![Chi tiết áo](docs/screenshots/chi-tiet-ao.jpg) |
+
+| Thanh toán chuyển khoản QR |
+|---|
+| ![Mã QR sau khi đặt hàng](docs/screenshots/thanh-toan-qr.jpg) |
+
+Mã QR trong ảnh dùng tài khoản mẫu, đừng chuyển tiền vào đó.
+
+**Trang quản trị**
+
+| Tổng quan | Sản phẩm |
+|---|---|
+| ![Tổng quan kinh doanh](docs/screenshots/admin-tong-quan.jpg) | ![Quản lý sản phẩm](docs/screenshots/admin-san-pham.jpg) |
+
+| Đơn hàng |
+|---|
+| ![Quản lý đơn hàng](docs/screenshots/admin-don-hang.jpg) |
+
 ## Chức năng chính
 
 **Khách hàng**
