@@ -1,3 +1,14 @@
+### 2026-12-25 – AI Visual Search: chuẩn bị quy trình dữ liệu Jersey Recognizer
+
+- Truy xuất đúng nguồn đã thống nhất: `TanvirRaihanKhan/Jersey_Recognizer`; README xác nhận bộ dữ liệu được thu thập qua DuckDuckGo, làm sạch thủ công và phân loại áo của 20 câu lạc bộ. Link Google Drive được lấy từ `data/README.md`.
+- Xác định giới hạn quyền sử dụng: repository có MIT License cho mã nguồn, nhưng không có giấy phép riêng cho ảnh trong Google Drive. Vì vậy không commit hoặc phân phối lại ảnh; dữ liệu chỉ được giữ local cho đánh giá cho đến khi quyền sử dụng được làm rõ.
+- Bổ sung `ai-service/scripts/prepare_external_jersey_dataset.py`: tùy chọn tải Google Drive bằng gdown; tự tìm thư mục class; kiểm tra ảnh đọc được, kích thước, SHA-256 và ảnh trùng chính xác; tạo manifest CSV, báo cáo JSON và mẫu JPEG cân bằng tối đa 10 ảnh/class (tối đa 200 ảnh).
+- Bổ sung `ai-service/requirements-dataset.txt` riêng cho công cụ dữ liệu, không thêm gdown vào runtime AI Service; thêm hướng dẫn tại `ai-service/data/external/README.md`.
+- Thêm ignore cho dữ liệu tải về và mẫu sinh ra tại `ai-service/data/external/jersey-recognizer/`; không đưa ảnh nhị phân vào Git.
+- Ý nghĩa đánh giá: ảnh 20 câu lạc bộ là hard negative dạng áo bóng đá ngoài catalog 12SPORT, không phải positive cùng sản phẩm; nguồn không cung cấp nhãn mùa giải/home-away-third và không có nhóm ảnh non-jersey.
+- Chưa tải được nội dung Drive trong môi trường thực thi hiện tại do Google Drive không truy cập được qua công cụ web và môi trường container không có kết nối DNS ra Internet. Chưa có số lượng ảnh thực tế, báo cáo audit hoặc kết quả evaluator; cần chạy downloader trên máy Windows của dự án sau khi pull nhánh.
+- Chưa thay đổi CLIP, threshold, trọng số reranking, database, migration hoặc production search logic. Chưa chạy test/lint local; cần kiểm tra script trên máy Windows trước khi dùng dữ liệu vào evaluator.
+
 ### 2026-12-24 – Tài liệu: bổ sung hướng dẫn cài đặt môi trường cho thành viên mới
 
 - Tạo `SETUP_GUIDE.md` hướng dẫn Windows/PowerShell từ cài công cụ, clone Private Repository, khởi tạo PostgreSQL 17 + pgvector, cấu hình Development Database/shadow database, cài Backend/AI Service/Frontend đến chạy và kiểm tra toàn hệ thống.

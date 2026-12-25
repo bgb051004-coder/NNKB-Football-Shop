@@ -43,3 +43,6 @@ Thumbs.db
 backend/src/generated/prisma/
 # Uploaded product images (persistent local storage)
 backend/storage/
+# External research datasets and generated evaluation samples (never commit images)
+ai-service/data/external/jersey-recognizer/source/
+ai-service/data/external/jersey-recognizer/prepared/
