@@ -600,7 +600,6 @@ Khi Customer nhấn nút “Đặt hàng”, Frontend tạo Request từ bộ th
 - `use-case.md`: danh sách Actor và Use Case.
 - `non-functional-requirements.md`: yêu cầu bảo mật và các yêu cầu phi chức năng.
 - `acceptance-criteria.md`: tiêu chí kiểm thử nghiệm thu.
-- `PROJECT_PROGRESS.md`: trạng thái thực hiện và quyết định đã chốt.
 
 
 

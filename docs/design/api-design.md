@@ -28,6 +28,7 @@ Admin tạo thủ công; không đăng ký Admin hoặc reset password MVP. Cust
 | Method | Endpoint | Actor | Mục đích |
 |---|---|---|---|
 | GET | `/categories`, `/teams`, `/seasons` | Guest/Customer | Catalog ACTIVE |
+| GET | `/announcement` | Guest/Customer | Dải thông báo đang bật: `{ announcement: { text } }`, hoặc `null` khi tắt |
 | GET | `/products` | Guest/Customer | Danh sách/tìm kiếm/lọc/sắp xếp |
 | GET | `/products/:productId` | Guest/Customer | Chi tiết Product ACTIVE |
 | GET/PATCH | `/customers/me` | Customer | Xem/cập nhật hồ sơ |
@@ -107,6 +108,10 @@ Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đ
 | PATCH | `/admin/categories/:id/status`, `/admin/teams/:id/status`, `/admin/seasons/:id/status` | Admin | ACTIVE/INACTIVE |
 ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Admin có thể thêm Variant sau khi tạo Product (size chuẩn hóa uppercase, stock khởi tạo 0, tối đa 20 Variant/Product). Chỉ xóa cứng Variant khi stock = 0 và chưa được OrderItem, CartItem hoặc InventoryAdjustment tham chiếu; nếu đã có lịch sử thì chỉ được chuyển INACTIVE để bảo toàn dữ liệu. Create yêu cầu Category/Team ACTIVE; Season nếu có phải ACTIVE. Product/Variant mặc định ACTIVE. PATCH không sửa id, ProductCode, stock, status hoặc embedding qua endpoint metadata. Thay ảnh dùng `images` (metadata của ảnh thay thế có `replaceImageId`), `removeImageIds` và `primaryImageId`; không cần upload lại ảnh giữ nguyên; sau cập nhật phải còn tối thiểu một ảnh và đúng một ảnh chính. Product chỉ hard-delete nếu chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc Variant; nếu không chuyển INACTIVE. Copy tạo ProductCode mới, stock 0, INACTIVE. Import xử lý từng dòng, trả lỗi; không tạo ImportHistory entity. Catalog được Product tham chiếu không hard-delete.
 
+**Thử áo (thêm 25/12/2026).** `POST /admin/products` và `PATCH /admin/products/:productId` nhận thêm các trường multipart không bắt buộc: `tryOnImage` (một file PNG có nền trong suốt, cạnh dài từ 800px), `tryOnAnchors` (JSON `{ leftShoulder, rightShoulder, hem }`, mỗi điểm `{ x, y }` theo phần trăm ảnh, trái phải tính theo người mặc), `tryOnEnabled` (`true`/`false`), `removeTryOnImage` (`true`, chỉ PATCH). Thay ảnh thì các điểm cũ bị xóa và thử áo tắt, trừ khi gửi kèm giá trị mới. Lỗi 422: `TRY_ON_IMAGE_NOT_PNG`, `TRY_ON_IMAGE_TOO_SMALL`, `TRY_ON_IMAGE_NOT_TRANSPARENT`, `TRY_ON_FIELDS_INVALID`, `TRY_ON_INCOMPLETE`.
+
+`GET /products` và `GET /products/:productId` trả thêm `tryOn`: `{ imageUrl, anchors }` khi đang bật, `null` khi tắt. `GET /products` nhận thêm bộ lọc `tryOn=true`. Không có endpoint nào nhận ảnh của khách.
+
 ### 8.1. Import/Export Product
 - POST `/admin/products/import` nhận multipart/form-data với field `file`, hỗ trợ `.xlsx`, `.json`, `.xml`; tối đa 10 MB và 5.000 bản ghi mỗi lần.
 - Dữ liệu mỗi Product gồm `name`, `description`, `categoryId`, `teamId`, `seasonId`, `shirtType`, `price`, `variants[]` (size). Có thể gửi kèm `productCode`, tên catalog, status, stock/status Variant từ file Export; Backend không sử dụng ProductCode/status/stock từ file để ghi đè.
@@ -131,6 +136,7 @@ Status PENDING → PROCESSING → SUCCESS/FAILED. Retry chỉ áp dụng ảnh m
 | GET | `/admin/inventory/adjustments` | Admin | Lịch sử InventoryAdjustment |
 | GET/PATCH | `/admin/settings` | Admin | Đọc/cập nhật shippingFee, lowStockThreshold |
 | DELETE | `/admin/settings/shipping-fee` | Admin | Xóa cấu hình phí vận chuyển mặc định |
+| GET/PUT | `/admin/settings/announcement` | Admin | Đọc/lưu dải thông báo của cửa hàng: `{ enabled, text }` |
 Điều chỉnh stock dùng PATCH Variant stock; không endpoint riêng. Body stockQuantity mới; Backend tính delta và ghi InventoryAdjustment MANUAL cùng transaction; không reason; không đổi quantity thì không tạo Adjustment. MANUAL: adminId NOT NULL/orderId NULL. Nguồn Order: adminId NULL/orderId NOT NULL lúc tạo; có thể SET NULL khi Order bị xóa hợp lệ. Lịch sử dùng quantityBefore/quantityAfter. lowStockThreshold toàn cục mặc định 5; shippingFee chỉ áp dụng Order mới. DELETE /admin/settings/shipping-fee yêu cầu CSRF, xóa riêng SystemConfiguration.shipping_fee, trả shippingFee=null và ghi AuditLog; Order đã tạo không đổi vì phí đã được snapshot. Nếu chưa có cấu hình, thao tác idempotent.
 
 ## 10. Customer Management và Dashboard
@@ -714,6 +720,8 @@ Frontend không tự cộng 30 ngày để tạo số liệu chính thức; Back
 ```
 Cho phép gửi một hoặc cả hai field. Giá trị là số nguyên không âm. Backend cập nhật SystemConfiguration theo configKey, lưu Admin cập nhật và updatedAt. shippingFee mới chỉ áp dụng Order tạo sau thời điểm cập nhật; Order hiện có giữ snapshot. lowStockThreshold mới áp dụng phân loại/cảnh báo tồn kho từ thời điểm cập nhật; không sửa stock hoặc lịch sử cũ. Nếu giá trị không đổi, không tạo AuditLog trùng.
 
+**PUT /admin/settings/announcement:** body `{ enabled, text }`, cần CSRF. `text` tối đa 120 ký tự, bắt buộc có chữ khi `enabled=true`. Lưu ở SystemConfiguration.store_announcement và ghi AuditLog khi có thay đổi. Khi tắt, chữ được giữ lại nhưng API công khai không trả ra.
+
 
 
 ## 21. Chi tiết hợp đồng API – Notification và AuditLog
@@ -841,7 +849,7 @@ Trả một bản ghi đầy đủ theo snapshot đã lưu. AuditLog bất biế
 
 **Actor:** Guest hoặc Customer. IP limiter 5 request/phút áp dụng cho mọi caller. Optional Session authentication nạp account nếu có; Customer đã đăng nhập chịu thêm account limiter độc lập 5 request/phút, trong khi Guest không cần đăng nhập. Tối đa 2 tác vụ đồng thời; timeout 30 giây.
 
-**Luồng xử lý:** Frontend gửi ảnh đến Node Backend; Node xác thực loại/kích thước, gọi Python FastAPI tạo CLIP query embedding; Node Backend truy vấn pgvector. Python không kết nối PostgreSQL. Chỉ Product ACTIVE được trả về; tối đa 3 kết quả sau khi kết hợp CLIP similarity và độ tương đồng màu HSV; kết quả cách quá xa điểm tổng hợp tốt nhất bị loại. Ngưỡng cấu hình vẫn được áp dụng cho CLIP candidate retrieval.
+**Luồng xử lý:** Frontend gửi ảnh đến Node Backend; Node xác thực loại/kích thước, gọi Python FastAPI tạo CLIP query embedding cho cả ảnh và phần giữa ảnh, lấy điểm cao hơn; mỗi Product trả kèm các trường công khai như danh sách Product (gồm `primaryImage`); Node Backend truy vấn pgvector. Python không kết nối PostgreSQL. Chỉ Product ACTIVE được trả về; tối đa 3 kết quả sau khi kết hợp CLIP similarity và độ tương đồng màu HSV; kết quả cách quá xa điểm tổng hợp tốt nhất bị loại. Ngưỡng cấu hình vẫn được áp dụng cho CLIP candidate retrieval.
 
 **Response 200 – data**
 ```json

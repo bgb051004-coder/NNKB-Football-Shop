@@ -45,3 +45,5 @@ backend/src/generated/prisma/
 backend/storage/
 # Repo tham khảo giao diện, không thuộc mã nguồn
 reference/
+# Mật khẩu tài khoản mẫu và bản sao trước khi đổi tên, chỉ nằm trên máy
+backend/scripts/seed-store/*.local.json
