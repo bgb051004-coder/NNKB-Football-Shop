@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Price } from '@/components/ui/price';
-import { cn } from '@/lib/utils';
+import CardActions from './CardActions';
+import NewTag from './NewTag';
 import ProductImage from './ProductImage';
 
 const LOW_STOCK_LIMIT = 5;
@@ -13,17 +14,17 @@ function stockNote(product, stockLeft) {
 
 export default function ProductCard({ product, stockLeft, eager = false }) {
   const note = stockNote(product, stockLeft);
-  const team = product.team?.name || product.category?.name;
   return (
     <article className="group relative flex min-w-0 flex-col gap-3">
-      <ProductImage src={product.primaryImage?.imageUrl} eager={eager} imageClassName={cn('transition-opacity group-hover:opacity-90', note === 'Hết hàng' && 'opacity-60')} />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <h3 className="line-clamp-2 text-base font-normal">
-          {/* Lớp phủ after: cả thẻ bấm được nhưng trình đọc màn hình chỉ đọc tên sản phẩm. */}
-          <Link to={`/products/${product.id}`} className="decoration-1 underline-offset-4 outline-none group-hover:underline after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring">{product.name}</Link>
-        </h3>
-        {team && <p className="truncate text-sm text-muted-foreground">{team}</p>}
-        <p className="mt-1 flex flex-wrap items-baseline gap-x-3"><Price value={product.price} className="font-semibold" />{note && <span className="text-sm text-warning">{note}</span>}</p>
+      <div className="relative"><ProductImage src={product.primaryImage?.imageUrl} team={product.team?.name} eager={eager} imageClassName={note === 'Hết hàng' ? 'opacity-60' : undefined} /><NewTag createdAt={product.createdAt} /><CardActions product={product} /></div>
+      <div className="flex min-w-0 flex-col gap-x-4 gap-y-0.5 text-sm sm:flex-row sm:justify-between">
+        <div className="min-w-0">
+          <h3 className="line-clamp-2 font-semibold">
+            {/* Lớp phủ after: cả thẻ bấm được nhưng trình đọc màn hình chỉ đọc tên sản phẩm. */}
+            <Link to={`/products/${product.id}`} className="outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring">{product.name}</Link>
+          </h3>
+        </div>
+        <p className="flex shrink-0 flex-wrap items-baseline gap-x-3 sm:flex-col sm:items-end"><Price value={product.price} className="font-semibold" />{note && <span className="text-warning">{note}</span>}</p>
       </div>
     </article>
   );

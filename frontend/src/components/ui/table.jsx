@@ -25,11 +25,11 @@ function TableRow({ className, ...props }) {
 const pinClass = 'sticky right-0 border-l border-border text-right';
 
 function TableHead({ className, numeric = false, pin = false, ...props }) {
-  return <th scope="col" className={cn('h-10 px-3 text-left font-semibold whitespace-nowrap first:pl-4 last:pr-4', numeric && 'text-right', pin && pinClass + ' bg-muted', className)} {...props} />;
+  return <th scope="col" className={cn('h-10 px-2 text-left font-semibold whitespace-nowrap first:pl-3 last:pr-3 2xl:px-3 sm:first:pl-4 sm:last:pr-4', numeric && 'text-right', pin && pinClass + ' bg-muted', className)} {...props} />;
 }
 
 function TableCell({ className, numeric = false, pin = false, ...props }) {
-  return <td className={cn('px-3 py-3 align-middle first:pl-4 last:pr-4', numeric && 'text-right whitespace-nowrap', pin && pinClass + ' bg-background', className)} {...props} />;
+  return <td className={cn('px-2 py-3 align-middle first:pl-3 last:pr-3 2xl:px-3 sm:first:pl-4 sm:last:pr-4', numeric && 'text-right whitespace-nowrap', pin && pinClass + ' bg-background', className)} {...props} />;
 }
 
 /** Hàng thay cho dữ liệu khi bảng chưa có gì: đang tải, lỗi hoặc trống. */

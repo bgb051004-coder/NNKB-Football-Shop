@@ -19,6 +19,11 @@ export function formatDate(value) {
 
 export const SHIRT_TYPE_LABELS = { HOME: 'Sân nhà', AWAY: 'Sân khách', THIRD: 'Áo thứ ba', GOALKEEPER: 'Thủ môn', TRAINING: 'Tập luyện' };
 
-export function formatStorePrice(value) {
-  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(value || 0));
+/** Ngày từ ô chọn ngày (YYYY-MM-DD) thành mốc đầu và cuối ngày theo giờ của máy đang dùng. */
+export function startOfDayIso(day) {
+  return day ? new Date(day + 'T00:00:00').toISOString() : '';
+}
+
+export function endOfDayIso(day) {
+  return day ? new Date(day + 'T23:59:59.999').toISOString() : '';
 }

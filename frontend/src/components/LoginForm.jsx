@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '../context/auth-context';
 import { useRedirectWhenSignedIn } from '../hooks/use-redirect-when-signed-in';
 
-export default function LoginForm({ roles }) {
+export default function LoginForm() {
   const { signIn } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -18,7 +18,7 @@ export default function LoginForm({ roles }) {
     setBusy(true);
     setError('');
     try {
-      await signIn({ email: form.get('email').trim(), password: form.get('password') }, roles);
+      await signIn({ email: form.get('email').trim(), password: form.get('password') });
     } catch (loginError) {
       setError(loginError.message);
     } finally {

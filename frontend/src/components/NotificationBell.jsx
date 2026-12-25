@@ -21,8 +21,9 @@ const SOURCES = {
   ADMIN: { list: listAdminNotifications, markRead: markAdminNotificationRead, markAllRead: markAdminNotificationsRead },
 };
 
-/** Chuông thông báo dùng chung cho cửa hàng và trang quản trị. */
-export default function NotificationBell({ role }) {
+/** Thông báo dùng chung: cửa hàng hiện chữ trên máy tính, trang quản trị và điện thoại hiện chuông. */
+export default function NotificationBell({ role, triggerClassName }) {
+  const isStore = role === 'CUSTOMER';
   const source = SOURCES[role];
   const { data, error, loading, reload, setData } = useLoad('notifications', (signal) => source.list({ page: 1, limit: 5 }, { signal }));
   const [busy, setBusy] = useState(false);
@@ -51,20 +52,21 @@ export default function NotificationBell({ role }) {
   }
 
   return (
-    <DropdownMenu onOpenChange={(open) => { if (open) reload(); }}>
+    <DropdownMenu hover={isStore} onOpenChange={(open) => { if (open) reload(); }}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-lg" className="relative" aria-label={unread > 0 ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'}>
-          <BellIcon className="size-5" aria-hidden="true" />
-          {unread > 0 && <span aria-hidden="true" className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-xs leading-none text-brand-foreground tabular-nums">{unread > 99 ? '99+' : unread}</span>}
+        <Button variant="ghost" size={isStore ? 'default' : 'icon-lg'} className={cn('relative', triggerClassName)} aria-label={unread > 0 ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'}>
+          <BellIcon className={cn('size-5', isStore && 'lg:hidden')} aria-hidden="true" />
+          {isStore && <span aria-hidden="true" className="max-lg:hidden">Thông báo{unread > 0 && ` (${unread > 99 ? '99+' : unread})`}</span>}
+          {unread > 0 && <span aria-hidden="true" className={cn('absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-xs leading-none text-brand-foreground tabular-nums', isStore && 'lg:hidden')}>{unread > 99 ? '99+' : unread}</span>}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[min(24rem,calc(100vw-1rem))]">
-        <DropdownMenuLabel className="text-base">Thông báo</DropdownMenuLabel>
-        {(error || actionError) && <Alert onRetry={reload} className="m-2">{error || actionError}</Alert>}
-        {loading && items.length === 0 && <ListSkeleton rows={2} label="Đang tải thông báo…" className="px-3" />}
-        {!loading && !error && items.length === 0 && <p className="px-3 pt-1 pb-6 text-sm text-muted-foreground">Chưa có thông báo nào.</p>}
+        <DropdownMenuLabel className={isStore ? undefined : 'text-base'}>Thông báo</DropdownMenuLabel>
+        {(error || actionError) && <Alert onRetry={reload} className={isStore ? 'my-2' : 'm-2'}>{error || actionError}</Alert>}
+        {loading && items.length === 0 && <ListSkeleton rows={2} label="Đang tải thông báo…" className={isStore ? undefined : 'px-3'} />}
+        {!loading && !error && items.length === 0 && <p className={cn('text-sm text-muted-foreground', isStore ? 'py-1' : 'px-3 pt-1 pb-6')}>Chưa có thông báo nào.</p>}
         {items.map((item) => (
-          <DropdownMenuItem key={item.id} className="items-start border-t py-3" disabled={busy} onSelect={(event) => { event.preventDefault(); markRead(item); }}>
+          <DropdownMenuItem key={item.id} className={cn('items-start border-t py-3', isStore && '-mx-4 px-4 text-sm normal-case focus:bg-accent focus:no-underline')} disabled={busy} onSelect={(event) => { event.preventDefault(); markRead(item); }}>
             <span aria-hidden="true" className={cn('mt-1.5 size-2 shrink-0 rounded-full', !item.isRead && 'bg-brand')} />
             <span className="flex min-w-0 flex-col gap-1">
               <span className={cn(!item.isRead && 'font-semibold')}>{item.title}{!item.isRead && <span className="sr-only"> (chưa đọc)</span>}</span>
@@ -73,7 +75,7 @@ export default function NotificationBell({ role }) {
             </span>
           </DropdownMenuItem>
         ))}
-        {unread > 0 && <><DropdownMenuSeparator /><DropdownMenuItem className="justify-center font-semibold" disabled={busy} onSelect={(event) => { event.preventDefault(); markAllRead(); }}>Đánh dấu tất cả đã đọc</DropdownMenuItem></>}
+        {unread > 0 && <><DropdownMenuSeparator /><DropdownMenuItem className={cn('font-semibold', !isStore && 'justify-center')} disabled={busy} onSelect={(event) => { event.preventDefault(); markAllRead(); }}>Đánh dấu tất cả đã đọc</DropdownMenuItem></>}
       </DropdownMenuContent>
     </DropdownMenu>
   );

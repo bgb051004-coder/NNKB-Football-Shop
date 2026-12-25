@@ -13,7 +13,7 @@ import { ListSkeleton } from '@/components/ui/skeleton';
 import { TextLink } from '@/components/ui/text-link';
 import { useAuth } from '../context/auth-context';
 import { useLoad } from '../hooks/use-load';
-import { clearCustomerCart, deleteCustomerCartItem, getCustomerCart, getPublicProductById, updateCustomerCartItem } from '../services/api';
+import { clearCustomerCart, deleteCustomerCartItem, getCustomerCart, getPublicCheckoutConfig, getPublicProductById, updateCustomerCartItem } from '../services/api';
 import { clearGuestCart, getGuestCartSnapshot, removeGuestCartItem, updateGuestCartItem } from '../services/guest-cart';
 import { emitCartUpdated } from '../utils/cart-events';
 import OrderSummary from './components/OrderSummary';
@@ -22,24 +22,24 @@ import ProductImage from './components/ProductImage';
 const EMPTY_CART = { items: [], subtotal: 0, warnings: [] };
 const itemKey = (item) => item.cartItemId || item.variantId;
 
-/** Giỏ của khách đã đăng nhập không kèm ảnh, nên lấy ảnh theo từng sản phẩm. Thiếu ảnh thì hiện áo số 12. */
-function useProductImages(items) {
+/** Giỏ của khách đã đăng nhập không kèm ảnh, nên lấy ảnh và tên đội theo từng sản phẩm. */
+function useProductPictures(items) {
   const ids = [...new Set(items.filter((item) => !item.imageUrl).map((item) => item.productId))].filter(Boolean).sort();
   const { data } = useLoad(ids.length ? ids.join() : null, async (signal) => {
     const results = await Promise.allSettled(ids.map((id) => getPublicProductById(id, { signal })));
     return Object.fromEntries(results.map((result, index) => {
       const product = result.value?.product || result.value;
-      return [ids[index], (product?.images?.find((image) => image.isPrimary) || product?.images?.[0] || product?.primaryImage)?.imageUrl || ''];
+      return [ids[index], { src: (product?.images?.find((image) => image.isPrimary) || product?.images?.[0] || product?.primaryImage)?.imageUrl || '', team: product?.team?.name }];
     }));
   });
   return data || {};
 }
 
-function CartItem({ item, image, busy, onQuantity, onRemove }) {
+function CartItem({ item, picture, busy, onQuantity, onRemove }) {
   const path = item.productId ? '/products/' + item.productId : '/shop';
   return (
     <li className="grid grid-cols-[6rem_1fr] gap-4 border-b py-6 sm:grid-cols-[8rem_1fr] sm:gap-6" aria-busy={busy}>
-      <Link to={path} tabIndex={-1} aria-hidden="true"><ProductImage src={image} /></Link>
+      <Link to={path} tabIndex={-1} aria-hidden="true"><ProductImage src={picture?.src} team={picture?.team || item.teamName} /></Link>
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap justify-between gap-x-6 gap-y-1">
           <div className="flex min-w-0 flex-col gap-1"><h2 className="text-base font-normal"><Link to={path} className="underline-offset-4 hover:underline">{item.productName}</Link></h2><p className="text-sm text-muted-foreground">Cỡ {item.size}{item.teamName && `, ${item.teamName}`}</p></div>
@@ -60,7 +60,11 @@ export default function CartPage() {
   const [error, setError] = useState('');
   const [confirm, confirmDialog] = useConfirm();
   const cart = data || EMPTY_CART;
-  const images = useProductImages(cart.items);
+  const pictures = useProductPictures(cart.items);
+  // Lấy đúng mức phí admin đang đặt. Chưa lấy được thì trang thanh toán sẽ tính.
+  const { data: checkoutConfig } = useLoad('shipping-fee', (signal) => getPublicCheckoutConfig({ signal }));
+  const shippingFee = checkoutConfig?.shippingFee;
+  const hasFee = Number.isSafeInteger(shippingFee);
   const itemCount = cart.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   const blocked = cart.items.some((item) => !item.canCheckout);
 
@@ -108,10 +112,10 @@ export default function CartPage() {
             : (
               <div className="grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-16">
                 <section aria-label="Áo trong giỏ">
-                  <ul className="border-t">{cart.items.map((item) => <CartItem key={itemKey(item)} item={item} image={item.imageUrl || images[item.productId]} busy={Boolean(busyKey)} onQuantity={(quantity) => changeQuantity(item, quantity)} onRemove={() => removeItem(item)} />)}</ul>
+                  <ul className="border-t">{cart.items.map((item) => <CartItem key={itemKey(item)} item={item} picture={item.imageUrl ? { src: item.imageUrl } : pictures[item.productId]} busy={Boolean(busyKey)} onQuantity={(quantity) => changeQuantity(item, quantity)} onRemove={() => removeItem(item)} />)}</ul>
                   <div className="flex justify-between gap-4 pt-6"><TextLink to="/shop">Chọn thêm áo</TextLink><TextLink disabled={Boolean(busyKey)} onClick={emptyCart}>Xóa hết giỏ hàng</TextLink></div>
                 </section>
-                <OrderSummary title="Tóm tắt" lines={[[`Tạm tính (${itemCount} áo)`, Number(cart.subtotal)], ['Phí giao hàng', 'Tính ở bước sau']]} totalLabel="Tổng tạm tính" total={Number(cart.subtotal)}>
+                <OrderSummary title="Tóm tắt" lines={[[`Tạm tính (${itemCount} áo)`, Number(cart.subtotal)], ['Phí giao hàng', hasFee ? shippingFee : 'Tính ở bước sau']]} totalLabel={hasFee ? 'Tổng cộng' : 'Tổng tạm tính'} total={Number(cart.subtotal) + (hasFee ? shippingFee : 0)}>
                   {blocked && <Alert tone="warning">Hãy chỉnh hoặc xóa những áo chưa đặt được trước khi đặt hàng.</Alert>}
                   {isCustomer
                     ? (blocked ? <Button size="lg" disabled>Đặt hàng</Button> : <Button asChild size="lg"><Link to="/checkout">Đặt hàng</Link></Button>)

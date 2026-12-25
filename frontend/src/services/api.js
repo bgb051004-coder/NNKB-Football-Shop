@@ -207,6 +207,10 @@ export async function cancelCustomerOrder(orderId, reason) {
   return request('/v1/orders/' + encodeURIComponent(orderId) + '/cancel', { method: 'POST', csrf: true, body: JSON.stringify({ reason }) });
 }
 
+export async function getAnnouncement({ signal } = {}) {
+  return request('/v1/announcement', { signal });
+}
+
 export async function listPublicCatalog(entity, { signal } = {}) {
   const allowed = new Set(['categories', 'teams', 'seasons']);
   if (!allowed.has(entity)) throw new Error('Danh mục không hợp lệ.');
@@ -350,7 +354,7 @@ export async function exportAdminAuditLogs(params = {}, format = 'xlsx') {
   }
   const disposition = response.headers.get('Content-Disposition') || '';
   const match = disposition.match(/filename="([^"]+)"/i);
-  return { blob: await response.blob(), filename: match?.[1] || 'admin-audit-log.xlsx' };
+  return { blob: await response.blob(), filename: match?.[1] || 'admin-audit-log.' + format };
 }
 
 export async function getAdminSettings({ signal } = {}) {
@@ -358,6 +362,12 @@ export async function getAdminSettings({ signal } = {}) {
 }
 export async function updateAdminSettings(body) {
   return request('/v1/admin/settings', { method: 'PATCH', csrf: true, body: JSON.stringify(body) });
+}
+export async function getAdminAnnouncement({ signal } = {}) {
+  return request('/v1/admin/settings/announcement', { signal });
+}
+export async function updateAdminAnnouncement(body) {
+  return request('/v1/admin/settings/announcement', { method: 'PUT', csrf: true, body: JSON.stringify(body) });
 }
 export async function clearAdminShippingFee() {
   return request('/v1/admin/settings/shipping-fee', { method: 'DELETE', csrf: true });
@@ -418,7 +428,7 @@ export async function exportAdminProducts(params = {}) {
   }
   const disposition = response.headers.get('Content-Disposition') || '';
   const match = disposition.match(/filename="([^"]+)"/i);
-  return { blob: await response.blob(), filename: match?.[1] || 'products.xlsx' };
+  return { blob: await response.blob(), filename: match?.[1] || 'products.' + (params.format || 'xlsx') };
 }
 export function resolveApiAssetUrl(path) {
   return new URL(path, API_BASE_URL).toString();

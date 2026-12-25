@@ -8,7 +8,6 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { PanelSkeleton } from '@/components/ui/skeleton';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import '../styles/legacy.css';
 import Logo from '../components/Logo';
 import NotificationBell from '../components/NotificationBell';
 import { useAuth } from '../context/auth-context';
@@ -52,7 +51,7 @@ function AccountMenu() {
   async function handleSignOut() {
     try {
       await signOut();
-      navigate('/admin/login', { replace: true });
+      navigate('/login', { replace: true });
     } catch (error) {
       toast.error(error.message);
     }
@@ -84,7 +83,7 @@ export default function AdminLayout() {
       <aside className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col gap-6 overflow-y-auto border-r p-3 lg:flex', collapsed ? 'w-16' : 'w-56')}>
         <div className={cn('flex h-10 shrink-0 items-center px-3', collapsed && 'justify-center px-0')}>{collapsed ? <Link to="/admin" aria-label="12SPORT quản trị, về trang chính" className="text-xl font-semibold text-brand">12</Link> : <Logo to="/admin" suffix="Quản trị" />}</div>
         <AdminNav collapsed={collapsed} />
-        <Button variant="ghost" className={cn('mt-auto justify-start gap-3 px-3 font-normal text-muted-foreground', collapsed && 'justify-center px-0')} onClick={toggleSidebar} aria-expanded={!collapsed} aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}>{collapsed ? <PanelLeftOpenIcon aria-hidden="true" /> : <><PanelLeftCloseIcon aria-hidden="true" />Thu gọn menu</>}</Button>
+        <Button variant="ghost" className={cn('mt-auto justify-start gap-3 px-3 font-normal text-muted-foreground aria-expanded:not-hover:bg-transparent', collapsed && 'justify-center px-0')} onClick={toggleSidebar} aria-expanded={!collapsed} aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}>{collapsed ? <PanelLeftOpenIcon aria-hidden="true" /> : <><PanelLeftCloseIcon aria-hidden="true" />Thu gọn menu</>}</Button>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4 lg:px-8">
@@ -92,7 +91,7 @@ export default function AdminLayout() {
           <Logo to="/admin" className="lg:hidden" />
           <div className="ml-auto flex items-center gap-1"><NotificationBell role="ADMIN" /><AccountMenu /></div>
         </header>
-        <main id="noi-dung" tabIndex={-1} className="admin-shell theme-control block min-w-0 flex-1 outline-none"><Suspense fallback={<PanelSkeleton label="Đang tải trang…" className="p-4 lg:p-8" />}><Outlet /></Suspense></main>
+        <main id="noi-dung" tabIndex={-1} className="min-w-0 flex-1 outline-none"><Suspense fallback={<PanelSkeleton label="Đang tải trang…" className="p-4 lg:p-8" />}><Outlet /></Suspense></main>
       </div>
     </div>
   );

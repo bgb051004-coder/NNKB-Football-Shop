@@ -31,7 +31,7 @@ function TeamIndex({ teams }) {
       <div className="lg:col-span-7">
         <h2 className="mb-6 text-3xl">Chọn theo đội</h2>
         <ul className="border-t">
-          {teams.slice(0, 8).map((team) => <li key={team.id} className="border-b"><Link to={'/shop?teamId=' + team.id} className="block py-4 text-2xl transition-colors hover:text-brand">{team.name}</Link></li>)}
+          {teams.slice(0, 8).map((team) => <li key={team.id} className="border-b"><Link to={'/shop?teamId=' + team.id} className="block py-4 text-2xl transition-colors hover:text-muted-foreground">{team.name}</Link></li>)}
         </ul>
       </div>
     </section>

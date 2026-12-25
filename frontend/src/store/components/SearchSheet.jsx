@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 /** Tìm kiếm mở từ mép trên: ô chữ lớn, gợi ý đội bóng và lối vào tìm bằng ảnh. */
-export default function SearchSheet({ teams }) {
+export default function SearchSheet({ teams, triggerClassName }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const close = () => setOpen(false);
@@ -20,7 +20,7 @@ export default function SearchSheet({ teams }) {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild><Button variant="ghost" className="h-11 px-3 max-lg:size-11 max-lg:px-0"><SearchIcon className="size-5 lg:size-4" aria-hidden="true" /><span className="max-lg:sr-only">Tìm kiếm</span></Button></SheetTrigger>
+      <SheetTrigger asChild><Button variant="ghost" className={triggerClassName}><SearchIcon className="size-5 lg:hidden" aria-hidden="true" /><span className="max-lg:sr-only">Tìm kiếm</span></Button></SheetTrigger>
       <SheetContent side="top" title="Tìm áo" hideTitle>
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 pb-10 lg:pt-6 lg:pb-16">
           <form role="search" onSubmit={handleSubmit} className="flex items-end gap-4 border-b-2 border-foreground">

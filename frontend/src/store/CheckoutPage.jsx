@@ -16,11 +16,16 @@ import { useAuth } from '../context/auth-context';
 import { useLoad } from '../hooks/use-load';
 import { createCustomerOrder, getCustomerCart, getPublicCheckoutConfig, listCustomerAddresses, validateCustomerCoupon } from '../services/api';
 import { emitCartUpdated } from '../utils/cart-events';
-import { PAYMENT_METHOD_LABELS } from '../utils/labels';
+import { ORDER_STATUS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS } from '../utils/labels';
 import AddressForm from './components/AddressForm';
+import BankTransferPanel from './components/BankTransferPanel';
 import OrderSummary from './components/OrderSummary';
 
 const MAX_ADDRESSES = 5;
+const PAYMENT_NOTES = {
+  COD: 'Trả tiền mặt cho người giao khi nhận áo.',
+  BANK_TRANSFER: 'Quét mã QR bằng ứng dụng ngân hàng sau khi đặt. Có 30 phút để chuyển.',
+};
 
 function createIdempotencyKey() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID();
@@ -37,6 +42,7 @@ async function loadCheckout(signal) {
     addressError: addresses.reason?.message || '',
     shippingFee: config.status === 'fulfilled' ? Number(config.value.shippingFee) : null,
     shippingError: config.reason?.message || '',
+    paymentMethods: config.value?.paymentMethods || ['COD'],
   };
 }
 
@@ -44,13 +50,21 @@ function Section({ title, action, children }) {
   return <section className="flex flex-col gap-4"><div className="flex items-baseline justify-between gap-4"><h2 className="text-xl">{title}</h2>{action}</div>{children}</section>;
 }
 
-function OrderPlaced({ order }) {
+function OrderPlaced({ order: placed }) {
+  const [order, setOrder] = useState(placed);
+  const intro = order.bankTransfer
+    ? 'Hãy chuyển khoản để cửa hàng xác nhận đơn. Đóng trang này vẫn xem lại được mã trong mục Đơn hàng.'
+    : order.status === 'CANCELLED'
+      ? 'Đơn đã bị hủy. Bạn xem lý do trong mục Đơn hàng.'
+      : 'Cửa hàng sẽ xác nhận đơn trước khi giao. Bạn theo dõi tiến trình trong mục Đơn hàng.';
   return (
     <main className="store-container flex max-w-3xl flex-col items-start gap-8 pt-16 lg:pt-24">
       <title>Đã đặt hàng | 12SPORT</title>
       <h1 className="text-3xl lg:text-4xl">Đã nhận đơn của bạn</h1>
-      <p className="max-w-[60ch] text-lg text-muted-foreground">Cửa hàng sẽ xác nhận đơn trước khi giao. Bạn theo dõi tiến trình trong mục Đơn hàng.</p>
-      <DefinitionList className="w-full" items={[['Mã đơn hàng', order.orderCode], ['Trạng thái', 'Chờ xác nhận'], ['Thanh toán', PAYMENT_METHOD_LABELS.COD], ...(order.totalAmount !== undefined ? [['Tổng cộng', <Price key="total" value={order.totalAmount} />]] : [])]} />
+      <p className="max-w-[60ch] text-lg text-muted-foreground">{intro}</p>
+      {order.bankTransfer && <BankTransferPanel orderId={order.id} transfer={order.bankTransfer} onOrderChange={setOrder} />}
+      {order.paymentMethod === 'BANK_TRANSFER' && order.paymentStatus === 'PAID' && <Alert tone="success">Cửa hàng đã nhận được tiền chuyển khoản.</Alert>}
+      <DefinitionList className="w-full" items={[['Mã đơn hàng', order.orderCode], ['Trạng thái', ORDER_STATUS[order.status]?.label || 'Chờ xác nhận'], ['Thanh toán', PAYMENT_METHOD_LABELS[order.paymentMethod] || PAYMENT_METHOD_LABELS.COD], ...(order.paymentMethod === 'BANK_TRANSFER' ? [['Tiền chuyển khoản', PAYMENT_STATUS[order.paymentStatus]?.label || order.paymentStatus]] : []), ...(order.totalAmount !== undefined ? [['Tổng cộng', <Price key="total" value={order.totalAmount} />]] : [])]} />
       <div className="flex flex-wrap gap-3"><Button asChild size="lg"><Link to="/account?tab=orders">Xem đơn hàng</Link></Button><Button asChild size="lg" variant="outline"><Link to="/shop">Xem thêm áo</Link></Button></div>
     </main>
   );
@@ -61,6 +75,7 @@ export default function CheckoutPage() {
   const { data, error: loadError, loading, reload, setData } = useLoad('checkout', loadCheckout);
   const [pickedAddressId, setPickedAddressId] = useState('');
   const [addingAddress, setAddingAddress] = useState(false);
+  const [pickedMethod, setPickedMethod] = useState('COD');
   const [couponCode, setCouponCode] = useState('');
   const [coupon, setCoupon] = useState(null);
   const [couponBusy, setCouponBusy] = useState(false);
@@ -75,7 +90,8 @@ export default function CheckoutPage() {
   if (loadError) return page(<ErrorState title="Không tải được đơn hàng" message={loadError} onRetry={reload} />);
   if (!data) return page(<ListSkeleton label="Đang chuẩn bị đơn hàng…" />);
 
-  const { cart, addresses, addressError, shippingFee, shippingError } = data;
+  const { cart, addresses, addressError, shippingFee, shippingError, paymentMethods } = data;
+  const paymentMethod = paymentMethods.includes(pickedMethod) ? pickedMethod : 'COD';
   if (!cart.items.length) return page(<EmptyState icon={ShoppingBagIcon} title="Giỏ hàng đang trống" description="Hãy chọn áo trước khi đặt hàng."><Button asChild size="lg"><Link to="/shop">Xem tất cả áo</Link></Button></EmptyState>);
 
   const addressId = (addresses.find((item) => item.id === pickedAddressId) || addresses.find((item) => item.isDefault) || addresses[0])?.id || '';
@@ -119,6 +135,7 @@ export default function CheckoutPage() {
       items: cart.items.map((item) => ({ variantId: item.variantId, quantity: Number(item.quantity), expectedUnitPrice: Number(item.unitPrice), cartItemId: item.cartItemId, cartItemUpdatedAt: item.cartItemUpdatedAt })),
       coupon: coupon ? { code: coupon.code } : null,
       expectedShippingFee: shippingFee,
+      ...(paymentMethod === 'COD' ? {} : { paymentMethod }),
     };
     // Bấm lại cùng một đơn thì gửi lại đúng khóa cũ, backend không tạo đơn thứ hai.
     const fingerprint = JSON.stringify(body);
@@ -151,7 +168,11 @@ export default function CheckoutPage() {
           )}
           {showAddressForm && <AddressForm address={{ recipientName: account?.fullName, isDefault: !addresses.length }} onSaved={handleAddressSaved} onCancel={addresses.length ? () => setAddingAddress(false) : undefined} />}
         </Section>
-        <Section title="Thanh toán"><div className="flex flex-col gap-1 border p-4"><span className="font-semibold">{PAYMENT_METHOD_LABELS.COD}</span><span className="text-muted-foreground">Trả tiền mặt cho người giao khi nhận áo.</span></div></Section>
+        <Section title="Thanh toán">
+          <fieldset className="grid gap-3"><legend className="sr-only">Chọn cách thanh toán</legend>
+            {paymentMethods.map((method) => <Choice key={method} name="payment-method" value={method} checked={method === paymentMethod} onChange={() => setPickedMethod(method)} className="flex-col gap-1 p-4"><span className="font-semibold">{PAYMENT_METHOD_LABELS[method] || method}</span><span className="text-muted-foreground">{PAYMENT_NOTES[method]}</span></Choice>)}
+          </fieldset>
+        </Section>
         <Section title="Áo trong đơn" action={<TextLink to="/cart">Sửa giỏ hàng</TextLink>}>
           <ul className="border-t">{cart.items.map((item) => <li key={item.cartItemId || item.variantId} className="flex flex-col gap-3 border-b py-4"><div className="flex justify-between gap-6"><div className="flex min-w-0 flex-col gap-1"><span>{item.productName}</span><span className="text-sm text-muted-foreground">Cỡ {item.size}, số lượng {item.quantity}</span></div><Price value={item.lineTotal} className="font-semibold" /></div>{!item.canCheckout && <Alert tone="warning">{item.warningMessage}</Alert>}</li>)}</ul>
         </Section>

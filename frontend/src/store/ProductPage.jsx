@@ -1,110 +1,97 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { toast } from 'sonner';
-import { Alert } from '@/components/ui/alert';
+import { Suspense, lazy, useRef, useState } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon, ShirtIcon, TruckIcon, Undo2Icon, WalletIcon } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Choice } from '@/components/ui/choice';
 import { DefinitionList } from '@/components/ui/definition-list';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ErrorState } from '@/components/ui/error-state';
 import { Price } from '@/components/ui/price';
-import { QuantityStepper } from '@/components/ui/quantity-stepper';
 import { LoadingRegion, Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { TextLink } from '@/components/ui/text-link';
-import { useAuth } from '../context/auth-context';
+import { cn } from '@/lib/utils';
 import { useLoad } from '../hooks/use-load';
-import { addCustomerCartItem, getPublicProductById, listPublicProducts, resolveApiAssetUrl } from '../services/api';
-import { addGuestCartItem } from '../services/guest-cart';
-import { emitCartUpdated } from '../utils/cart-events';
+import { getPublicCheckoutConfig, getPublicProductById, listPublicProducts } from '../services/api';
 import { SHIRT_TYPE_LABELS } from '../utils/format';
+import { PAYMENT_METHOD_LABELS } from '../utils/labels';
+import BuyBox from './components/BuyBox';
 import ProductImage from './components/ProductImage';
 import { ProductGrid } from './components/ProductGrid';
+import SizeTable from './components/SizeTable';
+import { canTryOn } from './try-on/support';
 
-const SIZE_ORDER = ['S', 'M', 'L', 'XL'];
-const SIZE_GUIDE = [['S', '160–165', '84–90', '48', '68'], ['M', '165–170', '90–96', '50', '70'], ['L', '170–175', '96–102', '52', '72'], ['XL', '175–180', '102–108', '54', '74']];
+const TryOnDialog = lazy(() => import('./try-on/TryOnDialog'));
 
-function sortVariants(variants) {
-  const rank = (variant) => { const index = SIZE_ORDER.indexOf(String(variant.size || '').trim().toUpperCase()); return index === -1 ? SIZE_ORDER.length : index; };
-  return [...variants].sort((a, b) => rank(a) - rank(b) || String(a.size).localeCompare(String(b.size), 'vi'));
+function TryOnButton({ product }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <Button variant="outline" onClick={() => setOpen(true)}><ShirtIcon aria-hidden="true" />Thử áo trên bạn</Button>
+    {open && <Suspense fallback={null}><TryOnDialog product={product} onClose={() => setOpen(false)} /></Suspense>}
+  </>;
 }
 
-function SizeGuide() {
-  return (
-    <Dialog>
-      <DialogTrigger asChild><TextLink className="text-sm">Bảng kích cỡ</TextLink></DialogTrigger>
-      <DialogContent title="Bảng kích cỡ" description="Số đo tính bằng cm. Áo thật có thể lệch nhẹ tùy mẫu.">
-        <Table label="Bảng kích cỡ">
-          <TableHeader><TableRow><TableHead>Cỡ</TableHead><TableHead numeric>Chiều cao</TableHead><TableHead numeric>Vòng ngực</TableHead><TableHead numeric>Ngang áo</TableHead><TableHead numeric>Dài áo</TableHead></TableRow></TableHeader>
-          <TableBody>{SIZE_GUIDE.map(([size, ...cells]) => <TableRow key={size}><TableCell className="font-semibold">{size}</TableCell>{cells.map((cell, index) => <TableCell key={index} numeric>{cell}</TableCell>)}</TableRow>)}</TableBody>
-        </Table>
-        <p className="py-4 text-sm text-muted-foreground">Vòng ngực là số đo cơ thể. Ngang áo đo khi trải phẳng, từ nách bên này sang nách bên kia. Nằm giữa hai cỡ thì chọn cỡ lớn hơn.</p>
-      </DialogContent>
-    </Dialog>
-  );
-}
+// Màn hình lớn: khung ảnh cao vừa một màn hình để thấy cả áo lẫn nút mua.
+const FRAME = 'aspect-square lg:aspect-auto lg:h-[min(44rem,calc(100svh-11rem))] lg:min-h-[28rem]';
 
+/** Ảnh lớn vuốt ngang được, ảnh nhỏ để chọn. Ảnh luôn hiện trọn chiếc áo, không cắt. */
 function Gallery({ product }) {
+  const listRef = useRef(null);
+  const [index, setIndex] = useState(0);
   const primary = product.images?.length ? product.images : product.primaryImage ? [product.primaryImage] : [];
   const images = [...primary].sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)));
-  if (images.length <= 1) return <ProductImage src={images[0]?.imageUrl} alt={product.name} eager />;
+  const many = images.length > 1;
+  const tryOn = product.tryOn && canTryOn();
+  const slides = images.length ? images : [{ id: 'none' }];
+
+  function handleScroll(event) {
+    const { scrollLeft, clientWidth } = event.currentTarget;
+    setIndex(Math.round(scrollLeft / Math.max(1, clientWidth)));
+  }
+  const show = (next) => listRef.current.scrollTo({ left: next * listRef.current.clientWidth, behavior: 'smooth' });
   return (
-    <ul aria-label="Ảnh sản phẩm" className="flex snap-x snap-mandatory gap-2 overflow-x-auto lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible">
-      {images.map((image, index) => <li key={image.id || image.imageUrl} className="w-[88%] shrink-0 snap-start lg:w-auto lg:first:col-span-2"><ProductImage src={image.imageUrl} alt={`${product.name}, ảnh ${index + 1} trên ${images.length}`} eager={index === 0} /></li>)}
-    </ul>
+    <div className={cn('flex flex-col gap-3', many && 'lg:grid lg:grid-cols-[5rem_minmax(0,1fr)]')}>
+      <div className="relative min-w-0 lg:order-2">
+        <ul ref={listRef} role="list" aria-label="Ảnh sản phẩm" onScroll={handleScroll} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]">
+          {slides.map((image, position) => <li key={image.id || image.imageUrl} className="w-full shrink-0 snap-start"><ProductImage src={image.imageUrl} team={product.team?.name} alt={many ? `${product.name}, ảnh ${position + 1} trên ${images.length}` : product.name} eager={position === 0} className={FRAME} imageClassName="object-contain p-[4%]" /></li>)}
+        </ul>
+        {(tryOn || many) && <div className="flex items-center justify-between gap-3 pt-3 lg:absolute lg:inset-x-4 lg:bottom-4 lg:pt-0">
+          {tryOn && <TryOnButton product={product} />}
+          {many && <div className="ml-auto flex gap-1">
+            <Button variant="outline" size="icon" aria-label="Ảnh trước" disabled={index === 0} onClick={() => show(index - 1)}><ChevronLeftIcon aria-hidden="true" /></Button>
+            <Button variant="outline" size="icon" aria-label="Ảnh sau" disabled={index === images.length - 1} onClick={() => show(index + 1)}><ChevronRightIcon aria-hidden="true" /></Button>
+          </div>}
+        </div>}
+      </div>
+      {many && <div role="group" aria-label="Chọn ảnh" className="flex gap-2 overflow-auto p-0.5 [scrollbar-width:none] lg:order-1 lg:max-h-[min(44rem,calc(100svh-11rem))] lg:flex-col">
+        {images.map((image, position) => <button key={image.id || image.imageUrl} type="button" aria-label={`Xem ảnh ${position + 1} trên ${images.length}`} aria-pressed={position === index} onClick={() => show(position)} className={cn('w-16 shrink-0 border transition-colors lg:w-full', position === index ? 'border-foreground' : 'border-border hover:border-muted-foreground')}><ProductImage src={image.imageUrl} className="aspect-square" imageClassName="object-contain p-1" /></button>)}
+      </div>}
+    </div>
   );
 }
 
-function BuyBox({ product }) {
-  const navigate = useNavigate();
-  const { account, checkingSession } = useAuth();
-  const variants = sortVariants(product.variants || []);
-  const [variantId, setVariantId] = useState(variants[0]?.id || '');
-  const [quantity, setQuantity] = useState(1);
-  const [adding, setAdding] = useState(false);
-  const [error, setError] = useState('');
-  const isStaff = Boolean(account) && account.role !== 'CUSTOMER';
-
-  async function addToCart() {
-    const selected = variants.find((variant) => variant.id === variantId);
-    if (!selected) { setError('Hãy chọn kích cỡ.'); return; }
-    setAdding(true);
-    setError('');
-    try {
-      if (account) await addCustomerCartItem(selected.id, quantity);
-      else {
-        const image = product.images?.find((item) => item.isPrimary) || product.images?.[0] || product.primaryImage;
-        addGuestCartItem({
-          variantId: selected.id, productId: product.id, productName: product.name, productCode: product.productCode,
-          size: selected.size, quantity, unitPrice: Number(product.price),
-          imageUrl: image?.imageUrl ? resolveApiAssetUrl(image.imageUrl) : '',
-          teamName: product.team?.name || product.category?.name || '', seasonName: product.season?.name || '',
-          shirtType: product.shirtType, productStatus: product.status, variantStatus: selected.status, stockQuantity: selected.stockQuantity,
-        });
-      }
-      emitCartUpdated();
-      toast.success(`Đã thêm ${quantity} áo cỡ ${selected.size} vào giỏ.`, { action: { label: 'Xem giỏ hàng', onClick: () => navigate('/cart') } });
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setAdding(false);
-    }
-  }
-
-  if (!variants.length) return <Alert tone="warning">Áo này đang hết hàng ở mọi kích cỡ.</Alert>;
+function Breadcrumb({ product }) {
   return (
-    <div className="flex flex-col gap-6">
-      <fieldset className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between"><legend className="contents"><span className="text-sm font-semibold">Kích cỡ</span></legend><SizeGuide /></div>
-        <div className="grid grid-cols-4 gap-2">
-          {variants.map((variant) => <Choice key={variant.id} name="size" value={variant.id} checked={variant.id === variantId} onChange={() => { setVariantId(variant.id); setError(''); }} className="h-12 items-center justify-center font-semibold">{variant.size}</Choice>)}
-        </div>
-      </fieldset>
-      {isStaff
-        ? <Alert tone="info">Bạn đang dùng tài khoản quản trị. Hãy đăng nhập bằng tài khoản khách để mua hàng.</Alert>
-        : <div className="flex gap-3"><QuantityStepper value={quantity} onChange={setQuantity} disabled={adding} /><Button size="lg" className="flex-1" disabled={adding || checkingSession} onClick={addToCart}>{adding ? 'Đang thêm…' : 'Thêm vào giỏ'}</Button></div>}
-      {error && <Alert>{error}</Alert>}
-    </div>
+    <nav aria-label="Đường dẫn" className="mb-5 text-sm text-muted-foreground lg:mb-6">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <li><Link to="/shop" className="hover:text-foreground hover:underline">Tất cả áo</Link></li>
+        {product.team && <li className="flex items-center gap-2"><ChevronRightIcon className="size-3.5" aria-hidden="true" /><Link to={'/shop?teamId=' + product.team.id} className="hover:text-foreground hover:underline">{product.team.name}</Link></li>}
+        <li className="flex min-w-0 items-center gap-2 max-sm:hidden"><ChevronRightIcon className="size-3.5" aria-hidden="true" /><span aria-current="page" className="text-foreground">{product.name}</span></li>
+      </ol>
+    </nav>
+  );
+}
+
+/** Phí giao và cách thanh toán lấy từ cấu hình đặt hàng. Tải lỗi thì bỏ hai dòng đó, không chặn việc mua. */
+function BuyingNotes() {
+  const { data } = useLoad('checkout-config', (signal) => getPublicCheckoutConfig({ signal }));
+  const fee = Number(data?.shippingFee);
+  const notes = [
+    ...(data && Number.isSafeInteger(fee) ? [[TruckIcon, 'Giao hàng', fee > 0 ? <>Phí <Price value={fee} /> mỗi đơn</> : 'Miễn phí giao hàng']] : []),
+    ...(data?.paymentMethods?.length ? [[WalletIcon, 'Thanh toán', data.paymentMethods.map((method) => PAYMENT_METHOD_LABELS[method] || method).join(' hoặc ')]] : []),
+    [Undo2Icon, 'Hủy đơn', 'Tự hủy được khi đơn chưa thanh toán và chưa được xác nhận'],
+  ];
+  return (
+    <ul className="flex flex-col gap-4 border-t pt-6">
+      {notes.map(([Icon, title, text]) => <li key={title} className="flex gap-3 text-sm"><Icon className="mt-0.5 size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" /><div><p className="font-semibold">{title}</p><p className="text-muted-foreground">{text}</p></div></li>)}
+    </ul>
   );
 }
 
@@ -125,33 +112,40 @@ export default function ProductPage() {
     return <main className="store-container py-10"><ErrorState title={missing ? 'Áo này không còn bán' : 'Không mở được sản phẩm'} message={missing ? 'Có thể áo đã ngừng bán hoặc đường dẫn bị sai.' : error} onRetry={missing ? undefined : reload}><Button asChild variant={missing ? 'default' : 'outline'}><Link to="/shop">Xem tất cả áo</Link></Button></ErrorState></main>;
   }
   if (loading || !data) {
-    return <main className="store-container py-6 lg:py-10"><LoadingRegion label="Đang tải sản phẩm…" className="grid gap-8 lg:grid-cols-12 lg:gap-12"><Skeleton className="aspect-4/5 lg:col-span-7" /><div className="flex flex-col gap-4 lg:col-span-5"><Skeleton className="h-10 w-4/5" /><Skeleton className="h-7 w-1/3" /><Skeleton className="mt-6 h-12" /><Skeleton className="h-12" /></div></LoadingRegion></main>;
+    return <main className="store-container py-6 lg:py-10"><LoadingRegion label="Đang tải sản phẩm…" className="grid gap-8 lg:grid-cols-12 lg:gap-12"><Skeleton className={cn(FRAME, 'lg:col-span-7')} /><div className="flex flex-col gap-4 lg:col-span-5"><Skeleton className="h-10 w-4/5" /><Skeleton className="h-7 w-1/3" /><Skeleton className="mt-6 h-12" /><Skeleton className="h-12" /></div></LoadingRegion></main>;
   }
 
   const product = data;
+  const shirtType = SHIRT_TYPE_LABELS[product.shirtType] || product.shirtType;
   return (
     <main className="store-container pt-6 lg:pt-10">
       <title>{product.name + ' | 12SPORT'}</title>
+      <Breadcrumb product={product} />
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="min-w-0 lg:col-span-7"><Gallery product={product} /></div>
-        <div className="lg:col-span-5">
-          <div className="flex flex-col gap-8 lg:sticky lg:top-24">
-            <div className="flex flex-col gap-3">
-              {product.team && <p><TextLink to={'/shop?teamId=' + product.team.id}>{product.team.name}</TextLink></p>}
-              <h1 className="text-3xl wrap-anywhere">{product.name}</h1>
-              <Price value={product.price} className="text-xl font-semibold" />
-            </div>
-            <BuyBox key={product.id} product={product} />
-            {product.description && <p className="max-w-[65ch] whitespace-pre-line text-muted-foreground">{product.description}</p>}
-            <DefinitionList items={[
-              ['Mã sản phẩm', product.productCode],
-              ['Loại áo', SHIRT_TYPE_LABELS[product.shirtType] || product.shirtType],
-              ...(product.season ? [['Mùa giải', product.season.name]] : []),
-              ...(product.category ? [['Danh mục', product.category.name]] : []),
-              ['Thanh toán', 'Tiền mặt khi nhận hàng'],
-            ]} />
+        <div className="min-w-0 lg:col-span-7"><Gallery key={product.id} product={product} /></div>
+        <div className="flex flex-col gap-7 lg:col-span-5">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-3xl wrap-anywhere">{product.name}</h1>
+            <p className="text-muted-foreground">{[`Áo ${shirtType.toLowerCase()}`, product.season?.name].filter(Boolean).join(', ')}</p>
+            <Price value={product.price} className="mt-3 text-2xl font-semibold" />
           </div>
+          <BuyBox key={product.id} product={product} />
+          <BuyingNotes />
         </div>
+      </div>
+      <div className="grid gap-12 pt-16 lg:grid-cols-2 lg:gap-16 lg:pt-24">
+        <section className="flex min-w-0 flex-col gap-5">
+          <h2 className="text-2xl">Thông tin áo</h2>
+          {product.description && <p className="max-w-[65ch] whitespace-pre-line text-muted-foreground">{product.description}</p>}
+          <DefinitionList items={[
+            ...(product.team ? [['Đội bóng', <TextLink key="team" to={'/shop?teamId=' + product.team.id}>{product.team.name}</TextLink>]] : []),
+            ['Loại áo', shirtType],
+            ...(product.season ? [['Mùa giải', product.season.name]] : []),
+            ...(product.category ? [['Danh mục', product.category.name]] : []),
+            ['Mã sản phẩm', product.productCode],
+          ]} />
+        </section>
+        <section className="min-w-0"><h2 className="mb-5 text-2xl">Chọn cỡ theo số đo (cm)</h2><SizeTable /></section>
       </div>
       <RelatedProducts key={product.id} product={product} />
     </main>

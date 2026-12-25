@@ -14,6 +14,7 @@ import { useLoad } from '../../hooks/use-load';
 import { cancelCustomerOrder, getCustomerOrder, getCustomerOrderStatusHistory } from '../../services/api';
 import { formatDate } from '../../utils/format';
 import { ORDER_STATUS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS } from '../../utils/labels';
+import BankTransferPanel from './BankTransferPanel';
 
 const MIN_REASON = 5;
 const MAX_REASON = 300;
@@ -55,13 +56,14 @@ function CancelForm({ order, onCancelled }) {
   );
 }
 
-function OrderDetail({ order, history, onCancelled }) {
+function OrderDetail({ order, history, onChanged }) {
   const status = ORDER_STATUS[order.status] || { label: order.status };
   const payment = PAYMENT_STATUS[order.paymentStatus] || { label: order.paymentStatus };
   const heading = 'mb-3 text-base';
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap gap-x-6 gap-y-2"><Badge tone={status.tone}>{status.label}</Badge><Badge tone={payment.tone}>{payment.label}</Badge></div>
+      {order.bankTransfer && <BankTransferPanel orderId={order.id} transfer={order.bankTransfer} onOrderChange={onChanged} />}
       <section><h3 className={heading}>Sản phẩm</h3><ul className="border-t">{(order.orderItems || []).map((item) => <li key={item.id} className="flex justify-between gap-6 border-b py-3 text-sm"><span className="flex min-w-0 flex-col gap-1"><span className="font-semibold">{item.productNameSnapshot}</span><span className="text-muted-foreground">Cỡ {item.sizeSnapshot}, số lượng {item.quantity}</span></span><Price value={item.lineTotal} /></li>)}</ul></section>
       <DefinitionList items={[['Tạm tính', <Price key="s" value={order.subtotal} />], [order.couponCodeSnapshot ? `Giảm giá (${order.couponCodeSnapshot})` : 'Giảm giá', <Price key="d" value={-Number(order.discountAmount)} />], ['Phí giao hàng', <Price key="f" value={order.shippingFee} />], ['Tổng cộng', <Price key="t" value={order.totalAmount} className="text-lg" />], ['Thanh toán', PAYMENT_METHOD_LABELS[order.paymentMethod] || order.paymentMethod]]} />
       <section><h3 className={heading}>Giao tới</h3><p>{order.recipientNameSnapshot}, {order.recipientPhoneSnapshot}</p><p className="text-muted-foreground">{order.detailAddressSnapshot}, {order.wardSnapshot}, {order.provinceSnapshot}</p></section>
@@ -71,7 +73,7 @@ function OrderDetail({ order, history, onCancelled }) {
         </ol>
         {order.deliveryFailures?.length > 0 && <Alert tone="warning" className="mt-4">Giao chưa thành công {order.deliveryFailures.length} lần. Lần gần nhất: {order.deliveryFailures.at(-1).reason}</Alert>}
       </section>
-      {order.canCancel && <CancelForm order={order} onCancelled={onCancelled} />}
+      {order.canCancel && <CancelForm order={order} onCancelled={onChanged} />}
     </div>
   );
 }
@@ -82,7 +84,7 @@ export default function OrderDetailSheet({ order, onClose, onChanged }) {
   return (
     <Sheet open={Boolean(order)} onOpenChange={(open) => { if (!open) onClose(); }}>
       {order && <SheetContent title={'Đơn ' + order.orderCode} description={'Đặt lúc ' + formatDate(order.createdAt)}>
-        {error ? <ErrorState title="Không tải được đơn hàng" message={error} onRetry={reload} /> : current ? <OrderDetail key={current.order.status} {...current} onCancelled={() => { reload(); onChanged(); }} /> : <PanelSkeleton label="Đang tải đơn hàng…" />}
+        {error ? <ErrorState title="Không tải được đơn hàng" message={error} onRetry={reload} /> : current ? <OrderDetail key={current.order.status + current.order.paymentStatus} {...current} onChanged={() => { reload(); onChanged(); }} /> : <PanelSkeleton label="Đang tải đơn hàng…" />}
       </SheetContent>}
     </Sheet>
   );

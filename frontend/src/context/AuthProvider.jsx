@@ -45,12 +45,8 @@ export default function AuthProvider({ children }) {
     return () => { active = false; };
   }, [syncPendingGuestCart]);
 
-  const signIn = useCallback(async (credentials, allowedRoles) => {
+  const signIn = useCallback(async (credentials) => {
     const current = await login(credentials);
-    if (allowedRoles && !allowedRoles.includes(current.role)) {
-      try { await logout(); } catch { /* Do not keep a session outside its permitted area. */ }
-      throw new Error('Tài khoản này không có quyền truy cập khu vực quản trị.');
-    }
     if (current.role === 'CUSTOMER') setCartSyncWarning(await syncPendingGuestCart());
     setAccount(current);
     return current;

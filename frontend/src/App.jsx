@@ -18,21 +18,20 @@ const RegisterPage = lazy(() => import('./store/RegisterPage'));
 
 // Khách mua hàng không phải tải mã của trang quản trị.
 const AdminLayout = lazy(() => import('./admin/AdminLayout'));
-const AuditLogsPage = lazy(() => import('./pages/admin/AuditLogsPage'));
-const CatalogPage = lazy(() => import('./pages/admin/CatalogPage'));
-const CouponsPage = lazy(() => import('./pages/admin/CouponsPage'));
-const CustomersPage = lazy(() => import('./pages/admin/CustomersPage'));
-const DashboardPage = lazy(() => import('./pages/admin/DashboardPage'));
-const InventoryPage = lazy(() => import('./pages/admin/InventoryPage'));
-const OrdersPage = lazy(() => import('./pages/admin/OrdersPage'));
-const ProductsPage = lazy(() => import('./pages/admin/ProductsPage'));
-const AdminLoginPage = lazy(() => import('./admin/LoginPage'));
-const SettingsPage = lazy(() => import('./pages/admin/SettingsPage'));
+const AuditLogsPage = lazy(() => import('./admin/AuditLogsPage'));
+const CatalogPage = lazy(() => import('./admin/CatalogPage'));
+const CouponsPage = lazy(() => import('./admin/CouponsPage'));
+const CustomersPage = lazy(() => import('./admin/CustomersPage'));
+const DashboardPage = lazy(() => import('./admin/DashboardPage'));
+const InventoryPage = lazy(() => import('./admin/InventoryPage'));
+const OrdersPage = lazy(() => import('./admin/OrdersPage'));
+const ProductsPage = lazy(() => import('./admin/ProductsPage'));
+const SettingsPage = lazy(() => import('./admin/SettingsPage'));
 
 function RequireAuth({ roles }) {
   const { account, checkingSession } = useAuth(); const location = useLocation();
   if (checkingSession) return <PageLoading label="Đang kiểm tra phiên đăng nhập…" />;
-  if (!account) return <Navigate to={roles?.includes('ADMIN') ? '/admin/login' : '/login'} replace state={{ from: location }} />;
+  if (!account) return <Navigate to="/login" replace state={{ from: location }} />;
   if (roles && !roles.includes(account.role)) return <Navigate to={account.role === 'ADMIN' ? '/admin/products' : '/account'} replace />;
   return <Outlet />;
 }
@@ -53,7 +52,8 @@ function AppRoutes() { return <>
   <Route element={<StoreLayout />}><Route path="home" element={<HomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<LoginPage />} /><Route path="register" element={<RegisterPage />} />
     <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<AccountPage />} /><Route path="checkout" element={<CheckoutPage />} /></Route>
   </Route>
-  <Route path="admin/login" element={<AdminLoginPage />} />
+  {/* Link cũ: khách và quản trị dùng chung một trang đăng nhập. */}
+  <Route path="admin/login" element={<Navigate to="/login" replace />} />
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin" element={<AdminLayout />}><Route index element={<DashboardPage />} /><Route path="products" element={<ProductsPage />} />
       <Route path="catalog" element={<CatalogPage />} /><Route path="inventory" element={<InventoryPage />} /><Route path="orders" element={<OrdersPage />} /><Route path="customers" element={<CustomersPage />} /> <Route path="coupons" element={<CouponsPage />} /> <Route path="audit-logs" element={<AuditLogsPage />} /> <Route path="settings" element={<SettingsPage />} /></Route></Route>
   <Route path="*" element={<Navigate to="/home" replace />} />
