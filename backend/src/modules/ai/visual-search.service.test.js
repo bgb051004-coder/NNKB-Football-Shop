@@ -87,3 +87,16 @@ test('visual search stops before opening a transaction when the DB deadline has 
   );
   assert.equal(transactionStarted, false);
 });
+
+test('visual search returns nothing when a close match is required and none is close', async () => {
+  const product = { id: 'product-1', productCode: 'SP-000001', name: 'Test shirt', price: 100000 };
+  const embedding = Array.from({ length: 512 }, () => 0.1);
+  const search = (similarity) => searchProductsByImage(
+    embedding,
+    Date.now() + 5000,
+    createDatabaseStub({ products: [{ ...product, similarity }] }).database,
+    { extraEmbeddings: [embedding], minBestSimilarity: 0.7 }
+  );
+  assert.deepEqual(await search(0.6), []);
+  assert.deepEqual(await search(0.75), [product]);
+});

@@ -72,6 +72,17 @@ export function buildAdminProductConditions(query) {
           'd'
         ) LIKE ${pattern} ESCAPE '\\'
 
+        OR translate(
+          regexp_replace(
+            normalize(lower(p.description), NFD),
+            U&'[\\0300-\\036F]',
+            '',
+            'g'
+          ),
+          'đ',
+          'd'
+        ) LIKE ${pattern} ESCAPE '\\'
+
         OR lower(p.product_code)
           LIKE ${productCodePattern} ESCAPE '\\'
 
@@ -143,8 +154,10 @@ const adminProductSelect = {
   id: true,
   productCode: true,
   name: true,
+  description: true,
   shirtType: true,
   price: true,
+  unit: true,
   status: true,
   createdAt: true,
   updatedAt: true,
@@ -185,6 +198,12 @@ const adminProductSelect = {
       { id: 'asc' },
     ],
     take: 1,
+  },
+
+  variants: {
+    select: {
+      stockQuantity: true,
+    },
   },
 };
 
@@ -241,6 +260,12 @@ export async function listAdminProducts(query) {
 
         shirtType: product.shirtType,
         price: product.price,
+        unit: product.unit,
+        description: product.description,
+        totalStock: product.variants.reduce(
+          (total, variant) => total + variant.stockQuantity,
+          0
+        ),
         status: product.status,
 
         primaryImageUrl:
@@ -281,6 +306,10 @@ export async function getAdminProductById(productId) {
 
       shirtType: true,
       price: true,
+      unit: true,
+      tryOnImageUrl: true,
+      tryOnAnchors: true,
+      tryOnEnabled: true,
       status: true,
       createdAt: true,
       updatedAt: true,
@@ -404,6 +433,10 @@ export async function getAdminProductById(productId) {
 
       shirtType: product.shirtType,
       price: product.price,
+      unit: product.unit,
+      tryOnImageUrl: product.tryOnImageUrl,
+      tryOnAnchors: product.tryOnAnchors,
+      tryOnEnabled: product.tryOnEnabled,
       status: product.status,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -523,6 +556,7 @@ export async function updateProductMetadataInTransaction(tx, productId, data) {
 
       shirtType: true,
       price: true,
+      unit: true,
       status: true,
       createdAt: true,
       updatedAt: true,
@@ -547,6 +581,7 @@ export async function updateAdminProduct(productId, data, adminId) {
         seasonId: true,
         shirtType: true,
         price: true,
+        unit: true,
       },
     });
     if (!existingProduct) {
@@ -870,6 +905,7 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
             id: true,
             productCode: true,
             name: true,
+            tryOnImageUrl: true,
           },
         });
 
@@ -927,6 +963,7 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
           productId,
           productCode: product.productCode,
           name: product.name,
+          tryOnImageUrl: product.tryOnImageUrl,
           images,
         };
       });
@@ -936,6 +973,10 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
         productCode: deletion.productCode,
       });
 
+      if (deletion.tryOnImageUrl) {
+        const { deleteTryOnImage } = await import('../../services/image-storage.service.js');
+        await deleteTryOnImage(deletion.tryOnImageUrl);
+      }
       if (deletion.images.length > 0) {
         try {
           const { cleanupDeletedProductImages } = await import(
@@ -1064,7 +1105,7 @@ async function createCopiedProduct(tx, sourceProductId, copiedImages) {
     where: { id: sourceProductId },
     select: {
       id: true, name: true, description: true, categoryId: true, teamId: true,
-      seasonId: true, shirtType: true, price: true,
+      seasonId: true, shirtType: true, price: true, unit: true,
       variants: { select: { size: true }, orderBy: [{ size: 'asc' }, { id: 'asc' }] },
       images: {
         select: { id: true, imageUrl: true, isPrimary: true, displayOrder: true },
@@ -1101,6 +1142,7 @@ async function createCopiedProduct(tx, sourceProductId, copiedImages) {
       seasonId: source.seasonId,
       shirtType: source.shirtType,
       price: source.price,
+      unit: source.unit,
       status: 'INACTIVE',
       variants: {
         create: source.variants.map((variant) => ({

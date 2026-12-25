@@ -6,7 +6,7 @@ import {
 
 function xmlEscape(value) {
   return String(value ?? '')
-    .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/g, '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
@@ -14,7 +14,7 @@ function xmlEscape(value) {
     .replaceAll("'", '&apos;');
 }
 
-function productsToXml(products) {
+export function productsToXml(products) {
   const records = products.map((product) => `  <product>
     <productCode>${xmlEscape(product.productCode)}</productCode>
     <name>${xmlEscape(product.name)}</name>
@@ -27,6 +27,7 @@ function productsToXml(products) {
     <seasonName>${xmlEscape(product.seasonName)}</seasonName>
     <shirtType>${xmlEscape(product.shirtType)}</shirtType>
     <price>${xmlEscape(product.price)}</price>
+    <unit>${xmlEscape(product.unit)}</unit>
     <status>${xmlEscape(product.status)}</status>
     <variants>
 ${product.variants.map((variant) => `      <variant><size>${xmlEscape(variant.size)}</size><stockQuantity>${xmlEscape(variant.stockQuantity)}</stockQuantity><status>${xmlEscape(variant.status)}</status></variant>`).join('\n')}

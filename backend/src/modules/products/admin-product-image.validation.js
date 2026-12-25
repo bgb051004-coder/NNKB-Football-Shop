@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AppError } from '../../utils/app-error.js';
 import { validateProductImage } from '../../utils/image-validation.js';
+import { readTryOnChange } from './product-try-on.js';
 import {
   adminProductMetadataSchema,
   updateAdminProductSchema,
@@ -117,8 +118,9 @@ export async function validateAdminProductPatchRequest(req, res, next) {
       return next();
     }
 
-    const body = req.body ?? {};
+    const body = { ...(req.body ?? {}) };
     const files = req.files ?? [];
+    const tryOn = await readTryOnChange(body, req.tryOnFile);
     const metadata = parseMultipartMetadata(body);
     const rawImageMetadata = parseJsonField(body, 'imageMetadata');
     const rawRemoveImageIds = parseJsonField(body, 'removeImageIds');
@@ -146,7 +148,8 @@ export async function validateAdminProductPatchRequest(req, res, next) {
         [{ field: 'imageMetadata', message: 'No image files were uploaded.' }]
       );
     }
-    if (files.length === 0
+    if (!tryOn
+      && files.length === 0
       && operations.removeImageIds.length === 0
       && operations.primaryImageId === undefined
       && Object.keys(metadata).length === 0) {
@@ -232,6 +235,7 @@ export async function validateAdminProductPatchRequest(req, res, next) {
       uploads: validatedUploads,
       removeImageIds: operations.removeImageIds,
       primaryImageId: operations.primaryImageId,
+      tryOn,
     };
     return next();
   } catch (error) {
@@ -252,6 +256,7 @@ export async function validateAdminProductCreateRequest(req, res, next) {
 
     const body = { ...(req.body ?? {}) };
     const files = req.files ?? [];
+    const tryOn = await readTryOnChange(body, req.tryOnFile);
     const rawVariants = parseJsonField(body, 'variants');
     const rawImageMetadata = parseJsonField(body, 'imageMetadata');
     delete body.variants;
@@ -326,6 +331,7 @@ export async function validateAdminProductCreateRequest(req, res, next) {
     }));
 
     req.validatedBody = metadataResult.data;
+    req.validatedTryOn = tryOn;
     req.validatedProductImages = await Promise.all(files.map(async (file, index) => ({
       file,
       metadata: normalizedImageMetadata[index],

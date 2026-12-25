@@ -278,3 +278,22 @@ test('Admin recipient lookup retries transient database failures', async () => {
   assert.deepEqual(delays, [100, 300]);
   assert.equal(result.createdCount, 2);
 });
+
+test('a failing listener neither hides the saved notification nor saves it twice', async () => {
+  let writes = 0;
+  const errors = [];
+  const writer = createNotificationEventWriter({
+    database: {
+      account: {},
+      notification: { create: async ({ data }) => { writes += 1; return { id: 'n1', ...data }; } },
+    },
+    logger: { error: (message) => errors.push(message) },
+    onCreated: () => { throw new Error('listener failed'); },
+  });
+  const result = await writer.createCustomerNotification({
+    accountId: 'a', type: 'ORDER_CREATED', title: 'T', content: 'C', eventKey: 'K',
+  });
+  assert.equal(result.created, true);
+  assert.equal(writes, 1);
+  assert.equal(errors.length, 1);
+});

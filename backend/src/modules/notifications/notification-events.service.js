@@ -1,4 +1,5 @@
 import prisma from '../../config/prisma.js';
+import { publishNotificationCreated } from './notification-bus.js';
 
 const MAX_NOTIFICATION_ATTEMPTS = 3;
 const RETRY_DELAYS_MS = [100, 300];
@@ -24,15 +25,29 @@ export function createNotificationEventWriter({
   sleep = (milliseconds) => new Promise((resolve) => {
     setTimeout(resolve, milliseconds);
   }),
+  onCreated = () => {},
 } = {}) {
   if (!database?.notification || !database?.account) {
     throw new TypeError('Notification event writer requires notification and account models.');
+  }
+
+  // A failing listener must not make the saved notification look unsaved.
+  function announceCreated(notification) {
+    try {
+      onCreated(notification);
+    } catch (error) {
+      logger.error('Notification listener failed.', {
+        type: notification.type,
+        ...safeErrorMetadata(error),
+      });
+    }
   }
 
   async function writeNotification(data) {
     for (let attempt = 1; attempt <= MAX_NOTIFICATION_ATTEMPTS; attempt += 1) {
       try {
         const notification = await database.notification.create({ data });
+        announceCreated(notification);
         return { created: true, duplicate: false, notification };
       } catch (error) {
         if (isDuplicateEvent(error)) {
@@ -191,4 +206,5 @@ export function createNotificationEventWriter({
 
 export const notificationEvents = createNotificationEventWriter({
   database: prisma,
+  onCreated: publishNotificationCreated,
 });

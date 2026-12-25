@@ -175,7 +175,8 @@ export async function createAdminProductController(req, res) {
   const result = await createAdminProductWithImages(
     req.validatedBody,
     req.validatedProductImages,
-    req.account.id
+    req.account.id,
+    req.validatedTryOn
   );
 
   return res.status(201).json({

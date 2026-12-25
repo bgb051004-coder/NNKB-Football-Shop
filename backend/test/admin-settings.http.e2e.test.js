@@ -12,7 +12,7 @@ const [{ default: app }, { default: prisma }, { closeSessionPool, querySessionSt
 ]);
 const suffix = randomUUID();
 const origin = process.env.FRONTEND_URL || 'http://localhost:5173';
-const configKeys = ['shipping_fee', 'low_stock_threshold'];
+const configKeys = ['shipping_fee', 'low_stock_threshold', 'store_announcement'];
 const ids = { sessions: [] };
 let configSnapshot;
 let server;
@@ -172,6 +172,27 @@ test('Admin settings reads and updates shipping fee and low-stock threshold with
     body: { lowStockThreshold: 1.5 },
   });
   assert.equal(result.response.status, 422);
+
+  const announcementPath = '/api/v1/admin/settings/announcement';
+  assert.equal((await request(null, announcementPath)).response.status, 401);
+  assert.equal((await request(customerSession, announcementPath, { method: 'PUT', body: { enabled: true, text: 'x' } })).response.status, 403);
+  assert.equal((await request(adminSession, announcementPath, { method: 'PUT', csrf: false, body: { enabled: true, text: 'x' } })).response.status, 403);
+  assert.equal((await request(adminSession, announcementPath, { method: 'PUT', body: { enabled: true, text: ' ' } })).response.status, 422);
+
+  const text = 'Thong bao ' + suffix;
+  const auditWhere = { actorAccountId: admin.id, action: 'ADMIN_SETTINGS_UPDATED', entityLabelSnapshot: 'Store announcement' };
+  result = await request(adminSession, announcementPath, { method: 'PUT', body: { enabled: true, text } });
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.deepEqual(result.data.data, { announcement: { enabled: true, text }, changed: true });
+  assert.deepEqual((await request(null, '/api/v1/announcement')).data.data, { announcement: { text } });
+
+  result = await request(adminSession, announcementPath, { method: 'PUT', body: { enabled: true, text } });
+  assert.equal(result.data.data.changed, false);
+  assert.equal(await prisma.auditLog.count({ where: auditWhere }), 1);
+
+  await request(adminSession, announcementPath, { method: 'PUT', body: { enabled: false, text } });
+  assert.deepEqual((await request(null, '/api/v1/announcement')).data.data, { announcement: null });
+  assert.deepEqual((await request(adminSession, announcementPath)).data.data, { announcement: { enabled: false, text } });
 });
 
 after(async () => {

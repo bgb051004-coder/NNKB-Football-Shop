@@ -6,6 +6,9 @@ import {
   startAdminNotificationJobs,
   stopAdminNotificationJobs,
 } from './modules/notifications/admin-notification-jobs.runtime.js';
+import { notificationStreams } from './modules/notifications/notification-stream.js';
+import { startOrderConfirmationEmails } from './modules/orders/order-confirmation-email.js';
+import { bankTransferExpiryJob } from './modules/orders/bank-transfer-expiry.job.js';
 import {
   initializeProductImageEmbeddingLifecycle,
   stopProductImageEmbeddingLifecycle,
@@ -15,6 +18,8 @@ const PORT = process.env.PORT || 5000;
 
 await initializeProductImageEmbeddingLifecycle();
 startAdminNotificationJobs();
+bankTransferExpiryJob.start();
+startOrderConfirmationEmails();
 
 const server = app.listen(PORT, () => {
   console.log(`NNKB Backend is running at http://localhost:${PORT}`);
@@ -40,6 +45,9 @@ async function shutdown(signal) {
   isShuttingDown = true;
   console.log(`\nReceived ${signal}. Shutting down gracefully...`);
 
+  // Open streams never finish by themselves and would keep the server alive.
+  notificationStreams.closeAll();
+
   server.close(async (error) => {
     if (error) {
       console.error('Error while closing HTTP server.', {
@@ -50,6 +58,7 @@ async function shutdown(signal) {
 
     try {
       stopAdminNotificationJobs();
+      bankTransferExpiryJob.stop();
       console.log('Admin notification jobs stopped successfully.');
       await stopProductImageEmbeddingLifecycle();
       console.log('Product image embedding workers stopped successfully.');

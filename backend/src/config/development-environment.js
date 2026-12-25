@@ -20,6 +20,14 @@ const environmentKeys = [
   'AI_SERVICE_INTERNAL_KEY',
   'FRONTEND_URL',
   'ADMIN_PROVISION_ALLOWED_DATABASES',
+  'BANK_BIN',
+  'BANK_ACCOUNT_NUMBER',
+  'BANK_ACCOUNT_NAME',
+  'SMTP_HOST',
+  'SMTP_PORT',
+  'SMTP_USER',
+  'SMTP_PASSWORD',
+  'MAIL_FROM',
 ];
 
 export function getDatabaseIdentity(databaseUrl, variableName = 'DATABASE_URL') {

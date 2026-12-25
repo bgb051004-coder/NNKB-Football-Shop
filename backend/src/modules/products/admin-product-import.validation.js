@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { productUnitSchema } from './admin-product.validation.js';
+
 const uuidSchema = z.uuid();
 
 export const adminProductImportRecordSchema = z.object({
@@ -14,6 +16,7 @@ export const adminProductImportRecordSchema = z.object({
   seasonName: z.string().max(100).nullable().optional(),
   shirtType: z.enum(['HOME', 'AWAY', 'THIRD', 'GOALKEEPER', 'TRAINING']),
   price: z.number().int().min(0).max(2_147_483_647),
+  unit: productUnitSchema.optional(),
   status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
   variants: z.array(z.object({
     size: z.string().trim().min(1).max(10),

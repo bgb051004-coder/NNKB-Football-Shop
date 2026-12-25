@@ -25,6 +25,7 @@ const productRecord = {
   seasonName: null,
   shirtType: 'HOME',
   price: 250000,
+  unit: 'Bộ',
   status: 'ACTIVE',
   variants: [{ size: 'M', stockQuantity: 18, status: 'ACTIVE' }],
 };
@@ -105,6 +106,19 @@ test('XLSX product export is readable by the import parser', async () => {
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].name, 'Home Shirt');
   assert.equal(parsed[0].price, 250000);
+  assert.equal(parsed[0].unit, 'Bộ');
   assert.deepEqual(parsed[0].variants, [{ size: 'M', stockQuantity: 0 }]);
   assert.equal(adminProductImportRecordSchema.safeParse(parsed[0]).success, true);
+});
+
+test('XML product export keeps uppercase letters, digits and unit when imported again', async () => {
+  process.env.DATABASE_URL ??= 'postgresql://unused@localhost:5433/unused';
+  const { productsToXml } = await import('./admin-product-import.controller.js');
+  const xml = productsToXml([{ ...productRecord, name: 'Áo Manchester City 2026 \\ \u0001' }]);
+  const [parsed] = parseProductImportFile({ originalname: 'products.xml', buffer: Buffer.from(xml) });
+  assert.equal(parsed.name, 'Áo Manchester City 2026 \\');
+  assert.equal(parsed.price, 250000);
+  assert.equal(parsed.unit, 'Bộ');
+  assert.equal(parsed.categoryId, categoryId);
+  assert.equal(adminProductImportRecordSchema.safeParse(parsed).success, true);
 });

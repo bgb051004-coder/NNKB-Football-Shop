@@ -190,7 +190,7 @@ export function createProductWorkbook(rows) {
   const headers = [
     'productCode', 'name', 'description', 'categoryId', 'categoryName',
     'teamId', 'teamName', 'seasonId', 'seasonName', 'shirtType', 'price',
-    'status', 'variants',
+    'unit', 'status', 'variants',
   ];
   const entries = [
     ['[Content_Types].xml', staticText('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -215,7 +215,7 @@ export function createProductWorkbook(rows) {
     ['xl/worksheets/sheet1.xml', worksheetXml(rows, headers, (item) => [
       item.productCode, item.name, item.description, item.categoryId, item.categoryName,
       item.teamId, item.teamName, item.seasonId, item.seasonName, item.shirtType,
-      item.price, item.status, JSON.stringify(item.variants),
+      item.price, item.unit, item.status, JSON.stringify(item.variants),
     ])],
   ];
   return Readable.from(archive(entries));

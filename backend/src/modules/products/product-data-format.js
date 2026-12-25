@@ -43,6 +43,7 @@ function parseXmlProducts(buffer) {
       seasonId: extractTag(body, 'seasonId') || null,
       shirtType: extractTag(body, 'shirtType').toUpperCase(),
       price: extractTag(body, 'price').trim() === '' ? Number.NaN : Number(extractTag(body, 'price')),
+      unit: extractTag(body, 'unit') || undefined,
       variants,
     };
   });
@@ -141,6 +142,7 @@ function parseXlsxProducts(buffer) {
         ...record,
         price: String(record.price ?? '').trim() === '' ? Number.NaN : Number(record.price),
         description: record.description || null,
+        unit: record.unit || undefined,
         seasonId: record.seasonId || null,
         variants: Array.isArray(variants)
           ? variants.map((variant) => ({ size: variant.size, stockQuantity: 0 }))
@@ -183,6 +185,7 @@ export function buildProductExportRecords(products) {
     seasonName: product.season?.name ?? null,
     shirtType: product.shirtType,
     price: product.price,
+    unit: product.unit,
     status: product.status,
     variants: product.variants.map((variant) => ({
       size: variant.size,

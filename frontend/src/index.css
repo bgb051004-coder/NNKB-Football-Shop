@@ -1,4 +1,2 @@
-:root { font-family: Inter, "Segoe UI", Arial, sans-serif; color: #172033; background: #f5f7fb; font-synthesis: none; text-rendering: optimizeLegibility; }
-html, body { margin: 0; min-width: 320px; min-height: 100%; }
-body { min-height: 100vh; }
-button, input, select, textarea { font: inherit; }
+@layer theme, base, components, utilities;
+@import "./styles/theme.css";

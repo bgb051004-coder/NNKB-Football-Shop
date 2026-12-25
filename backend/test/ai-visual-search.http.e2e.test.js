@@ -255,10 +255,17 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
   assert.equal(result.data.products[0].id, product.id);
 
   // A non-jersey classification is rejected before PostgreSQL catalog retrieval.
-  aiJerseyMargin = 0.01;
+  aiJerseyMargin = -0.05;
   result = await sendImage(null);
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.deepEqual(result.data.products, []);
+
+  // A plain or distant shirt has a low margin but is still found when a product is a close match.
+  aiJerseyMargin = 0.01;
+  result = await sendImage(null);
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.products[0].id, product.id);
+  assert.equal(result.data.products[0].primaryImage.imageUrl, '/uploads/products/ai-e2e-' + suffix + '.png');
   aiJerseyMargin = 0.1;
 
   // An upstream AI error is translated into the documented generic backend failure.
@@ -294,7 +301,8 @@ test('AI Visual Search HTTP E2E: Guest and Customer upload, embedding, vector ma
   assert.equal(result.response.status, 400, JSON.stringify(result.data));
   assert.equal(aiRequestCount, requestsBeforeValidation);
 
-  assert.equal(aiRequestCount, 4);
+  // Two views per photo for four searches, and one call for the failed search.
+  assert.equal(aiRequestCount, 9);
 });
 
 after(async () => {

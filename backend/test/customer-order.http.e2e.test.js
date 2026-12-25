@@ -250,11 +250,25 @@ test('customer order APIs enforce ownership and cancel pending orders atomically
 
   result = await request(session, '/api/v1/orders/' + order.id + '/cancel', {
     method: 'POST',
+    body: { reason: 'abc' },
+  });
+  assert.equal(result.response.status, 422);
+  result = await request(session, '/api/v1/orders/' + order.id + '/cancel', { method: 'POST', body: {} });
+  assert.equal(result.response.status, 400);
+  assert.equal((await prisma.order.findUnique({ where: { id: order.id } })).status, 'PENDING_CONFIRMATION');
+
+  result = await request(session, '/api/v1/orders/' + order.id + '/cancel', {
+    method: 'POST',
     body: { reason: 'Customer changed their mind.' },
   });
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
   assert.equal(result.data.data.order.id, order.id);
   assert.equal((await prisma.order.findUnique({ where: { id: order.id } })).status, 'CANCELLED');
+  const cancellation = await prisma.orderStatusHistory.findFirst({
+    where: { orderId: order.id, newStatus: 'CANCELLED' },
+  });
+  assert.equal(cancellation.reason, 'Customer changed their mind.');
+  assert.equal(cancellation.changedByAccountId, customer.id);
   assert.equal((await prisma.productVariant.findUnique({ where: { id: ids.variant } })).stockQuantity, 7);
   assert.equal(await prisma.inventoryAdjustment.count({
     where: { orderId: order.id, sourceType: 'ORDER_CANCELLED' },

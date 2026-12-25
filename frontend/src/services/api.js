@@ -1,3 +1,5 @@
+import { errorMessage } from '../utils/error-messages';
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '');
 
 let csrfToken = null;
@@ -19,13 +21,17 @@ async function request(path, options = {}) {
     ...options,
     headers,
     credentials: 'include',
+  }).catch((networkError) => {
+    // Trang tự hủy request (AbortError) thì giữ nguyên; còn lại là không tới được máy chủ.
+    if (networkError.name === 'AbortError') throw networkError;
+    throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.', { cause: networkError });
   });
 
   if (response.status === 204) return null;
 
   const payload = await response.json().catch(() => null);
   if (!response.ok || payload?.success === false) {
-    const error = new Error(payload?.error?.message || payload?.message || 'Không thể xử lý yêu cầu.');
+    const error = new Error(errorMessage(payload?.error?.code, payload?.error?.message || payload?.message));
     error.status = response.status;
     error.code = payload?.error?.code;
     error.details = payload?.error?.details || [];
@@ -44,6 +50,13 @@ export async function refreshCsrfToken() {
   return csrfRefreshPromise;
 }
 
+// Backend tạo phiên mới khi đăng ký/đăng nhập nên mã CSRF cũ hết hiệu lực;
+// request() sẽ tự lấy mã mới trước request cần CSRF tiếp theo.
+function clearCsrfToken() {
+  csrfToken = null;
+  csrfRefreshPromise = null;
+}
+
 export async function getCurrentAccount() {
   const payload = await request('/v1/auth/me');
   return payload.account;
@@ -56,6 +69,7 @@ export async function registerCustomer(details) {
     csrf: true,
     body: JSON.stringify(details),
   });
+  clearCsrfToken();
   return payload.account;
 }
 
@@ -66,15 +80,17 @@ export async function login(credentials) {
     csrf: true,
     body: JSON.stringify(credentials),
   });
+  clearCsrfToken();
   return payload.account;
 }
 
 export async function logout() {
   try {
+    // Phiên có thể đã đổi ở tab khác nên luôn lấy mã mới trước khi đăng xuất.
+    await refreshCsrfToken();
     await request('/v1/auth/logout', { method: 'POST', csrf: true });
   } finally {
-    csrfToken = null;
-    csrfRefreshPromise = null;
+    clearCsrfToken();
   }
 }
 
@@ -160,6 +176,20 @@ export async function markCustomerNotificationsRead() {
   return request('/v1/customers/me/notifications/read-all', { method: 'PATCH', csrf: true });
 }
 
+export async function listAdminNotifications(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request('/v1/admin/notifications?' + query.toString(), { signal });
+}
+export async function markAdminNotificationRead(notificationId) {
+  return request('/v1/admin/notifications/' + encodeURIComponent(notificationId) + '/read', { method: 'PATCH', csrf: true });
+}
+export async function markAdminNotificationsRead() {
+  return request('/v1/admin/notifications/read-all', { method: 'PATCH', csrf: true });
+}
+
 export async function getCustomerProfile({ signal } = {}) { return request('/v1/customers/me', { signal }); }
 export async function updateCustomerProfile(body) { return request('/v1/customers/me', { method: 'PATCH', csrf: true, body: JSON.stringify(body) }); }
 export async function listCustomerAddresses({ signal } = {}) { return request('/v1/customers/me/addresses', { signal }); }
@@ -175,6 +205,10 @@ export async function getCustomerOrder(orderId, { signal } = {}) { return reques
 export async function getCustomerOrderStatusHistory(orderId, { signal } = {}) { return request('/v1/orders/' + encodeURIComponent(orderId) + '/status-history', { signal }); }
 export async function cancelCustomerOrder(orderId, reason) {
   return request('/v1/orders/' + encodeURIComponent(orderId) + '/cancel', { method: 'POST', csrf: true, body: JSON.stringify({ reason }) });
+}
+
+export async function getAnnouncement({ signal } = {}) {
+  return request('/v1/announcement', { signal });
 }
 
 export async function listPublicCatalog(entity, { signal } = {}) {
@@ -316,11 +350,11 @@ export async function exportAdminAuditLogs(params = {}, format = 'xlsx') {
   const response = await fetch(API_BASE_URL + '/v1/admin/audit-logs/export?' + query.toString(), { credentials: 'include' });
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
-    throw new Error(payload?.error?.message || 'Không thể xuất nhật ký hoạt động.');
+    throw new Error(errorMessage(payload?.error?.code, payload?.error?.message || 'Không thể xuất nhật ký hoạt động.'));
   }
   const disposition = response.headers.get('Content-Disposition') || '';
   const match = disposition.match(/filename="([^"]+)"/i);
-  return { blob: await response.blob(), filename: match?.[1] || 'admin-audit-log.xlsx' };
+  return { blob: await response.blob(), filename: match?.[1] || 'admin-audit-log.' + format };
 }
 
 export async function getAdminSettings({ signal } = {}) {
@@ -328,6 +362,12 @@ export async function getAdminSettings({ signal } = {}) {
 }
 export async function updateAdminSettings(body) {
   return request('/v1/admin/settings', { method: 'PATCH', csrf: true, body: JSON.stringify(body) });
+}
+export async function getAdminAnnouncement({ signal } = {}) {
+  return request('/v1/admin/settings/announcement', { signal });
+}
+export async function updateAdminAnnouncement(body) {
+  return request('/v1/admin/settings/announcement', { method: 'PUT', csrf: true, body: JSON.stringify(body) });
 }
 export async function clearAdminShippingFee() {
   return request('/v1/admin/settings/shipping-fee', { method: 'DELETE', csrf: true });
@@ -384,11 +424,11 @@ export async function exportAdminProducts(params = {}) {
   const response = await fetch(API_BASE_URL + '/v1/admin/products/export?' + query.toString(), { credentials: 'include' });
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
-    throw new Error(payload?.error?.message || 'Không thể xuất danh sách sản phẩm.');
+    throw new Error(errorMessage(payload?.error?.code, payload?.error?.message || 'Không thể xuất danh sách sản phẩm.'));
   }
   const disposition = response.headers.get('Content-Disposition') || '';
   const match = disposition.match(/filename="([^"]+)"/i);
-  return { blob: await response.blob(), filename: match?.[1] || 'products.xlsx' };
+  return { blob: await response.blob(), filename: match?.[1] || 'products.' + (params.format || 'xlsx') };
 }
 export function resolveApiAssetUrl(path) {
   return new URL(path, API_BASE_URL).toString();

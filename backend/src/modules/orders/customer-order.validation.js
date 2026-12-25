@@ -17,6 +17,7 @@ export const createCustomerOrderSchema = z.object({
   addressId: uuidSchema,
   items: z.array(checkoutItemSchema).min(1).max(50),
   coupon: z.object({ code: z.string().trim().min(1).max(50) }).strict().nullable().optional(),
+  paymentMethod: z.enum(['COD', 'BANK_TRANSFER']).optional(),
   expectedShippingFee: moneySchema,
 }).strict().refine(
   (body) => new Set(body.items.map((item) => item.variantId)).size === body.items.length,
@@ -34,5 +35,5 @@ export const listCustomerOrdersQuerySchema = z.object({
 }).strict();
 
 export const cancelCustomerOrderSchema = z.object({
-  reason: z.string().trim().min(1).max(1000),
+  reason: z.string().trim().min(5).max(300),
 }).strict();

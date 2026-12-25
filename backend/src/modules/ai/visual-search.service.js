@@ -1,5 +1,7 @@
+import { Prisma } from '@prisma/client';
 import prisma from '../../config/prisma.js';
 import * as imageStorage from '../../services/image-storage.service.js';
+import { productSelect, sanitizeProduct } from '../products/public-product.service.js';
 
 import {
   getVisualSearchThreshold,
@@ -40,7 +42,9 @@ async function mapWithConcurrency(items, concurrency, callback) {
   return results;
 }
 
-async function rankCandidateImages(candidateImages, queryHistogram) {
+async function rankCandidateImages(candidateImages, queryHistogram, minBestSimilarity) {
+  if (!candidateImages.some(({ similarity }) => similarity >= minBestSimilarity)) return [];
+
   const scoredImages = await mapWithConcurrency(
     candidateImages,
     6,
@@ -107,20 +111,23 @@ async function rankCandidateImages(candidateImages, queryHistogram) {
  * @param {number[]} queryEmbedding - 512-dimensional CLIP embedding.
  * @param {number} deadlineAt - Overall request deadline.
  * @param {object} database - Prisma client or transaction-compatible test double.
- * @param {{ queryImageBuffer?: Buffer }} options
+ * @param {{ queryImageBuffer?: Buffer, extraEmbeddings?: number[][], minBestSimilarity?: number }} options
+ *   extraEmbeddings: other views of the same photo; an image scores as its best view.
+ *   minBestSimilarity: return nothing unless one image is at least this similar.
  * @returns {Promise<Array>} Up to three relevant products.
  */
 export async function searchProductsByImage(
   queryEmbedding,
   deadlineAt,
   database = prisma,
-  { queryImageBuffer } = {},
+  { queryImageBuffer, extraEmbeddings = [], minBestSimilarity = 0 } = {},
 ) {
-  if (
-    !Array.isArray(queryEmbedding)
-    || queryEmbedding.length !== EMBEDDING_DIMENSIONS
-    || !queryEmbedding.every(Number.isFinite)
-  ) {
+  const embeddings = [queryEmbedding, ...extraEmbeddings];
+  if (embeddings.some((embedding) => (
+    !Array.isArray(embedding)
+    || embedding.length !== EMBEDDING_DIMENSIONS
+    || !embedding.every(Number.isFinite)
+  ))) {
     throw new Error('Invalid query embedding.');
   }
 
@@ -146,7 +153,9 @@ export async function searchProductsByImage(
     Math.min(1000, Math.floor(availableDbTime / 4)),
   );
   const transactionTimeout = availableDbTime - transactionMaxWait;
-  const vectorString = `[${queryEmbedding.join(',')}]`;
+  const similaritySql = Prisma.sql`GREATEST(${Prisma.join(
+    embeddings.map((embedding) => Prisma.sql`1 - (pie.embedding <=> ${`[${embedding.join(',')}]`}::vector)`),
+  )})`;
 
   const candidateImages = await database.$transaction(
     async (tx) => {
@@ -167,7 +176,7 @@ export async function searchProductsByImage(
           p.name,
           p.price,
           pi.image_url AS "imageUrl",
-          1 - (pie.embedding <=> ${vectorString}::vector) AS similarity
+          ${similaritySql} AS similarity
         FROM product_image_embeddings pie
         INNER JOIN product_images pi
           ON pi.id = pie.product_image_id
@@ -178,7 +187,7 @@ export async function searchProductsByImage(
           AND pi.embedding_status = 'SUCCESS'
           AND pie.embedding IS NOT NULL
           AND pie.model_name = 'openai/clip-vit-base-patch32'
-          AND 1 - (pie.embedding <=> ${vectorString}::vector) >= ${threshold}
+          AND ${similaritySql} >= ${threshold}
         ORDER BY similarity DESC
         LIMIT ${MAX_CANDIDATE_IMAGES};
       `;
@@ -189,5 +198,16 @@ export async function searchProductsByImage(
     },
   );
 
-  return rankCandidateImages(candidateImages, queryHistogram);
+  return rankCandidateImages(candidateImages, queryHistogram, minBestSimilarity);
+}
+
+/** Add the public product fields (picture, team, try-on) so results look like the rest of the shop. */
+export async function addProductDetails(products, database = prisma) {
+  if (products.length === 0) return products;
+  const rows = await database.product.findMany({
+    where: { id: { in: products.map(({ id }) => id) } },
+    select: productSelect,
+  });
+  const detailsById = new Map(rows.map((row) => [row.id, sanitizeProduct(row)]));
+  return products.map((product) => ({ ...detailsById.get(product.id), ...product }));
 }

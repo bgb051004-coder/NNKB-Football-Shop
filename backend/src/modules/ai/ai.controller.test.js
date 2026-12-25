@@ -6,6 +6,7 @@ import {
   getAIHealth,
   isLikelyFootballJersey,
   MIN_JERSEY_MARGIN,
+  requiredSimilarity,
 } from './ai.controller.js';
 
 test('jersey gate accepts the observed jersey fixture margin and rejects unrelated images', () => {
@@ -15,6 +16,13 @@ test('jersey gate accepts the observed jersey fixture margin and rejects unrelat
   assert.equal(isLikelyFootballJersey(-0.015312), false);
   assert.equal(isLikelyFootballJersey(Number.NaN), false);
   assert.equal(isLikelyFootballJersey(undefined), false);
+});
+
+test('a plain or distant shirt is searched but needs a close match', () => {
+  assert.equal(requiredSimilarity(0.09), 0);
+  assert.equal(requiredSimilarity(0.007), 0.7);
+  assert.equal(requiredSimilarity(-0.034), null);
+  assert.equal(requiredSimilarity(Number.NaN), null);
 });
 
 test('AI health response does not expose dependency error details', async (t) => {

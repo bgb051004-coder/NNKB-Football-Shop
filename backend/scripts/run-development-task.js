@@ -28,9 +28,11 @@ const tasks = {
   ],
   'test:ai-visual-search': [
     '--test',
+    'src/services/ai-embedding.service.test.js',
     'src/modules/ai/ai.controller.test.js',
     'src/modules/ai/visual-search.service.test.js',
     'src/modules/ai/visual-search-color.service.test.js',
+    'src/modules/ai/visual-search-view.service.test.js',
     'src/middlewares/visual-search-rate-limit.test.js',
     'test/ai-visual-search.http.e2e.test.js',
   ],
@@ -47,6 +49,10 @@ const tasks = {
     'test/csrf.test.js',
     'test/auth.http.e2e.test.js',
   ],
+  'test:admin-security': [
+    '--test',
+    'test/admin-security.http.e2e.test.js',
+  ],
   'test:admin-product': [
     '--test',
     'src/modules/products/admin-product.validation.test.js',
@@ -59,10 +65,40 @@ const tasks = {
     'test/admin-product-copy.http.e2e.test.js',
     'test/admin-product-import-export.http.e2e.test.js',
   ],
+  'test:product-try-on': [
+    '--test',
+    'test/product-try-on.http.e2e.test.js',
+  ],
   'test:admin-inventory': [
     '--test',
     'src/modules/inventory/admin-inventory.validation.test.js',
     'test/admin-inventory.http.e2e.test.js',
+  ],
+  'test:public-product': [
+    '--test',
+    'src/modules/products/public-product.validation.test.js',
+    'test/public-product.http.e2e.test.js',
+  ],
+  'test:order-tracking': [
+    '--test',
+    'src/utils/phone.test.js',
+    'src/modules/orders/public-order-tracking.validation.test.js',
+    'test/order-tracking.http.e2e.test.js',
+  ],
+  'test:wishlist': [
+    '--test',
+    'test/wishlist.http.e2e.test.js',
+  ],
+  'test:bank-transfer': [
+    '--test',
+    'src/modules/orders/vietqr.test.js',
+    'src/modules/orders/bank-transfer-expiry.job.test.js',
+    'test/bank-transfer.http.e2e.test.js',
+  ],
+  'test:order-email': [
+    '--test',
+    'src/services/mailer.service.test.js',
+    'test/order-email.http.e2e.test.js',
   ],
   'test:admin-order': [
     '--test',
@@ -102,7 +138,9 @@ const tasks = {
   'test:coupons': [
     '--test',
     'src/modules/coupons/coupon.validation.test.js',
+    'src/modules/coupons/coupon-preview.test.js',
     'test/coupon.http.e2e.test.js',
+    'test/cart-coupon-preview.http.e2e.test.js',
   ],
   'test:notifications': [
     '--test',
@@ -110,7 +148,9 @@ const tasks = {
     'src/modules/notifications/notification-events.service.test.js',
     'src/modules/notifications/security-events.service.test.js',
     'src/modules/notifications/admin-notification-jobs.runtime.test.js',
+    'src/modules/notifications/notification-stream.test.js',
     'test/notification.http.e2e.test.js',
+    'test/notification-stream.http.e2e.test.js',
   ],
   'test:audit-logs': [
     '--test',
@@ -120,6 +160,7 @@ const tasks = {
   'test:admin-settings': [
     '--test',
     'src/modules/system-config/admin-settings.validation.test.js',
+    'src/modules/system-config/announcement.validation.test.js',
     'test/admin-settings.http.e2e.test.js',
   ],
   'test:nfr-load': [
@@ -132,6 +173,12 @@ const tasks = {
   'seed:admin-demo': [
     'scripts/seed-admin-demo.js',
   ],
+  'seed:store': [
+    'scripts/seed-store/index.js',
+  ],
+  'images:import': [
+    'scripts/import-product-photos.js',
+  ],
 };
 
 const regressionTaskNames = [
@@ -139,6 +186,7 @@ const regressionTaskNames = [
   'test:catalog',
   'test:auth',
   'test:admin-product',
+  'test:product-try-on',
   'test:admin-inventory',
   'test:admin-order',
   'test:customer-checkout',
@@ -151,6 +199,12 @@ const regressionTaskNames = [
   'test:notifications',
   'test:audit-logs',
   'test:admin-settings',
+  'test:public-product',
+  'test:order-tracking',
+  'test:wishlist',
+  'test:bank-transfer',
+  'test:order-email',
+  'test:admin-security',
 ];
 
 const taskName = process.argv[2];

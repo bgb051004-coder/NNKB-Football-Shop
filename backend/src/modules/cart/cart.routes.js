@@ -4,6 +4,8 @@ import { authorize } from '../../middlewares/authorize.middleware.js';
 import { csrfProtection } from '../../middlewares/csrf.middleware.js';
 import { validateBody, validateParams } from '../../middlewares/validate.middleware.js';
 import { AppError } from '../../utils/app-error.js';
+import { previewCartCouponController } from '../coupons/coupon.controller.js';
+import { validateCouponSchema } from '../coupons/coupon.validation.js';
 import {
   addCartItemSchema,
   cartIdempotencyKeySchema,
@@ -21,6 +23,13 @@ import {
 } from './cart.controller.js';
 
 const router = express.Router();
+
+// Mounted before the shared guard so a Guest gets a message about the Coupon.
+router.post('/coupon/preview', (req, res, next) => {
+  if (typeof req.session?.accountId === 'string') return next();
+  return next(new AppError(401, 'LOGIN_REQUIRED', 'Cần đăng nhập để dùng mã giảm giá.'));
+}, authenticate, authorize('CUSTOMER'), csrfProtection, validateBody(validateCouponSchema), previewCartCouponController);
+
 router.use(authenticate, authorize('CUSTOMER'));
 
 router.post('/sync', csrfProtection, (req, res, next) => {

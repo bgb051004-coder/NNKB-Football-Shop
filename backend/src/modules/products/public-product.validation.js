@@ -1,6 +1,8 @@
 
 import { z } from 'zod';
 
+import { normalizeKeyword } from '../../utils/search-text.js';
+
 const uuidSchema = z.uuid();
 
 const MAX_INT_VALUE = 2_147_483_647;
@@ -49,6 +51,8 @@ export const publicProductListQuerySchema = z.object({
     'TRAINING',
   ]).optional(),
 
+  tryOn: z.literal('true').transform(() => true).optional(),
+
   minPrice: priceSchema.optional(),
   maxPrice: priceSchema.optional(),
 
@@ -72,6 +76,22 @@ export const publicProductListQuerySchema = z.object({
     path: ['minPrice'],
   }
 );
+
+export const publicProductSuggestQuerySchema = z.object({
+  q: z.string()
+    .trim()
+    .max(100)
+    .refine(
+      (value) => normalizeKeyword(value).length >= 2,
+      'Search text must contain at least 2 characters.'
+    ),
+
+  limit: z.coerce.number()
+    .int()
+    .min(1)
+    .max(8)
+    .default(8),
+}).strict();
 
 export const publicProductIdParamsSchema = z.object({
   productId: uuidSchema,

@@ -33,6 +33,7 @@ function validEmbeddingResponse() {
     embedding: Array(512).fill(0.25),
     modelName: MODEL_NAME,
     dimensions: 512,
+    jerseyMargin: 0.12,
   };
 }
 
@@ -65,6 +66,7 @@ test('sends image options and validates the shared client response', async (t) =
   assert.equal(requestOptions.signal.aborted, false);
   assert.equal(result.modelName, MODEL_NAME);
   assert.equal(result.dimensions, 512);
+  assert.equal(result.jerseyMargin, 0.12);
   assert.equal(result.embedding.length, 512);
   assert.ok(result.embedding.every(Number.isFinite));
 });

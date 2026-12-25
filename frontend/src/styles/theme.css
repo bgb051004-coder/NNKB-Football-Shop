@@ -1,0 +1,167 @@
+/*
+ * Theme 12SPORT: nguồn duy nhất cho màu, cỡ chữ, bo góc và đổ bóng.
+ * Trang chỉ dùng các biến ở đây, không ghi mã màu hay cỡ chữ lẻ.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  /* Nền và chữ */
+  --background: #ffffff;
+  --foreground: #141414;
+  --popover: #ffffff;
+  --popover-foreground: #141414;
+  --muted: #f5f5f5;
+  --muted-foreground: #5c5c5c;
+  --accent: #ebebeb;
+  --accent-foreground: #141414;
+
+  /* Nút chính */
+  --primary: #141414;
+  --primary-hover: #3a3a3a;
+  --primary-foreground: #ffffff;
+
+  /* Màu nhấn: cùng màu đen với chữ. Đổi giao diện sang màu khác thì sửa ở đây. */
+  --brand: #141414;
+  --brand-foreground: #ffffff;
+
+  /* Trạng thái: luôn đi kèm chữ */
+  --success: #0b6b3a;
+  --success-subtle: #e6f3ea;
+  --success-border: #b7dac4;
+  --warning: #7d5200;
+  --warning-subtle: #fbf1d8;
+  --warning-border: #e4cc90;
+  --destructive: #b42318;
+  --destructive-subtle: #fdecea;
+  --destructive-border: #efc1bc;
+  --info: #1f5a8c;
+  --info-subtle: #e7f0f8;
+  --info-border: #bed4e7;
+
+  /* Đường kẻ, viền ô nhập, vòng focus */
+  --border: #e0e0e0;
+  --input: #858585;
+  --ring: #141414;
+
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-border: var(--warning-border);
+  --color-destructive: var(--destructive);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-border: var(--destructive-border);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@theme {
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+
+  --shadow-*: initial;
+  --shadow-soft: 0 0 0 1px rgb(20 20 20 / 0.04), 0 2px 10px rgb(20 20 20 / 0.07);
+  --shadow-float: 0 16px 40px -12px rgb(20 20 20 / 0.22), 0 2px 8px rgb(20 20 20 / 0.06);
+
+  /* Thang cỡ chữ: 12, 14, 16, 18, 22, 28, 36, 48, 64. Không dùng cỡ khác. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-2xl--letter-spacing: -0.02em;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.75rem;
+  --text-3xl--letter-spacing: -0.02em;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.5rem;
+  --text-4xl--letter-spacing: -0.02em;
+  --text-5xl: 4rem;
+  --text-5xl--line-height: 4.5rem;
+  --text-5xl--letter-spacing: -0.02em;
+}
+
+/* Khung ngang chung của cửa hàng: header, nội dung và chân trang thẳng một lề. */
+@utility store-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant md {
+    padding-inline: 2rem;
+  }
+  @variant lg {
+    padding-inline: 3rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  summary,
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Nền, chữ và font của toàn trang. */
+@layer components {
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+  }
+}
