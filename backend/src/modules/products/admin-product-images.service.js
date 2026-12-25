@@ -15,6 +15,7 @@ import {
   getAdminProductById,
   updateProductMetadataInTransaction,
 } from './admin-product.service.js';
+import { nextTryOnState, toTryOnColumns } from './product-try-on.js';
 
 const embeddingRepository = createProductImageEmbeddingRepository(prisma);
 
@@ -172,6 +173,17 @@ async function finalizeUploads(uploads) {
 
     throw error;
   }
+}
+
+// The try-on image shares the staging and cleanup path but is never a ProductImage.
+async function finalizeProductUploads(uploads, tryOn) {
+  const { stagedKeys, finalized } = await finalizeUploads(tryOn?.upload ? [...uploads, tryOn.upload] : uploads);
+  return {
+    stagedKeys,
+    allFinalized: finalized,
+    finalized: finalized.filter((upload) => !upload.isTryOn),
+    tryOnUrl: finalized.find((upload) => upload.isTryOn)?.imageUrl ?? null,
+  };
 }
 
 async function cleanupFinalizedUploads(finalized, stagedKeys = []) {
@@ -351,8 +363,9 @@ export async function updateAdminProductWithImages(
   });
   if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
 
-  const { stagedKeys, finalized } = await finalizeUploads(mutation.uploads);
+  const { stagedKeys, finalized, allFinalized, tryOnUrl } = await finalizeProductUploads(mutation.uploads, mutation.tryOn);
   let committed = false;
+  let replacedTryOnUrl = null;
   let deletedImages = [];
   let auditData = null;
   const newImageIds = [];
@@ -376,6 +389,9 @@ export async function updateAdminProductWithImages(
           shirtType: true,
           price: true,
           unit: true,
+          tryOnImageUrl: true,
+          tryOnAnchors: true,
+          tryOnEnabled: true,
         },
       });
       if (!existingProduct) {
@@ -475,6 +491,15 @@ export async function updateAdminProductWithImages(
         await updateProductMetadataInTransaction(tx, productId, data);
       }
 
+      let tryOnState = null;
+      if (mutation.tryOn) {
+        tryOnState = nextTryOnState(existingProduct, mutation.tryOn, tryOnUrl);
+        await tx.product.update({ where: { id: productId }, data: toTryOnColumns(tryOnState) });
+        if (existingProduct.tryOnImageUrl !== tryOnState.tryOnImageUrl) {
+          replacedTryOnUrl = existingProduct.tryOnImageUrl;
+        }
+      }
+
       const maxDisplayOrder = existingImages.reduce(
         (maximum, image) => Math.max(maximum, image.displayOrder),
         -1
@@ -548,6 +573,7 @@ export async function updateAdminProductWithImages(
         || replacedImageIds.length
         || mutation.removeImageIds.length
         || primaryChanged
+        || tryOnState
       ) {
         auditData = {
           actorAccountId: admin.id,
@@ -561,6 +587,7 @@ export async function updateAdminProductWithImages(
             metadata: Object.fromEntries(metadataFields.map((field) => [field, existingProduct[field]])),
             imageIds: existingImages.map((image) => image.id),
             primaryImageId: currentPrimaryId,
+            ...(tryOnState ? { tryOnEnabled: existingProduct.tryOnEnabled } : {}),
           },
           newData: {
             metadata: Object.fromEntries(metadataFields.map((field) => [field, data[field]])),
@@ -571,6 +598,7 @@ export async function updateAdminProductWithImages(
               removedImageIds: mutation.removeImageIds,
               primaryImageId: mutation.primaryImageId ?? currentPrimaryId,
             },
+            ...(tryOnState ? { tryOnEnabled: tryOnState.tryOnEnabled, tryOnImageChanged: existingProduct.tryOnImageUrl !== tryOnState.tryOnImageUrl } : {}),
           },
         };
       }
@@ -578,6 +606,7 @@ export async function updateAdminProductWithImages(
     committed = true;
 
     if (auditData) await notificationEvents.writeAuditLog(auditData);
+    if (replacedTryOnUrl) await imageStorage.deleteTryOnImage(replacedTryOnUrl);
 
     let cleanupError;
     try {
@@ -634,7 +663,7 @@ export async function updateAdminProductWithImages(
     return productDetails;
   } catch (error) {
     if (!committed) {
-      await cleanupFinalizedUploads(finalized, stagedKeys);
+      await cleanupFinalizedUploads(allFinalized, stagedKeys);
     }
     throw error;
   }
@@ -644,9 +673,10 @@ export async function updateAdminProductWithImages(
 export async function createAdminProductWithImages(
   data,
   uploads,
-  triggeredByAdminId
+  triggeredByAdminId,
+  tryOn = null
 ) {
-  const { stagedKeys, finalized } = await finalizeUploads(uploads);
+  const { stagedKeys, finalized, allFinalized, tryOnUrl } = await finalizeProductUploads(uploads, tryOn);
   let committed = false;
   const newImageIds = [];
 
@@ -698,6 +728,7 @@ export async function createAdminProductWithImages(
           price: data.price,
           unit: data.unit,
           status: 'ACTIVE',
+          ...(tryOn ? toTryOnColumns(nextTryOnState(null, tryOn, tryOnUrl)) : {}),
           variants: {
             create: data.variants.map((variant) => ({
               size: variant.size.trim().toUpperCase(),
@@ -804,7 +835,7 @@ export async function createAdminProductWithImages(
     return productDetails;
   } catch (error) {
     if (!committed) {
-      await cleanupFinalizedUploads(finalized, stagedKeys);
+      await cleanupFinalizedUploads(allFinalized, stagedKeys);
     }
     throw error;
   }

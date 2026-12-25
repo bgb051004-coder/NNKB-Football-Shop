@@ -142,6 +142,15 @@ export async function deleteStoredImage(storageKey) {
   await rm(absolutePath, { force: true });
 }
 
+// Best effort: the database no longer points at this file, so a failure only leaves an unused file.
+export async function deleteTryOnImage(imageUrl) {
+  try {
+    await deleteStoredImage(getProductImageStorageKey(imageUrl));
+  } catch (error) {
+    console.error('Unused try-on image could not be deleted.', { errorName: error?.name ?? 'Error' });
+  }
+}
+
 export async function deleteStagedImage(stagingKey) {
   const absolutePath = assertStagingKey(stagingKey);
 

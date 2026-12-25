@@ -307,6 +307,9 @@ export async function getAdminProductById(productId) {
       shirtType: true,
       price: true,
       unit: true,
+      tryOnImageUrl: true,
+      tryOnAnchors: true,
+      tryOnEnabled: true,
       status: true,
       createdAt: true,
       updatedAt: true,
@@ -431,6 +434,9 @@ export async function getAdminProductById(productId) {
       shirtType: product.shirtType,
       price: product.price,
       unit: product.unit,
+      tryOnImageUrl: product.tryOnImageUrl,
+      tryOnAnchors: product.tryOnAnchors,
+      tryOnEnabled: product.tryOnEnabled,
       status: product.status,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -899,6 +905,7 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
             id: true,
             productCode: true,
             name: true,
+            tryOnImageUrl: true,
           },
         });
 
@@ -956,6 +963,7 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
           productId,
           productCode: product.productCode,
           name: product.name,
+          tryOnImageUrl: product.tryOnImageUrl,
           images,
         };
       });
@@ -965,6 +973,10 @@ export async function bulkDeleteAdminProducts(productIds, adminId) {
         productCode: deletion.productCode,
       });
 
+      if (deletion.tryOnImageUrl) {
+        const { deleteTryOnImage } = await import('../../services/image-storage.service.js');
+        await deleteTryOnImage(deletion.tryOnImageUrl);
+      }
       if (deletion.images.length > 0) {
         try {
           const { cleanupDeletedProductImages } = await import(

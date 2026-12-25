@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 
 import prisma from '../../config/prisma.js';
 import { AppError } from '../../utils/app-error.js';
+import { toPublicTryOn } from './product-try-on.js';
 import { escapeLikePattern, normalizeKeyword } from '../../utils/search-text.js';
 
 const RELATED_LIMIT = 4;
@@ -15,6 +16,9 @@ export const productSelect = {
   shirtType: true,
   price: true,
   createdAt: true,
+  tryOnImageUrl: true,
+  tryOnAnchors: true,
+  tryOnEnabled: true,
 
   category: {
     select: {
@@ -157,6 +161,8 @@ function buildProductConditions(query) {
     );
   }
 
+  if (query.tryOn) conditions.push(Prisma.sql`p.try_on_enabled`);
+
   if (query.minPrice !== undefined) {
     conditions.push(
       Prisma.sql`p.price >= ${query.minPrice}`
@@ -176,8 +182,11 @@ export function sanitizeProduct(product) {
   const primaryImage =
     product.images.find((image) => image.isPrimary) ?? null;
 
+  const { tryOnImageUrl: _url, tryOnAnchors: _anchors, tryOnEnabled: _enabled, ...publicFields } = product;
+
   return {
-    ...product,
+    ...publicFields,
+    tryOn: toPublicTryOn(product),
 
     category: product.category?.status === 'ACTIVE'
       ? {

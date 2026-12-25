@@ -13,6 +13,7 @@ import publicCheckoutRoutes from '../modules/checkout/public-checkout.routes.js'
 import customerCartRoutes from '../modules/cart/cart.routes.js';
 import notificationStreamRoutes from '../modules/notifications/notification-stream.routes.js';
 import customerRoutes from '../modules/customers/customer.routes.js';
+import publicAnnouncementRoutes from '../modules/system-config/public-announcement.routes.js';
 import { publicRouter as publicCouponRoutes, customerRouter as customerCouponRoutes } from '../modules/coupons/coupon.routes.js';
 
 const router = express.Router();
@@ -31,6 +32,7 @@ router.get('/ai/health', getAIHealth);
 // Versioned AI API.
 router.use('/v1/ai', aiRoutes);
 router.use('/v1', publicCatalogRoutes);
+router.use('/v1/announcement', publicAnnouncementRoutes);
 router.use('/v1/coupons', publicCouponRoutes);
 router.use('/v1/coupons', customerCouponRoutes);
 router.use('/v1/auth', authRoutes);

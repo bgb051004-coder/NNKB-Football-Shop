@@ -1,8 +1,20 @@
 
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 from app.core.clip_model import clip_manager
+
+
+def prepare_image(image: Image.Image) -> Image.Image:
+    """
+    Turn phone photos upright and put transparent pictures on white.
+    """
+    image = ImageOps.exif_transpose(image)
+    if image.has_transparency_data:
+        image = image.convert("RGBA")
+        background = Image.new("RGBA", image.size, "white")
+        image = Image.alpha_composite(background, image)
+    return image.convert("RGB")
 
 
 def generate_image_embedding(image: Image.Image) -> list[float]:
@@ -17,7 +29,7 @@ def generate_image_embedding(image: Image.Image) -> list[float]:
     processor = clip_manager.get_processor()
     device = clip_manager.get_device()
 
-    image = image.convert("RGB")
+    image = prepare_image(image)
 
     inputs = processor(
         images=image,
@@ -66,7 +78,7 @@ def score_image_text_prompts(
     processor = clip_manager.get_processor()
     device = clip_manager.get_device()
 
-    image_inputs = processor(images=image.convert("RGB"), return_tensors="pt")
+    image_inputs = processor(images=prepare_image(image), return_tensors="pt")
     text_inputs = processor(
         text=prompts,
         return_tensors="pt",

@@ -32,6 +32,7 @@ const tasks = {
     'src/modules/ai/ai.controller.test.js',
     'src/modules/ai/visual-search.service.test.js',
     'src/modules/ai/visual-search-color.service.test.js',
+    'src/modules/ai/visual-search-view.service.test.js',
     'src/middlewares/visual-search-rate-limit.test.js',
     'test/ai-visual-search.http.e2e.test.js',
   ],
@@ -63,6 +64,10 @@ const tasks = {
     'test/admin-product-bulk-delete.http.e2e.test.js',
     'test/admin-product-copy.http.e2e.test.js',
     'test/admin-product-import-export.http.e2e.test.js',
+  ],
+  'test:product-try-on': [
+    '--test',
+    'test/product-try-on.http.e2e.test.js',
   ],
   'test:admin-inventory': [
     '--test',
@@ -155,6 +160,7 @@ const tasks = {
   'test:admin-settings': [
     '--test',
     'src/modules/system-config/admin-settings.validation.test.js',
+    'src/modules/system-config/announcement.validation.test.js',
     'test/admin-settings.http.e2e.test.js',
   ],
   'test:nfr-load': [
@@ -167,6 +173,12 @@ const tasks = {
   'seed:admin-demo': [
     'scripts/seed-admin-demo.js',
   ],
+  'seed:store': [
+    'scripts/seed-store/index.js',
+  ],
+  'images:import': [
+    'scripts/import-product-photos.js',
+  ],
 };
 
 const regressionTaskNames = [
@@ -174,6 +186,7 @@ const regressionTaskNames = [
   'test:catalog',
   'test:auth',
   'test:admin-product',
+  'test:product-try-on',
   'test:admin-inventory',
   'test:admin-order',
   'test:customer-checkout',

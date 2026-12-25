@@ -241,6 +241,9 @@ model Product {
   shirtType   String        @map("shirt_type") @db.VarChar(30)
   price       Int
   unit        String        @default("Cái") @db.VarChar(30)
+  tryOnImageUrl String?     @map("try_on_image_url") @db.VarChar(2048)
+  tryOnAnchors  Json?       @map("try_on_anchors") @db.JsonB
+  tryOnEnabled  Boolean     @default(false) @map("try_on_enabled")
   status      ProductStatus
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)

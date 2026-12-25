@@ -51,6 +51,8 @@ export const publicProductListQuerySchema = z.object({
     'TRAINING',
   ]).optional(),
 
+  tryOn: z.literal('true').transform(() => true).optional(),
+
   minPrice: priceSchema.optional(),
   maxPrice: priceSchema.optional(),
 
