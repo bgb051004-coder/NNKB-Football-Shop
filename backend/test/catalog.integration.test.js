@@ -54,33 +54,35 @@ after(async () => {
 
 test('Category rejects duplicate normalized names', async () => {
   const first = await createCatalogEntry('category', {
-    name: `Áo Đấu ${suffix}`,
+    name: 'CLB',
   });
   createdCategoryIds.push(first.id);
 
   await assert.rejects(
-    createCatalogEntry('category', { name: `ao dau ${suffix}` }),
+    createCatalogEntry('category', { name: 'clb' }),
     (error) => error instanceof AppError
       && error.status === 409
       && error.code === 'CATEGORY_NAME_CONFLICT'
   );
+  await prisma.category.delete({ where: { id: first.id } });
+  createdCategoryIds.splice(createdCategoryIds.indexOf(first.id), 1);
 });
 
 test('renaming a Category stores the helper-generated normalized name', async () => {
   const first = await createCatalogEntry('category', {
-    name: `Initial ${suffix}`,
+    name: 'CLB',
   });
   createdCategoryIds.push(first.id);
 
   await updateCatalogEntry('category', first.id, {
-    name: `Áo Đấu Rename ${suffix}`,
+    name: 'ĐTQG',
   });
   const stored = await prisma.category.findUnique({
     where: { id: first.id },
     select: { normalizedName: true },
   });
 
-  assert.equal(stored.normalizedName, `ao dau rename ${suffix}`);
+  assert.equal(stored.normalizedName, 'dtqg');
 });
 
 test('Team database UNIQUE constraint resolves concurrent creates', async () => {
@@ -101,35 +103,34 @@ test('Team database UNIQUE constraint resolves concurrent creates', async () => 
 
 test('Season PATCH validates merged years before updating', async () => {
   const season = await createSeason({
-    name: `Season ${suffix}`,
+    seasonType: 'CLUB',
     startYear: 2025,
     endYear: 2026,
   });
   createdSeasonIds.push(season.id);
 
   await assert.rejects(
-    updateSeason(season.id, { startYear: 2027 }),
+    updateSeason(season.id, { startYear: 2027, endYear: 2028 }),
     (error) => error instanceof AppError
       && error.status === 422
       && error.code === 'VALIDATION_ERROR'
   );
 
-  const updated = await updateSeason(season.id, { startYear: 2026 });
+  const updated = await updateSeason(season.id, { startYear: 2026, endYear: 2027 });
+  assert.equal(updated.name, '2026/27');
   assert.equal(updated.startYear, 2026);
-  assert.equal(updated.endYear, 2026);
+  assert.equal(updated.endYear, 2027);
 });
 
-test('Season CHECK constraint rejects an inverted year range', async () => {
-  const id = randomUUID();
-
+test('Season identity is unique by type and generated name', async () => {
+  const year = 1900 + (Number.parseInt(suffix.replace(/-/g, '').slice(0, 8), 16) % 298);
+  const first = await createSeason({ seasonType: 'CLUB', startYear: year, endYear: year + 1 });
+  createdSeasonIds.push(first.id);
+  assert.equal(first.name, `${year}/${String(year + 1).slice(-2)}`);
   await assert.rejects(
-    pool.query(
-      `INSERT INTO "seasons"
-        ("id", "name", "start_year", "end_year", "status", "created_at", "updated_at")
-       VALUES ($1::uuid, $2, 2030, 2029, 'ACTIVE'::catalog_status, NOW(), NOW())`,
-      [id, `test-${suffix}`]
-    ),
-    (error) => error.code === '23514'
-      && error.constraint === 'seasons_years_order_check'
+    createSeason({ seasonType: 'CLUB', startYear: year, endYear: year + 1 }),
+    (error) => error instanceof AppError
+      && error.status === 409
+      && error.code === 'SEASON_NAME_CONFLICT'
   );
 });
