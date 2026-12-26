@@ -71,15 +71,24 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
   ids.account = admin.id;
   adminSession = await createSession(admin.id);
 
-  const category = await prisma.category.create({
-    data: {
-      name: 'CLB',
-      normalizedName: 'clb',
-      status: 'ACTIVE',
-    },
+  let ownsCategory = false;
+  let category = await prisma.category.findUnique({
+    where: { normalizedName: 'clb' },
     select: { id: true },
   });
-  ids.category = category.id;
+  if (!category) {
+    category = await prisma.category.create({
+      data: {
+        name: 'CLB',
+        normalizedName: 'clb',
+        status: 'ACTIVE',
+      },
+      select: { id: true },
+    });
+    ownsCategory = true;
+  }
+  ids.category = ownsCategory ? categoryId : null;
+  const categoryId = category.id;
   const team = await prisma.team.create({
     data: {
       name: `Product Import Team ${suffix}`,
@@ -109,7 +118,7 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
     productCode: 'CLIENT-IGNORED-01',
     name: `Imported shirt ${suffix}`,
     description: 'Imported by E2E',
-    categoryId: category.id,
+    categoryId: categoryId,
     teamId: team.id,
     seasonId: season.id,
     seasonName: season.name,
@@ -163,7 +172,7 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
   ]);
 
   const jsonResponse = await fetch(
-    `${baseUrl}/api/v1/admin/products/export?format=json&categoryId=${category.id}`,
+    `${baseUrl}/api/v1/admin/products/export?format=json&categoryId=${categoryId}`,
     { headers: { Cookie: adminSession.cookie } }
   );
   assert.equal(jsonResponse.status, 200);
@@ -173,14 +182,14 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
   assert.equal(exportedJson.products[0].productCode, created.productCode);
 
   const xmlResponse = await fetch(
-    `${baseUrl}/api/v1/admin/products/export?format=xml&categoryId=${category.id}`,
+    `${baseUrl}/api/v1/admin/products/export?format=xml&categoryId=${categoryId}`,
     { headers: { Cookie: adminSession.cookie } }
   );
   assert.equal(xmlResponse.status, 200);
   assert.match(await xmlResponse.text(), /<products>/);
 
   const xlsxResponse = await fetch(
-    `${baseUrl}/api/v1/admin/products/export?format=xlsx&categoryId=${category.id}`,
+    `${baseUrl}/api/v1/admin/products/export?format=xlsx&categoryId=${categoryId}`,
     { headers: { Cookie: adminSession.cookie } }
   );
   assert.equal(xlsxResponse.status, 200);
