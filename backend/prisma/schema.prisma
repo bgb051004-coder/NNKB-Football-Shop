@@ -27,6 +27,20 @@ enum CatalogStatus {
   @@map("catalog_status")
 }
 
+enum TeamType {
+  CLUB
+  NATIONAL
+
+  @@map("team_type")
+}
+
+enum SeasonType {
+  CLUB
+  NATIONAL
+
+  @@map("season_type")
+}
+
 enum ProductStatus {
   ACTIVE
   INACTIVE
@@ -204,6 +218,7 @@ model Team {
   name           String        @db.VarChar(100)
   normalizedName String        @unique @map("normalized_name") @db.Text
   description    String?       @db.Text
+  teamType       TeamType      @default(CLUB) @map("team_type")
   status         CatalogStatus
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -217,6 +232,7 @@ model Season {
   id          String        @id @default(uuid()) @db.Uuid
   name        String        @db.VarChar(100)
   description String?       @db.Text
+  seasonType  SeasonType    @default(CLUB) @map("season_type")
   startYear   Int           @map("start_year")
   endYear     Int           @map("end_year")
   status      CatalogStatus
@@ -224,6 +240,8 @@ model Season {
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   products Product[]
+
+  @@unique([seasonType, name])
 
   @@map("seasons")
 }
@@ -235,7 +253,7 @@ model Product {
   description String?       @db.Text
   categoryId  String        @map("category_id") @db.Uuid
   teamId      String        @map("team_id") @db.Uuid
-  seasonId    String?       @map("season_id") @db.Uuid
+  seasonId    String        @map("season_id") @db.Uuid
   shirtType   String        @map("shirt_type") @db.VarChar(30)
   price       Int
   status      ProductStatus
@@ -244,7 +262,7 @@ model Product {
 
   category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   team     Team     @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  season   Season?  @relation(fields: [seasonId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  season   Season   @relation(fields: [seasonId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   variants   ProductVariant[]
   images     ProductImage[]
@@ -253,6 +271,7 @@ model Product {
   @@index([categoryId])
   @@index([teamId])
   @@index([seasonId])
+  @@unique([teamId, seasonId, shirtType])
   @@index([status])
   @@map("products")
 }
