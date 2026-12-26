@@ -823,8 +823,17 @@ function AdminCatalogWorkspace({ account, onLogout }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ name: '', description: '', startYear: '', endYear: '' });
+  const [form, setForm] = useState({ name: '', description: '', teamType: 'CLUB', seasonType: 'CLUB', startYear: '', endYear: '' });
   const [formError, setFormError] = useState('');
+
+  const isCategory = entity === 'categories';
+  const isTeam = entity === 'teams';
+  const isSeason = entity === 'seasons';
+  const title = isCategory ? 'Danh mục áo' : isTeam ? 'Đội bóng' : 'Mùa giải';
+  const columnCount = isSeason || isTeam ? 6 : 5;
+  const seasonPreview = form.seasonType === 'CLUB'
+    ? (form.startYear && form.endYear ? `${form.startYear}/${String(form.endYear).slice(-2)}` : '')
+    : form.startYear;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -853,7 +862,7 @@ function AdminCatalogWorkspace({ account, onLogout }) {
 
   function openCreate() {
     setEditing({ id: null });
-    setForm({ name: '', description: '', startYear: '', endYear: '' });
+    setForm({ name: '', description: '', teamType: 'CLUB', seasonType: 'CLUB', startYear: '', endYear: '' });
     setFormError('');
   }
 
@@ -862,6 +871,8 @@ function AdminCatalogWorkspace({ account, onLogout }) {
     setForm({
       name: item.name,
       description: item.description || '',
+      teamType: item.teamType || 'CLUB',
+      seasonType: item.seasonType || 'CLUB',
       startYear: item.startYear === undefined ? '' : String(item.startYear),
       endYear: item.endYear === undefined ? '' : String(item.endYear),
     });
@@ -870,25 +881,33 @@ function AdminCatalogWorkspace({ account, onLogout }) {
 
   async function saveEntry(event) {
     event.preventDefault();
-    if (!form.name.trim()) { setFormError('Vui lòng nhập tên.'); return; }
+    const payload = { description: form.description.trim() || null };
 
-    const payload = {
-      name: form.name.trim(),
-      description: form.description.trim() || null,
-    };
     if (isSeason) {
       const startYear = Number(form.startYear);
-      const endYear = Number(form.endYear);
-      if (!form.startYear.trim() || !form.endYear.trim() || !Number.isInteger(startYear) || !Number.isInteger(endYear)) {
-        setFormError('Vui lòng nhập năm bắt đầu và năm kết thúc hợp lệ.');
+      const endYear = form.seasonType === 'NATIONAL' ? startYear : Number(form.endYear);
+      if (!form.startYear.trim() || !Number.isInteger(startYear) || !Number.isInteger(endYear)) {
+        setFormError('Vui lòng nhập năm hợp lệ.');
         return;
       }
-      if (startYear > endYear) {
-        setFormError('Năm kết thúc phải lớn hơn hoặc bằng năm bắt đầu.');
+      if (form.seasonType === 'CLUB' && endYear !== startYear + 1) {
+        setFormError('Mùa giải CLB phải kéo dài qua hai năm liên tiếp, ví dụ 2025/26.');
         return;
       }
+      if (form.seasonType === 'NATIONAL' && endYear !== startYear) {
+        setFormError('Mùa giải đội tuyển quốc gia chỉ dùng một năm, ví dụ 2026.');
+        return;
+      }
+      payload.seasonType = form.seasonType;
       payload.startYear = startYear;
       payload.endYear = endYear;
+    } else {
+      if (!form.name.trim()) {
+        setFormError(isCategory ? 'Vui lòng chọn danh mục.' : 'Vui lòng nhập tên đội bóng.');
+        return;
+      }
+      payload.name = form.name.trim();
+      if (isTeam) payload.teamType = form.teamType;
     }
 
     setSaving(true);
@@ -915,12 +934,6 @@ function AdminCatalogWorkspace({ account, onLogout }) {
     }
   }
 
-  const isCategory = entity === 'categories';
-  const isTeam = entity === 'teams';
-  const isSeason = entity === 'seasons';
-  const title = isCategory ? 'Danh mục áo' : isTeam ? 'Đội bóng' : 'Mùa giải';
-  const columnCount = isSeason ? 6 : 5;
-
   return (
     <div className="admin-shell">
       <AdminSidebar account={account} />
@@ -937,17 +950,19 @@ function AdminCatalogWorkspace({ account, onLogout }) {
           <section className="table-panel">
             <div className="toolbar catalog-toolbar"><div className="search-wrap"><span aria-hidden="true">⌕</span><input value={keyword} onChange={(event) => { setKeyword(event.target.value); setPage(1); }} placeholder={isCategory ? 'Tìm tên danh mục…' : isTeam ? 'Tìm tên đội bóng…' : 'Tìm tên mùa giải…'} aria-label="Tìm kiếm" /></div><select className="form-select filter-select" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Lọc trạng thái"><option value="">Tất cả trạng thái</option><option value="ACTIVE">Đang hoạt động</option><option value="INACTIVE">Ngừng hoạt động</option></select></div>
             {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
-            <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>TÊN</th>{isSeason && <th>GIAI ĐOẠN</th>}<th>MÔ TẢ</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th className="text-end">THAO TÁC</th></tr></thead><tbody>
+            <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>TÊN</th>{isTeam && <th>PHÂN LOẠI</th>}{isSeason && <><th>LOẠI</th><th>GIAI ĐOẠN</th></>}<th>MÔ TẢ</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th className="text-end">THAO TÁC</th></tr></thead><tbody>
               {loading && result.items.length === 0 && <tr><td colSpan={columnCount} className="empty-state">Đang tải dữ liệu…</td></tr>}
               {!loading && result.items.length === 0 && <tr><td colSpan={columnCount} className="empty-state">Chưa có dữ liệu phù hợp.</td></tr>}
-              {result.items.map((item) => <tr key={item.id}><td><span className="product-name">{item.name}</span></td>{isSeason && <td><span className="season-year-range">{item.startYear} — {item.endYear}</span></td>}<td className="catalog-description">{item.description || '—'}</td><td><span className={`status-pill ${item.status === 'ACTIVE' ? 'is-active' : 'is-inactive'}`}>{item.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}</span></td><td>{formatDate(item.updatedAt)}</td><td><div className="catalog-row-actions"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openEdit(item)}>Sửa</button><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => toggleStatus(item)}>{item.status === 'ACTIVE' ? 'Ngừng' : 'Kích hoạt'}</button></div></td></tr>)}
+              {result.items.map((item) => <tr key={item.id}><td><span className="product-name">{item.name}</span></td>{isTeam && <td>{item.teamType === 'NATIONAL' ? 'Đội tuyển quốc gia' : 'Câu lạc bộ'}</td>}{isSeason && <><td>{item.seasonType === 'NATIONAL' ? 'Đội tuyển quốc gia' : 'Câu lạc bộ'}</td><td><span className="season-year-range">{item.name}</span></td></>}<td className="catalog-description">{item.description || '—'}</td><td><span className={`status-pill ${item.status === 'ACTIVE' ? 'is-active' : 'is-inactive'}`}>{item.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}</span></td><td>{formatDate(item.updatedAt)}</td><td><div className="catalog-row-actions"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openEdit(item)}>Sửa</button><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => toggleStatus(item)}>{item.status === 'ACTIVE' ? 'Ngừng' : 'Kích hoạt'}</button></div></td></tr>)}
             </tbody></table></div>
             <footer className="table-footer"><span>Hiển thị {result.items.length} / {result.pagination.totalItems} bản ghi</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Trước</button><span className="page-number">{page}</span><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page >= result.pagination.totalPages || loading} onClick={() => setPage((value) => value + 1)}>Sau</button></div></footer>
           </section>
         </section>
       </main>
-      {editing && <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && setEditing(null)}><section className="catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalog-dialog-title" onClick={(event) => event.stopPropagation()}><div className="dialog-heading"><h2 id="catalog-dialog-title">{editing.id ? 'Chỉnh sửa' : 'Thêm'} {isCategory ? 'danh mục' : isTeam ? 'đội bóng' : 'mùa giải'}</h2><button type="button" className="btn-close" onClick={() => setEditing(null)} aria-label="Đóng" disabled={saving} /></div><form onSubmit={saveEntry}><label htmlFor="catalog-name">Tên</label><input id="catalog-name" className="form-control" maxLength="100" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} autoFocus required />
-        {isSeason && <div className="season-year-fields"><div><label htmlFor="season-start-year">Năm bắt đầu</label><input id="season-start-year" className="form-control" type="number" step="1" value={form.startYear} onChange={(event) => setForm((current) => ({ ...current, startYear: event.target.value }))} required /></div><div><label htmlFor="season-end-year">Năm kết thúc</label><input id="season-end-year" className="form-control" type="number" step="1" value={form.endYear} onChange={(event) => setForm((current) => ({ ...current, endYear: event.target.value }))} required /></div></div>}
+      {editing && <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && setEditing(null)}><section className="catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalog-dialog-title" onClick={(event) => event.stopPropagation()}><div className="dialog-heading"><h2 id="catalog-dialog-title">{editing.id ? 'Chỉnh sửa' : 'Thêm'} {isCategory ? 'danh mục' : isTeam ? 'đội bóng' : 'mùa giải'}</h2><button type="button" className="btn-close" onClick={() => setEditing(null)} aria-label="Đóng" disabled={saving} /></div><form onSubmit={saveEntry}>
+        {isCategory && <><label htmlFor="catalog-name">Danh mục</label><select id="catalog-name" className="form-select" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} required><option value="">Chọn danh mục</option><option value="CLB">CLB</option><option value="ĐTQG">ĐTQG</option></select></>}
+        {isTeam && <><label htmlFor="catalog-name">Tên đội bóng</label><input id="catalog-name" className="form-control" maxLength="100" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} autoFocus required /><label htmlFor="team-type">Phân loại đội bóng</label><select id="team-type" className="form-select" value={form.teamType} onChange={(event) => setForm((current) => ({ ...current, teamType: event.target.value }))}><option value="CLUB">Câu lạc bộ</option><option value="NATIONAL">Đội tuyển quốc gia</option></select></>}
+        {isSeason && <><label htmlFor="season-type">Loại mùa giải</label><select id="season-type" className="form-select" value={form.seasonType} onChange={(event) => setForm((current) => ({ ...current, seasonType: event.target.value, endYear: event.target.value === 'NATIONAL' ? current.startYear : String(Number(current.startYear || 0) + 1) }))}><option value="CLUB">Câu lạc bộ</option><option value="NATIONAL">Đội tuyển quốc gia</option></select><div className="season-year-fields"><div><label htmlFor="season-start-year">{form.seasonType === 'CLUB' ? 'Năm bắt đầu' : 'Năm'}</label><input id="season-start-year" className="form-control" type="number" min="1900" max="2200" step="1" value={form.startYear} onChange={(event) => setForm((current) => ({ ...current, startYear: event.target.value, endYear: current.seasonType === 'NATIONAL' ? event.target.value : String(Number(event.target.value || 0) + 1) }))} required /></div>{form.seasonType === 'CLUB' && <div><label htmlFor="season-end-year">Năm kết thúc</label><input id="season-end-year" className="form-control" type="number" min="1900" max="2200" step="1" value={form.endYear} onChange={(event) => setForm((current) => ({ ...current, endYear: event.target.value }))} required /></div>}</div><label htmlFor="season-name-preview">Tên mùa giải</label><input id="season-name-preview" className="form-control" value={seasonPreview} readOnly /></>}
         <label htmlFor="catalog-description">Mô tả</label><textarea id="catalog-description" className="form-control" rows="4" maxLength="2000" value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />{formError && <div className="alert alert-danger mt-3" role="alert">{formError}</div>}<div className="catalog-dialog-actions"><button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)} disabled={saving}>Hủy</button><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button></div></form></section></div>}
     </div>
   );
