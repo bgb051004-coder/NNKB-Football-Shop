@@ -1647,7 +1647,9 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 
 
 /* Admin notifications — aligned with the 12SPORT control workspace */
-.admin-shell .admin-notification-nav-link{position:relative;display:flex;align-items:center;gap:11px}
+.admin-shell .admin-notification-nav-link{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:11px;text-align:left}
+.admin-shell .admin-notification-nav-link .admin-notification-nav-label{display:block;flex:1 1 auto;min-width:0;text-align:left;white-space:nowrap}
+.admin-shell .admin-notification-nav-link .admin-notification-count{margin-left:auto}
 .admin-shell .admin-sidebar-bell{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 19px;width:19px;height:19px;margin:0!important;color:#888}
 .admin-shell .admin-sidebar-bell svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .admin-shell .admin-notification-nav-label{flex:1;min-width:0}
