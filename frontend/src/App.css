@@ -1762,3 +1762,20 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 @media(max-width:640px){
   .admin-shell .admin-notification-toast{right:12px;bottom:12px;max-width:calc(100vw - 24px)}
 }
+
+
+/* Branded confirmation dialog for deleting an admin notification */
+.admin-shell .admin-notification-delete-backdrop{z-index:1300;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+.admin-shell .admin-notification-confirm{position:relative;width:min(440px,calc(100vw - 32px));padding:30px 30px 24px;background:#171717;border:1px solid #482626;border-top:3px solid #d93636;border-radius:5px;box-shadow:0 24px 80px #000b;color:#f4f0f0;text-align:center}
+.admin-shell .admin-notification-confirm-kicker{display:block;color:#d65b5b;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.admin-shell .admin-notification-confirm-icon{display:grid;place-items:center;width:42px;height:42px;margin:22px auto 14px;border:1px solid #743232;border-radius:50%;background:#2b1717;color:#ff6666;font-size:23px;font-weight:900}
+.admin-shell .admin-notification-confirm h2{margin:0 0 12px;color:#fff;font-size:17px;font-weight:900;letter-spacing:.5px}
+.admin-shell .admin-notification-confirm p{margin:0 auto;max-width:330px;color:#aaa;font-size:12px;line-height:1.7}
+.admin-shell .admin-notification-confirm-actions{display:flex;justify-content:center;gap:10px;margin-top:25px}
+.admin-shell .admin-notification-confirm-actions button{min-width:125px;padding:10px 15px;border-radius:3px;font-size:10px;font-weight:900;letter-spacing:.5px}
+.admin-shell .admin-notification-confirm-cancel{border:1px solid #444;background:#222;color:#ddd}
+.admin-shell .admin-notification-confirm-cancel:hover:not(:disabled){background:#303030}
+.admin-shell .admin-notification-confirm-delete{border:1px solid #d93636;background:#d93636;color:#fff}
+.admin-shell .admin-notification-confirm-delete:hover:not(:disabled){background:#b92323;border-color:#b92323}
+.admin-shell .admin-notification-confirm-actions button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:480px){.admin-shell .admin-notification-confirm{padding:25px 18px 20px}.admin-shell .admin-notification-confirm-actions button{min-width:0;flex:1}}
