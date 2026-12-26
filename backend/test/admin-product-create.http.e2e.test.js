@@ -242,7 +242,7 @@ after(async () => {
   }
   if (!ids.product && ids.category) {
     const created = await prisma.product.findFirst({
-      where: { name: `Created shirt ${suffix}` },
+      where: { categoryId: ids.category, teamId: ids.team, seasonId: ids.season },
       select: { id: true },
     });
     ids.product = created?.id ?? null;
