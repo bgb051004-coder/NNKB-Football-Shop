@@ -253,7 +253,7 @@ model Product {
   description String?       @db.Text
   categoryId  String        @map("category_id") @db.Uuid
   teamId      String        @map("team_id") @db.Uuid
-  seasonId    String        @map("season_id") @db.Uuid
+  seasonId    String?       @map("season_id") @db.Uuid
   shirtType   String        @map("shirt_type") @db.VarChar(30)
   price       Int
   status      ProductStatus
@@ -262,7 +262,7 @@ model Product {
 
   category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   team     Team     @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  season   Season   @relation(fields: [seasonId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  season   Season?  @relation(fields: [seasonId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   variants   ProductVariant[]
   images     ProductImage[]
