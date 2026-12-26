@@ -812,11 +812,11 @@ export async function createAdminProductWithImages(
 
     return productDetails;
   } catch (error) {
-    if (error?.code === 'P2002') {
-      throw new AppError(409, 'PRODUCT_COMBINATION_EXISTS', 'Sản phẩm của đội bóng, mùa giải và loại áo này đã tồn tại.');
-    }
     if (!committed) {
       await cleanupFinalizedUploads(finalized, stagedKeys);
+    }
+    if (error?.code === 'P2002') {
+      throw new AppError(409, 'PRODUCT_COMBINATION_EXISTS', 'Sản phẩm của đội bóng, mùa giải và loại áo này đã tồn tại.');
     }
     throw error;
   }
