@@ -122,8 +122,8 @@ export async function getPublicCheckoutConfig({ signal } = {}) {
   return request('/v1/checkout/config', { signal });
 }
 
-export async function validateCustomerCoupon(code) {
-  return request('/v1/coupons/validate', { method: 'POST', csrf: true, body: JSON.stringify({ code }) });
+export async function validateCustomerCoupon(code, cartItemIds) {
+  return request('/v1/coupons/validate', { method: 'POST', csrf: true, body: JSON.stringify({ code, ...(Array.isArray(cartItemIds) ? { cartItemIds } : {}) }) });
 }
 
 export async function createCustomerOrder(body, idempotencyKey) {
