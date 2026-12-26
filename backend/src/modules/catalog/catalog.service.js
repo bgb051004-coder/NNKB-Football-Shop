@@ -48,6 +48,10 @@ function assertOfficialCategoryName(name) {
   return normalized;
 }
 
+function canonicalCategoryName(name) {
+  return assertOfficialCategoryName(name) === 'clb' ? 'CLB' : 'ĐTQG';
+}
+
 function throwNameConflict(error, config) {
   if (error?.code !== 'P2002') throw error;
   throw new AppError(
@@ -109,12 +113,13 @@ export async function getCatalogEntry(entity, id) {
 export async function createCatalogEntry(entity, input) {
   const config = getEntityConfig(entity);
   const normalizedName = entity === 'category'
-    ? assertOfficialCategoryName(input.name)
+    ? normalizeCatalogName(canonicalCategoryName(input.name))
     : normalizeCatalogName(input.name);
+  const name = entity === 'category' ? canonicalCategoryName(input.name) : input.name;
   try {
     return await config.model.create({
       data: {
-        name: input.name,
+        name,
         normalizedName,
         ...(entity === 'team' ? { teamType: input.teamType ?? 'CLUB' } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
@@ -134,7 +139,8 @@ export async function updateCatalogEntry(entity, id, input) {
       ...(input.description !== undefined ? { description: input.description } : {}),
     };
     if (input.name !== undefined) {
-      const normalizedName = assertOfficialCategoryName(input.name);
+      const canonicalName = canonicalCategoryName(input.name);
+      const normalizedName = normalizeCatalogName(canonicalName);
       const current = await prisma.category.findUnique({
         where: { id },
         select: { normalizedName: true, _count: { select: { products: true } } },
@@ -143,7 +149,7 @@ export async function updateCatalogEntry(entity, id, input) {
       if (current.normalizedName !== normalizedName && current._count.products > 0) {
         throw new AppError(409, 'CATEGORY_IN_USE', 'Không thể đổi loại danh mục khi đã có sản phẩm sử dụng.');
       }
-      data.name = input.name;
+      data.name = canonicalName;
       data.normalizedName = normalizedName;
     }
     try {
