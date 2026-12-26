@@ -39,7 +39,21 @@ async function getCartSnapshot(db, customerId) {
           variant: {
             include: {
               product: {
-                select: { id: true, name: true, price: true, status: true },
+                select: {
+                  id: true,
+                  name: true,
+                  price: true,
+                  status: true,
+                  shirtType: true,
+                  images: {
+                    orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }],
+                    take: 1,
+                    select: { imageUrl: true },
+                  },
+                  team: { select: { name: true } },
+                  category: { select: { name: true } },
+                  season: { select: { name: true } },
+                },
               },
             },
           },
@@ -68,6 +82,10 @@ async function getCartSnapshot(db, customerId) {
       variantId: item.variantId,
       productId: item.productId,
       productName: item.productName,
+      imageUrl: item.product.images?.[0]?.imageUrl || null,
+      teamName: item.product.team?.name || item.product.category?.name || '',
+      seasonName: item.product.season?.name || '',
+      shirtType: item.product.shirtType,
       size: item.size,
       quantity: item.quantity,
       unitPrice: item.unitPrice,
