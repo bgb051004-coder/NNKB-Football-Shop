@@ -63,10 +63,10 @@ export async function validateCustomerCoupon(customerId, rawCode, cartItemIds) {
   const selectedItems = Array.isArray(cartItemIds)
     ? cart.items.filter((item) => cartItemIds.includes(item.id))
     : cart.items;
-  if (selectedItems.length === 0) throw new AppError(422, 'CART_EMPTY', 'Select products before applying a coupon.');
   if (Array.isArray(cartItemIds) && selectedItems.length !== cartItemIds.length) {
     throw new AppError(422, 'CART_SELECTION_INVALID', 'One or more selected cart items are no longer available.');
   }
+  if (selectedItems.length === 0) throw new AppError(422, 'CART_EMPTY', 'Select products before applying a coupon.');
   let subtotal = 0n;
   for (const item of selectedItems) {
     if (item.variant.status !== 'ACTIVE' || item.variant.product.status !== 'ACTIVE' || item.quantity > item.variant.stockQuantity) {
