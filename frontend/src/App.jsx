@@ -618,6 +618,14 @@ function ProductWorkspace({ account, onLogout }) {
     localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify(columns.filter((column) => column.visible).map((column) => column.key)));
   }, [columns]);
 
+  useEffect(() => {
+    function closeColumnMenu(event) {
+      if (event.key === 'Escape') setShowColumns(false);
+    }
+    window.addEventListener('keydown', closeColumnMenu);
+    return () => window.removeEventListener('keydown', closeColumnMenu);
+  }, []);
+
 
   function handleRefresh() {
     if (refreshLockRef.current || loading || operationBusy) return;
@@ -2784,6 +2792,7 @@ function AppRoutes() {
 
   return <>
   <ScrollToTop />
+  <button type="button" className="global-shortcut-trigger" onClick={() => setShortcutsOpen(true)} aria-label="Xem hướng dẫn phím tắt">Phím tắt <kbd>?</kbd></button>
   {shortcutsOpen && <div className="modal-backdrop-custom global-shortcut-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShortcutsOpen(false); }}>
     <section className="shortcut-dialog global-shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="global-shortcut-title">
       <div className="dialog-heading"><h2 id="global-shortcut-title">Phím tắt 12SPORT</h2><button type="button" className="btn-close" onClick={() => setShortcutsOpen(false)} aria-label="Đóng" /></div>
