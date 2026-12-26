@@ -18,6 +18,7 @@ export const createCustomerOrderSchema = z.object({
   items: z.array(checkoutItemSchema).min(1).max(50),
   coupon: z.object({ code: z.string().trim().min(1).max(50) }).strict().nullable().optional(),
   expectedShippingFee: moneySchema,
+  paymentMethod: z.enum(['COD', 'BANK_TRANSFER']).default('COD'),
 }).strict().refine(
   (body) => new Set(body.items.map((item) => item.variantId)).size === body.items.length,
   { message: 'Each variant may appear only once.', path: ['items'] }
