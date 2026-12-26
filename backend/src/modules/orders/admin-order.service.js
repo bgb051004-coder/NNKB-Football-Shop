@@ -268,6 +268,49 @@ export async function confirmAdminCODPayment(orderId, adminId) {
 }
 
 
+
+export async function confirmAdminBankTransferPayment(orderId, adminId, body) {
+  const result = await prisma.$transaction(async (tx) => {
+    const order = await lockOrder(tx, orderId);
+    const details = await tx.order.findUnique({
+      where: { id: orderId },
+      select: { paymentMethod: true },
+    });
+    if (details.paymentMethod !== 'BANK_TRANSFER' || order.paymentStatus !== 'UNPAID') {
+      throw new AppError(409, 'BANK_TRANSFER_NOT_ELIGIBLE', 'Only unpaid bank transfer orders can be confirmed.');
+    }
+    if (BigInt(body.confirmedAmount) !== BigInt(order.totalAmount)) {
+      throw new AppError(422, 'BANK_TRANSFER_AMOUNT_MISMATCH', 'Confirmed amount must exactly match the order total.');
+    }
+    const admin = await getActiveAdmin(tx, adminId);
+    const confirmedAt = new Date();
+    const payment = await tx.bankTransferPayment.upsert({
+      where: { orderId },
+      create: {
+        orderId, confirmedAt, confirmedByAdminId: admin.id,
+        confirmedAmount: BigInt(body.confirmedAmount),
+        transferReference: body.transferReference?.trim() || null,
+      },
+      update: {
+        confirmedAt, confirmedByAdminId: admin.id,
+        confirmedAmount: BigInt(body.confirmedAmount),
+        transferReference: body.transferReference?.trim() || null,
+      },
+      select: { id: true, orderId: true, confirmedAt: true, confirmedByAdminId: true, confirmedAmount: true, transferReference: true },
+    });
+    await tx.order.update({ where: { id: orderId }, data: { paymentStatus: 'PAID' } });
+    return { payment, order: await tx.order.findUnique({ where: { id: orderId }, select: ORDER_SELECT }), admin };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+
+  await writePostCommitEvents(result.order, result.admin, {
+    action: 'ADMIN_BANK_TRANSFER_CONFIRMED', oldStatus: 'UNPAID', newStatus: 'PAID',
+    reason: result.payment.transferReference ? `Bank transfer reference: ${result.payment.transferReference}` : null,
+    notificationType: 'ORDER_PAYMENT_CONFIRMED', title: 'Đã xác nhận thanh toán chuyển khoản',
+    content: `Đơn hàng ${result.order.orderCode} đã được Admin xác nhận đã nhận đủ tiền chuyển khoản.`,
+  });
+  return { ...result.payment, confirmedAmount: result.payment.confirmedAmount.toString() };
+}
+
 function serializeAdminOrderMoney(order) {
   return {
     ...order,
