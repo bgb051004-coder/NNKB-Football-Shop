@@ -31,14 +31,6 @@ export const createSeasonSchema = z.object({
     });
     return;
   }
-  const expected = expectedSeasonName(value.seasonType, value.startYear, value.endYear);
-  if (value.name !== undefined && value.name !== expected) {
-    context.addIssue({
-      code: 'custom',
-      path: ['name'],
-      message: `Season name must be ${expected} for this season type.`,
-    });
-  }
 });
 
 export const updateSeasonSchema = z.object({
