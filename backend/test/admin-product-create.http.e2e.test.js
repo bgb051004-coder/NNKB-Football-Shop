@@ -20,7 +20,7 @@ const [
 ]);
 
 const suffix = randomUUID();
-const ids = { account: null, category: null, team: null, product: null, emptyImageProduct: null, session: null };
+const ids = { account: null, category: null, team: null, season: null, product: null, emptyImageProduct: null, session: null };
 let server;
 let baseUrl;
 let adminSession;
@@ -94,8 +94,8 @@ test('Admin Product create stores product, variants, initial stock history and p
 
   const category = await prisma.category.create({
     data: {
-      name: `Product Create Category ${suffix}`,
-      normalizedName: `product-create-category-${suffix}`,
+      name: 'CLB',
+      normalizedName: 'clb',
       status: 'ACTIVE',
     },
     select: { id: true },
@@ -105,18 +105,25 @@ test('Admin Product create stores product, variants, initial stock history and p
     data: {
       name: `Product Create Team ${suffix}`,
       normalizedName: `product-create-team-${suffix}`,
+      teamType: 'CLUB',
       status: 'ACTIVE',
     },
     select: { id: true },
   });
   ids.team = team.id;
+  const seasonYear = 2000;
+  const season = await prisma.season.create({
+    data: { name: '2000/01', seasonType: 'CLUB', startYear: seasonYear, endYear: seasonYear + 1, status: 'ACTIVE' },
+    select: { id: true, name: true },
+  });
+  ids.season = season.id;
 
   uploadedImageBuffer = await readFile(
     new URL('../scripts/fixtures/test-shirt.jpg', import.meta.url)
   );
 
   const form = new FormData();
-  form.set('name', `Created shirt ${suffix}`);
+  form.set('seasonId', season.id);
   form.set('description', 'Created through Admin Product API E2E.');
   form.set('categoryId', category.id);
   form.set('teamId', team.id);
@@ -143,7 +150,7 @@ test('Admin Product create stores product, variants, initial stock history and p
   assert.equal(result.response.status, 201, JSON.stringify(result.data));
   assert.equal(result.data.data.product.status, 'ACTIVE');
   assert.match(result.data.data.product.productCode, /^SP-/);
-  assert.equal(result.data.data.product.name, `Created shirt ${suffix}`);
+  assert.equal(result.data.data.product.name, `${team.name} ${season.name} HOME`);
   assert.equal(result.data.data.variants.length, 2);
   assert.deepEqual(
     result.data.data.variants.map((variant) => [variant.size, variant.stockQuantity]),
@@ -260,6 +267,7 @@ after(async () => {
   }
   if (ids.category) await prisma.category.deleteMany({ where: { id: ids.category } });
   if (ids.team) await prisma.team.deleteMany({ where: { id: ids.team } });
+  if (ids.season) await prisma.season.deleteMany({ where: { id: ids.season } });
   if (ids.account) await prisma.account.deleteMany({ where: { id: ids.account } });
   await closeSessionPool();
   await prisma.$disconnect();
