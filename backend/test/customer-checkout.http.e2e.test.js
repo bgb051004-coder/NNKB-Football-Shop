@@ -285,6 +285,7 @@ after(async () => {
       if (ids.raceVariant) {
         await tx.notification.deleteMany({ where: { relatedEntityId: ids.raceVariant } });
       }
+      if (ids.account) await tx.cartItem.deleteMany({ where: { cart: { customerId: ids.account } } });
       for (const productId of [ids.product, ids.selectionProduct, ids.raceProduct].filter(Boolean)) {
         await tx.product.deleteMany({ where: { id: productId } });
       }
