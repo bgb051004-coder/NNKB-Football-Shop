@@ -128,5 +128,5 @@ test('bulk copy validation requires 1-100 unique Product UUIDs', () => {
 
 test('variant creation normalizes size and rejects invalid or extra fields', () => {
   assert.deepEqual(adminProductVariantCreateSchema.parse({ size: ' xl ' }), { size: 'XL' });
-  for (const value of [{ size: '' }, { size: 'ABCDEFGHIJK' }, { size: 'M', stockQuantity: 4 }, { size: 42 }]) assert.equal(adminProductVariantCreateSchema.safeParse(value).success, false);
+  for (const value of [{ size: '' }, { size: 'ABCDEFGHIJK' }, { size: '3XL' }, { size: 'XS' }, { size: 'M', stockQuantity: 4 }, { size: 42 }]) assert.equal(adminProductVariantCreateSchema.safeParse(value).success, false);
 });
