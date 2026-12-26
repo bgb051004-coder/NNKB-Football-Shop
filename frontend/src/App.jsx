@@ -2763,6 +2763,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [notice, setNotice] = useState('');
   const loadRef = useRef(false);
@@ -2833,7 +2834,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
     finally { setBusy(false); }
   }
   async function removeNotification(item) {
-    if (busy || !window.confirm('Xóa thông báo này?')) return;
+    if (busy) return;
     setBusy(true); setError('');
     try {
       await deleteAdminNotification(item.id);
@@ -2848,6 +2849,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
       setSelected((current) => current?.id === item.id ? null : current);
       setSelectedIds((current) => current.filter((id) => id !== item.id));
       if (remainingItems.length === 0 && page > 1) setPage((current) => current - 1);
+      setDeleteTarget(null);
       setNotice('Đã xóa thông báo thành công.');
     } catch (e) { setError(e.message || 'Không thể xóa thông báo.'); }
     finally { setBusy(false); }
@@ -2880,14 +2882,15 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
                 {!item.isRead && <span className="admin-notification-unread">CHƯA ĐỌC</span>}
               </button>
               {!item.isRead && <button type="button" className="admin-notification-mark-read" onClick={() => markSelectedReadForItem(item)} disabled={busy}>Đánh dấu đã đọc</button>}
-              <button type="button" className="admin-notification-delete" onClick={() => removeNotification(item)} disabled={busy} aria-label="Xóa thông báo">×</button>
+              <button type="button" className="admin-notification-delete" onClick={() => setDeleteTarget(item)} disabled={busy} aria-label="Xóa thông báo">×</button>
             </article>)}
           </div>}
           <div className="table-footer"><span>Hiển thị {items.length ? (page - 1) * limit + 1 : 0}–{(page - 1) * limit + items.length} / {pagination.totalItems || 0}</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page <= 1 || loading} onClick={() => setPage((v) => v - 1)}>Trước</button><span>Trang {page} / {Math.max(1, pagination.totalPages || 1)}</span><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page >= (pagination.totalPages || 1) || loading} onClick={() => setPage((v) => v + 1)}>Sau</button></div></div>
         </section>
       </section>
     </main>
-    {selected && <div className="modal-backdrop-custom" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}><section className="catalog-dialog admin-notification-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-notification-title"><div className="dialog-heading"><div><p className="eyebrow">NOTIFICATION DETAIL</p><h2 id="admin-notification-title">{selected.title || 'Thông báo'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" onClick={() => setSelected(null)} /></div><p className="muted">{typeLabels[selected.type] || selected.type || 'Hệ thống'} · {formatDate(selected.createdAt)}</p><p className="admin-notification-detail-content">{selected.content || 'Không có nội dung.'}</p>{selected.relatedEntityType && <p className="muted">Đối tượng liên quan: {selected.relatedEntityType} · {selected.relatedEntityId || '—'}</p>}<div className="catalog-dialog-actions"><button className="btn btn-outline-secondary" type="button" onClick={() => setSelected(null)}>Đóng</button><button className="btn btn-danger" type="button" disabled={busy} onClick={() => removeNotification(selected)}>Xóa thông báo</button></div></section></div>}
+    {deleteTarget && <div className="modal-backdrop-custom admin-notification-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setDeleteTarget(null); }}><section className="admin-notification-confirm" role="alertdialog" aria-modal="true" aria-labelledby="admin-notification-delete-title" aria-describedby="admin-notification-delete-description"><span className="admin-notification-confirm-kicker">12SPORT / CONFIRM ACTION</span><div className="admin-notification-confirm-icon" aria-hidden="true">!</div><h2 id="admin-notification-delete-title">XÓA THÔNG BÁO NÀY?</h2><p id="admin-notification-delete-description">Thông báo này sẽ bị xóa khỏi danh sách. Bạn không thể hoàn tác thao tác này.</p><div className="admin-notification-confirm-actions"><button type="button" className="admin-notification-confirm-cancel" disabled={busy} onClick={() => setDeleteTarget(null)}>HỦY</button><button type="button" className="admin-notification-confirm-delete" disabled={busy} onClick={() => removeNotification(deleteTarget)}>{busy ? 'ĐANG XÓA…' : 'XÓA THÔNG BÁO'}</button></div></section></div>}
+    {selected && <div className="modal-backdrop-custom" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}><section className="catalog-dialog admin-notification-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-notification-title"><div className="dialog-heading"><div><p className="eyebrow">NOTIFICATION DETAIL</p><h2 id="admin-notification-title">{selected.title || 'Thông báo'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" onClick={() => setSelected(null)} /></div><p className="muted">{typeLabels[selected.type] || selected.type || 'Hệ thống'} · {formatDate(selected.createdAt)}</p><p className="admin-notification-detail-content">{selected.content || 'Không có nội dung.'}</p>{selected.relatedEntityType && <p className="muted">Đối tượng liên quan: {selected.relatedEntityType} · {selected.relatedEntityId || '—'}</p>}<div className="catalog-dialog-actions"><button className="btn btn-outline-secondary" type="button" onClick={() => setSelected(null)}>Đóng</button><button className="btn btn-danger" type="button" disabled={busy} onClick={() => { setSelected(null); setDeleteTarget(selected); }}>Xóa thông báo</button></div></section></div>}
   </div>;
 }
 
