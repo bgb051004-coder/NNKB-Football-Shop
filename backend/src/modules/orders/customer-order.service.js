@@ -22,6 +22,7 @@ function normalizeRequest(body) {
       .sort((a, b) => a.variantId.localeCompare(b.variantId)),
     coupon: body.coupon?.code ? { code: body.coupon.code.trim().toUpperCase() } : null,
     expectedShippingFee: body.expectedShippingFee,
+    paymentMethod: body.paymentMethod ?? 'COD',
   };
 }
 
@@ -208,7 +209,7 @@ export async function createCustomerOrder(customerId, idempotencyKey, body) {
           customerId,
           sourceAddressId: address.id,
           status: 'PENDING_CONFIRMATION',
-          paymentMethod: 'COD',
+          paymentMethod: normalized.paymentMethod,
           paymentStatus: 'UNPAID',
           subtotal,
           discountAmount,
