@@ -1534,3 +1534,12 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
     padding: 7px 9px;
   }
 }
+
+.global-shortcut-trigger{position:fixed;right:18px;bottom:16px;z-index:19;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #d8dde6;border-radius:999px;background:#fff;color:#485366;box-shadow:0 3px 14px #17203318;font-size:11px;cursor:pointer}
+.global-shortcut-trigger:hover{background:#f5f7fa;border-color:#aeb8c8}
+.global-shortcut-trigger kbd{padding:1px 5px;border:1px solid #d8dde6;border-radius:4px;background:#f3f5f8;color:#344054;font:inherit}
+.global-shortcut-dialog .muted{font-size:12px;line-height:1.5;margin:14px 0 0}
+.global-shortcut-dialog .shortcut-row{justify-content:flex-start}
+.global-shortcut-dialog .shortcut-row span:first-child{flex:1}
+.global-shortcut-backdrop{z-index:1000}
+@media(max-width:640px){.global-shortcut-trigger{right:10px;bottom:10px}.global-shortcut-dialog{max-width:calc(100vw - 28px)}}
