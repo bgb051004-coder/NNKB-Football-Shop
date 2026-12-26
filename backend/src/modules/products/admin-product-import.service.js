@@ -21,33 +21,40 @@ async function importOneProduct(record, admin) {
   const data = parsed.data;
 
   const product = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM teams WHERE id = ${data.teamId}::uuid FOR SHARE`;
+    await tx.$queryRaw`SELECT id FROM seasons WHERE id = ${data.seasonId}::uuid FOR SHARE`;
     const [category, team, season] = await Promise.all([
       tx.category.findFirst({
         where: { id: data.categoryId, status: 'ACTIVE' },
-        select: { id: true },
+        select: { id: true, normalizedName: true },
       }),
       tx.team.findFirst({
         where: { id: data.teamId, status: 'ACTIVE' },
-        select: { id: true },
+        select: { id: true, name: true, teamType: true },
       }),
-      data.seasonId
-        ? tx.season.findFirst({
-            where: { id: data.seasonId, status: 'ACTIVE' },
-            select: { id: true },
-          })
-        : Promise.resolve(null),
+      tx.season.findFirst({
+        where: { id: data.seasonId, status: 'ACTIVE' },
+        select: { id: true, name: true, seasonType: true },
+      }),
     ]);
     if (!category) throw new AppError(422, 'IMPORT_CATEGORY_INVALID', 'categoryId must reference an ACTIVE Category.');
     if (!team) throw new AppError(422, 'IMPORT_TEAM_INVALID', 'teamId must reference an ACTIVE Team.');
-    if (data.seasonId && !season) throw new AppError(422, 'IMPORT_SEASON_INVALID', 'seasonId must reference an ACTIVE Season.');
+    if (!season) throw new AppError(422, 'IMPORT_SEASON_INVALID', 'seasonId must reference an ACTIVE Season.');
+    if (category.normalizedName !== (team.teamType === 'CLUB' ? 'clb' : 'dtqg')) {
+      throw new AppError(422, 'IMPORT_CATEGORY_TEAM_TYPE_MISMATCH', 'Category must match the selected team type.');
+    }
+    if (season.seasonType !== team.teamType) {
+      throw new AppError(422, 'IMPORT_SEASON_TEAM_TYPE_MISMATCH', 'Season type must match the selected team type.');
+    }
 
+    const generatedName = `${team.name} ${season.name} ${data.shirtType}`;
     const product = await tx.product.create({
       data: {
-        name: data.name,
+        name: generatedName,
         description: data.description ?? null,
         categoryId: data.categoryId,
         teamId: data.teamId,
-        seasonId: data.seasonId ?? null,
+        seasonId: data.seasonId,
         shirtType: data.shirtType,
         price: data.price,
         status: 'ACTIVE',
