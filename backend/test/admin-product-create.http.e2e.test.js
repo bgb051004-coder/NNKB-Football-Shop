@@ -92,15 +92,24 @@ test('Admin Product create stores product, variants, initial stock history and p
   ids.account = admin.id;
   adminSession = await createSession(admin.id);
 
-  const category = await prisma.category.create({
-    data: {
-      name: 'CLB',
-      normalizedName: 'clb',
-      status: 'ACTIVE',
-    },
+  let ownsCategory = false;
+  let category = await prisma.category.findUnique({
+    where: { normalizedName: 'clb' },
     select: { id: true },
   });
-  ids.category = category.id;
+  if (!category) {
+    category = await prisma.category.create({
+      data: {
+        name: 'CLB',
+        normalizedName: 'clb',
+        status: 'ACTIVE',
+      },
+      select: { id: true },
+    });
+    ownsCategory = true;
+  }
+  ids.category = ownsCategory ? categoryId : null;
+  const categoryId = category.id;
     const team = await prisma.team.create({
       data: {
         name: `Product Create Team ${suffix}`,
@@ -125,7 +134,7 @@ test('Admin Product create stores product, variants, initial stock history and p
   const form = new FormData();
   form.set('seasonId', season.id);
   form.set('description', 'Created through Admin Product API E2E.');
-  form.set('categoryId', category.id);
+  form.set('categoryId', categoryId);
   form.set('teamId', team.id);
   form.set('shirtType', 'HOME');
   form.set('price', '250000');
@@ -164,7 +173,7 @@ test('Admin Product create stores product, variants, initial stock history and p
   const imageLessProduct = await prisma.product.create({
     data: {
       name: `Image-less shirt ${suffix}`,
-      categoryId: category.id,
+      categoryId: categoryId,
       teamId: team.id,
       shirtType: 'HOME',
       price: 275000,
