@@ -96,6 +96,9 @@ async function writePostCommitEvents(order, customer) {
 
 export async function createCustomerOrder(customerId, idempotencyKey, body) {
   const normalized = normalizeRequest(body);
+  if (normalized.paymentMethod === 'BANK_TRANSFER' && (process.env.BANK_TRANSFER_ENABLED !== 'true' || !process.env.BANK_TRANSFER_ACCOUNT_NUMBER || !process.env.BANK_TRANSFER_ACCOUNT_NAME)) {
+    throw new AppError(422, 'BANK_TRANSFER_UNAVAILABLE', 'Bank transfer payment is not configured.');
+  }
   const requestHash = hashRequest(normalized);
   const replay = await findExistingOrder(customerId, idempotencyKey, requestHash);
   if (replay) return replay;
