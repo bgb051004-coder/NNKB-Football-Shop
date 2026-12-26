@@ -554,7 +554,6 @@ function ProductWorkspace({ account, onLogout }) {
   const [page, setPage] = useState(1);
   const [columns, setColumns] = useState(readColumns);
   const [showColumns, setShowColumns] = useState(false);
-  const [showShortcuts, setShowShortcuts] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const initialQueryKey = JSON.stringify({ page: 1, limit: 10, keyword: '', status: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' });
   const [result, setResult] = useState(() => adminProductCache.get(initialQueryKey) || { items: [], pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 0 } });
@@ -619,23 +618,6 @@ function ProductWorkspace({ account, onLogout }) {
     localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify(columns.filter((column) => column.visible).map((column) => column.key)));
   }, [columns]);
 
-  useEffect(() => {
-    function handleShortcut(event) {
-      const target = event.target;
-      const isTyping = target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-      if (event.key === 'Escape') { setShowShortcuts(false); setShowColumns(false); }
-      if (!isTyping && (event.key === '/' || (event.ctrlKey && event.key.toLowerCase() === 'k'))) {
-        event.preventDefault();
-        searchRef.current?.focus();
-      }
-      if (!isTyping && event.key === '?' && !event.ctrlKey && !event.altKey && !event.metaKey) {
-        event.preventDefault();
-        setShowShortcuts((current) => !current);
-      }
-    }
-    window.addEventListener('keydown', handleShortcut);
-    return () => window.removeEventListener('keydown', handleShortcut);
-  }, []);
 
   function handleRefresh() {
     if (refreshLockRef.current || loading || operationBusy) return;
@@ -793,18 +775,10 @@ function ProductWorkspace({ account, onLogout }) {
               </div>
             </footer>
           </section>
-          <p className="keyboard-hint">Phím tắt: <kbd>/</kbd> tìm kiếm <kbd>?</kbd> trợ giúp <span>·</span> Nhấn Esc để đóng bảng trợ giúp.</p>
+          <p className="keyboard-hint">Phím tắt toàn website: <kbd>/</kbd> tìm kiếm <kbd>G</kbd> rồi <kbd>H/S/C</kbd> điều hướng <kbd>?</kbd> trợ giúp.</p>
         </section>
       </main>
       {editorOpen && <AdminProductEditorDialog productId={editorProductId} catalogOptions={catalogOptions} onClose={() => setEditorOpen(false)} onSaved={() => { setEditorOpen(false); adminProductCache.clear(); setSelectedIds([]); setRefreshKey((value) => value + 1); }} />}
-      {showShortcuts && <div className="modal-backdrop-custom" role="presentation" onClick={() => setShowShortcuts(false)}>
-        <section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}>
-          <div className="dialog-heading"><h2 id="shortcut-title">Phím tắt</h2><button type="button" className="btn-close" onClick={() => setShowShortcuts(false)} aria-label="Đóng" /></div>
-          <div className="shortcut-row"><span>Tập trung ô tìm kiếm</span><kbd>/</kbd><span className="muted">hoặc Ctrl + K</span></div>
-          <div className="shortcut-row"><span>Mở / đóng trợ giúp phím tắt</span><kbd>?</kbd></div>
-          <div className="shortcut-row"><span>Đóng bảng đang mở</span><kbd>Esc</kbd></div>
-        </section>
-      </div>}
     </div>
   );
 }
@@ -2722,8 +2696,106 @@ function ScrollToTop() {
   }, [pathname]);
   return null;
 }
-function AppRoutes() { return <>
+function AppRoutes() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const sequenceRef = useRef(null);
+
+  useEffect(() => {
+    function isTypingTarget(target) {
+      return target instanceof HTMLElement && (
+        target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+        Boolean(target.closest('[contenteditable="true"]'))
+      );
+    }
+
+    function focusSearch() {
+      const candidates = Array.from(document.querySelectorAll(
+        'input[type="search"], input[aria-label*="Tìm kiếm"], input[aria-label*="Tìm sản phẩm"], input[placeholder*="Tìm"]'
+      ));
+      const searchInput = candidates.find((input) =>
+        !input.disabled && input.getClientRects().length > 0
+      );
+      searchInput?.focus();
+    }
+
+    function clearSequence() {
+      if (sequenceRef.current?.timeout) window.clearTimeout(sequenceRef.current.timeout);
+      sequenceRef.current = null;
+    }
+
+    function handleGlobalShortcut(event) {
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+      const typing = isTypingTarget(event.target);
+
+      if (event.key === 'Escape') {
+        if (shortcutsOpen) {
+          event.preventDefault();
+          setShortcutsOpen(false);
+        }
+        clearSequence();
+        return;
+      }
+      if (typing) return;
+
+      if (event.key === '?') {
+        event.preventDefault();
+        setShortcutsOpen((open) => !open);
+        clearSequence();
+        return;
+      }
+      if (event.key === '/' && !event.shiftKey) {
+        event.preventDefault();
+        focusSearch();
+        clearSequence();
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      if (sequenceRef.current?.key === 'g') {
+        clearSequence();
+        const destinations = { h: '/home', s: '/shop', c: '/cart' };
+        if (destinations[key]) {
+          event.preventDefault();
+          navigate(destinations[key]);
+        }
+        return;
+      }
+      if (key === 'g' && !event.shiftKey) {
+        clearSequence();
+        const timeout = window.setTimeout(() => { sequenceRef.current = null; }, 900);
+        sequenceRef.current = { key: 'g', timeout };
+      }
+    }
+
+    window.addEventListener('keydown', handleGlobalShortcut);
+    return () => {
+      window.removeEventListener('keydown', handleGlobalShortcut);
+      if (sequenceRef.current?.timeout) window.clearTimeout(sequenceRef.current.timeout);
+    };
+  }, [navigate, shortcutsOpen]);
+
+  useEffect(() => {
+    if (sequenceRef.current?.timeout) window.clearTimeout(sequenceRef.current.timeout);
+    sequenceRef.current = null;
+  }, [location.pathname]);
+
+  return <>
   <ScrollToTop />
+  {shortcutsOpen && <div className="modal-backdrop-custom global-shortcut-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShortcutsOpen(false); }}>
+    <section className="shortcut-dialog global-shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="global-shortcut-title">
+      <div className="dialog-heading"><h2 id="global-shortcut-title">Phím tắt 12SPORT</h2><button type="button" className="btn-close" onClick={() => setShortcutsOpen(false)} aria-label="Đóng" /></div>
+      <div className="shortcut-row"><span>Tập trung ô tìm kiếm</span><kbd>/</kbd></div>
+      <div className="shortcut-row"><span>Trang chủ</span><kbd>G</kbd><kbd>H</kbd></div>
+      <div className="shortcut-row"><span>Cửa hàng</span><kbd>G</kbd><kbd>S</kbd></div>
+      <div className="shortcut-row"><span>Giỏ hàng</span><kbd>G</kbd><kbd>C</kbd></div>
+      <div className="shortcut-row"><span>Mở / đóng hướng dẫn phím tắt</span><kbd>?</kbd></div>
+      <div className="shortcut-row"><span>Đóng hướng dẫn</span><kbd>Esc</kbd></div>
+      <p className="muted">Nhấn lần lượt G rồi phím điều hướng trong vòng 0,9 giây. Phím tắt không chạy khi đang nhập liệu.</p>
+    </section>
+  </div>}
   <Suspense fallback={<LazyPageLoading />}>
   <Routes>
   <Route path="/" element={<Navigate to="/home" replace />} />
