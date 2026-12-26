@@ -2707,6 +2707,8 @@ function ScrollToTop() {
 function AppRoutes() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { account } = useAuth();
+  const isAdminArea = account?.role === 'ADMIN' || location.pathname.startsWith('/admin');
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const sequenceRef = useRef(null);
 
@@ -2764,7 +2766,19 @@ function AppRoutes() {
       const key = event.key.toLowerCase();
       if (sequenceRef.current?.key === 'g') {
         clearSequence();
-        const destinations = { h: '/home', s: '/shop', c: '/cart' };
+        const customerDestinations = { h: '/home', s: '/shop', c: '/cart' };
+        const adminDestinations = {
+          d: '/admin',
+          p: '/admin/products',
+          a: '/admin/catalog',
+          i: '/admin/inventory',
+          o: '/admin/orders',
+          u: '/admin/customers',
+          m: '/admin/coupons',
+          l: '/admin/audit-logs',
+          t: '/admin/settings',
+        };
+        const destinations = isAdminArea ? adminDestinations : customerDestinations;
         if (destinations[key]) {
           event.preventDefault();
           navigate(destinations[key]);
@@ -2783,7 +2797,7 @@ function AppRoutes() {
       window.removeEventListener('keydown', handleGlobalShortcut);
       if (sequenceRef.current?.timeout) window.clearTimeout(sequenceRef.current.timeout);
     };
-  }, [navigate, shortcutsOpen]);
+  }, [navigate, shortcutsOpen, isAdminArea]);
 
   useEffect(() => {
     if (sequenceRef.current?.timeout) window.clearTimeout(sequenceRef.current.timeout);
@@ -2792,17 +2806,33 @@ function AppRoutes() {
 
   return <>
   <ScrollToTop />
-  <button type="button" className="global-shortcut-trigger" onClick={() => setShortcutsOpen(true)} aria-label="Xem hướng dẫn phím tắt">Phím tắt <kbd>?</kbd></button>
-  {shortcutsOpen && <div className="modal-backdrop-custom global-shortcut-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShortcutsOpen(false); }}>
-    <section className="shortcut-dialog global-shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="global-shortcut-title">
-      <div className="dialog-heading"><h2 id="global-shortcut-title">Phím tắt 12SPORT</h2><button type="button" className="btn-close" onClick={() => setShortcutsOpen(false)} aria-label="Đóng" /></div>
+  <button type="button" className={`global-shortcut-trigger ${isAdminArea ? 'admin-shortcut-trigger' : 'customer-shortcut-trigger'}`} onClick={() => setShortcutsOpen(true)} aria-label="Xem hướng dẫn phím tắt">Phím tắt <kbd>?</kbd></button>
+  {shortcutsOpen && <div className={`modal-backdrop-custom global-shortcut-backdrop ${isAdminArea ? 'admin-shortcut-backdrop' : 'customer-shortcut-backdrop'}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShortcutsOpen(false); }}>
+    <section className={`shortcut-dialog global-shortcut-dialog ${isAdminArea ? 'admin-shortcut-dialog' : 'customer-shortcut-dialog'}`} role="dialog" aria-modal="true" aria-labelledby="global-shortcut-title">
+      <div className="shortcut-dialog-eyebrow">{isAdminArea ? '12SPORT CONTROL' : '12SPORT STORE'}</div>
+      <div className="dialog-heading"><div><h2 id="global-shortcut-title">Phím tắt</h2><p>{isAdminArea ? 'Điều hướng nhanh trong khu vực quản trị' : 'Điều hướng nhanh khi mua sắm'}</p></div><button type="button" className="btn-close" onClick={() => setShortcutsOpen(false)} aria-label="Đóng" /></div>
+      {isAdminArea ? <>
+        <div className="shortcut-group-title">QUẢN LÝ HỆ THỐNG</div>
+        <div className="shortcut-row"><span>Tổng quan</span><kbd>G</kbd><kbd>D</kbd></div>
+        <div className="shortcut-row"><span>Sản phẩm</span><kbd>G</kbd><kbd>P</kbd></div>
+        <div className="shortcut-row"><span>Danh mục &amp; đội bóng</span><kbd>G</kbd><kbd>A</kbd></div>
+        <div className="shortcut-row"><span>Kho hàng</span><kbd>G</kbd><kbd>I</kbd></div>
+        <div className="shortcut-row"><span>Đơn hàng</span><kbd>G</kbd><kbd>O</kbd></div>
+        <div className="shortcut-row"><span>Khách hàng</span><kbd>G</kbd><kbd>U</kbd></div>
+        <div className="shortcut-row"><span>Mã giảm giá</span><kbd>G</kbd><kbd>M</kbd></div>
+        <div className="shortcut-row"><span>Nhật ký hoạt động</span><kbd>G</kbd><kbd>L</kbd></div>
+        <div className="shortcut-row"><span>Cài đặt</span><kbd>G</kbd><kbd>T</kbd></div>
+      </> : <>
+        <div className="shortcut-group-title">MUA SẮM</div>
+        <div className="shortcut-row"><span>Trang chủ</span><kbd>G</kbd><kbd>H</kbd></div>
+        <div className="shortcut-row"><span>Cửa hàng</span><kbd>G</kbd><kbd>S</kbd></div>
+        <div className="shortcut-row"><span>Giỏ hàng</span><kbd>G</kbd><kbd>C</kbd></div>
+      </>}
+      <div className="shortcut-group-title">DÙNG CHUNG</div>
       <div className="shortcut-row"><span>Tập trung ô tìm kiếm</span><kbd>/</kbd></div>
-      <div className="shortcut-row"><span>Trang chủ</span><kbd>G</kbd><kbd>H</kbd></div>
-      <div className="shortcut-row"><span>Cửa hàng</span><kbd>G</kbd><kbd>S</kbd></div>
-      <div className="shortcut-row"><span>Giỏ hàng</span><kbd>G</kbd><kbd>C</kbd></div>
-      <div className="shortcut-row"><span>Mở / đóng hướng dẫn phím tắt</span><kbd>?</kbd></div>
+      <div className="shortcut-row"><span>Mở / đóng hướng dẫn</span><kbd>?</kbd></div>
       <div className="shortcut-row"><span>Đóng hướng dẫn</span><kbd>Esc</kbd></div>
-      <p className="muted">Nhấn lần lượt G rồi phím điều hướng trong vòng 0,9 giây. Phím tắt không chạy khi đang nhập liệu.</p>
+      <p className="shortcut-dialog-note">Nhấn lần lượt <kbd>G</kbd> rồi phím tương ứng trong vòng 0,9 giây. Phím tắt điều hướng chỉ áp dụng trong khu vực hiện tại.</p>
     </section>
   </div>}
   <Suspense fallback={<LazyPageLoading />}>
