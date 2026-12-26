@@ -2524,6 +2524,7 @@ function CartPage() {
   const [error, setError] = useState('');
   const [busyItemId, setBusyItemId] = useState('');
   const [clearing, setClearing] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedItemIds, setSelectedItemIds] = useState([]);
@@ -2611,8 +2612,7 @@ function CartPage() {
 
   async function emptyCart() {
     if (!cart.items.length || clearing) return;
-    if (!window.confirm('Bạn có chắc muốn xóa toàn bộ sản phẩm trong giỏ hàng?')) return;
-    setClearing(true); setError(''); setNotice('');
+    setClearing(true); setConfirmClearOpen(false); setError(''); setNotice('');
     try {
       if (isCustomer) await clearCustomerCart();
       else clearGuestCart();
@@ -2649,7 +2649,7 @@ function CartPage() {
     {loading ? <div className="cart-loading" role="status"><span/> ĐANG TẢI GIỎ HÀNG…</div> : cart.items.length === 0 ? <section className="cart-empty"><span className="cart-empty-mark">12</span><span className="section-kicker">NOTHING IN YOUR LINEUP</span><h2>GIỎ HÀNG ĐANG TRỐNG.</h2><p>Hãy khám phá bộ sưu tập và chọn chiếc áo tiếp theo của bạn.</p><Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link></section> : <>
       <div className="cart-content-grid">
         <section className="cart-items-panel" aria-label="Sản phẩm trong giỏ hàng">
-          <div className="cart-items-heading"><strong>SẢN PHẨM TRONG GIỎ</strong><span>{itemCount} MÓN · ĐÃ CHỌN {selectedItems.length}/{cart.items.length}</span><button type="button" onClick={emptyCart} disabled={clearing || Boolean(busyItemId)}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div>
+          <div className="cart-items-heading"><strong>SẢN PHẨM TRONG GIỎ</strong><span>{itemCount} MÓN · ĐÃ CHỌN {selectedItems.length}/{cart.items.length}</span><button type="button" onClick={() => { setNotice(''); setConfirmClearOpen(true); }} disabled={clearing || Boolean(busyItemId)}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div>
           {cart.items.map((item) => {
             const itemId = item.cartItemId || item.variantId;
             const image = item.imageUrl || '';
@@ -2672,6 +2672,7 @@ function CartPage() {
         </aside>
       </div>
     </>}
+    {confirmClearOpen && <div className="cart-confirm-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !clearing) setConfirmClearOpen(false); }}><section className="cart-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="cart-confirm-title"><span className="section-kicker">12SPORT / CONFIRM ACTION</span><h2 id="cart-confirm-title">XÓA TOÀN BỘ GIỎ HÀNG?</h2><p>Tất cả sản phẩm trong giỏ sẽ bị xóa. Bạn không thể hoàn tác thao tác này.</p><div className="cart-confirm-actions"><button type="button" className="cart-confirm-cancel" disabled={clearing} onClick={() => setConfirmClearOpen(false)}>HỦY</button><button type="button" className="cart-confirm-delete" disabled={clearing} onClick={emptyCart}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div></section></div>}
     <StoreFooter />
   </main>;
 }
