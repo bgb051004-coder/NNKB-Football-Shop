@@ -51,7 +51,6 @@ def download_folder(destination: Path) -> None:
             output=str(destination),
             quiet=False,
             use_cookies=False,
-            remaining_ok=True,
             resume=True,
             retries=3,
         )
