@@ -2706,15 +2706,15 @@ function RoutedLoginPage({ adminOnly = false }) {
   if (checkingSession) return <SessionLoading />;
   return <LoginPage onLogin={handleLogin} busy={busy} error={error} adminOnly={adminOnly} />;
 }
-function AdminDashboardRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminDashboardWorkspace account={account} onLogout={handleLogout} />; }
-function AdminWorkspaceRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <ProductWorkspace account={account} onLogout={handleLogout} />; }
-function AdminCatalogRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminCatalogWorkspace account={account} onLogout={handleLogout} />; }
-function AdminInventoryRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminInventoryWorkspace account={account} onLogout={handleLogout} />; }
-function AdminOrdersRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminOrdersWorkspace account={account} onLogout={handleLogout} />; }
-function AdminCustomersRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminCustomersWorkspace account={account} onLogout={handleLogout} />; }
-function AdminCouponsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminCouponsWorkspace account={account} onLogout={handleLogout} />; }
-function AdminAuditLogsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminAuditLogsWorkspace account={account} onLogout={handleLogout} />; }
-function AdminSettingsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/admin/login', { replace: true }); } return <AdminSettingsWorkspace account={account} onLogout={handleLogout} />; }
+function AdminDashboardRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminDashboardWorkspace account={account} onLogout={handleLogout} />; }
+function AdminWorkspaceRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <ProductWorkspace account={account} onLogout={handleLogout} />; }
+function AdminCatalogRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminCatalogWorkspace account={account} onLogout={handleLogout} />; }
+function AdminInventoryRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminInventoryWorkspace account={account} onLogout={handleLogout} />; }
+function AdminOrdersRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminOrdersWorkspace account={account} onLogout={handleLogout} />; }
+function AdminCustomersRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminCustomersWorkspace account={account} onLogout={handleLogout} />; }
+function AdminCouponsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminCouponsWorkspace account={account} onLogout={handleLogout} />; }
+function AdminAuditLogsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminAuditLogsWorkspace account={account} onLogout={handleLogout} />; }
+function AdminSettingsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminSettingsWorkspace account={account} onLogout={handleLogout} />; }
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -2727,7 +2727,7 @@ function AppRoutes() { return <>
   <Suspense fallback={<LazyPageLoading />}>
   <Routes>
   <Route path="/" element={<Navigate to="/home" replace />} />
-  <Route element={<PublicLayout />}><Route path="home" element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="register" element={<RoutedRegisterPage />} /><Route path="admin/login" element={<RoutedLoginPage adminOnly />} />
+  <Route element={<PublicLayout />}><Route path="home" element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="register" element={<RoutedRegisterPage />} /><Route path="admin/login" element={<Navigate to="/login" replace />} />
     <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountRoute />} /><Route path="checkout" element={<CheckoutPage />} /></Route>
   </Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
