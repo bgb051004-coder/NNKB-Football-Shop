@@ -327,6 +327,9 @@ function serializeAdminOrderMoney(order) {
     ...(order.codPayment ? {
       codPayment: { ...order.codPayment, amount: order.codPayment.amount.toString() },
     } : {}),
+    ...(order.bankTransferPayment ? {
+      bankTransferPayment: { ...order.bankTransferPayment, confirmedAmount: order.bankTransferPayment.confirmedAmount?.toString() ?? null },
+    } : {}),
   };
 }
 
@@ -403,6 +406,9 @@ export async function getAdminOrder(orderId) {
       },
       codPayment: {
         select: { id: true, amount: true, paidAt: true },
+      },
+      bankTransferPayment: {
+        select: { id: true, reportedAt: true, confirmedAt: true, confirmedByAdminId: true, confirmedAmount: true, transferReference: true },
       },
       statusHistories: {
         select: {
