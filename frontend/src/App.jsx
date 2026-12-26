@@ -2746,7 +2746,7 @@ function AppRoutes() {
         clearSequence();
         return;
       }
-      if (typing) return;
+      if (shortcutsOpen || typing) return;
 
       if (event.key === '?') {
         event.preventDefault();
