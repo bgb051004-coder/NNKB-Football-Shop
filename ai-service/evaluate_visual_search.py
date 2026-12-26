@@ -3,6 +3,8 @@ import math
 import os
 import sys
 from pathlib import Path
+import csv
+from collections import defaultdict
 
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
@@ -11,6 +13,15 @@ SERVICE_DIRECTORY = Path(__file__).resolve().parent
 FIXTURE_DIRECTORY = (
     SERVICE_DIRECTORY / "test" / "fixtures" / "visual-search"
 )
+EXTERNAL_DATASET_DIRECTORY = (
+    SERVICE_DIRECTORY
+    / "data"
+    / "external"
+    / "jersey-recognizer"
+    / "prepared"
+)
+EXTERNAL_SAMPLE_DIRECTORY = EXTERNAL_DATASET_DIRECTORY / "football-jerseys"
+EXTERNAL_MANIFEST = EXTERNAL_DATASET_DIRECTORY / "manifest.csv"
 sys.path.insert(0, str(SERVICE_DIRECTORY))
 
 import torch
@@ -62,6 +73,59 @@ def discover_fixture_paths():
 
     return PRODUCT_IMAGE_PATHS | set(out_of_catalog) | set(not_jersey), out_of_catalog, not_jersey
 
+def discover_external_sample_paths():
+    """Load selected external jersey samples using the preparation manifest."""
+    if not EXTERNAL_MANIFEST.is_file():
+        raise FileNotFoundError(
+            f"External dataset manifest not found: {EXTERNAL_MANIFEST}"
+        )
+
+    selected_samples = []
+    class_counts = defaultdict(int)
+
+    with EXTERNAL_MANIFEST.open(
+        "r", encoding="utf-8-sig", newline=""
+    ) as stream:
+        reader = csv.DictReader(stream)
+
+        for row in reader:
+            if row["status"] != "valid" or row["selected"].lower() != "true":
+                continue
+
+            club = row["class"]
+            class_counts[club] += 1
+
+            filename = f"{club}_{class_counts[club]:03d}.jpg"
+            image_path = EXTERNAL_SAMPLE_DIRECTORY / club / filename
+
+            if not image_path.is_file():
+                raise FileNotFoundError(
+                    f"Selected sample missing: {image_path}"
+                )
+
+            selected_samples.append({
+                "class": club,
+                "path": image_path,
+                "filename": filename,
+            })
+
+    if len(selected_samples) != 200:
+        raise RuntimeError(
+            f"Expected 200 selected external images, "
+            f"found {len(selected_samples)}."
+        )
+
+    if len(class_counts) != 20:
+        raise RuntimeError(
+            f"Expected 20 external club classes, found {len(class_counts)}."
+        )
+
+    if any(count != 10 for count in class_counts.values()):
+        raise RuntimeError(
+            f"Expected 10 samples per club, got {dict(class_counts)}."
+        )
+
+    return selected_samples
 
 def load_embedding(relative_path):
     image_path = FIXTURE_DIRECTORY / relative_path
@@ -291,6 +355,128 @@ def describe_scores(label, rows):
         f"mean={sum(scores) / len(scores):.6f}"
     )
 
+def evaluate_external_dataset(reference_embeddings):
+    samples = discover_external_sample_paths()
+    rows = []
+    class_results = defaultdict(list)
+
+    print("\nExternal football jersey dataset evaluation")
+    print(f"External images: {len(samples)}")
+    print("These images are out-of-catalog jersey controls.")
+
+    for index, sample in enumerate(samples, start=1):
+        image_path = sample["path"]
+
+        with Image.open(image_path) as image:
+            image.load()
+
+            embedding = generate_image_embedding(image)
+            jersey_scores = score_image_text_prompts(
+                image, list(JERSEY_PROMPTS)
+            )
+            non_jersey_scores = score_image_text_prompts(
+                image, list(NON_JERSEY_PROMPTS)
+            )
+
+        if (
+            len(embedding) != EXPECTED_DIMENSIONS
+            or not all(math.isfinite(value) for value in embedding)
+        ):
+            raise ValueError(f"Invalid embedding: {image_path}")
+
+        similarities = {
+            product: cosine_similarity(embedding, reference)
+            for product, reference in reference_embeddings.items()
+        }
+
+        best_product = max(similarities, key=similarities.get)
+        max_catalog_similarity = similarities[best_product]
+
+        jersey_score = max(jersey_scores)
+        non_jersey_score = max(non_jersey_scores)
+        margin = jersey_score - non_jersey_score
+
+        result = {
+            "class": sample["class"],
+            "filename": sample["filename"],
+            "best_catalog_product": best_product,
+            "max_catalog_similarity": max_catalog_similarity,
+            "jersey_score": jersey_score,
+            "non_jersey_score": non_jersey_score,
+            "jersey_margin": margin,
+        }
+
+        rows.append(result)
+        class_results[sample["class"]].append(result)
+
+        if index % 20 == 0:
+            print(f"Evaluated {index}/{len(samples)} images")
+
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    print("\nExternal dataset summary by club")
+    print("Club | Images | Mean catalog similarity | Max catalog similarity | Mean jersey margin")
+
+    for club, club_rows in sorted(class_results.items()):
+        similarities = [
+            row["max_catalog_similarity"] for row in club_rows
+        ]
+        margins = [row["jersey_margin"] for row in club_rows]
+
+        print(
+            f"{club} | {len(club_rows)} | "
+            f"{sum(similarities) / len(similarities):.6f} | "
+            f"{max(similarities):.6f} | "
+            f"{sum(margins) / len(margins):.6f}"
+        )
+
+    print("\nOut-of-catalog false acceptance diagnostic")
+    print("threshold | accepted | rejected | false acceptance rate")
+
+    for threshold in (
+        0.20, 0.25, 0.30, 0.35, 0.40,
+        0.45, 0.50, 0.55, 0.60, 0.65, 0.70,
+    ):
+        accepted = sum(
+            row["max_catalog_similarity"] >= threshold
+            for row in rows
+        )
+        rejected = len(rows) - accepted
+
+        print(
+            f"{threshold:.2f} | {accepted} | {rejected} | "
+            f"{accepted / len(rows):.3f}"
+        )
+
+    report_path = EXTERNAL_DATASET_DIRECTORY / "external-evaluation.csv"
+
+    with report_path.open(
+        "w", encoding="utf-8-sig", newline=""
+    ) as stream:
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=[
+                "class",
+                "filename",
+                "best_catalog_product",
+                "max_catalog_similarity",
+                "jersey_score",
+                "non_jersey_score",
+                "jersey_margin",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
+    print(f"\nExternal evaluation report: {report_path}")
+    print(
+        "Diagnostic only: these results do not establish production "
+        "thresholds or evaluate the backend HSV reranking pipeline."
+    )
+
+    return rows
 
 def main():
     if MODEL_NAME != EXPECTED_MODEL_NAME:
@@ -322,6 +508,13 @@ def main():
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+            
+    reference_embeddings = {
+    product: embeddings[f"positive/{product}/reference.jpg"]
+    for product in POSITIVE_PRODUCTS
+    }
+
+    evaluate_external_dataset(reference_embeddings)        
 
     print(
         f"Discovered negative fixtures: {len(out_of_catalog_paths)} out-of-catalog, "
