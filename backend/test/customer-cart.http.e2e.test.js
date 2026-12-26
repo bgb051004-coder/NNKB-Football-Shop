@@ -48,7 +48,7 @@ test('customer cart APIs enforce session ownership, preserve stock warnings and 
   ids.category = category.id;
   const team = await prisma.team.create({ data: { name: 'Cart ' + suffix, normalizedName: 'cart-team-' + suffix, status: 'ACTIVE' }, select: { id: true } });
   ids.team = team.id;
-  const product = await prisma.product.create({ data: { name: 'Cart ' + suffix, categoryId: category.id, teamId: team.id, shirtType: 'HOME', price: 120000, status: 'ACTIVE', variants: { create: { size: 'M', stockQuantity: 2, status: 'ACTIVE' } } }, select: { id: true, variants: { select: { id: true } } } });
+  const product = await prisma.product.create({ data: { name: 'Cart ' + suffix, categoryId: category.id, teamId: team.id, shirtType: 'HOME', price: 120000, status: 'ACTIVE', variants: { create: { size: 'M', stockQuantity: 2, status: 'ACTIVE' } }, images: { create: { imageUrl: '/uploads/cart-test.webp', isPrimary: true, displayOrder: 0, embeddingStatus: 'PENDING' } } }, select: { id: true, variants: { select: { id: true } } } });
   ids.product = product.id;
   ids.variant = product.variants[0].id;
 
@@ -61,6 +61,7 @@ test('customer cart APIs enforce session ownership, preserve stock warnings and 
 
   result = await request(session, '/api/v1/cart/items', { method: 'POST', body: { variantId: ids.variant, quantity: 3 } });
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.items[0].imageUrl, '/uploads/cart-test.webp');
   assert.equal(result.data.data.items[0].canCheckout, false);
   assert.equal(result.data.data.items[0].warningCode, 'INSUFFICIENT_STOCK');
   assert.equal(typeof result.data.data.items[0].cartItemUpdatedAt, 'string');
