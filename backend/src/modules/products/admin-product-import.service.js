@@ -22,6 +22,7 @@ async function importOneProduct(record, admin) {
   const data = parsed.data;
 
   const product = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM categories WHERE id = ${data.categoryId}::uuid FOR SHARE`;
     await tx.$queryRaw`SELECT id FROM teams WHERE id = ${data.teamId}::uuid FOR SHARE`;
     await tx.$queryRaw`SELECT id FROM seasons WHERE id = ${data.seasonId}::uuid FOR SHARE`;
     const [category, team, season] = await Promise.all([
