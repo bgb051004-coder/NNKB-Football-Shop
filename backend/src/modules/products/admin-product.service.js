@@ -432,6 +432,9 @@ export async function updateProductMetadataInTransaction(tx, productId, data) {
   const categoryId = data.categoryId ?? existingProduct.categoryId;
   const teamId = data.teamId ?? existingProduct.teamId;
   const seasonId = data.seasonId ?? existingProduct.seasonId;
+  if (!seasonId) {
+    throw new AppError(422, 'PRODUCT_SEASON_REQUIRED', 'Vui lòng gán mùa giải cho sản phẩm trước khi lưu.');
+  }
   const shirtType = data.shirtType ?? existingProduct.shirtType;
 
   const [category, team, season] = await Promise.all([
