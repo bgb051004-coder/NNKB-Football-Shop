@@ -84,7 +84,7 @@ test('bulk delete validation requires unique UUID Product IDs', () => {
 
 test('Product creation requires valid metadata and unique non-negative size stock', () => {
   const valid = {
-    name: 'Home Shirt',
+    seasonId: variantId,
     categoryId: productId,
     teamId: variantId,
     shirtType: 'HOME',
