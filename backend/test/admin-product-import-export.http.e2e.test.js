@@ -73,8 +73,8 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
 
   const category = await prisma.category.create({
     data: {
-      name: `Product Import Category ${suffix}`,
-      normalizedName: `product-import-category-${suffix}`,
+      name: 'CLB',
+      normalizedName: 'clb',
       status: 'ACTIVE',
     },
     select: { id: true },
