@@ -106,7 +106,7 @@ export const adminProductCreateSchema = z.object({
   description: productDescriptionSchema,
   categoryId: uuidSchema,
   teamId: uuidSchema,
-  seasonId: uuidSchema.optional(),
+  seasonId: uuidSchema,
   shirtType: shirtTypeSchema,
   price: z.number()
     .min(0)
