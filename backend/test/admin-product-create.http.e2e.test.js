@@ -94,8 +94,8 @@ test('Admin Product create stores product, variants, initial stock history and p
 
   const category = await prisma.category.create({
     data: {
-      name: `Product Create Category ${suffix}`,
-      normalizedName: `product-create-category-${suffix}`,
+      name: 'CLB',
+      normalizedName: 'clb',
       status: 'ACTIVE',
     },
     select: { id: true },
