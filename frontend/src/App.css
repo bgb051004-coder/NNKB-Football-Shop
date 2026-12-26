@@ -1701,3 +1701,23 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
   .admin-shell .sidebar-link .admin-notification-nav-label{display:none}
   .admin-shell .sidebar-link .admin-notification-count{display:inline-flex;font-size:9px}
 }
+
+
+/* Notification selection, per-item read action and success toast */
+.admin-shell .admin-notification-selection-actions{display:flex;align-items:center;gap:8px;margin-right:auto;flex-wrap:wrap}
+.admin-shell .admin-notification-selection-actions>span{color:#999;font-size:10px;font-weight:700;white-space:nowrap}
+.admin-shell .admin-notification-selection-actions .btn{min-height:32px;border-radius:3px;font-size:9px;font-weight:800;padding:7px 10px}
+.admin-shell .admin-notification-select{display:flex;align-items:center;justify-content:center;flex:0 0 22px;margin:0;cursor:pointer}
+.admin-shell .admin-notification-select input{width:15px;height:15px;margin:0;accent-color:var(--admin-red);cursor:pointer}
+.admin-shell .admin-notification-item.is-selected{background:#281716}
+.admin-shell .admin-notification-mark-read{flex:0 0 auto;border:1px solid #63302d;border-radius:3px;background:#211514;color:#ffaaa5;font-size:9px;font-weight:800;padding:8px 10px;white-space:nowrap}
+.admin-shell .admin-notification-mark-read:hover:not(:disabled){background:var(--admin-red);border-color:var(--admin-red);color:#fff}
+.admin-shell .admin-notification-toast{position:fixed;z-index:1200;right:24px;bottom:24px;display:flex;align-items:center;gap:14px;max-width:min(420px,calc(100vw - 32px));padding:14px 17px;background:#14251b;border:1px solid #39734d;border-left:3px solid #55b978;border-radius:4px;color:#b8ebc7;font-size:12px;font-weight:700;box-shadow:0 12px 35px #0008}
+.admin-shell .admin-notification-toast .btn-close{filter:invert(1);opacity:.65}
+@media(max-width:640px){
+ .admin-shell .admin-notification-selection-actions{width:100%;margin:0}
+ .admin-shell .admin-notification-selection-actions>span{flex:1}
+ .admin-shell .admin-notification-item{flex-wrap:wrap}
+ .admin-shell .admin-notification-mark-read{margin-left:30px}
+ .admin-shell .admin-notification-toast{right:12px;bottom:12px}
+}
