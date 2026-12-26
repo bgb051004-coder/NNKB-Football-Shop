@@ -6,7 +6,7 @@ const sizeSchema = z.enum(['S', 'M', 'L', 'XL', 'XXL']);
 
 export const adminProductImportRecordSchema = z.object({
   productCode: z.string().max(20).optional(),
-  name: z.string().trim().min(1).max(200),
+  name: z.string().trim().min(1).max(200).optional(),
   description: z.string().max(2000).nullable().optional(),
   categoryId: uuidSchema,
   categoryName: z.string().max(100).optional(),
