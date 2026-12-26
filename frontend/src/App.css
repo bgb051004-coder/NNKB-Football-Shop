@@ -1779,3 +1779,12 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .admin-notification-confirm-delete:hover:not(:disabled){background:#b92323;border-color:#b92323}
 .admin-shell .admin-notification-confirm-actions button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:480px){.admin-shell .admin-notification-confirm{padding:25px 18px 20px}.admin-shell .admin-notification-confirm-actions button{min-width:0;flex:1}}
+
+
+/* Select-all control for the current notification page */
+.admin-shell .admin-notification-select-all{display:inline-flex;align-items:center;gap:7px;margin:0 8px 0 0;color:#ddd;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.admin-shell .admin-notification-select-all input{width:15px;height:15px;margin:0;accent-color:var(--admin-red);cursor:pointer}
+.admin-shell .admin-notification-select-all input:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){
+ .admin-shell .admin-notification-select-all{margin-right:4px}
+}
