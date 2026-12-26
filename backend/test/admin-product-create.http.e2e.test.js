@@ -92,12 +92,15 @@ test('Admin Product create stores product, variants, initial stock history and p
   ids.account = admin.id;
   adminSession = await createSession(admin.id);
 
-  const category = await prisma.category.findUnique({
-  where: { normalizedName: 'clb' },
-  select: { id: true },
-});
-
-  assert.ok(category, 'Required seed category CLB must exist');
+  const category = await prisma.category.create({
+    data: {
+      name: `Product Create Category ${suffix}`,
+      normalizedName: `product-create-category-${suffix}`,
+      status: 'ACTIVE',
+    },
+    select: { id: true },
+  });
+  ids.category = category.id;
     const team = await prisma.team.create({
       data: {
         name: `Product Create Team ${suffix}`,
@@ -263,6 +266,7 @@ after(async () => {
     await prisma.product.deleteMany({ where: { id: productId } });
   }
   if (ids.team) await prisma.team.deleteMany({ where: { id: ids.team } });
+  if (ids.category) await prisma.category.deleteMany({ where: { id: ids.category } });
   if (ids.season) await prisma.season.deleteMany({ where: { id: ids.season } });
   if (ids.account) await prisma.account.deleteMany({ where: { id: ids.account } });
   await closeSessionPool();
