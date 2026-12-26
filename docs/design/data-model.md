@@ -480,7 +480,9 @@ Ghi chú:
 ### UNIQUE
 
 - Account(email); Product(product_code); ProductVariant(product_id, size).
-- Category(normalized_name); Team(normalized_name).
+- Product(team_id, season_id, shirt_type) cho các Product có season_id; Product mới qua API luôn phải có Season.
+- Season(season_type, name).
+- Category(normalized_name) với hai tên CLB/ĐTQG; Team(normalized_name).
 - Cart(customer_id); CartItem(cart_id, variant_id).
 - Order(order_code); Order(customer_id, idempotency_key); CartSyncRequest(customer_id, idempotency_key); CODPayment(order_id); Coupon(code).
 - Notification(recipient_account_id, event_key).
