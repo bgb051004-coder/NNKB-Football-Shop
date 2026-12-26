@@ -99,7 +99,7 @@ export default function CheckoutPage() {
     setError('');
     setNotice('');
     try {
-      const result = await validateCustomerCoupon(code);
+      const result = await validateCustomerCoupon(code, cart.items.map((item) => item.cartItemId));
       setAppliedCoupon(result.coupon);
       setCouponCode(result.coupon.code);
       submissionRef.current = null;
