@@ -2754,8 +2754,11 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    loadNotifications(controller.signal);
-    return () => controller.abort();
+    const timer = window.setTimeout(() => loadNotifications(controller.signal), 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [loadNotifications, refreshKey]);
 
   function refresh() { if (loadRef.current || loading) return; loadRef.current = true; setRefreshKey((v) => v + 1); }
