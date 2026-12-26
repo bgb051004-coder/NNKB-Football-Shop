@@ -9,6 +9,7 @@ import { buildProductExportRecords } from './product-data-format.js';
 
 function validationMessage(error) {
   if (error instanceof AppError) return error.message;
+  if (error?.code === 'P2002') return 'Sản phẩm của đội bóng, mùa giải và loại áo này đã tồn tại.';
   if (error?.issues) {
     return error.issues.map((issue) => `${issue.path.join('.') || 'record'}: ${issue.message}`).join('; ');
   }
