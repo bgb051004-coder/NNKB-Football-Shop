@@ -89,6 +89,52 @@ test('checkout creates an order once, checks price and deducts inventory', async
   assert.equal((await prisma.productVariant.findUnique({ where: { id: ids.variant } })).stockQuantity, 3);
   assert.equal(await prisma.inventoryAdjustment.count({ where: { orderId: ids.order, sourceType: 'ORDER_CREATED' } }), 1);
 
+  // Checkout removes only the selected cart row; unselected rows stay in the cart.
+  const selectionProduct = await prisma.product.create({
+    data: {
+      name: 'Checkout selection ' + suffix,
+      categoryId: category.id,
+      teamId: team.id,
+      shirtType: 'AWAY',
+      price: 80000,
+      status: 'ACTIVE',
+      variants: { create: [
+        { size: 'M', stockQuantity: 4, status: 'ACTIVE' },
+        { size: 'L', stockQuantity: 4, status: 'ACTIVE' },
+      ] },
+    },
+    select: { id: true, variants: { select: { id: true, size: true } } },
+  });
+  ids.selectionProduct = selectionProduct.id;
+  const selectionCart = await prisma.cart.create({
+    data: {
+      customerId: customer.id,
+      items: { create: selectionProduct.variants.map((variant) => ({ variantId: variant.id, quantity: 1 })) },
+    },
+    include: { items: true },
+  });
+  const selectedCartItem = selectionCart.items.find((item) => item.variantId === selectionProduct.variants.find((variant) => variant.size === 'M').id);
+  const unselectedCartItem = selectionCart.items.find((item) => item.id !== selectedCartItem.id);
+  const selectedCheckoutBody = {
+    addressId: address.id,
+    items: [{
+      variantId: selectedCartItem.variantId,
+      quantity: 1,
+      expectedUnitPrice: 80000,
+      cartItemId: selectedCartItem.id,
+      cartItemUpdatedAt: selectedCartItem.updatedAt.toISOString(),
+    }],
+    coupon: null,
+    expectedShippingFee: 30000,
+  };
+  const selectedCheckout = await send(session, selectedCheckoutBody, 'checkout-selected-' + suffix);
+  assert.equal(selectedCheckout.response.status, 201, JSON.stringify(selectedCheckout.data));
+  ids.selectionOrder = selectedCheckout.data.data.order.id;
+  const remainingCartItems = await prisma.cartItem.findMany({ where: { cartId: selectionCart.id } });
+  assert.deepEqual(remainingCartItems.map((item) => item.id), [unselectedCartItem.id]);
+  assert.equal(remainingCartItems[0].variantId, unselectedCartItem.variantId);
+  assert.equal((await prisma.productVariant.findUnique({ where: { id: selectedCartItem.variantId } })).stockQuantity, 3);
+
   // Two different customers compete for the final unit of the same variant.
   const secondCustomer = await prisma.account.create({
     data: { fullName: 'Checkout race test', email: 'checkout-race-' + suffix + '@example.test', passwordHash: 'unused', role: 'CUSTOMER', status: 'ACTIVE' },
@@ -230,7 +276,7 @@ after(async () => {
     if (server) await new Promise((resolve) => { server.close(resolve); server.closeAllConnections?.(); });
     for (const sid of ids.sessions ?? []) await querySessionStore('DELETE FROM public.user_sessions WHERE sid = $1', [sid]);
     await prisma.$transaction(async (tx) => {
-      for (const orderId of [ids.order, ...(ids.raceOrders ?? []), ids.couponOrder, ids.replayOrder].filter(Boolean)) {
+      for (const orderId of [ids.order, ids.selectionOrder, ...(ids.raceOrders ?? []), ids.couponOrder, ids.replayOrder].filter(Boolean)) {
         await tx.inventoryAdjustment.deleteMany({ where: { orderId } });
         await tx.notification.deleteMany({ where: { relatedEntityId: orderId } });
         await tx.order.deleteMany({ where: { id: orderId } });
@@ -239,7 +285,7 @@ after(async () => {
       if (ids.raceVariant) {
         await tx.notification.deleteMany({ where: { relatedEntityId: ids.raceVariant } });
       }
-      for (const productId of [ids.product, ids.raceProduct].filter(Boolean)) {
+      for (const productId of [ids.product, ids.selectionProduct, ids.raceProduct].filter(Boolean)) {
         await tx.product.deleteMany({ where: { id: productId } });
       }
       for (const addressId of [ids.address, ids.secondAddress, ids.thirdAddress].filter(Boolean)) {
