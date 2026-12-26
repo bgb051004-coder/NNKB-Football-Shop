@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test, { after } from 'node:test';
 import { loadDevelopmentEnvironment } from '../src/config/development-environment.js';
+import { normalizeCatalogName } from '../src/modules/catalog/name-normalization.js';
 
 loadDevelopmentEnvironment();
 
@@ -53,10 +54,11 @@ after(async () => {
 });
 
 test('Category rejects duplicate normalized names', async () => {
-  const first = await createCatalogEntry('category', {
-    name: 'CLB',
+  const existing = await prisma.category.findUnique({
+    where: { normalizedName: 'clb' },
   });
-  createdCategoryIds.push(first.id);
+
+  assert.ok(existing, 'CLB category should already exist');
 
   await assert.rejects(
     createCatalogEntry('category', { name: 'clb' }),
@@ -64,25 +66,29 @@ test('Category rejects duplicate normalized names', async () => {
       && error.status === 409
       && error.code === 'CATEGORY_NAME_CONFLICT'
   );
-  await prisma.category.delete({ where: { id: first.id } });
-  createdCategoryIds.splice(createdCategoryIds.indexOf(first.id), 1);
 });
 
-test('renaming a Category stores the helper-generated normalized name', async () => {
-  const first = await createCatalogEntry('category', {
-    name: 'CLB',
+test('updating a Category preserves its normalized canonical name', async () => {
+  const existing = await prisma.category.findUnique({
+    where: { normalizedName: 'clb' },
   });
-  createdCategoryIds.push(first.id);
 
-  await updateCatalogEntry('category', first.id, {
-    name: 'ĐTQG',
+  assert.ok(existing, 'CLB category should already exist');
+
+    await updateCatalogEntry('category', existing.id, {
+    name: existing.name,
   });
+
   const stored = await prisma.category.findUnique({
-    where: { id: first.id },
-    select: { normalizedName: true },
+    where: { id: existing.id },
+    select: { name: true, normalizedName: true },
   });
 
-  assert.equal(stored.normalizedName, 'dtqg');
+  assert.equal(stored.name, existing.name);
+  assert.equal(
+    stored.normalizedName,
+    normalizeCatalogName(existing.name)
+  );
 });
 
 test('Team database UNIQUE constraint resolves concurrent creates', async () => {

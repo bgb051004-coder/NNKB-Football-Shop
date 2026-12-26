@@ -71,15 +71,12 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
   ids.account = admin.id;
   adminSession = await createSession(admin.id);
 
-  const category = await prisma.category.create({
-    data: {
-      name: 'CLB',
-      normalizedName: 'clb',
-      status: 'ACTIVE',
-    },
-    select: { id: true },
-  });
-  ids.category = category.id;
+  const category = await prisma.category.findUnique({
+  where: { normalizedName: 'clb' },
+  select: { id: true },
+});
+
+  assert.ok(category, 'Required seed category CLB must exist');
   const team = await prisma.team.create({
     data: {
       name: `Product Import Team ${suffix}`,
@@ -206,7 +203,6 @@ after(async () => {
       await prisma.auditLog.deleteMany({ where: { entityId: { in: ids.products } } });
       await prisma.product.deleteMany({ where: { id: { in: ids.products } } });
     }
-    if (ids.category) await prisma.category.deleteMany({ where: { id: ids.category } });
     if (ids.team) await prisma.team.deleteMany({ where: { id: ids.team } });
     if (ids.season) await prisma.season.deleteMany({ where: { id: ids.season } });
     if (ids.account) await prisma.account.deleteMany({ where: { id: ids.account } });

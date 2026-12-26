@@ -79,17 +79,17 @@ export async function getCurrentAccount(req, res) {
 export async function getCsrfToken(req, res) {
   if (typeof req.session.csrfToken !== 'string') {
     req.session.csrfToken = randomBytes(32).toString('base64url');
-  }
 
-  await new Promise((resolve, reject) => {
-    req.session.save((error) => {
-      if (error) {
-        reject(error);
-      } else {
-        resolve();
-      }
+    await new Promise((resolve, reject) => {
+      req.session.save((error) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve();
+        }
+      });
     });
-  });
+  }
 
   return res.status(200).json({
     success: true,

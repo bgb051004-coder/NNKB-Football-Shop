@@ -8,6 +8,7 @@ import {
   revokeOtherAdminSessions,
 } from './session-revocation.service.js';
 import { recordAdminLoginAttempt } from '../notifications/security-events.service.js';
+import { randomBytes } from 'node:crypto';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -37,7 +38,10 @@ function regenerateSession(req) {
 
 async function establishAccountSession(req, accountId) {
   await regenerateSession(req);
+
   req.session.accountId = accountId;
+  req.session.csrfToken = randomBytes(32).toString('base64url');
+
   await saveSession(req);
 }
 

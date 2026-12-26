@@ -244,7 +244,7 @@ test('Auth HTTP E2E: Customer lifecycle, password/session revocation, locked acc
   assert.equal(profileUpdate.response.status, 200, JSON.stringify(profileUpdate.data));
   assert.equal(profileUpdate.data?.data?.profile?.fullName, updatedFullName);
 
-  const auditEntries = await prisma.auditLog.findMany({
+    const auditEntries = await prisma.auditLog.findMany({
     where: {
       actorAccountId: adminAccount.id,
       entityId: adminAccount.id,
@@ -253,7 +253,13 @@ test('Auth HTTP E2E: Customer lifecycle, password/session revocation, locked acc
     },
     select: { id: true },
   });
-  assert.equal(auditEntries.length, 1, 'Profile update should create one AuditLog entry.');
+
+  assert.equal(
+    auditEntries.length,
+    1,
+    'Profile update should create one AuditLog entry.'
+  );
+
   auditLogIds.push(...auditEntries.map((entry) => entry.id));
 
   const secondAdminLogin = await adminB.login(ADMIN_EMAIL, ADMIN_PASSWORD);

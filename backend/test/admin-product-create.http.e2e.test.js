@@ -92,25 +92,22 @@ test('Admin Product create stores product, variants, initial stock history and p
   ids.account = admin.id;
   adminSession = await createSession(admin.id);
 
-  const category = await prisma.category.create({
-    data: {
-      name: 'CLB',
-      normalizedName: 'clb',
-      status: 'ACTIVE',
-    },
-    select: { id: true },
-  });
-  ids.category = category.id;
-  const team = await prisma.team.create({
-    data: {
-      name: `Product Create Team ${suffix}`,
-      normalizedName: `product-create-team-${suffix}`,
-      teamType: 'CLUB',
-      status: 'ACTIVE',
-    },
-    select: { id: true, name: true },
-  });
-  ids.team = team.id;
+  const category = await prisma.category.findUnique({
+  where: { normalizedName: 'clb' },
+  select: { id: true },
+});
+
+  assert.ok(category, 'Required seed category CLB must exist');
+    const team = await prisma.team.create({
+      data: {
+        name: `Product Create Team ${suffix}`,
+        normalizedName: `product-create-team-${suffix}`,
+        teamType: 'CLUB',
+        status: 'ACTIVE',
+      },
+      select: { id: true, name: true },
+    });
+    ids.team = team.id;
   const seasonYear = 2000;
   const season = await prisma.season.create({
     data: { name: '2000/01', seasonType: 'CLUB', startYear: seasonYear, endYear: seasonYear + 1, status: 'ACTIVE' },
@@ -265,7 +262,6 @@ after(async () => {
     await prisma.auditLog.deleteMany({ where: { entityId: productId } });
     await prisma.product.deleteMany({ where: { id: productId } });
   }
-  if (ids.category) await prisma.category.deleteMany({ where: { id: ids.category } });
   if (ids.team) await prisma.team.deleteMany({ where: { id: ids.team } });
   if (ids.season) await prisma.season.deleteMany({ where: { id: ids.season } });
   if (ids.account) await prisma.account.deleteMany({ where: { id: ids.account } });

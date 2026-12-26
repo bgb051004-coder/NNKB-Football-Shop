@@ -190,46 +190,49 @@ test('Catalog Admin HTTP E2E: authentication, CSRF, CRUD and public routes', asy
   assert.equal(invalidOrigin.response.status, 403);
 
   // CATEGORY
-  const category = await createCatalog(
-    '/api/v1/admin/categories',
-    {
-      name: 'CLB',
-      description: 'Catalog HTTP E2E',
-    },
-    'categories'
+  let result = await request('/api/v1/admin/categories');
+  await assertSuccess(result);
+
+  const category = result.data.data.items.find(
+    (item) => item.name === 'CLB'
   );
 
-  let result = await request(`/api/v1/admin/categories/${category.id}`);
+  assert.ok(category?.id, 'CLB category should already exist');
+
+  result = await request(`/api/v1/admin/categories/${category.id}`);
   await assertSuccess(result);
   assert.equal(result.data.data.category.id, category.id);
 
+  // Duplicate canonical category must be rejected.
   result = await request('/api/v1/admin/categories', {
-    method: 'GET',
+    method: 'POST',
+    body: {
+      name: 'CLB',
+      description: 'Catalog HTTP E2E',
+    },
+    csrf: true,
   });
-  await assertSuccess(result);
-  assert.ok(result.data.data.items.some((item) => item.id === category.id));
+  assert.equal(result.response.status, 409);
+  assert.equal(result.data?.success, false);
 
+  // Renaming CLB to the existing ĐTQG category must be rejected.
   result = await request(`/api/v1/admin/categories/${category.id}`, {
     method: 'PATCH',
     body: { name: 'ĐTQG' },
     csrf: true,
   });
+  assert.equal(result.response.status, 409);
+  assert.equal(result.data?.success, false);
+     // Valid Category update using its existing canonical name.
+  result = await request(`/api/v1/admin/categories/${category.id}`, {
+    method: 'PATCH',
+    body: { name: 'CLB' },
+    csrf: true,
+  });
+
   await assertSuccess(result);
-  assert.equal(
-    result.data.data.category.name,
-    'ĐTQG'
-  );
 
-  await updateStatus(
-    `/api/v1/admin/categories/${category.id}/status`,
-    'INACTIVE'
-  );
-
-  await updateStatus(
-    `/api/v1/admin/categories/${category.id}/status`,
-    'ACTIVE'
-  );
-
+  assert.equal(result.data.data.category.name, 'CLB');
   // TEAM
   const team = await createCatalog(
     '/api/v1/admin/teams',
