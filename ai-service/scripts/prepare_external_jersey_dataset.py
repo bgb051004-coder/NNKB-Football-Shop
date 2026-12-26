@@ -41,13 +41,31 @@ def download_folder(destination: Path) -> None:
 
     destination.mkdir(parents=True, exist_ok=True)
     print(f"Downloading public Google Drive folder into: {destination}")
-    result = gdown.download_folder(
-        url=DRIVE_FOLDER_URL,
-        output=str(destination),
-        quiet=False,
-        use_cookies=False,
-        remaining_ok=True,
+    print(
+        "Using gdown folder download with resume enabled and up to 3 retries "
+        "for transient transfer failures."
     )
+    try:
+        result = gdown.download_folder(
+            url=DRIVE_FOLDER_URL,
+            output=str(destination),
+            quiet=False,
+            use_cookies=False,
+            remaining_ok=True,
+            resume=True,
+            retries=3,
+        )
+    except gdown.exceptions.DownloadError as error:
+        # gdown >=6.2 continues with other files after an individual download
+        # fails, then raises one aggregated error. Keep the successful files
+        # and let the audit step report the dataset that is actually available.
+        print(
+            "\\nWARNING: Some Google Drive files could not be downloaded. "
+            "Successful files were kept; continuing with local dataset audit."
+        )
+        print(f"Download details: {error}")
+        return
+
     if not result:
         raise SystemExit(
             "Google Drive did not return downloadable files. Check folder sharing "
