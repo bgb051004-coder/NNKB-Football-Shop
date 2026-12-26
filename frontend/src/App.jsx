@@ -555,6 +555,7 @@ function ProductWorkspace({ account, onLogout }) {
   const [columns, setColumns] = useState(readColumns);
   const [showColumns, setShowColumns] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selectedItemIds, setSelectedItemIds] = useState([]);
   const initialQueryKey = JSON.stringify({ page: 1, limit: 10, keyword: '', status: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' });
   const [result, setResult] = useState(() => adminProductCache.get(initialQueryKey) || { items: [], pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 0 } });
   const [loading, setLoading] = useState(() => !adminProductCache.has(initialQueryKey));
@@ -2532,7 +2533,11 @@ function CartPage() {
     const controller = new AbortController();
     if (isCustomer) {
       getCustomerCart({ signal: controller.signal }).then((snapshot) => {
-        if (!controller.signal.aborted) setCart(snapshot || { items: [], subtotal: 0, warnings: [] });
+        if (!controller.signal.aborted) {
+          const nextCart = snapshot || { items: [], subtotal: 0, warnings: [] };
+          setCart(nextCart);
+          setSelectedItemIds(nextCart.items.map((item) => item.cartItemId || item.variantId));
+        }
       }).catch((requestError) => {
         if (requestError.name !== 'AbortError') setError(requestError.message || 'Không thể tải giỏ hàng.');
       }).finally(() => {
@@ -2541,7 +2546,9 @@ function CartPage() {
     } else {
       const timer = window.setTimeout(() => {
         try {
-          setCart(getGuestCartSnapshot());
+          const nextCart = getGuestCartSnapshot();
+          setCart(nextCart);
+          setSelectedItemIds(nextCart.items.map((item) => item.cartItemId || item.variantId));
         } catch (storageError) {
           setError(storageError.message || 'Không thể đọc giỏ hàng tạm.');
         } finally {
@@ -2557,6 +2564,17 @@ function CartPage() {
   }, [checkingSession, isCustomer, refreshKey]);
 
   const displayNotice = notice || cartSyncWarning;
+  const selectedItems = cart.items.filter((item) => selectedItemIds.includes(item.cartItemId || item.variantId));
+  const selectedItemCount = selectedItems.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const selectedSubtotal = selectedItems.reduce((sum, item) => sum + Number(item.lineTotal || 0), 0);
+  const hasBlockedItems = selectedItems.some((item) => !item.canCheckout);
+
+  function toggleCartItemSelection(item) {
+    const itemId = item.cartItemId || item.variantId;
+    setSelectedItemIds((current) => current.includes(itemId)
+      ? current.filter((id) => id !== itemId)
+      : [...current, itemId]);
+  }
 
   async function changeQuantity(item, quantity) {
     if (quantity < 1 || quantity > 99 || busyItemId) return;
@@ -2584,6 +2602,7 @@ function CartPage() {
           return { ...current, items, subtotal: items.reduce((sum, entry) => sum + Number(entry.lineTotal || 0), 0), warnings: (current.warnings || []).filter((entry) => entry.variantId !== item.variantId) };
         });
       } else setCart(removeGuestCartItem(item.variantId));
+      setSelectedItemIds((current) => current.filter((id) => id !== itemId));
       emitCartUpdated();
       setNotice('Đã xóa sản phẩm khỏi giỏ hàng.');
     } catch (requestError) { setError(requestError.message || 'Không thể xóa sản phẩm khỏi giỏ hàng.'); }
@@ -2599,6 +2618,7 @@ function CartPage() {
       else clearGuestCart();
       emitCartUpdated();
       setCart({ items: [], subtotal: 0, warnings: [] });
+      setSelectedItemIds([]);
       setNotice('Đã làm trống giỏ hàng.');
     } catch (requestError) { setError(requestError.message || 'Không thể làm trống giỏ hàng.'); }
     finally { setClearing(false); }
@@ -2609,15 +2629,18 @@ function CartPage() {
       setNotice('Để tiếp tục đặt hàng, bạn cần đăng nhập hoặc tạo tài khoản. Giỏ hàng tạm vẫn được giữ nguyên.');
       return;
     }
-    if (hasBlockedItems) {
-      setNotice('Vui lòng xử lý các sản phẩm chưa khả dụng trước khi đặt hàng.');
+    if (!selectedItems.length) {
+      setNotice('Vui lòng chọn ít nhất một sản phẩm để tiếp tục đặt hàng.');
       return;
     }
-    navigate('/checkout');
+    if (hasBlockedItems) {
+      setNotice('Vui lòng xử lý các sản phẩm được chọn chưa khả dụng trước khi đặt hàng.');
+      return;
+    }
+    navigate('/checkout', { state: { selectedCartItemIds: selectedItems.map((item) => item.cartItemId).filter(Boolean) } });
   }
 
   const itemCount = cart.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
-  const hasBlockedItems = cart.items.some((item) => !item.canCheckout);
   return <main className="cart-page">
     <div className="cart-page-top"><div><span className="section-kicker">12SPORT / YOUR SELECTION</span><h1>GIỎ HÀNG<br/><em>CỦA BẠN.</em></h1><p>{account ? 'Kiểm tra lựa chọn của bạn trước khi tiếp tục.' : 'Giỏ hàng tạm được lưu trên trình duyệt của bạn.'}</p></div><Link to="/shop">← TIẾP TỤC MUA SẮM</Link></div>
     <div className="cart-page-rule"/>
@@ -2626,26 +2649,26 @@ function CartPage() {
     {loading ? <div className="cart-loading" role="status"><span/> ĐANG TẢI GIỎ HÀNG…</div> : cart.items.length === 0 ? <section className="cart-empty"><span className="cart-empty-mark">12</span><span className="section-kicker">NOTHING IN YOUR LINEUP</span><h2>GIỎ HÀNG ĐANG TRỐNG.</h2><p>Hãy khám phá bộ sưu tập và chọn chiếc áo tiếp theo của bạn.</p><Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link></section> : <>
       <div className="cart-content-grid">
         <section className="cart-items-panel" aria-label="Sản phẩm trong giỏ hàng">
-          <div className="cart-items-heading"><strong>SẢN PHẨM ĐÃ CHỌN</strong><span>{itemCount} MÓN</span><button type="button" onClick={emptyCart} disabled={clearing || Boolean(busyItemId)}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div>
+          <div className="cart-items-heading"><strong>SẢN PHẨM TRONG GIỎ</strong><span>{itemCount} MÓN · ĐÃ CHỌN {selectedItems.length}/{cart.items.length}<button type="button" onClick={emptyCart} disabled={clearing || Boolean(busyItemId)}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div>
           {cart.items.map((item) => {
             const itemId = item.cartItemId || item.variantId;
             const image = item.imageUrl || '';
             const productPath = item.productId ? '/products/' + item.productId : '/shop';
             return <article className="cart-item" key={itemId}>
               <Link className="cart-item-art" to={productPath} aria-label={'Xem ' + item.productName}>{image ? <img src={image} alt={item.productName} /> : <><strong>12</strong><span>SPORT</span></>}</Link>
-              <div className="cart-item-info"><span className="cart-item-kicker">{item.teamName || 'FOOTBALL APPAREL'} / {item.size}</span><Link to={productPath} className="cart-item-name">{item.productName}</Link><span className="cart-item-size">KÍCH CỠ: <strong>{item.size}</strong></span>{!item.canCheckout && <p className="cart-item-warning" role="alert">{item.warningMessage || 'Sản phẩm hiện chưa thể đặt hàng.'}</p>}<button className="cart-item-remove" type="button" disabled={busyItemId === itemId} onClick={() => removeItem(item)}>XÓA SẢN PHẨM</button></div>
+              <div className="cart-item-info"><label className="cart-item-select"><input type="checkbox" checked={selectedItemIds.includes(itemId)} onChange={() => toggleCartItemSelection(item)} aria-label={'Chọn ' + item.productName + ' size ' + item.size + ' để thanh toán'} /><span>CHỌN THANH TOÁN</span></label><span className="cart-item-kicker">{item.teamName || 'FOOTBALL APPAREL'} / {item.size}</span><Link to={productPath} className="cart-item-name">{item.productName}</Link><span className="cart-item-size">KÍCH CỠ: <strong>{item.size}</strong></span>{!item.canCheckout && <p className="cart-item-warning" role="alert">{item.warningMessage || 'Sản phẩm hiện chưa thể đặt hàng.'}</p>}<button className="cart-item-remove" type="button" disabled={busyItemId === itemId} onClick={() => removeItem(item)}>XÓA SẢN PHẨM</button></div>
               <div className="cart-item-controls"><strong className="cart-item-price">{formatStorePrice(item.unitPrice)}</strong><div className="cart-quantity"><button type="button" aria-label="Giảm số lượng" disabled={item.quantity <= 1 || Boolean(busyItemId)} onClick={() => changeQuantity(item, item.quantity - 1)}>−</button><span>{busyItemId === itemId ? '…' : item.quantity}</span><button type="button" aria-label="Tăng số lượng" disabled={item.quantity >= 99 || Boolean(busyItemId)} onClick={() => changeQuantity(item, item.quantity + 1)}>+</button></div><strong className="cart-line-total">{formatStorePrice(item.lineTotal)}</strong></div>
             </article>;
           })}
         </section>
         <aside className="cart-summary">
           <span className="section-kicker">ORDER SUMMARY</span><h2>TỔNG QUAN</h2>
-          <div className="cart-summary-line"><span>Tạm tính ({itemCount} sản phẩm)</span><strong>{formatStorePrice(cart.subtotal)}</strong></div>
+          <div className="cart-summary-line"><span>Đã chọn ({selectedItemCount} sản phẩm)</span><strong>{formatStorePrice(selectedSubtotal)}</strong></div>
           <div className="cart-summary-line"><span>Phí vận chuyển</span><strong>Được tính ở bước tiếp theo</strong></div>
-          <div className="cart-summary-total"><span>TỔNG TẠM TÍNH</span><strong>{formatStorePrice(cart.subtotal)}</strong></div>
-          {hasBlockedItems && <p className="cart-summary-warning">Có sản phẩm không còn khả dụng hoặc vượt tồn kho. Hãy điều chỉnh giỏ hàng trước khi đặt hàng.</p>}
-          <button className="cart-checkout-button" type="button" disabled={Boolean(account) && hasBlockedItems} onClick={handleCheckout}>TIẾP TỤC ĐẶT HÀNG</button>
-          <p className="cart-summary-note">{account ? 'Thanh toán khi nhận hàng (COD). Kiểm tra địa chỉ và tổng tiền ở bước xác nhận.' : 'Bạn có thể thêm sản phẩm vào giỏ hàng mà chưa cần đăng nhập. Đăng nhập chỉ bắt buộc khi đặt hàng.'}</p>
+          <div className="cart-summary-total"><span>TỔNG TẠM TÍNH ĐÃ CHỌN</span><strong>{formatStorePrice(selectedSubtotal)}</strong></div>
+          {hasBlockedItems && <p className="cart-summary-warning">Có sản phẩm được chọn không còn khả dụng hoặc vượt tồn kho. Hãy điều chỉnh trước khi đặt hàng.</p>}
+          <button className="cart-checkout-button" type="button" disabled={Boolean(account) && (!selectedItems.length || hasBlockedItems)} onClick={handleCheckout}>TIẾP TỤC ĐẶT HÀNG</button>
+          <p className="cart-summary-note">{account ? 'Chỉ những sản phẩm được chọn mới được chuyển sang bước xác nhận. Sản phẩm khác vẫn được giữ trong giỏ.' : 'Bạn có thể thêm sản phẩm vào giỏ hàng mà chưa cần đăng nhập. Đăng nhập chỉ bắt buộc khi đặt hàng.'}</p>
         </aside>
       </div>
     </>}
