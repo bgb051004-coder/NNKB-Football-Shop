@@ -126,7 +126,7 @@ export async function validateCustomerCoupon(code, cartItemIds) {
   return request('/v1/coupons/validate', { method: 'POST', csrf: true, body: JSON.stringify({ code, ...(Array.isArray(cartItemIds) ? { cartItemIds } : {}) }) });
 }
 
-export async function createCustomerOrder(body, idempotencyKey) {
+export async function reportCustomerBankTransfer(orderId) {\n  return request('/v1/orders/' + encodeURIComponent(orderId) + '/report-transfer', { method: 'POST', csrf: true });\n}\n\nexport async function createCustomerOrder(body, idempotencyKey) {
   return request('/v1/orders', { method: 'POST', csrf: true, headers: { 'Idempotency-Key': idempotencyKey }, body: JSON.stringify(body) });
 }
 
