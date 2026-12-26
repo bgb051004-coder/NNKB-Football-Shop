@@ -366,6 +366,39 @@ function serializeMoneyFields(order) {
   };
 }
 
+
+export async function reportCustomerBankTransfer(customerId, orderId) {
+  const order = await prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw`
+      SELECT id, order_code AS "orderCode", payment_method::text AS "paymentMethod",
+             payment_status::text AS "paymentStatus", status::text AS status
+      FROM orders
+      WHERE id = ${orderId}::uuid AND customer_id = ${customerId}::uuid
+      FOR UPDATE
+    `;
+    const current = rows[0];
+    if (!current) throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
+    if (current.paymentMethod !== 'BANK_TRANSFER' || current.paymentStatus !== 'UNPAID' || ['CANCELLED', 'REJECTED'].includes(current.status)) {
+      throw new AppError(409, 'BANK_TRANSFER_REPORT_NOT_ALLOWED', 'This order cannot receive a bank transfer report.');
+    }
+    await tx.bankTransferPayment.upsert({
+      where: { orderId },
+      create: { orderId, reportedAt: new Date(), reportedByCustomerId: customerId },
+      update: { reportedAt: new Date(), reportedByCustomerId: customerId },
+    });
+    return current;
+  });
+  await notificationEvents.createAdminNotification({
+    type: 'ORDER',
+    title: 'Khách báo đã chuyển khoản',
+    content: `Khách hàng đã báo chuyển khoản cho đơn ${order.orderCode}. Vui lòng đối chiếu sao kê ngân hàng.`,
+    relatedEntityType: 'ORDER',
+    relatedEntityId: orderId,
+    eventKey: `BANK_TRANSFER_REPORTED:${orderId}`,
+  });
+  return { orderId, orderCode: order.orderCode, reported: true };
+}
+
 export async function listCustomerOrders(customerId, filters) {
   const where = {
     customerId,
