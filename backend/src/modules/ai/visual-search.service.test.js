@@ -44,6 +44,7 @@ test('visual search reads its threshold inside the deadline-bounded transaction'
     productCode: 'SP-000001',
     name: 'Test shirt',
     price: 100000,
+    imageUrl: '/uploads/visual-match.webp',
     similarity: 0.8,
   }];
   const stub = createDatabaseStub({ products: expectedProducts });
@@ -65,6 +66,7 @@ test('visual search reads its threshold inside the deadline-bounded transaction'
     productCode: 'SP-000001',
     name: 'Test shirt',
     price: 100000,
+    primaryImage: { imageUrl: '/uploads/visual-match.webp' },
   }]);
 });
 
