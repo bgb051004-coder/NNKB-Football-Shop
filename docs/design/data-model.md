@@ -78,20 +78,21 @@ Mỗi Customer có 0–5 Address và tối đa một Address mặc định. Mỗ
 | description | Mô tả, NULL được phép |
 | categoryId | FK → Category.id, NOT NULL |
 | teamId | FK → Team.id, NOT NULL |
-| seasonId | FK → Season.id, NULL được phép |
-| shirtType | Loại áo theo mẫu/mục đích: `HOME`, `AWAY`, `THIRD`, `GOALKEEPER` hoặc `TRAINING`. Không dùng trường này để phân loại phiên bản Fan/Player. |
+| seasonId | FK → Season.id; bắt buộc với Product mới qua API (nullable chỉ để tương thích dữ liệu cũ) |
+| shirtType | Chỉ nhận `HOME`, `AWAY`, `THIRD`. |
 | price | Giá sản phẩm; số nguyên VND ở mức nghiệp vụ |
 | status | ENUM: ACTIVE, INACTIVE |
 | createdAt, updatedAt | Thời điểm tạo/cập nhật |
 
-Product có giá chung cho mọi size; giá không đặt ở ProductVariant. Product ACTIVE được hiển thị; Product INACTIVE bị ẩn và không được thêm vào Cart hoặc Checkout. Product chỉ được xóa cứng khi chưa từng được OrderItem tham chiếu và không tồn tại InventoryAdjustment thuộc bất kỳ Variant nào của Product; nếu không, Admin phải chuyển Product sang INACTIVE. Khi xóa cứng hợp lệ, Backend xóa các CartItem đang tham chiếu Variant của Product trong cùng transaction trước khi xóa Product để đáp ứng FK CartItem.variantId ON DELETE RESTRICT; Guest Cart trên Frontend không thể được xóa từ Backend và dòng cũ sẽ bị bỏ qua ở lần sync tiếp theo.
+Product mới bắt buộc có Season ở API; tên Product do Backend tạo theo `Tên đội bóng + Mùa giải/Năm + HOME/AWAY/THIRD`. Mỗi bộ `(teamId, seasonId, shirtType)` là duy nhất. Category phải tương ứng với Team.teamType và Season.seasonType phải trùng Team.teamType. Các cột season_id vẫn nullable trong schema để giữ tương thích dữ liệu cũ; API không cho tạo mới hoặc cập nhật Product không có Season. Product có giá chung cho mọi size; giá không đặt ở ProductVariant. Product ACTIVE được hiển thị; Product INACTIVE bị ẩn và không được thêm vào Cart hoặc Checkout. Product chỉ được xóa cứng khi chưa từng được OrderItem tham chiếu và không tồn tại InventoryAdjustment thuộc bất kỳ Variant nào của Product; nếu không, Admin phải chuyển Product sang INACTIVE. Khi xóa cứng hợp lệ, Backend xóa các CartItem đang tham chiếu Variant của Product trong cùng transaction trước khi xóa Product để đáp ứng FK CartItem.variantId ON DELETE RESTRICT; Guest Cart trên Frontend không thể được xóa từ Backend và dòng cũ sẽ bị bỏ qua ở lần sync tiếp theo.
 
 ### 3.2. Category, Team, Season
 
-Category và Team có các thuộc tính:
+Category chỉ có hai giá trị nghiệp vụ `CLB` và `ĐTQG`; Backend từ chối tạo/đổi tên sang giá trị khác. Team có các thuộc tính:
 - `id`: PK.
 - `name`: tên, bắt buộc.
-- `normalizedName`: tên chuẩn hóa do Backend sinh từ `name`, bắt buộc và UNIQUE riêng trong từng bảng.
+- `normalizedName`: tên chuẩn hóa do Backend sinh từ `name`, bắt buộc và UNIQUE.
+- `teamType`: ENUM `CLUB` hoặc `NATIONAL`.
 - `description`: mô tả, tùy chọn.
 - `status`: ENUM ACTIVE/INACTIVE.
 - `createdAt`, `updatedAt`.
@@ -100,10 +101,10 @@ Backend chuẩn hóa `normalizedName` bằng cách chuẩn hóa Unicode NFD, b�
 
 Season có các thuộc tính:
 - `id`: PK.
-- `name`: tên, bắt buộc.
+- `name`: do Backend tự sinh; mùa CLB theo `YYYY/YY`, mùa đội tuyển theo `YYYY`.
+- `seasonType`: ENUM `CLUB` hoặc `NATIONAL`.
 - `description`: mô tả, tùy chọn.
-- `startYear`: năm bắt đầu, số nguyên và bắt buộc.
-- `endYear`: năm kết thúc, số nguyên và bắt buộc; `startYear <= endYear`.
+- `startYear`, `endYear`: số nguyên; CLB phải là hai năm liên tiếp, đội tuyển dùng cùng một năm.
 - `status`: ENUM ACTIVE/INACTIVE.
 - `createdAt`, `updatedAt`.
 
@@ -115,7 +116,7 @@ Không xóa cứng Category/Team/Season khi còn Product tham chiếu. Khi chuy�
 |---|---|
 | id | PK |
 | productId | FK → Product.id, NOT NULL |
-| size | Size áo |
+| size | Chỉ nhận `S`, `M`, `L`, `XL`, `XXL`; mỗi Product tối đa 5 size. |
 | stockQuantity | Tồn kho, mặc định 0, không âm |
 | status | ENUM ACTIVE/INACTIVE, mặc định ACTIVE |
 | createdAt, updatedAt | Thời điểm tạo/cập nhật |
