@@ -173,6 +173,11 @@ export async function updateCatalogEntry(entity, id, input) {
         && current._count.products > 0) {
         throw new AppError(409, 'TEAM_TYPE_IN_USE', 'Không thể đổi loại đội bóng khi đội đã có sản phẩm.');
       }
+      if (input.name !== undefined
+        && input.name !== current.name
+        && current._count.products > 0) {
+        throw new AppError(409, 'TEAM_NAME_IN_USE', 'Không thể đổi tên đội bóng khi đội đã có sản phẩm.');
+      }
       const data = {
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.name !== undefined
@@ -181,18 +186,6 @@ export async function updateCatalogEntry(entity, id, input) {
         ...(input.teamType !== undefined ? { teamType: input.teamType } : {}),
       };
       const updated = await tx.team.update({ where: { id }, data, select: config.select });
-      if (input.name !== undefined && input.name !== current.name) {
-        const products = await tx.product.findMany({
-          where: { teamId: id },
-          select: { id: true, shirtType: true, season: { select: { name: true } } },
-        });
-        for (const product of products) {
-          await tx.product.update({
-            where: { id: product.id },
-            data: { name: buildProductName(updated.name, product.season.name, product.shirtType) },
-          });
-        }
-      }
       return updated;
     });
   } catch (error) {
