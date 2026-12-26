@@ -1558,7 +1558,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .customer-shortcut-dialog .shortcut-group-title{color:#8b95a5;font-size:9px;font-weight:750;letter-spacing:.13em;margin:20px 0 3px}
 .customer-shortcut-dialog .shortcut-row{border-color:#eef0f4;color:#414958;font-size:13px;padding:11px 0}
 .customer-shortcut-dialog .shortcut-row span:first-child{flex:1}
-.customer-shortcut-dialog kbd{background:#f5f6f8;border:1px solid #dfe3e9;border-radius:5px;color:#303846;font:600 11px/1.6 inherit;min-width:25px;padding:2px 7px;text-align:center}
+.customer-shortcut-dialog kbd{background:#f5f6f8;border:1px solid #dfe3e9;border-radius:5px;color:#303846;font-family:inherit;font-size:11px;font-weight:600;line-height:1.6;min-width:25px;padding:2px 7px;text-align:center}
 .shortcut-dialog-note{background:#f7f8fa;border-radius:9px;color:#778091;font-size:11px;line-height:1.6;margin:18px 0 0;padding:10px 12px}
 .admin-shortcut-backdrop{background:#050608c9;backdrop-filter:blur(7px)}
 .admin-shortcut-dialog{background:#17191d;border:1px solid #34383f;border-radius:9px;box-shadow:0 28px 90px #0009;color:#e9edf2;max-width:510px;padding:25px}
@@ -1570,7 +1570,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shortcut-dialog .shortcut-group-title{color:#8e96a2;font-size:9px;font-weight:750;letter-spacing:.14em;margin:18px 0 3px}
 .admin-shortcut-dialog .shortcut-row{border-color:#30343b;color:#d1d5db;font-size:12px;padding:9px 0}
 .admin-shortcut-dialog .shortcut-row span:first-child{flex:1}
-.admin-shortcut-dialog kbd{background:#272b32;border:1px solid #454b55;border-radius:4px;color:#f4f5f7;font:600 10px/1.6 inherit;min-width:24px;padding:2px 7px;text-align:center}
+.admin-shortcut-dialog kbd{background:#272b32;border:1px solid #454b55;border-radius:4px;color:#f4f5f7;font-family:inherit;font-size:10px;font-weight:600;line-height:1.6;min-width:24px;padding:2px 7px;text-align:center}
 .admin-shortcut-dialog .shortcut-dialog-note{background:#20242a;color:#a5acb7}
 .admin-shortcut-dialog .shortcut-dialog-note kbd{margin:0 2px}
 @media(max-width:640px){
