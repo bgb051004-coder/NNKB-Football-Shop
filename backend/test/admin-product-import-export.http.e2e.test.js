@@ -87,8 +87,8 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
     });
     ownsCategory = true;
   }
-  ids.category = ownsCategory ? categoryId : null;
   const categoryId = category.id;
+  ids.category = ownsCategory ? category.id : null;
   const team = await prisma.team.create({
     data: {
       name: `Product Import Team ${suffix}`,
