@@ -4,6 +4,7 @@ import {
   getCustomerOrder,
   getCustomerOrderStatusHistory,
   listCustomerOrders,
+  reportCustomerBankTransfer,
 } from './customer-order.service.js';
 
 export async function createCustomerOrderController(req, res) {
@@ -53,4 +54,9 @@ export async function cancelCustomerOrderController(req, res) {
     data: { order: result },
     message: 'Order cancelled and inventory restored successfully.',
   });
+}
+
+export async function reportCustomerBankTransferController(req, res) {
+  const result = await reportCustomerBankTransfer(req.account.id, req.validatedParams.orderId);
+  return res.status(200).json({ success: true, data: result, message: 'Bank transfer report submitted for Admin verification.' });
 }
