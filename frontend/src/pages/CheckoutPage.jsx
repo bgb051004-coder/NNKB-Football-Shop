@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import StoreFooter from '../components/StoreFooter';
 import {
   createCustomerOrder,
+  reportCustomerBankTransfer,
   getCustomerCart,
   getPublicCheckoutConfig,
   listCustomerAddresses,
@@ -26,6 +27,10 @@ export default function CheckoutPage() {
   const [addresses, setAddresses] = useState([]);
   const [addressId, setAddressId] = useState('');
   const [shippingFee, setShippingFee] = useState(null);
+  const [bankTransfer, setBankTransfer] = useState({ enabled: false });
+  const [paymentMethod, setPaymentMethod] = useState('COD');
+  const [transferReported, setTransferReported] = useState(false);
+  const [reportingTransfer, setReportingTransfer] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -76,6 +81,7 @@ export default function CheckoutPage() {
       }
       if (configResult.status === 'fulfilled') {
         setShippingFee(Number(configResult.value.shippingFee));
+        setBankTransfer(configResult.value.bankTransfer || { enabled: false });
       } else if (configResult.reason?.name !== 'AbortError') {
         setError(configResult.reason?.message || 'Không thể tải phí vận chuyển.');
       }
@@ -153,6 +159,7 @@ export default function CheckoutPage() {
       })),
       coupon: appliedCoupon ? { code: appliedCoupon.code } : null,
       expectedShippingFee: shippingFee,
+      paymentMethod,
     };
     const fingerprint = JSON.stringify(body);
     if (!submissionRef.current || submissionRef.current.fingerprint !== fingerprint) {
@@ -174,6 +181,18 @@ export default function CheckoutPage() {
 
   if (loading) return <main className="checkout-page"><div className="checkout-loading"><span /> ĐANG CHUẨN BỊ ĐƠN HÀNG…</div></main>;
 
+  const transferQrUrl = createdOrder?.paymentMethod === 'BANK_TRANSFER' && bankTransfer.enabled
+    ? 'https://img.vietqr.io/image/' + encodeURIComponent(bankTransfer.bankCode) + '-' + encodeURIComponent(bankTransfer.accountNumber) + '-compact2.png?' + new URLSearchParams({ amount: String(createdOrder.totalAmount), addInfo: createdOrder.orderCode, accountName: bankTransfer.accountName })
+    : '';
+
+  async function submitTransferReport() {
+    if (!createdOrder || reportingTransfer || transferReported) return;
+    setReportingTransfer(true); setError('');
+    try { await reportCustomerBankTransfer(createdOrder.id); setTransferReported(true); setNotice('Đã gửi thông báo. 12SPORT sẽ đối chiếu giao dịch trước khi xác nhận thanh toán.'); }
+    catch (e) { setError(e.message || 'Không thể gửi thông báo chuyển khoản.'); }
+    finally { setReportingTransfer(false); }
+  }
+
   if (createdOrder) return <main className="checkout-page checkout-page-success">
     <section className="checkout-success">
       <span className="section-kicker">12SPORT / ORDER CONFIRMED</span>
@@ -181,7 +200,17 @@ export default function CheckoutPage() {
       <h1>ĐẶT HÀNG<br /><em>THÀNH CÔNG.</em></h1>
       <p>Đơn hàng của bạn đã được ghi nhận và đang chờ 12SPORT xác nhận.</p>
       <div className="checkout-success-code"><span>MÃ ĐƠN HÀNG</span><strong>{createdOrder.orderCode}</strong></div>
-      <div className="checkout-success-meta"><span>THANH TOÁN</span><strong>Thanh toán khi nhận hàng (COD)</strong><span>TRẠNG THÁI</span><strong>Chờ xác nhận</strong></div>
+      <div className="checkout-success-meta"><span>THANH TOÁN</span><strong>{createdOrder.paymentMethod === 'BANK_TRANSFER' ? 'Chuyển khoản ngân hàng' : 'Thanh toán khi nhận hàng (COD)'}</strong><span>TRẠNG THÁI</span><strong>{createdOrder.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chờ xác nhận'}</strong></div>
+      {createdOrder.paymentMethod === 'BANK_TRANSFER' && <div className="checkout-bank-transfer">
+        <h2>THÔNG TIN CHUYỂN KHOẢN</h2>
+        {transferQrUrl && <img src={transferQrUrl} alt="Mã QR chuyển khoản VietQR" />}
+        <p><strong>{bankTransfer.bankName}</strong> · {bankTransfer.accountNumber}</p>
+        <p>Chủ tài khoản: <strong>{bankTransfer.accountName}</strong></p>
+        <p>Số tiền: <strong>{money(createdOrder.totalAmount)}</strong></p>
+        <p>Nội dung chuyển khoản: <strong>{createdOrder.orderCode}</strong></p>
+        <small>Chỉ báo đã chuyển khoản sau khi thực hiện giao dịch. Thanh toán chỉ được xác nhận sau khi Admin đối chiếu tiền thực nhận.</small>
+        <button type="button" onClick={submitTransferReport} disabled={reportingTransfer || transferReported}>{transferReported ? 'ĐÃ GỬI THÔNG BÁO' : reportingTransfer ? 'ĐANG GỬI…' : 'TÔI ĐÃ CHUYỂN KHOẢN'}</button>
+      </div>}
       <div className="checkout-success-actions"><button type="button" onClick={() => navigate('/account')}>QUẢN LÝ TÀI KHOẢN ↗</button><Link to="/shop">TIẾP TỤC MUA SẮM</Link></div>
     </section>
     <StoreFooter />
@@ -226,7 +255,8 @@ export default function CheckoutPage() {
         </section>
         <section className="checkout-section checkout-payment">
           <div className="checkout-section-heading"><div><span className="section-kicker">03 / PAYMENT</span><h2>PHƯƠNG THỨC THANH TOÁN</h2></div></div>
-          <div className="checkout-cod-card"><span className="checkout-cod-icon">COD</span><div><strong>THANH TOÁN KHI NHẬN HÀNG (COD)</strong><p>Bạn thanh toán trực tiếp cho đơn vị vận chuyển khi nhận được sản phẩm.</p></div><span className="checkout-cod-selected">ĐÃ CHỌN</span></div>
+          <label className={'checkout-cod-card' + (paymentMethod === 'COD' ? ' selected' : '')}><input type="radio" name="paymentMethod" checked={paymentMethod === 'COD'} onChange={() => { setPaymentMethod('COD'); submissionRef.current = null; }} /><span className="checkout-cod-icon">COD</span><div><strong>THANH TOÁN KHI NHẬN HÀNG (COD)</strong><p>Bạn thanh toán trực tiếp cho đơn vị vận chuyển khi nhận được sản phẩm.</p></div>{paymentMethod === 'COD' && <span className="checkout-cod-selected">ĐÃ CHỌN</span>}</label>
+          {bankTransfer.enabled && <label className={'checkout-cod-card' + (paymentMethod === 'BANK_TRANSFER' ? ' selected' : '')}><input type="radio" name="paymentMethod" checked={paymentMethod === 'BANK_TRANSFER'} onChange={() => { setPaymentMethod('BANK_TRANSFER'); submissionRef.current = null; }} /><span className="checkout-cod-icon">QR</span><div><strong>CHUYỂN KHOẢN NGÂN HÀNG</strong><p>Quét mã VietQR theo đúng số tiền và nội dung của đơn hàng. Admin sẽ xác nhận sau khi đối chiếu.</p></div>{paymentMethod === 'BANK_TRANSFER' && <span className="checkout-cod-selected">ĐÃ CHỌN</span>}</label>}
         </section>
       </div>
       <aside className="checkout-summary">
