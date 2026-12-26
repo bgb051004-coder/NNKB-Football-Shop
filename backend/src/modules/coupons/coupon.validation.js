@@ -9,6 +9,10 @@ const pagination = {
 
 export const validateCouponSchema = z.object({
   code: z.string().trim().min(1).max(50),
+  cartItemIds: z.array(z.uuid()).min(1).max(50).optional().refine(
+    (ids) => !ids || new Set(ids).size === ids.length,
+    { message: 'Cart item IDs must be unique.' }
+  ),
 }).strict();
 
 export const couponListQuerySchema = z.object({
