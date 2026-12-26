@@ -235,7 +235,8 @@ function AdminSidebar({ account }) {
   const refreshNotificationCount = useCallback(async () => {
     try {
       const result = await listAdminNotifications({ page: 1, limit: 1 });
-      setUnreadCount(Number(result.unreadCount || 0));
+      const notificationData = result?.data || result;
+      setUnreadCount(Math.max(0, Number(notificationData?.unreadCount ?? result?.unreadCount ?? 0) || 0));
     } catch {
       // Keep the last known count if notifications are temporarily unavailable.
     }
