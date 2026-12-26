@@ -1591,3 +1591,17 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .cart-item-select input:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .cart-items-heading>span{white-space:nowrap}
 
+
+
+/* Themed confirmation for clearing the customer cart. */
+.cart-confirm-backdrop{align-items:center;background:rgba(0,0,0,.78);display:flex;inset:0;justify-content:center;padding:20px;position:fixed;z-index:1200}
+.cart-confirm-dialog{background:#151515;border:1px solid #383838;box-shadow:0 24px 80px rgba(0,0,0,.55);max-width:430px;padding:30px;width:100%}
+.cart-confirm-dialog .section-kicker{color:var(--sport-red);font-size:8px;font-weight:900;letter-spacing:.14em}
+.cart-confirm-dialog h2{color:#fff;font-family:'Manrope',sans-serif;font-size:clamp(21px,4vw,28px);font-weight:900;letter-spacing:-.055em;line-height:1.1;margin:14px 0 10px}
+.cart-confirm-dialog p{color:#999;font-size:10px;line-height:1.8;margin:0}
+.cart-confirm-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:26px}
+.cart-confirm-actions button{border:1px solid #444;font-size:8px;font-weight:900;letter-spacing:.1em;min-height:40px;padding:0 18px}
+.cart-confirm-cancel{background:transparent;color:#bbb}
+.cart-confirm-delete{background:var(--sport-red);border-color:var(--sport-red)!important;color:#fff}
+.cart-confirm-actions button:disabled{cursor:wait;opacity:.55}
+@media(max-width:480px){.cart-confirm-dialog{padding:24px 20px}.cart-confirm-actions button{flex:1}}
