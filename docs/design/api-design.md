@@ -98,8 +98,8 @@ Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đ
 | PATCH | `/admin/products/:productId/status` | Admin | ACTIVE/INACTIVE |
 | PATCH | `/admin/products/:productId/variants/:variantId/status` | Admin | ACTIVE/INACTIVE Variant |
 | POST | `/admin/products/bulk-delete` | Admin | Xóa hàng loạt |
-| POST | `/admin/products/:productId/copy` | Admin | Sao chép |
-| POST | `/admin/products/bulk-copy` | Admin | Sao chép hàng loạt |
+| POST | `/admin/products/:productId/copy` | Admin | Từ chối trùng tổ hợp Team + Season + ShirtType (HTTP 409) |
+| POST | `/admin/products/bulk-copy` | Admin | Từ chối từng bản ghi trùng tổ hợp; không tạo bản sao |
 | POST | `/admin/products/import` | Admin | Import XLSX/JSON/XML |
 | GET | `/admin/products/export` | Admin | Export theo filter |
 | GET/POST | `/admin/categories`, `/admin/teams`, `/admin/seasons` | Admin | Danh sách/tạo catalog |
@@ -109,7 +109,7 @@ ProductCode Backend tự sinh; tên Product được tạo từ Team + Season + 
 
 ### 8.1. Import/Export Product
 - POST `/admin/products/import` nhận multipart/form-data với field `file`, hỗ trợ `.xlsx`, `.json`, `.xml`; tối đa 10 MB và 5.000 bản ghi mỗi lần.
-- Dữ liệu mỗi Product gồm `name`, `description`, `categoryId`, `teamId`, `seasonId`, `shirtType`, `price`, `variants[]` (size). Có thể gửi kèm `productCode`, tên catalog, status, stock/status Variant từ file Export; Backend không sử dụng ProductCode/status/stock từ file để ghi đè.
+- Dữ liệu mỗi Product gồm `description`, `categoryId`, `teamId`, `seasonId` (bắt buộc), `shirtType`, `price`, `variants[]` (size). `name` có thể có trong file Export nhưng bị bỏ qua khi Import vì Backend tự sinh lại. Có thể gửi kèm `productCode`, tên catalog, status, stock/status Variant từ file Export; Backend không sử dụng ProductCode/status/stock từ file để ghi đè.
 - Mỗi bản ghi được validate độc lập và tạo trong transaction riêng. Category/Team bắt buộc ACTIVE; Season bắt buộc ACTIVE. Product/Variant được tạo ACTIVE, ProductCode do Database sinh, mọi Variant có stockQuantity=0. Không tạo InventoryAdjustment vì tồn kho ban đầu bằng 0.
 - Import không tạo/cập nhật ảnh; dữ liệu ảnh không nằm trong bộ cột Export. Sau import, Admin có thể bổ sung ảnh qua API tạo/cập nhật Product.
 - Response gồm totalRecords/importedCount/failedCount, danh sách Product tạo thành công và lỗi theo rowNumber. Nếu có lỗi, `failedRecordsDownload` trả JSON content để Frontend tạo tệp lỗi có thể chỉnh sửa và import lại. Không tạo ImportHistory entity.
@@ -544,7 +544,7 @@ Admin nhìn thấy Product ACTIVE/INACTIVE và trạng thái Category/Team/Seaso
 
 **Response 201 – data:** Product mới cùng variants/images; ảnh mới có embeddingStatus PENDING và được xử lý bất đồng bộ. Lỗi AI không rollback Product đã lưu.
 
-**Lỗi chính:** 401/403; 404 CATEGORY_NOT_FOUND, TEAM_NOT_FOUND hoặc SEASON_NOT_FOUND; 409 tên/mã/size xung đột theo ràng buộc; 422 dữ liệu/file không hợp lệ.
+**Lỗi chính:** 401/403; 404 CATEGORY_NOT_FOUND, TEAM_NOT_FOUND hoặc SEASON_NOT_FOUND; 409 PRODUCT_COMBINATION_EXISTS hoặc size xung đột; 422 dữ liệu/file không hợp lệ.
 
 ### 19.4. PATCH /admin/products/:productId
 
@@ -604,8 +604,8 @@ Backend xử lý từng Product, không xóa Product đã có OrderItem hoặc c
 
 ### 19.8. Product copy/import/export
 
-- POST `/admin/products/:productId/copy`: tạo một bản sao Product với ProductCode mới, copy metadata/images, variants stock 0, status INACTIVE. Ảnh được tạo bản ghi mới và embedding được lên lịch lại.
-- POST `/admin/products/bulk-copy`: body productIds; xử lý từng Product, partial success; một AuditLog tổng hợp.
+- POST `/admin/products/:productId/copy`: không tạo bản sao vì sẽ trùng tổ hợp Team + Season + ShirtType; trả HTTP 409 `PRODUCT_COMBINATION_EXISTS`.
+- POST `/admin/products/bulk-copy`: không tạo bản sao; mỗi dòng trả lỗi `PRODUCT_COMBINATION_EXISTS` hoặc lỗi không tìm thấy Product, kèm một AuditLog tổng hợp.
 - POST `/admin/products/import`: multipart file .xlsx/.json/.xml; validate từng dòng, chỉ lưu dòng hợp lệ; ProductCode do Backend sinh, stock mặc định 0; trả summary và lỗi theo dòng. Không tạo ImportHistory entity.
 - GET `/admin/products/export`: export theo filter hiện tại và format được hỗ trợ; dữ liệu export không bao gồm embedding/vector.
 - Cấu hình cột và phím tắt là Frontend-only, không tạo API.
