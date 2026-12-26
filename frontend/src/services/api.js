@@ -160,6 +160,30 @@ export async function markCustomerNotificationsRead() {
   return request('/v1/customers/me/notifications/read-all', { method: 'PATCH', csrf: true });
 }
 
+export async function listAdminNotifications(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  const suffix = query.toString();
+  return request('/v1/admin/notifications' + (suffix ? '?' + suffix : ''), { signal });
+}
+export async function getAdminNotification(notificationId) {
+  return request('/v1/admin/notifications/' + encodeURIComponent(notificationId));
+}
+export async function markAdminNotificationRead(notificationId) {
+  return request('/v1/admin/notifications/' + encodeURIComponent(notificationId) + '/read', { method: 'PATCH', csrf: true });
+}
+export async function markAdminNotificationsRead() {
+  return request('/v1/admin/notifications/read-all', { method: 'PATCH', csrf: true });
+}
+export async function deleteAdminNotification(notificationId) {
+  return request('/v1/admin/notifications/' + encodeURIComponent(notificationId), { method: 'DELETE', csrf: true });
+}
+export async function bulkDeleteAdminNotifications(notificationIds) {
+  return request('/v1/admin/notifications/bulk-delete', { method: 'POST', csrf: true, body: JSON.stringify({ notificationIds }) });
+}
+
 export async function getCustomerProfile({ signal } = {}) { return request('/v1/customers/me', { signal }); }
 export async function updateCustomerProfile(body) { return request('/v1/customers/me', { method: 'PATCH', csrf: true, body: JSON.stringify(body) }); }
 export async function listCustomerAddresses({ signal } = {}) { return request('/v1/customers/me/addresses', { signal }); }

@@ -1621,3 +1621,170 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .checkout-bank-transfer>button{width:100%;min-height:44px;border:1px solid var(--sport-red);background:var(--sport-red);color:#fff;font-size:9px;font-weight:900;letter-spacing:.08em}
 .checkout-bank-transfer>button:disabled{opacity:.6;cursor:not-allowed}
 .checkout-success>.checkout-feedback{max-width:460px;margin:0 auto 16px;text-align:left}
+
+
+/* Admin notifications workspace */
+.admin-notification-toolbar{display:flex;align-items:flex-end;gap:16px;padding:18px 20px}
+.notification-filter{display:grid;gap:7px;min-width:190px;color:#9299a4;font-size:9px;font-weight:800;letter-spacing:.12em}
+.admin-notification-list{padding:0 20px}
+.admin-notification-item{display:flex;align-items:center;gap:12px;border-bottom:1px solid #30343b;padding:16px 4px}
+.admin-notification-item:last-child{border-bottom:0}
+.admin-notification-item.is-unread{background:linear-gradient(90deg,#e5393510,transparent)}
+.admin-notification-main{display:flex;align-items:flex-start;gap:13px;flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.admin-notification-dot{width:8px;height:8px;flex:0 0 8px;margin-top:6px;border-radius:50%;background:transparent}
+.is-unread .admin-notification-dot{background:#e53935;box-shadow:0 0 0 4px #e5393520}
+.admin-notification-copy{display:grid;gap:5px;min-width:0}
+.admin-notification-copy strong{color:#f2f3f5;font-size:12px;font-weight:750}
+.admin-notification-copy>span{color:#aeb4be;font-size:11px;line-height:1.55}
+.admin-notification-copy small{color:#777f8b;font-size:9px}
+.admin-notification-unread{margin-left:auto;color:#ef7772;font-size:8px;font-weight:900;letter-spacing:.1em;white-space:nowrap}
+.admin-notification-delete{width:30px;height:30px;flex:0 0 30px;border:1px solid #3a3f48;background:#20242a;color:#aeb4be;font-size:19px;line-height:1;cursor:pointer}
+.admin-notification-delete:hover{border-color:#e53935;color:#ff7772}
+.admin-notification-delete:disabled{opacity:.45;cursor:wait}
+.admin-notification-dialog{max-width:560px}
+.admin-notification-detail-content{margin:22px 0;color:#d1d5db;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:640px){.admin-notification-toolbar{align-items:stretch;flex-direction:column}.notification-filter{min-width:0}.admin-notification-list{padding:0 12px}.admin-notification-item{gap:7px}.admin-notification-unread{display:none}.admin-notification-copy>span{font-size:10px}}
+
+
+/* Admin notifications — aligned with the 12SPORT control workspace */
+.admin-shell .admin-notification-nav-link{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:11px;text-align:left}
+.admin-shell .admin-notification-nav-link .admin-notification-nav-label{display:block;flex:1 1 auto;min-width:0;text-align:left;white-space:nowrap}
+.admin-shell .admin-notification-nav-link .admin-notification-count{margin-left:auto}
+.admin-shell .admin-sidebar-bell{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 19px;width:19px;height:19px;margin:0!important;color:#888}
+.admin-shell .admin-sidebar-bell svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.admin-shell .admin-notification-nav-label{flex:1;min-width:0}
+.admin-shell .admin-notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:var(--admin-red);color:#fff;font-size:9px;font-weight:900;line-height:1;letter-spacing:0}
+.admin-shell .admin-notification-nav-link.active .admin-sidebar-bell{color:var(--admin-red)}
+.admin-shell .admin-notifications-page .heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.admin-shell .admin-notifications-page .heading-actions .btn-primary{background:var(--admin-red);border-color:var(--admin-red);border-radius:3px;color:#fff;font-size:10px;font-weight:800;padding:10px 13px}
+.admin-shell .admin-notifications-page .heading-actions .btn-primary:hover:not(:disabled){background:#c92f2c;border-color:#c92f2c}
+.admin-shell .admin-notifications-page .heading-actions .btn-primary:disabled{background:#542321;border-color:#542321;color:#9c7775;opacity:.65}
+.admin-shell .admin-notification-toolbar{align-items:flex-end;background:#151515;border-color:var(--admin-line);gap:14px;padding:16px}
+.admin-shell .notification-filter{display:grid;gap:7px;min-width:210px;color:#777;font-size:9px;font-weight:800;letter-spacing:.12em}
+.admin-shell .notification-filter .form-control,
+.admin-shell .notification-filter .form-select{min-height:38px;background:#101010;border:1px solid #363636;border-radius:3px;color:#eee;font-size:11px;box-shadow:none}
+.admin-shell .notification-filter .form-control::placeholder{color:#666}
+.admin-shell .notification-filter .form-control:focus,
+.admin-shell .notification-filter .form-select:focus{border-color:var(--admin-red);box-shadow:0 0 0 2px #e5393520}
+.admin-shell .admin-notification-list{padding:0 18px}
+.admin-shell .admin-notification-item{align-items:center;gap:14px;border-color:#292929;padding:17px 7px;transition:background .18s ease}
+.admin-shell .admin-notification-item:hover{background:#1b1b1b}
+.admin-shell .admin-notification-item.is-unread{background:linear-gradient(90deg,#e5393512,transparent 72%);border-left:2px solid var(--admin-red);padding-left:12px}
+.admin-shell .admin-notification-main{align-items:center;gap:13px}
+.admin-shell .admin-notification-dot{width:7px;height:7px;flex-basis:7px;margin-top:0;background:#454545}
+.admin-shell .admin-notification-item.is-unread .admin-notification-dot{background:var(--admin-red);box-shadow:0 0 0 4px #e5393520}
+.admin-shell .admin-notification-copy{gap:6px}
+.admin-shell .admin-notification-copy strong{color:#eee;font-size:12px;font-weight:750;line-height:1.45}
+.admin-shell .admin-notification-copy>span{color:#aaa;font-size:11px;line-height:1.65}
+.admin-shell .admin-notification-copy small{color:#777;font-size:9px;letter-spacing:.025em}
+.admin-shell .admin-notification-unread{color:#ff7772;font-size:8px;letter-spacing:.1em}
+.admin-shell .admin-notification-delete{width:32px;height:32px;flex-basis:32px;border:1px solid #383838;border-radius:3px;background:#171717;color:#999;font-size:18px;transition:.18s}
+.admin-shell .admin-notification-delete:hover:not(:disabled){border-color:var(--admin-red);background:#281514;color:#ff7772}
+.admin-shell .admin-notification-dialog{width:min(560px,calc(100vw - 30px))}
+.admin-shell .admin-notification-detail-content{color:#ccc;font-size:12px;line-height:1.8}
+.admin-shell .admin-notifications-page .alert-success{background:#14251b;border:1px solid #28543a;color:#9bdbb0;font-size:11px}
+@media(max-width:640px){
+  .admin-shell .admin-notifications-page .page-heading{align-items:flex-start;flex-direction:column;gap:16px}
+  .admin-shell .admin-notifications-page .heading-actions{width:100%}
+  .admin-shell .admin-notifications-page .heading-actions .btn{flex:1}
+  .admin-shell .admin-notification-toolbar{align-items:stretch;flex-direction:column}
+  .admin-shell .notification-filter{min-width:0;width:100%}
+  .admin-shell .admin-notification-list{padding:0 10px}
+  .admin-shell .admin-notification-item{gap:8px}
+  .admin-shell .admin-notification-unread{display:none}
+}
+
+/* Keep the notification label and badge independent from the generic sidebar icon sizing. */
+.admin-shell .sidebar-link .admin-notification-nav-label{width:auto;flex:1 1 auto;margin:0;color:inherit;font-size:12px;font-weight:inherit;line-height:1.2}
+.admin-shell .sidebar-link .admin-notification-count{width:auto;min-width:18px;flex:0 0 auto;margin:0;padding:0 5px;font-size:9px;font-weight:900;line-height:18px}
+@media(max-width:640px){
+  .admin-shell .sidebar-link .admin-notification-nav-label{display:none}
+  .admin-shell .sidebar-link .admin-notification-count{display:inline-flex;font-size:9px}
+}
+
+
+/* Notification selection, per-item read action and success toast */
+.admin-shell .admin-notification-selection-actions{display:flex;align-items:center;gap:8px;margin-right:auto;flex-wrap:wrap}
+.admin-shell .admin-notification-selection-actions>span{color:#999;font-size:10px;font-weight:700;white-space:nowrap}
+.admin-shell .admin-notification-selection-actions .btn{min-height:32px;border-radius:3px;font-size:9px;font-weight:800;padding:7px 10px}
+.admin-shell .admin-notification-select{display:flex;align-items:center;justify-content:center;flex:0 0 22px;margin:0;cursor:pointer}
+.admin-shell .admin-notification-select input{width:15px;height:15px;margin:0;accent-color:var(--admin-red);cursor:pointer}
+.admin-shell .admin-notification-item.is-selected{background:#281716}
+.admin-shell .admin-notification-mark-read{flex:0 0 auto;border:1px solid #63302d;border-radius:3px;background:#211514;color:#ffaaa5;font-size:9px;font-weight:800;padding:8px 10px;white-space:nowrap}
+.admin-shell .admin-notification-mark-read:hover:not(:disabled){background:var(--admin-red);border-color:var(--admin-red);color:#fff}
+.admin-shell .admin-notification-toast{position:fixed;z-index:1200;right:24px;bottom:24px;display:flex;align-items:center;gap:14px;max-width:min(420px,calc(100vw - 32px));padding:14px 17px;background:#14251b;border:1px solid #39734d;border-left:3px solid #55b978;border-radius:4px;color:#b8ebc7;font-size:12px;font-weight:700;box-shadow:0 12px 35px #0008}
+.admin-shell .admin-notification-toast .btn-close{filter:invert(1);opacity:.65}
+@media(max-width:640px){
+ .admin-shell .admin-notification-selection-actions{width:100%;margin:0}
+ .admin-shell .admin-notification-selection-actions>span{flex:1}
+ .admin-shell .admin-notification-item{flex-wrap:wrap}
+ .admin-shell .admin-notification-mark-read{margin-left:30px}
+ .admin-shell .admin-notification-toast{right:12px;bottom:12px}
+}
+
+
+/* Full-width notification rows: no dark side gutters or fading background. */
+.admin-shell .admin-notification-list{padding:0!important}
+.admin-shell .admin-notification-item{box-sizing:border-box;width:100%;margin:0;padding:17px 20px;background:#151515;border-left:0!important}
+.admin-shell .admin-notification-item.is-unread{background:#211515!important;border-left:0!important;padding-left:20px}
+.admin-shell .admin-notification-item.is-selected{background:#3a1717!important}
+.admin-shell .admin-notification-item.is-selected.is-unread{background:#3a1717!important}
+.admin-shell .admin-notification-item:hover{background:#202020}
+.admin-shell .admin-notification-item.is-selected:hover{background:#451b1b!important}
+@media(max-width:640px){
+ .admin-shell .admin-notification-list{padding:0!important}
+ .admin-shell .admin-notification-item{padding:15px 12px}
+ .admin-shell .admin-notification-item.is-unread{padding-left:12px}
+}
+
+
+/* 12SPORT notification feedback toast */
+.admin-shell .admin-notification-toast{
+  position:fixed;z-index:1200;right:24px;bottom:24px;
+  display:flex;align-items:center;gap:11px;
+  width:max-content;max-width:min(420px,calc(100vw - 32px));
+  padding:14px 18px;background:#191919!important;
+  border:1px solid #6d2929!important;border-left:3px solid #e33b3b!important;
+  border-radius:4px!important;color:#f2eeee!important;
+  font-size:12px;font-weight:700;line-height:1.5;
+  box-shadow:0 12px 32px #0009!important;
+  animation:adminNotificationToastIn .2s ease-out;
+}
+.admin-shell .admin-notification-toast::before{
+  content:"✓";display:grid;place-items:center;flex:0 0 22px;
+  width:22px;height:22px;border-radius:50%;
+  background:#3a2020;color:#ff7777;font-size:13px;font-weight:900;
+}
+@keyframes adminNotificationToastIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:640px){
+  .admin-shell .admin-notification-toast{right:12px;bottom:12px;max-width:calc(100vw - 24px)}
+}
+
+
+/* Branded confirmation dialog for deleting an admin notification */
+.admin-shell .admin-notification-delete-backdrop{z-index:1300;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+.admin-shell .admin-notification-confirm{position:relative;width:min(440px,calc(100vw - 32px));padding:30px 30px 24px;background:#171717;border:1px solid #482626;border-top:3px solid #d93636;border-radius:5px;box-shadow:0 24px 80px #000b;color:#f4f0f0;text-align:center}
+.admin-shell .admin-notification-confirm-kicker{display:block;color:#d65b5b;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.admin-shell .admin-notification-confirm-icon{display:grid;place-items:center;width:42px;height:42px;margin:22px auto 14px;border:1px solid #743232;border-radius:50%;background:#2b1717;color:#ff6666;font-size:23px;font-weight:900}
+.admin-shell .admin-notification-confirm h2{margin:0 0 12px;color:#fff;font-size:17px;font-weight:900;letter-spacing:.5px}
+.admin-shell .admin-notification-confirm p{margin:0 auto;max-width:330px;color:#aaa;font-size:12px;line-height:1.7}
+.admin-shell .admin-notification-confirm-actions{display:flex;justify-content:center;gap:10px;margin-top:25px}
+.admin-shell .admin-notification-confirm-actions button{min-width:125px;padding:10px 15px;border-radius:3px;font-size:10px;font-weight:900;letter-spacing:.5px}
+.admin-shell .admin-notification-confirm-cancel{border:1px solid #444;background:#222;color:#ddd}
+.admin-shell .admin-notification-confirm-cancel:hover:not(:disabled){background:#303030}
+.admin-shell .admin-notification-confirm-delete{border:1px solid #d93636;background:#d93636;color:#fff}
+.admin-shell .admin-notification-confirm-delete:hover:not(:disabled){background:#b92323;border-color:#b92323}
+.admin-shell .admin-notification-confirm-actions button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:480px){.admin-shell .admin-notification-confirm{padding:25px 18px 20px}.admin-shell .admin-notification-confirm-actions button{min-width:0;flex:1}}
+
+
+/* Select-all control for the current notification page */
+.admin-shell .admin-notification-select-all{display:inline-flex;align-items:center;gap:7px;margin:0 8px 0 0;color:#ddd;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.admin-shell .admin-notification-select-all input{width:15px;height:15px;margin:0;accent-color:var(--admin-red);cursor:pointer}
+.admin-shell .admin-notification-select-all input:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){
+ .admin-shell .admin-notification-select-all{margin-right:4px}
+}

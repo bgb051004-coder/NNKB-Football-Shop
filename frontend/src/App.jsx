@@ -1,6 +1,6 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getCurrentAccount, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkDeleteAdminProducts, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { getCurrentAccount, listAdminNotifications, markAdminNotificationRead, deleteAdminNotification, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkDeleteAdminProducts, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
 import StoreFooter from './components/StoreFooter';
@@ -231,6 +231,29 @@ function AdminRefreshButton({ loading, onRefresh }) {
 
 function AdminSidebar({ account }) {
   const location = useLocation();
+  const [unreadCount, setUnreadCount] = useState(0);
+  const refreshNotificationCount = useCallback(async () => {
+    try {
+      const result = await listAdminNotifications({ page: 1, limit: 1 });
+      const notificationData = result?.data || result;
+      setUnreadCount(Math.max(0, Number(notificationData?.unreadCount ?? result?.unreadCount ?? 0) || 0));
+    } catch {
+      // Keep the last known count if notifications are temporarily unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(refreshNotificationCount, 0);
+    const interval = window.setInterval(refreshNotificationCount, 60000);
+    const handleUpdated = () => refreshNotificationCount();
+    window.addEventListener('12sport:admin-notifications-updated', handleUpdated);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearInterval(interval);
+      window.removeEventListener('12sport:admin-notifications-updated', handleUpdated);
+    };
+  }, [refreshNotificationCount]);
+
   const isActive = (path) => path === '/admin'
     ? location.pathname === path
     : location.pathname.startsWith(path);
@@ -246,6 +269,11 @@ function AdminSidebar({ account }) {
       <Link className={'sidebar-link ' + (isActive('/admin/orders') ? 'active' : '')} to="/admin/orders"><span aria-hidden="true">▣</span> Đơn hàng</Link>
       <Link className={'sidebar-link ' + (isActive('/admin/customers') ? 'active' : '')} to="/admin/customers"><span aria-hidden="true">♙</span> Khách hàng</Link>
       <Link className={'sidebar-link ' + (isActive('/admin/coupons') ? 'active' : '')} to="/admin/coupons"><span aria-hidden="true">％</span> Mã giảm giá</Link>
+      <Link className={'sidebar-link admin-notification-nav-link ' + (isActive('/admin/notifications') ? 'active' : '')} to="/admin/notifications">
+        <span className="admin-sidebar-bell" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg></span>
+        <span className="admin-notification-nav-label">Thông báo</span>
+        {unreadCount > 0 && <span className="admin-notification-count" aria-label={unreadCount + ' thông báo chưa đọc'}>{unreadCount > 99 ? '99+' : unreadCount}</span>}
+      </Link>
       <Link className={'sidebar-link ' + (isActive('/admin/audit-logs') ? 'active' : '')} to="/admin/audit-logs"><span aria-hidden="true">≡</span> Nhật ký hoạt động</Link>
       <Link className={'sidebar-link ' + (isActive('/admin/settings') ? 'active' : '')} to="/admin/settings"><span aria-hidden="true">⚙</span> Cài đặt</Link>
       <div className="sidebar-foot">
@@ -2725,6 +2753,165 @@ function AdminInventoryRoute() { const { account, signOut } = useAuth(); const n
 function AdminOrdersRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminOrdersWorkspace account={account} onLogout={handleLogout} />; }
 function AdminCustomersRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminCustomersWorkspace account={account} onLogout={handleLogout} />; }
 function AdminCouponsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminCouponsWorkspace account={account} onLogout={handleLogout} />; }
+function AdminNotificationsWorkspace({ account, onLogout }) {
+  const [filters, setFilters] = useState({ type: '', isRead: '' });
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [result, setResult] = useState({ items: [], unreadCount: 0, pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 0 } });
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [selected, setSelected] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [notice, setNotice] = useState('');
+  const loadRef = useRef(false);
+
+  const loadNotifications = useCallback(async (signal) => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await listAdminNotifications({ page, limit, ...filters }, { signal });
+      setResult(data.data || data);
+    } catch (e) {
+      if (e.name !== 'AbortError') setError(e.message || 'Không thể tải thông báo.');
+    } finally {
+      if (!signal?.aborted) { setLoading(false); loadRef.current = false; }
+    }
+  }, [page, limit, filters]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => loadNotifications(controller.signal), 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadNotifications, refreshKey]);
+
+  function refresh() { if (loadRef.current || loading) return; loadRef.current = true; setRefreshKey((v) => v + 1); }
+  async function openNotification(item) {
+    setSelected(item);
+    if (!item.isRead) {
+      try {
+        const response = await markAdminNotificationRead(item.id);
+        window.dispatchEvent(new Event('12sport:admin-notifications-updated'));
+        const updated = response.data?.notification || response.notification;
+        setResult((current) => ({ ...current, unreadCount: Math.max(0, current.unreadCount - 1), items: current.items.map((row) => row.id === item.id ? { ...row, ...(updated || {}), isRead: true } : row) }));
+        setSelected((current) => current?.id === item.id ? { ...current, ...(updated || {}), isRead: true } : current);
+      } catch (e) { setError(e.message || 'Không thể cập nhật trạng thái đã đọc.'); }
+    }
+  }
+  async function markSelectedRead() {
+    const targets = items.filter((item) => selectedIds.includes(item.id) && !item.isRead);
+    if (!targets.length || busy) return;
+    setBusy(true); setError('');
+    try {
+      const outcomes = await Promise.allSettled(targets.map((item) => markAdminNotificationRead(item.id)));
+      const succeededIds = targets.filter((item, index) => outcomes[index].status === 'fulfilled').map((item) => item.id);
+      if (!succeededIds.length) throw outcomes.find((outcome) => outcome.status === 'rejected')?.reason || new Error('Không thể cập nhật thông báo.');
+      window.dispatchEvent(new Event('12sport:admin-notifications-updated'));
+      setResult((current) => ({ ...current, unreadCount: Math.max(0, current.unreadCount - succeededIds.length), items: current.items.map((item) => succeededIds.includes(item.id) ? { ...item, isRead: true } : item) }));
+      setSelected((current) => current && succeededIds.includes(current.id) ? { ...current, isRead: true } : current);
+      setSelectedIds((current) => current.filter((id) => !succeededIds.includes(id)));
+      setNotice('Đã đánh dấu ' + succeededIds.length + ' thông báo được chọn là đã đọc.');
+      if (succeededIds.length < targets.length) setError('Một số thông báo chưa thể cập nhật. Vui lòng thử lại.');
+    } catch (e) { setError(e.message || 'Không thể cập nhật thông báo.'); }
+    finally { setBusy(false); }
+  }
+  async function markSelectedReadForItem(item) {
+    if (item.isRead || busy) return;
+    setBusy(true); setError('');
+    try {
+      await markAdminNotificationRead(item.id);
+      window.dispatchEvent(new Event('12sport:admin-notifications-updated'));
+      setResult((current) => ({ ...current, unreadCount: Math.max(0, current.unreadCount - 1), items: current.items.map((row) => row.id === item.id ? { ...row, isRead: true } : row) }));
+      setSelected((current) => current?.id === item.id ? { ...current, isRead: true } : current);
+      setSelectedIds((current) => current.filter((id) => id !== item.id));
+      setNotice('Đã đánh dấu thông báo là đã đọc.');
+    } catch (e) { setError(e.message || 'Không thể cập nhật trạng thái đã đọc.'); }
+    finally { setBusy(false); }
+  }
+  async function removeNotification(item) {
+    if (busy) return;
+    setBusy(true); setError('');
+    try {
+      await deleteAdminNotification(item.id);
+      window.dispatchEvent(new Event('12sport:admin-notifications-updated'));
+      const remainingItems = result.items.filter((row) => row.id !== item.id);
+      setResult((current) => ({
+        ...current,
+        unreadCount: Math.max(0, current.unreadCount - (item.isRead ? 0 : 1)),
+        items: current.items.filter((row) => row.id !== item.id),
+        pagination: { ...current.pagination, totalItems: Math.max(0, current.pagination.totalItems - 1) },
+      }));
+      setSelected((current) => current?.id === item.id ? null : current);
+      setSelectedIds((current) => current.filter((id) => id !== item.id));
+      if (remainingItems.length === 0 && page > 1) setPage((current) => current - 1);
+      setDeleteTarget(null);
+      setNotice('Đã xóa thông báo thành công.');
+    } catch (e) { setError(e.message || 'Không thể xóa thông báo.'); }
+    finally { setBusy(false); }
+  }
+  const pagination = result.pagination || { page, limit, totalItems: result.items?.length || 0, totalPages: 1 };
+  const items = result.items || [];
+  const typeLabels = {};
+  const allVisibleSelected = items.length > 0 && items.every((item) => selectedIds.includes(item.id));
+  const someVisibleSelected = items.some((item) => selectedIds.includes(item.id));
+
+  function toggleSelectAllVisible(checked) {
+    setSelectedIds((current) => {
+      const visibleIds = items.map((item) => item.id);
+      return checked
+        ? [...new Set([...current, ...visibleIds])]
+        : current.filter((id) => !visibleIds.includes(id));
+    });
+  }
+
+  return <div className="admin-shell">
+    <AdminSidebar account={account} />
+    <main className="workspace">
+      <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Thông báo</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
+      <section className="page-content admin-notifications-page">
+        <div className="page-heading"><div><p className="eyebrow">12SPORT / NOTIFICATIONS</p><h1>Thông báo</h1><p className="muted">Theo dõi cập nhật đơn hàng, sản phẩm và hoạt động hệ thống.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={refresh} /></div></div>
+        <div className="summary-strip"><div><span>TỔNG THÔNG BÁO</span><strong>{Number(pagination.totalItems || 0).toLocaleString('vi-VN')}</strong><small>Theo bộ lọc hiện tại</small></div><div><span>CHƯA ĐỌC</span><strong>{Number(result.unreadCount || 0).toLocaleString('vi-VN')}</strong><small>Thông báo cần theo dõi</small></div><div><span>ĐANG HIỂN THỊ</span><strong>{items.length}</strong><small>Trên trang hiện tại</small></div></div>
+        <section className="table-panel">
+          <div className="toolbar admin-notification-toolbar">
+            <div className="admin-notification-selection-actions"><label className="admin-notification-select-all"><input type="checkbox" checked={allVisibleSelected} ref={(element) => { if (element) element.indeterminate = someVisibleSelected && !allVisibleSelected; }} onChange={(event) => toggleSelectAllVisible(event.target.checked)} disabled={!items.length || loading || busy} /><span>Chọn tất cả</span></label><span>{selectedIds.length} đã chọn</span><button className="btn btn-primary btn-sm" type="button" disabled={!selectedIds.some((id) => items.some((item) => item.id === id && !item.isRead)) || busy} onClick={markSelectedRead}>Đánh dấu đã đọc</button><button className="btn btn-outline-secondary btn-sm" type="button" disabled={!selectedIds.length || busy} onClick={() => setSelectedIds([])}>Bỏ chọn</button></div>
+            <label className="notification-filter"><span>MÃ LOẠI THÔNG BÁO</span><input className="form-control" type="search" aria-label="Tìm kiếm theo mã loại thông báo" value={filters.type} maxLength={50} placeholder="Ví dụ: ORDER_CREATED" onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, type: e.target.value.trim() })); }} /></label>
+            <label className="notification-filter"><span>TRẠNG THÁI</span><select className="form-select filter-select" value={filters.isRead} onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, isRead: e.target.value })); }}><option value="">Tất cả</option><option value="false">Chưa đọc</option><option value="true">Đã đọc</option></select></label>
+          </div>
+          {error && <div className="alert alert-danger mx-3" role="alert">{error}</div>}
+          {notice && <div className="admin-notification-toast" role="status" aria-live="polite">{notice}<button type="button" className="btn-close ms-2" aria-label="Đóng" onClick={() => setNotice('')} /></div>}
+          {loading ? <div className="dashboard-loading">Đang tải thông báo…</div> : items.length === 0 ? <div className="empty-state"><strong>Chưa có thông báo</strong><p>Thông báo phù hợp sẽ xuất hiện tại đây.</p></div> : <div className="admin-notification-list">
+            {items.map((item) => <article className={'admin-notification-item' + (item.isRead ? '' : ' is-unread') + (selectedIds.includes(item.id) ? ' is-selected' : '')} key={item.id}>
+              <label className="admin-notification-select"><input type="checkbox" aria-label="Chọn thông báo" checked={selectedIds.includes(item.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} /></label>
+              <button type="button" className="admin-notification-main" onClick={() => openNotification(item)}>
+                <span className="admin-notification-dot" aria-hidden="true" />
+                <span className="admin-notification-copy"><strong>{item.title || 'Thông báo'}</strong><span>{item.content || 'Không có nội dung.'}</span><small>{typeLabels[item.type] || item.type || 'Hệ thống'} · {formatDate(item.createdAt)}</small></span>
+                {!item.isRead && <span className="admin-notification-unread">CHƯA ĐỌC</span>}
+              </button>
+              {!item.isRead && <button type="button" className="admin-notification-mark-read" onClick={() => markSelectedReadForItem(item)} disabled={busy}>Đánh dấu đã đọc</button>}
+              <button type="button" className="admin-notification-delete" onClick={() => setDeleteTarget(item)} disabled={busy} aria-label="Xóa thông báo">×</button>
+            </article>)}
+          </div>}
+          <div className="table-footer"><span>Hiển thị {items.length ? (page - 1) * limit + 1 : 0}–{(page - 1) * limit + items.length} / {pagination.totalItems || 0}</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page <= 1 || loading} onClick={() => setPage((v) => v - 1)}>Trước</button><span>Trang {page} / {Math.max(1, pagination.totalPages || 1)}</span><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page >= (pagination.totalPages || 1) || loading} onClick={() => setPage((v) => v + 1)}>Sau</button></div></div>
+        </section>
+      </section>
+    </main>
+    {deleteTarget && <div className="modal-backdrop-custom admin-notification-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setDeleteTarget(null); }}><section className="admin-notification-confirm" role="alertdialog" aria-modal="true" aria-labelledby="admin-notification-delete-title" aria-describedby="admin-notification-delete-description"><span className="admin-notification-confirm-kicker">12SPORT / CONFIRM ACTION</span><div className="admin-notification-confirm-icon" aria-hidden="true">!</div><h2 id="admin-notification-delete-title">XÓA THÔNG BÁO NÀY?</h2><p id="admin-notification-delete-description">Thông báo này sẽ bị xóa khỏi danh sách. Bạn không thể hoàn tác thao tác này.</p><div className="admin-notification-confirm-actions"><button type="button" className="admin-notification-confirm-cancel" disabled={busy} onClick={() => setDeleteTarget(null)}>HỦY</button><button type="button" className="admin-notification-confirm-delete" disabled={busy} onClick={() => removeNotification(deleteTarget)}>{busy ? 'ĐANG XÓA…' : 'XÓA THÔNG BÁO'}</button></div></section></div>}
+    {selected && <div className="modal-backdrop-custom" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}><section className="catalog-dialog admin-notification-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-notification-title"><div className="dialog-heading"><div><p className="eyebrow">NOTIFICATION DETAIL</p><h2 id="admin-notification-title">{selected.title || 'Thông báo'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" onClick={() => setSelected(null)} /></div><p className="muted">{typeLabels[selected.type] || selected.type || 'Hệ thống'} · {formatDate(selected.createdAt)}</p><p className="admin-notification-detail-content">{selected.content || 'Không có nội dung.'}</p>{selected.relatedEntityType && <p className="muted">Đối tượng liên quan: {selected.relatedEntityType} · {selected.relatedEntityId || '—'}</p>}<div className="catalog-dialog-actions"><button className="btn btn-outline-secondary" type="button" onClick={() => setSelected(null)}>Đóng</button><button className="btn btn-danger" type="button" disabled={busy} onClick={() => { setSelected(null); setDeleteTarget(selected); }}>Xóa thông báo</button></div></section></div>}
+  </div>;
+}
+
+function AdminNotificationsRoute() {
+  const { account, signOut } = useAuth();
+  const navigate = useNavigate();
+  async function handleLogout() { await signOut(); navigate('/login', { replace: true }); }
+  return <AdminNotificationsWorkspace account={account} onLogout={handleLogout} />;
+}
+
 function AdminAuditLogsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminAuditLogsWorkspace account={account} onLogout={handleLogout} />; }
 function AdminSettingsRoute() { const { account, signOut } = useAuth(); const navigate = useNavigate(); async function handleLogout() { await signOut(); navigate('/login', { replace: true }); } return <AdminSettingsWorkspace account={account} onLogout={handleLogout} />; }
 function ScrollToTop() {
@@ -2805,6 +2992,7 @@ function AppRoutes() {
           o: '/admin/orders',
           u: '/admin/customers',
           m: '/admin/coupons',
+          n: '/admin/notifications',
           l: '/admin/audit-logs',
           t: '/admin/settings',
         };
@@ -2850,6 +3038,7 @@ function AppRoutes() {
         <div className="shortcut-row"><span>Đơn hàng</span><kbd>G</kbd><kbd>O</kbd></div>
         <div className="shortcut-row"><span>Khách hàng</span><kbd>G</kbd><kbd>U</kbd></div>
         <div className="shortcut-row"><span>Mã giảm giá</span><kbd>G</kbd><kbd>M</kbd></div>
+        <div className="shortcut-row"><span>Thông báo</span><kbd>G</kbd><kbd>N</kbd></div>
         <div className="shortcut-row"><span>Nhật ký hoạt động</span><kbd>G</kbd><kbd>L</kbd></div>
         <div className="shortcut-row"><span>Cài đặt</span><kbd>G</kbd><kbd>T</kbd></div>
       </> : <>
@@ -2872,7 +3061,7 @@ function AppRoutes() {
     <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountRoute />} /><Route path="checkout" element={<CheckoutPage />} /></Route>
   </Route>
   <Route element={<RequireAuth roles={['ADMIN']} />}><Route path="admin"><Route index element={<AdminDashboardRoute />} /><Route path="products" element={<AdminWorkspaceRoute />} />
-      <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>
+      <Route path="catalog" element={<AdminCatalogRoute />} /><Route path="inventory" element={<AdminInventoryRoute />} /><Route path="orders" element={<AdminOrdersRoute />} /><Route path="customers" element={<AdminCustomersRoute />} /> <Route path="coupons" element={<AdminCouponsRoute />} /> <Route path="notifications" element={<AdminNotificationsRoute />} /> <Route path="audit-logs" element={<AdminAuditLogsRoute />} /> <Route path="settings" element={<AdminSettingsRoute />} /></Route></Route>
   <Route path="*" element={<Navigate to="/home" replace />} />
   </Routes>
   </Suspense>
