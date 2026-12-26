@@ -108,8 +108,8 @@ test('Admin Product create stores product, variants, initial stock history and p
     });
     ownsCategory = true;
   }
-  ids.category = ownsCategory ? categoryId : null;
   const categoryId = category.id;
+  ids.category = ownsCategory ? category.id : null;
     const team = await prisma.team.create({
       data: {
         name: `Product Create Team ${suffix}`,
