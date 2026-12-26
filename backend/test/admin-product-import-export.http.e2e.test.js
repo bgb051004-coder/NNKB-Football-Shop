@@ -17,7 +17,7 @@ const [
 ]);
 
 const suffix = randomUUID();
-const ids = { account: null, category: null, team: null, products: [], sessions: [] };
+const ids = { account: null, category: null, team: null, season: null, products: [], sessions: [] };
 let server;
 let baseUrl;
 let adminSession;
@@ -73,8 +73,8 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
 
   const category = await prisma.category.create({
     data: {
-      name: `Product Import Category ${suffix}`,
-      normalizedName: `product-import-category-${suffix}`,
+      name: 'CLB',
+      normalizedName: 'clb',
       status: 'ACTIVE',
     },
     select: { id: true },
@@ -84,11 +84,17 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
     data: {
       name: `Product Import Team ${suffix}`,
       normalizedName: `product-import-team-${suffix}`,
+      teamType: 'CLUB',
       status: 'ACTIVE',
     },
     select: { id: true },
   });
   ids.team = team.id;
+  const season = await prisma.season.create({
+    data: { name: '2002/03', seasonType: 'CLUB', startYear: 2002, endYear: 2003, status: 'ACTIVE' },
+    select: { id: true, name: true },
+  });
+  ids.season = season.id;
 
   const importUrl = `${baseUrl}/api/v1/admin/products/import`;
   const unauthorized = await fetch(importUrl, { method: 'POST' });
@@ -105,7 +111,8 @@ test('Admin Product import is row-independent, resets stock and exports JSON/XML
     description: 'Imported by E2E',
     categoryId: category.id,
     teamId: team.id,
-    seasonId: null,
+    seasonId: season.id,
+    seasonName: season.name,
     shirtType: 'HOME',
     price: 325000,
     status: 'INACTIVE',
@@ -201,6 +208,7 @@ after(async () => {
     }
     if (ids.category) await prisma.category.deleteMany({ where: { id: ids.category } });
     if (ids.team) await prisma.team.deleteMany({ where: { id: ids.team } });
+    if (ids.season) await prisma.season.deleteMany({ where: { id: ids.season } });
     if (ids.account) await prisma.account.deleteMany({ where: { id: ids.account } });
   } finally {
     await closeSessionPool();

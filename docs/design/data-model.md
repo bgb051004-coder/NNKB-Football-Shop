@@ -78,20 +78,21 @@ Mỗi Customer có 0–5 Address và tối đa một Address mặc định. Mỗ
 | description | Mô tả, NULL được phép |
 | categoryId | FK → Category.id, NOT NULL |
 | teamId | FK → Team.id, NOT NULL |
-| seasonId | FK → Season.id, NULL được phép |
-| shirtType | Loại áo theo mẫu/mục đích: `HOME`, `AWAY`, `THIRD`, `GOALKEEPER` hoặc `TRAINING`. Không dùng trường này để phân loại phiên bản Fan/Player. |
+| seasonId | FK → Season.id; bắt buộc với Product mới qua API (nullable chỉ để tương thích dữ liệu cũ) |
+| shirtType | Chỉ nhận `HOME`, `AWAY`, `THIRD`. |
 | price | Giá sản phẩm; số nguyên VND ở mức nghiệp vụ |
 | status | ENUM: ACTIVE, INACTIVE |
 | createdAt, updatedAt | Thời điểm tạo/cập nhật |
 
-Product có giá chung cho mọi size; giá không đặt ở ProductVariant. Product ACTIVE được hiển thị; Product INACTIVE bị ẩn và không được thêm vào Cart hoặc Checkout. Product chỉ được xóa cứng khi chưa từng được OrderItem tham chiếu và không tồn tại InventoryAdjustment thuộc bất kỳ Variant nào của Product; nếu không, Admin phải chuyển Product sang INACTIVE. Khi xóa cứng hợp lệ, Backend xóa các CartItem đang tham chiếu Variant của Product trong cùng transaction trước khi xóa Product để đáp ứng FK CartItem.variantId ON DELETE RESTRICT; Guest Cart trên Frontend không thể được xóa từ Backend và dòng cũ sẽ bị bỏ qua ở lần sync tiếp theo.
+Product mới bắt buộc có Season ở API; tên Product do Backend tạo theo `Tên đội bóng + Mùa giải/Năm + HOME/AWAY/THIRD`. Mỗi bộ `(teamId, seasonId, shirtType)` là duy nhất. Category phải tương ứng với Team.teamType và Season.seasonType phải trùng Team.teamType. Các cột season_id vẫn nullable trong schema để giữ tương thích dữ liệu cũ; API không cho tạo mới hoặc cập nhật Product không có Season. Product có giá chung cho mọi size; giá không đặt ở ProductVariant. Product ACTIVE được hiển thị; Product INACTIVE bị ẩn và không được thêm vào Cart hoặc Checkout. Product chỉ được xóa cứng khi chưa từng được OrderItem tham chiếu và không tồn tại InventoryAdjustment thuộc bất kỳ Variant nào của Product; nếu không, Admin phải chuyển Product sang INACTIVE. Khi xóa cứng hợp lệ, Backend xóa các CartItem đang tham chiếu Variant của Product trong cùng transaction trước khi xóa Product để đáp ứng FK CartItem.variantId ON DELETE RESTRICT; Guest Cart trên Frontend không thể được xóa từ Backend và dòng cũ sẽ bị bỏ qua ở lần sync tiếp theo.
 
 ### 3.2. Category, Team, Season
 
-Category và Team có các thuộc tính:
+Category chỉ có hai giá trị nghiệp vụ `CLB` và `ĐTQG`; Backend từ chối tạo/đổi tên sang giá trị khác. Team có các thuộc tính:
 - `id`: PK.
 - `name`: tên, bắt buộc.
-- `normalizedName`: tên chuẩn hóa do Backend sinh từ `name`, bắt buộc và UNIQUE riêng trong từng bảng.
+- `normalizedName`: tên chuẩn hóa do Backend sinh từ `name`, bắt buộc và UNIQUE.
+- `teamType`: ENUM `CLUB` hoặc `NATIONAL`.
 - `description`: mô tả, tùy chọn.
 - `status`: ENUM ACTIVE/INACTIVE.
 - `createdAt`, `updatedAt`.
@@ -100,10 +101,10 @@ Backend chuẩn hóa `normalizedName` bằng cách chuẩn hóa Unicode NFD, b�
 
 Season có các thuộc tính:
 - `id`: PK.
-- `name`: tên, bắt buộc.
+- `name`: do Backend tự sinh; mùa CLB theo `YYYY/YY`, mùa đội tuyển theo `YYYY`.
+- `seasonType`: ENUM `CLUB` hoặc `NATIONAL`.
 - `description`: mô tả, tùy chọn.
-- `startYear`: năm bắt đầu, số nguyên và bắt buộc.
-- `endYear`: năm kết thúc, số nguyên và bắt buộc; `startYear <= endYear`.
+- `startYear`, `endYear`: số nguyên; CLB phải là hai năm liên tiếp, đội tuyển dùng cùng một năm.
 - `status`: ENUM ACTIVE/INACTIVE.
 - `createdAt`, `updatedAt`.
 
@@ -115,7 +116,7 @@ Không xóa cứng Category/Team/Season khi còn Product tham chiếu. Khi chuy�
 |---|---|
 | id | PK |
 | productId | FK → Product.id, NOT NULL |
-| size | Size áo |
+| size | Chỉ nhận `S`, `M`, `L`, `XL`, `XXL`; mỗi Product tối đa 5 size. |
 | stockQuantity | Tồn kho, mặc định 0, không âm |
 | status | ENUM ACTIVE/INACTIVE, mặc định ACTIVE |
 | createdAt, updatedAt | Thời điểm tạo/cập nhật |
@@ -425,9 +426,9 @@ Quy ước: mọi `id` là `UUID PRIMARY KEY NOT NULL`; các trường FK đư�
 | Address | `customer_id UUID NOT NULL FK`; `recipient_name VARCHAR(100) NOT NULL`; `recipient_phone VARCHAR(15) NOT NULL`; `province VARCHAR(100) NOT NULL`; `ward VARCHAR(100) NOT NULL`; `detail_address VARCHAR(255) NOT NULL`; `is_default BOOLEAN NOT NULL DEFAULT FALSE`; created/updated timestamps theo quy ước |
 | Product | `product_code VARCHAR(20) NOT NULL UNIQUE`; `name VARCHAR(200) NOT NULL`; `description TEXT NULL`; `category_id UUID NOT NULL FK`; `team_id UUID NOT NULL FK`; `season_id UUID NULL FK`; `shirt_type VARCHAR(30) NOT NULL`; `price INTEGER NOT NULL`; `status ProductStatus NOT NULL`; created/updated timestamps theo quy ước |
 | Category | `name VARCHAR(100) NOT NULL`; `normalized_name TEXT NOT NULL UNIQUE`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
-| Team | `name VARCHAR(100) NOT NULL`; `normalized_name TEXT NOT NULL UNIQUE`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
-| Season | `name VARCHAR(100) NOT NULL`; `description TEXT NULL`; `start_year INTEGER NOT NULL`; `end_year INTEGER NOT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
-| ProductVariant | `product_id UUID NOT NULL FK`; `size VARCHAR(10) NOT NULL`; `stock_quantity INTEGER NOT NULL DEFAULT 0`; `status VariantStatus NOT NULL DEFAULT 'ACTIVE'`; created/updated timestamps theo quy ước |
+| Team | `name VARCHAR(100) NOT NULL`; `normalized_name TEXT NOT NULL UNIQUE`; `team_type team_type NOT NULL DEFAULT 'CLUB'`; `description TEXT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
+| Season | `name VARCHAR(100) NOT NULL`; `season_type season_type NOT NULL DEFAULT 'CLUB'`; `description TEXT NULL`; `start_year INTEGER NOT NULL`; `end_year INTEGER NOT NULL`; `status CatalogStatus NOT NULL`; created/updated timestamps theo quy ước |
+| ProductVariant | `product_id UUID NOT NULL FK`; `size VARCHAR(10) NOT NULL` (API whitelist S/M/L/XL/XXL); `stock_quantity INTEGER NOT NULL DEFAULT 0`; `status VariantStatus NOT NULL DEFAULT 'ACTIVE'`; created/updated timestamps theo quy ước |
 | ProductImage | `product_id UUID NOT NULL FK`; `image_url VARCHAR(2048) NOT NULL`; `pending_image_url VARCHAR(2048) NULL`; `pending_is_primary BOOLEAN NULL`; `is_primary BOOLEAN NOT NULL DEFAULT FALSE`; `display_order INTEGER NOT NULL DEFAULT 0`; `embedding_status EmbeddingStatus NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; không có updated_at |
 | InventoryAdjustment | `variant_id UUID NOT NULL FK`; `admin_id UUID NULL FK`; `order_id UUID NULL FK`; `source_type InventoryAdjustmentSource NOT NULL`; `quantity_before INTEGER NOT NULL`; `quantity_after INTEGER NOT NULL`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP` |
 | Cart | `customer_id UUID NOT NULL UNIQUE FK`; `created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`; `updated_at TIMESTAMPTZ(3) NOT NULL @updatedAt` |
@@ -472,14 +473,16 @@ Ghi chú:
 - `EmbeddingHistoryStatus`: PROCESSING, SUCCESS, FAILED.
 - `StatisticMetricType`: DAILY_REVENUE, DAILY_ORDER_COUNT, DAILY_PRODUCT_SALES.
 - `StatisticDimensionType`: ALL, PRODUCT.
-- Notification tái sử dụng `AccountRole`; `shirt_type` giữ VARCHAR(30) và được giới hạn bằng CHECK: `HOME`, `AWAY`, `THIRD`, `GOALKEEPER`, `TRAINING`. `shirt_type_snapshot` lưu giá trị tại thời điểm đặt hàng.
+- Notification tái sử dụng `AccountRole`; `shirt_type` giữ VARCHAR(30), API chỉ chấp nhận `HOME`, `AWAY`, `THIRD`; `shirt_type_snapshot` lưu giá trị tại thời điểm đặt hàng.
 
 ## A.4. UNIQUE, CHECK và partial unique index
 
 ### UNIQUE
 
 - Account(email); Product(product_code); ProductVariant(product_id, size).
-- Category(normalized_name); Team(normalized_name).
+- Product(team_id, season_id, shirt_type) cho các Product có season_id; Product mới qua API luôn phải có Season.
+- Season(season_type, name).
+- Category(normalized_name) với hai tên CLB/ĐTQG; Team(normalized_name).
 - Cart(customer_id); CartItem(cart_id, variant_id).
 - Order(order_code); Order(customer_id, idempotency_key); CartSyncRequest(customer_id, idempotency_key); CODPayment(order_id); Coupon(code).
 - Notification(recipient_account_id, event_key).
@@ -505,9 +508,9 @@ ON embedding_history (product_image_id) WHERE status = 'PROCESSING';
 
 ### CHECK
 
-- Product: `price >= 0`; `shirt_type IN ('HOME', 'AWAY', 'THIRD', 'GOALKEEPER', 'TRAINING')`.
-- Season: `start_year <= end_year`.
-- ProductVariant: `stock_quantity >= 0`.
+- Product: `price >= 0`; `shirt_type IN ('HOME', 'AWAY', 'THIRD')`.
+- Season format được kiểm tra ở Backend: CLB dùng hai năm liên tiếp và tên `YYYY/YY`; đội tuyển dùng cùng một năm và tên `YYYY`.
+- ProductVariant: `stock_quantity >= 0`; API chỉ chấp nhận size `S`, `M`, `L`, `XL`, `XXL`.
 - ProductImage: `display_order >= 0`; `pending_is_primary` chỉ được dùng cho ảnh mới PENDING/PROCESSING hoặc replacement có `pending_image_url`.
 - CartItem: `quantity > 0`.
 - InventoryAdjustment: `quantity_before >= 0`, `quantity_after >= 0`, hai giá trị phải khác nhau; MANUAL yêu cầu admin_id NOT NULL và order_id NULL; nguồn khác yêu cầu admin_id NULL.

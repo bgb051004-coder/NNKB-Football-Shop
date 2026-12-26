@@ -21,8 +21,8 @@ const productRecord = {
   categoryName: 'Club',
   teamId,
   teamName: 'Team',
-  seasonId: null,
-  seasonName: null,
+  seasonId: categoryId,
+  seasonName: '2025/26',
   shirtType: 'HOME',
   price: 250000,
   status: 'ACTIVE',
@@ -62,7 +62,7 @@ test('JSON product export can be imported again without restoring stock or Produ
     ...productRecord,
     category: { name: productRecord.categoryName },
     team: { name: productRecord.teamName },
-    season: null,
+    season: { name: productRecord.seasonName },
   }]);
   const file = {
     originalname: 'products.json',
@@ -79,7 +79,7 @@ test('XML product export shape parses nested variant sizes and blocks DTD declar
   const xml = `<?xml version="1.0"?><products><product>
     <productCode>SP-000001</productCode><name>Home &amp; Away</name>
     <description>Shirt</description><categoryId>${categoryId}</categoryId>
-    <teamId>${teamId}</teamId><seasonId></seasonId><shirtType>HOME</shirtType>
+    <teamId>${teamId}</teamId><seasonId>${categoryId}</seasonId><seasonName>2025/26</seasonName><shirtType>HOME</shirtType>
     <price>250000</price><variants><variant><size>M</size><stockQuantity>20</stockQuantity></variant></variants>
   </product></products>`;
   const parsed = parseProductImportFile({ originalname: 'products.xml', buffer: Buffer.from(xml) });

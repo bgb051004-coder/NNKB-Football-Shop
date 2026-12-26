@@ -22,24 +22,24 @@
 | Mã | Tiêu chí nghiệm thu |
 |---|---|
 | ADM-AC-16 | Admin có thể xem danh sách sản phẩm theo phân trang. Mặc định hiển thị 10 sản phẩm/trang và cho phép chọn 10 hoặc 15 sản phẩm/trang. |
-| ADM-AC-17 | Admin có thể thêm sản phẩm mới khi cung cấp đầy đủ các thông tin bắt buộc: tên sản phẩm, danh mục, đội bóng, loại áo, giá, hình ảnh và kích thước. Mô tả và mùa giải không bắt buộc. |
-| ADM-AC-18 | Khi tạo sản phẩm thành công, hệ thống tự động sinh mã sản phẩm duy nhất. Admin không thể tự nhập hoặc chỉnh sửa mã sản phẩm. Giá bán được áp dụng thống nhất cho tất cả kích thước của sản phẩm. |
-| ADM-AC-19 | Admin có thể cập nhật thông tin sản phẩm, ngoại trừ mã sản phẩm. Hệ thống phải kiểm tra dữ liệu hợp lệ trước khi lưu và không lưu dữ liệu không hợp lệ. |
+| ADM-AC-17 | Admin có thể thêm sản phẩm mới khi chọn danh mục, đội bóng, mùa giải, loại áo HOME/AWAY/THIRD, giá, hình ảnh và ít nhất một size trong S/M/L/XL/XXL. Tên sản phẩm tự sinh theo quy tắc Team + Season + ShirtType; mô tả tùy chọn. |
+| ADM-AC-18 | Khi tạo sản phẩm thành công, hệ thống tự động sinh mã và tên sản phẩm duy nhất. Mỗi tổ hợp Team + Season + ShirtType chỉ có một Product. Category phải khớp loại Team; Season phải cùng loại với Team. Giá bán được áp dụng thống nhất cho tất cả size. |
+| ADM-AC-19 | Admin có thể cập nhật metadata sản phẩm, ngoại trừ mã sản phẩm và tên tự sinh. Khi đổi Team/Season/ShirtType, Backend tính lại tên và từ chối tổ hợp đã tồn tại. |
 | ADM-AC-20 | Admin có thể xem chi tiết sản phẩm, bao gồm thông tin chung, giá bán, kích thước, số lượng tồn kho từng kích thước, hình ảnh, trạng thái và thời gian tạo/cập nhật. |
 | ADM-AC-21 | Admin có thể chọn một hoặc nhiều sản phẩm bằng checkbox để thực hiện xóa. Hệ thống phải yêu cầu xác nhận trước khi thực hiện thao tác. |
 | ADM-AC-22 | Hệ thống chỉ cho phép xóa cứng Product khi chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc bất kỳ Variant nào của Product. Nếu một trong hai điều kiện không đạt, Admin phải chuyển Product sang INACTIVE. |
 | ADM-AC-23 | Admin có thể tìm kiếm sản phẩm theo mã sản phẩm, tên sản phẩm, đội bóng, mùa giải, danh mục và trạng thái sản phẩm. |
 | ADM-AC-24 | Chức năng tìm kiếm không phân biệt chữ hoa/chữ thường và dấu tiếng Việt. Phím tắt tìm kiếm là `Alt + Q`. |
-| ADM-AC-25 | Admin có thể sao chép một sản phẩm. Sản phẩm mới được sao chép thông tin và hình ảnh từ sản phẩm gốc, được sinh mã sản phẩm mới, có tồn kho bằng 0 ở tất cả kích thước và mặc định ở trạng thái INACTIVE (Ẩn). |
-| ADM-AC-26 | Admin có thể chọn nhiều sản phẩm để sao chép. Mỗi sản phẩm được chọn phải tạo thành một sản phẩm mới độc lập, áp dụng quy tắc sinh mã mới, tồn kho bằng 0 và trạng thái mặc định là INACTIVE (Ẩn). |
-| ADM-AC-27 | Khi sao chép nhiều sản phẩm, nếu có sản phẩm không thể sao chép, hệ thống phải thông báo cụ thể sản phẩm bị lỗi; các sản phẩm hợp lệ vẫn được xử lý. |
+| ADM-AC-25 | Không cung cấp sao chép Product vì Product mới phải có tổ hợp Team + Season + ShirtType duy nhất; yêu cầu tạo bản sao cùng tổ hợp phải bị từ chối với HTTP 409. |
+| ADM-AC-26 | Không cung cấp bulk-copy Product vì mọi bản sao sẽ trùng tổ hợp định danh với sản phẩm nguồn. |
+| ADM-AC-27 | API bulk-copy cũ phải trả kết quả thất bại theo từng bản ghi và không tạo sản phẩm trùng tổ hợp. |
 | ADM-AC-28 | Admin có thể nhập và xuất dữ liệu sản phẩm bằng các định dạng Excel (`.xlsx`), JSON (`.json`) và XML (`.xml`). |
 | ADM-AC-29 | Khi nhập dữ liệu, hệ thống phải kiểm tra tính hợp lệ độc lập trên từng bản ghi. Bản ghi hợp lệ được lưu; bản ghi không hợp lệ không được lưu. Lỗi ở một bản ghi không làm hủy các bản ghi hợp lệ khác. |
 | ADM-AC-30 | Sau khi nhập dữ liệu, hệ thống phải thông báo số lượng bản ghi thành công, số lượng bản ghi thất bại và lý do lỗi tương ứng. |
 | ADM-AC-31 | Admin có thể tải xuống tệp chứa các bản ghi nhập thất bại để chỉnh sửa và thực hiện nhập lại. |
 | ADM-AC-32 | Khi nhập sản phẩm, hệ thống tự động sinh mã sản phẩm mới, không cho phép ghi đè mã sản phẩm hiện có và thiết lập tồn kho ban đầu bằng 0 cho các kích thước. |
 | ADM-AC-33 | Admin có thể ẩn/hiện các cột trong bảng sản phẩm, khôi phục cấu hình mặc định và hệ thống phải lưu cấu hình để sử dụng cho lần truy cập tiếp theo. Cột checkbox và cột thao tác không được phép ẩn. |
-| ADM-AC-34 | Admin có thể sử dụng các phím tắt sau trên trang quản lý sản phẩm: `Alt + N` (thêm), `Alt + E` (cập nhật), `Alt + V` (xem chi tiết), `Alt + D` (xóa), `Alt + Q` (tìm kiếm), `Alt + C` (sao chép), `Alt + I` (nhập), `Alt + X` (xuất), `Alt + S` (lưu biểu mẫu) và `Esc` (hủy thao tác). |
+| ADM-AC-34 | Admin có thể sử dụng các phím tắt sau trên trang quản lý sản phẩm: `Alt + N` (thêm), `Alt + E` (cập nhật), `Alt + V` (xem chi tiết), `Alt + D` (xóa), `Alt + Q` (tìm kiếm), `Alt + I` (nhập), `Alt + X` (xuất), `Alt + S` (lưu biểu mẫu) và `Esc` (hủy thao tác). |
 | ADM-AC-35 | Phím tắt chỉ hoạt động trên trang quản lý sản phẩm và không được kích hoạt khi Admin đang nhập dữ liệu trong Input hoặc Textarea. Hệ thống phải cung cấp danh sách phím tắt để Admin tra cứu. Thao tác xóa bằng phím tắt vẫn phải yêu cầu xác nhận. |
 | ADM-AC-36 | Khi Admin đăng nhập mới bằng cùng tài khoản, phiên đăng nhập trước đó bị vô hiệu hóa và không thể tiếp tục truy cập chức năng dành riêng cho Admin. |
 | ADM-AC-37 | Admin có phiên hợp lệ có thể khóa Customer đang Active; hệ thống bắt buộc nhập lý do và xác nhận trước khi thực hiện. |

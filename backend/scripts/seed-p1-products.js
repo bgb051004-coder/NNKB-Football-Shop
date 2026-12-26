@@ -59,14 +59,14 @@ const { default: prisma } = await import('../src/config/prisma.js');
 const categories = [
   {
     id: 'a1000000-0000-4000-8000-000000000001',
-    name: 'P1_TEST_Áo CLB',
-    normalizedName: 'p1_test_ao clb',
+    name: 'CLB',
+    normalizedName: 'clb',
     status: 'ACTIVE',
   },
   {
     id: 'a1000000-0000-4000-8000-000000000002',
-    name: 'P1_TEST_Áo tuyển quốc gia',
-    normalizedName: 'p1_test_ao tuyen quoc gia',
+    name: 'ĐTQG',
+    normalizedName: 'dtqg',
     status: 'ACTIVE',
   },
 ];
@@ -76,12 +76,21 @@ const teams = [
     id: 'a2000000-0000-4000-8000-000000000001',
     name: 'P1_TEST_Manchester City',
     normalizedName: 'p1_test_manchester city',
+    teamType: 'CLUB',
     status: 'ACTIVE',
   },
   {
     id: 'a2000000-0000-4000-8000-000000000002',
     name: 'P1_TEST_Real Madrid',
     normalizedName: 'p1_test_real madrid',
+    teamType: 'CLUB',
+    status: 'ACTIVE',
+  },
+  {
+    id: 'a2000000-0000-4000-8000-000000000003',
+    name: 'P1_TEST_Vietnam',
+    normalizedName: 'p1_test_vietnam',
+    teamType: 'NATIONAL',
     status: 'ACTIVE',
   },
 ];
@@ -89,29 +98,34 @@ const teams = [
 const seasons = [
   {
     id: 'a3000000-0000-4000-8000-000000000001',
-    name: 'P1_TEST_2024-2025',
+    name: '2024/25',
+    seasonType: 'CLUB',
     startYear: 2024,
     endYear: 2025,
     status: 'ACTIVE',
   },
   {
     id: 'a3000000-0000-4000-8000-000000000002',
-    name: 'P1_TEST_2025-2026',
+    name: '2025/26',
+    seasonType: 'CLUB',
     startYear: 2025,
+    endYear: 2026,
+    status: 'ACTIVE',
+  },
+  {
+    id: 'a3000000-0000-4000-8000-000000000003',
+    name: '2026',
+    seasonType: 'NATIONAL',
+    startYear: 2026,
     endYear: 2026,
     status: 'ACTIVE',
   },
 ];
 
-// Existing inactive E2E Category.
-// Referenced only; never modified.
-const inactiveCategoryId =
-  'e2edc8af-ff95-47ff-adcc-abd6e8005589';
-
 const products = [
   {
     id: 'a4000000-0000-4000-8000-000000000001',
-    name: 'P1_TEST_Áo sân nhà Manchester City 2024/25',
+    name: 'P1_TEST_Manchester City 2024/25 HOME',
     categoryId: categories[0].id,
     teamId: teams[0].id,
     seasonId: seasons[0].id,
@@ -121,7 +135,7 @@ const products = [
   },
   {
     id: 'a4000000-0000-4000-8000-000000000002',
-    name: 'P1_TEST_Áo sân khách Manchester City 2025/26',
+    name: 'P1_TEST_Manchester City 2025/26 AWAY',
     categoryId: categories[0].id,
     teamId: teams[0].id,
     seasonId: seasons[1].id,
@@ -131,8 +145,8 @@ const products = [
   },
   {
     id: 'a4000000-0000-4000-8000-000000000003',
-    name: 'P1_TEST_Áo sân nhà Real Madrid 2024/25',
-    categoryId: categories[1].id,
+    name: 'P1_TEST_Real Madrid 2024/25 HOME',
+    categoryId: categories[0].id,
     teamId: teams[1].id,
     seasonId: seasons[0].id,
     shirtType: 'HOME',
@@ -141,31 +155,31 @@ const products = [
   },
   {
     id: 'a4000000-0000-4000-8000-000000000004',
-    name: 'P1_TEST_Áo phiên bản thứ ba Real Madrid',
-    categoryId: categories[1].id,
+    name: 'P1_TEST_Real Madrid 2025/26 THIRD',
+    categoryId: categories[0].id,
     teamId: teams[1].id,
-    seasonId: null,
+    seasonId: seasons[1].id,
     shirtType: 'THIRD',
     price: 799000,
     status: 'ACTIVE',
   },
   {
     id: 'a4000000-0000-4000-8000-000000000005',
-    name: 'P1_TEST_Áo tuyển quốc gia phiên bản đặc biệt',
-    categoryId: inactiveCategoryId,
-    teamId: teams[0].id,
-    seasonId: seasons[1].id,
-    shirtType: 'GOALKEEPER',
+    name: 'P1_TEST_Vietnam 2026 HOME',
+    categoryId: categories[1].id,
+    teamId: teams[2].id,
+    seasonId: seasons[2].id,
+    shirtType: 'HOME',
     price: 750000,
     status: 'ACTIVE',
   },
   {
     id: 'a4000000-0000-4000-8000-000000000006',
-    name: 'P1_TEST_Áo tập luyện Real Madrid',
+    name: 'P1_TEST_Vietnam 2026 AWAY',
     categoryId: categories[1].id,
-    teamId: teams[1].id,
-    seasonId: seasons[1].id,
-    shirtType: 'TRAINING',
+    teamId: teams[2].id,
+    seasonId: seasons[2].id,
+    shirtType: 'AWAY',
     price: 500000,
     status: 'INACTIVE',
   },

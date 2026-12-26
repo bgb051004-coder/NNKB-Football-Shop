@@ -98,19 +98,19 @@ Danh sách Admin Order hỗ trợ page/limit (mặc định 1/10, limit tối đ
 | PATCH | `/admin/products/:productId/status` | Admin | ACTIVE/INACTIVE |
 | PATCH | `/admin/products/:productId/variants/:variantId/status` | Admin | ACTIVE/INACTIVE Variant |
 | POST | `/admin/products/bulk-delete` | Admin | Xóa hàng loạt |
-| POST | `/admin/products/:productId/copy` | Admin | Sao chép |
-| POST | `/admin/products/bulk-copy` | Admin | Sao chép hàng loạt |
+| POST | `/admin/products/:productId/copy` | Admin | Từ chối trùng tổ hợp Team + Season + ShirtType (HTTP 409) |
+| POST | `/admin/products/bulk-copy` | Admin | Từ chối từng bản ghi trùng tổ hợp; không tạo bản sao |
 | POST | `/admin/products/import` | Admin | Import XLSX/JSON/XML |
 | GET | `/admin/products/export` | Admin | Export theo filter |
 | GET/POST | `/admin/categories`, `/admin/teams`, `/admin/seasons` | Admin | Danh sách/tạo catalog |
 | GET/PATCH | `/admin/categories/:id`, `/admin/teams/:id`, `/admin/seasons/:id` | Admin | Chi tiết/cập nhật |
 | PATCH | `/admin/categories/:id/status`, `/admin/teams/:id/status`, `/admin/seasons/:id/status` | Admin | ACTIVE/INACTIVE |
-ProductCode Backend tự sinh; giá chung mọi size; Season tùy chọn. Admin có thể thêm Variant sau khi tạo Product (size chuẩn hóa uppercase, stock khởi tạo 0, tối đa 20 Variant/Product). Chỉ xóa cứng Variant khi stock = 0 và chưa được OrderItem, CartItem hoặc InventoryAdjustment tham chiếu; nếu đã có lịch sử thì chỉ được chuyển INACTIVE để bảo toàn dữ liệu. Create yêu cầu Category/Team ACTIVE; Season nếu có phải ACTIVE. Product/Variant mặc định ACTIVE. PATCH không sửa id, ProductCode, stock, status hoặc embedding qua endpoint metadata. Thay ảnh dùng `images` (metadata của ảnh thay thế có `replaceImageId`), `removeImageIds` và `primaryImageId`; không cần upload lại ảnh giữ nguyên; sau cập nhật phải còn tối thiểu một ảnh và đúng một ảnh chính. Product chỉ hard-delete nếu chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc Variant; nếu không chuyển INACTIVE. Copy tạo ProductCode mới, stock 0, INACTIVE. Import xử lý từng dòng, trả lỗi; không tạo ImportHistory entity. Catalog được Product tham chiếu không hard-delete.
+ProductCode Backend tự sinh; tên Product được tạo từ Team + Season + shirtType; Season bắt buộc. ShirtType chỉ HOME/AWAY/THIRD. Size chỉ S/M/L/XL/XXL; mỗi Product tối đa 5 Variant. Chỉ xóa cứng Variant khi stock = 0 và chưa được OrderItem, CartItem hoặc InventoryAdjustment tham chiếu; nếu đã có lịch sử thì chỉ được chuyển INACTIVE để bảo toàn dữ liệu. Create yêu cầu Category/Team/Season ACTIVE; Category phải khớp Team.teamType và Season.seasonType phải trùng Team.teamType. Product/Variant mặc định ACTIVE. PATCH không sửa id, ProductCode, stock, status hoặc embedding qua endpoint metadata. Thay ảnh dùng `images` (metadata của ảnh thay thế có `replaceImageId`), `removeImageIds` và `primaryImageId`; không cần upload lại ảnh giữ nguyên; sau cập nhật phải còn tối thiểu một ảnh và đúng một ảnh chính. Product chỉ hard-delete nếu chưa từng được OrderItem tham chiếu và không có InventoryAdjustment thuộc Variant; nếu không chuyển INACTIVE. Copy không thể tạo Product thứ hai có cùng Team + Season + ShirtType; thao tác bị từ chối bởi ràng buộc duy nhất. Import xử lý từng dòng, trả lỗi; không tạo ImportHistory entity. Catalog được Product tham chiếu không hard-delete.
 
 ### 8.1. Import/Export Product
 - POST `/admin/products/import` nhận multipart/form-data với field `file`, hỗ trợ `.xlsx`, `.json`, `.xml`; tối đa 10 MB và 5.000 bản ghi mỗi lần.
-- Dữ liệu mỗi Product gồm `name`, `description`, `categoryId`, `teamId`, `seasonId`, `shirtType`, `price`, `variants[]` (size). Có thể gửi kèm `productCode`, tên catalog, status, stock/status Variant từ file Export; Backend không sử dụng ProductCode/status/stock từ file để ghi đè.
-- Mỗi bản ghi được validate độc lập và tạo trong transaction riêng. Category/Team bắt buộc ACTIVE; Season nếu có phải ACTIVE. Product/Variant được tạo ACTIVE, ProductCode do Database sinh, mọi Variant có stockQuantity=0. Không tạo InventoryAdjustment vì tồn kho ban đầu bằng 0.
+- Dữ liệu mỗi Product gồm `description`, `categoryId`, `teamId`, `seasonId` (bắt buộc), `shirtType`, `price`, `variants[]` (size). `name` có thể có trong file Export nhưng bị bỏ qua khi Import vì Backend tự sinh lại. Có thể gửi kèm `productCode`, tên catalog, status, stock/status Variant từ file Export; Backend không sử dụng ProductCode/status/stock từ file để ghi đè.
+- Mỗi bản ghi được validate độc lập và tạo trong transaction riêng. Category/Team bắt buộc ACTIVE; Season bắt buộc ACTIVE. Product/Variant được tạo ACTIVE, ProductCode do Database sinh, mọi Variant có stockQuantity=0. Không tạo InventoryAdjustment vì tồn kho ban đầu bằng 0.
 - Import không tạo/cập nhật ảnh; dữ liệu ảnh không nằm trong bộ cột Export. Sau import, Admin có thể bổ sung ảnh qua API tạo/cập nhật Product.
 - Response gồm totalRecords/importedCount/failedCount, danh sách Product tạo thành công và lỗi theo rowNumber. Nếu có lỗi, `failedRecordsDownload` trả JSON content để Frontend tạo tệp lỗi có thể chỉnh sửa và import lại. Không tạo ImportHistory entity.
 - GET `/admin/products/export` hỗ trợ filter `keyword`, `status`, `categoryId`, `teamId`, `seasonId`, `shirtType`, sortBy/sortOrder và format=xlsx|json|xml (mặc định xlsx). Giao diện Admin cho phép chọn định dạng XLSX, JSON hoặc XML trước khi xuất. Export tối đa 5.000 Product mỗi file; vượt giới hạn trả 422 để Admin thu hẹp filter.
@@ -223,7 +223,7 @@ Frontend → Node Backend → Python FastAPI tạo query embedding CLIP → Node
 
 ## 15. Quy ước loại áo và ghi chú triển khai
 
-`shirtType` chỉ phân loại mẫu/mục đích áo với các giá trị: `HOME` (sân nhà), `AWAY` (sân khách), `THIRD` (áo thứ ba), `GOALKEEPER` (thủ môn), `TRAINING` (áo tập). Không dùng `shirtType` để biểu diễn phiên bản Fan/Player; đây là thuộc tính khác và không thuộc phạm vi MVP.
+`shirtType` chỉ nhận `HOME` (sân nhà), `AWAY` (sân khách), `THIRD` (áo thứ ba). Size chỉ nhận `S`, `M`, `L`, `XL`, `XXL`.
 
 Phiên bản Prisma cụ thể sẽ được khóa khi thiết lập môi trường ở Giai đoạn 3; không ảnh hưởng hợp đồng API.
 
@@ -516,10 +516,10 @@ Giá trị minh họa chỉ mô tả kiểu dữ liệu; Backend tính toàn b�
 - `page`, `limit` (chỉ 10 hoặc 15), `sortBy`, `sortOrder`.
 - `keyword`: tìm theo ProductCode, tên, Category, Team, Season; không phân biệt hoa/thường và dấu.
 - Bộ lọc `status`, `categoryId`, `teamId`, `seasonId`, `shirtType`.
-- `shirtType` chỉ nhận `HOME`, `AWAY`, `THIRD`, `GOALKEEPER`, `TRAINING`; giá trị khác trả 422. Các filter còn lại được kiểm tra enum/định dạng; đổi filter hoặc keyword thì Frontend về trang 1.
+- `shirtType` chỉ nhận `HOME`, `AWAY`, `THIRD`; giá trị khác trả 422. Các filter còn lại được kiểm tra enum/định dạng; đổi filter hoặc keyword thì Frontend về trang 1.
 
 **Response 200 – mỗi item**
-`id, productCode, name, category { id, name, status }, team { id, name, status }, season { id, name, status } | null, shirtType, price, status, primaryImageUrl, createdAt, updatedAt`.
+`id, productCode, name, category { id, name, status }, team { id, name, status, teamType }, season { id, name, seasonType, status } | null, shirtType, price, status, primaryImageUrl, createdAt, updatedAt`.
 Admin nhìn thấy Product ACTIVE/INACTIVE và trạng thái Category/Team/Season liên quan; không trả vector/embedding.
 
 ### 19.2. GET /admin/products/:productId
@@ -534,21 +534,21 @@ Admin nhìn thấy Product ACTIVE/INACTIVE và trạng thái Category/Team/Seaso
 ### 19.3. POST /admin/products
 
 **Request multipart/form-data**
-- `name`, `description?`, `categoryId`, `teamId`, `seasonId?`, `shirtType` (một trong `HOME`, `AWAY`, `THIRD`, `GOALKEEPER`, `TRAINING`), `price`.
+- `description?`, `categoryId`, `teamId`, `seasonId` (bắt buộc), `shirtType` (`HOME`, `AWAY`, `THIRD`), `price`. Tên Product do Backend tự sinh; không nhận `name` từ Client.
 - `variants`: danh sách size và stock khởi tạo.
 - `images`: ít nhất một file ảnh; có thể chỉ định thứ tự và ảnh chính theo metadata request.
 - ProductCode do Backend sinh; không nhận ProductCode/status/embedding từ Client.
-- Category/Team phải ACTIVE; Season nếu gửi phải ACTIVE. Size không trùng trong cùng Product; stock là số nguyên không âm; giá là số nguyên VND không âm.
+- Category/Team/Season phải ACTIVE; Category và Season phải cùng loại với Team. Size không trùng trong cùng Product; stock là số nguyên không âm; giá là số nguyên VND không âm.
 - Product/Variant mặc định ACTIVE.
 - Nếu có stock ban đầu lớn hơn 0, tạo InventoryAdjustment sourceType MANUAL, adminId là Admin hiện tại, orderId NULL; việc tạo Product/Variant, stock và adjustment phải nhất quán theo transaction nghiệp vụ.
 
 **Response 201 – data:** Product mới cùng variants/images; ảnh mới có embeddingStatus PENDING và được xử lý bất đồng bộ. Lỗi AI không rollback Product đã lưu.
 
-**Lỗi chính:** 401/403; 404 CATEGORY_NOT_FOUND, TEAM_NOT_FOUND hoặc SEASON_NOT_FOUND; 409 tên/mã/size xung đột theo ràng buộc; 422 dữ liệu/file không hợp lệ.
+**Lỗi chính:** 401/403; 404 CATEGORY_NOT_FOUND, TEAM_NOT_FOUND hoặc SEASON_NOT_FOUND; 409 PRODUCT_COMBINATION_EXISTS hoặc size xung đột; 422 dữ liệu/file không hợp lệ.
 
 ### 19.4. PATCH /admin/products/:productId
 
-Chỉ cập nhật field metadata được gửi: name, description, categoryId, teamId, seasonId, shirtType, price. Không cho sửa productCode/id/timestamps/stock/status/embedding tại endpoint này.
+Chỉ cập nhật field metadata được gửi: description, categoryId, teamId, seasonId, shirtType, price. Tên Product luôn được Backend tính lại. Không cho sửa productCode/id/timestamps/stock/status/embedding tại endpoint này.
 
 **Request multipart/form-data** khi có thay đổi ảnh; nếu chỉ sửa metadata có thể dùng JSON.
 - `images`: field lặp, tối đa 10 file, mỗi file tối đa 10 MiB. Chỉ nhận JPG/JPEG/PNG có MIME và nội dung hợp lệ.
@@ -604,8 +604,8 @@ Backend xử lý từng Product, không xóa Product đã có OrderItem hoặc c
 
 ### 19.8. Product copy/import/export
 
-- POST `/admin/products/:productId/copy`: tạo một bản sao Product với ProductCode mới, copy metadata/images, variants stock 0, status INACTIVE. Ảnh được tạo bản ghi mới và embedding được lên lịch lại.
-- POST `/admin/products/bulk-copy`: body productIds; xử lý từng Product, partial success; một AuditLog tổng hợp.
+- POST `/admin/products/:productId/copy`: không tạo bản sao vì sẽ trùng tổ hợp Team + Season + ShirtType; trả HTTP 409 `PRODUCT_COMBINATION_EXISTS`.
+- POST `/admin/products/bulk-copy`: không tạo bản sao; mỗi dòng trả lỗi `PRODUCT_COMBINATION_EXISTS` hoặc lỗi không tìm thấy Product, kèm một AuditLog tổng hợp.
 - POST `/admin/products/import`: multipart file .xlsx/.json/.xml; validate từng dòng, chỉ lưu dòng hợp lệ; ProductCode do Backend sinh, stock mặc định 0; trả summary và lỗi theo dòng. Không tạo ImportHistory entity.
 - GET `/admin/products/export`: export theo filter hiện tại và format được hỗ trợ; dữ liệu export không bao gồm embedding/vector.
 - Cấu hình cột và phím tắt là Frontend-only, không tạo API.

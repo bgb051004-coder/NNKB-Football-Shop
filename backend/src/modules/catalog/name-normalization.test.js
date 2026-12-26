@@ -88,6 +88,29 @@ test('Season validation enforces integer years and startYear <= endYear', () => 
   );
 });
 
+test('official season formats distinguish club and national-team seasons', () => {
+  assert.equal(createSeasonSchema.safeParse({
+    seasonType: 'CLUB',
+    startYear: 2025,
+    endYear: 2026,
+  }).success, true);
+  assert.equal(createSeasonSchema.safeParse({
+    seasonType: 'NATIONAL',
+    startYear: 2026,
+    endYear: 2026,
+  }).success, true);
+  assert.equal(createSeasonSchema.safeParse({
+    seasonType: 'CLUB',
+    startYear: 2025,
+    endYear: 2025,
+  }).success, false);
+  assert.equal(createSeasonSchema.safeParse({
+    seasonType: 'NATIONAL',
+    startYear: 2026,
+    endYear: 2027,
+  }).success, false);
+});
+
 test('backfill detects normalized duplicates before updating any rows', async () => {
   const updates = [];
   const transaction = {

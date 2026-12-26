@@ -1,3 +1,13 @@
+### 2026-12-26 – Catalog 12SPORT: triển khai quy tắc dữ liệu chính thức
+
+- Tạo nhánh độc lập `feat/catalog-rules` từ `main`; không kế thừa thay đổi của PR #22.
+- Thêm TeamType/SeasonType, quy tắc Category CLB/ĐTQG, định dạng Season CLB YYYY/YY và đội tuyển YYYY.
+- Backend tự sinh tên Product từ Team + Season + ShirtType; bắt buộc Season ở API; chặn Category/Team/Season không tương thích.
+- Giới hạn ShirtType HOME/AWAY/THIRD, size S/M/L/XL/XXL; mỗi Product tối đa 5 size.
+- Thêm unique index cho (Team, Season, ShirtType), đồng bộ validation Admin/Public/import và cập nhật giao diện quản trị.
+- Tự sinh tên Product ở Backend; không cho đổi tên Team/Season/Category đã được Product tham chiếu để tránh lệch tên. Tắt chức năng copy Product vì bản sao sẽ trùng tổ hợp định danh.
+- Cập nhật test fixtures và tài liệu thiết kế. Chưa chạy Prisma migrate, lint/build hoặc test trên Windows/PostgreSQL trong môi trường người dùng; cần xác minh trên Dev DB trước khi merge.
+
 ### 2026-12-24 – Tài liệu: bổ sung hướng dẫn cài đặt môi trường cho thành viên mới
 
 - Tạo `SETUP_GUIDE.md` hướng dẫn Windows/PowerShell từ cài công cụ, clone Private Repository, khởi tạo PostgreSQL 17 + pgvector, cấu hình Development Database/shadow database, cài Backend/AI Service/Frontend đến chạy và kiểm tra toàn hệ thống.

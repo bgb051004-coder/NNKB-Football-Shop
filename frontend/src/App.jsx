@@ -1,6 +1,6 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getCurrentAccount, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkCopyAdminProducts, bulkDeleteAdminProducts, copyAdminProduct, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { getCurrentAccount, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkDeleteAdminProducts, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
 import StoreFooter from './components/StoreFooter';
@@ -263,7 +263,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
   const [draft, setDraft] = useState({ name: '', description: '', categoryId: '', teamId: '', seasonId: '', shirtType: 'HOME', price: '0' });
   const [originalProduct, setOriginalProduct] = useState(null);
   const [originalPrimaryImageId, setOriginalPrimaryImageId] = useState('');
-  const [variants, setVariants] = useState([{ size: 'S', stockQuantity: '0' }, { size: 'M', stockQuantity: '0' }, { size: 'L', stockQuantity: '0' }, { size: 'XL', stockQuantity: '0' }]);
+  const [variants, setVariants] = useState([{ size: 'S', stockQuantity: '0' }]);
   const [existingImages, setExistingImages] = useState([]);
   const [newFiles, setNewFiles] = useState([]);
   const [removeImageIds, setRemoveImageIds] = useState([]);
@@ -321,9 +321,9 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
   }
   async function addExistingProductVariant() {
     const size = newVariantSize.trim().toUpperCase();
-    if (!size || size.length > 10) { setError('Kích cỡ phải có từ 1 đến 10 ký tự.'); return; }
+    if (!['S', 'M', 'L', 'XL', 'XXL'].includes(size)) { setError('Kích cỡ chỉ được chọn S, M, L, XL hoặc XXL.'); return; }
     if (variants.some((item) => item.size.toUpperCase() === size)) { setError('Kích cỡ này đã tồn tại.'); return; }
-    if (variants.length >= 20) { setError('Mỗi sản phẩm được tối đa 20 biến thể.'); return; }
+    if (variants.length >= 5) { setError('Mỗi sản phẩm chỉ được tối đa 5 size.'); return; }
     setVariantBusyId('create'); setError('');
     try { const result = await createAdminVariant(productId, size); setVariants((current) => [...current, result.variant].sort((a, b) => a.size.localeCompare(b.size))); setStockDrafts((current) => ({ ...current, [result.variant.id]: '0' })); setNewVariantSize(''); }
     catch (e) { setError(e.message); } finally { setVariantBusyId(null); }
@@ -361,7 +361,7 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
   }
 
   function addVariant() {
-    if (variants.length >= 20) return;
+    if (variants.length >= 5) return;
     setVariants((current) => [...current, { size: '', stockQuantity: '0' }]);
   }
   function updateVariant(index, key, value) {
@@ -415,13 +415,12 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
       setError('Giá bán phải là bội số của 1.000 VND và không vượt quá 2.147.483.647.');
       return;
     }
-    if (!draft.name.trim() || !draft.categoryId || !draft.teamId) {
-      setError('Vui lòng nhập tên sản phẩm, danh mục và đội bóng.');
+    if (!draft.categoryId || !draft.teamId || !draft.seasonId) {
+      setError('Vui lòng chọn danh mục, đội bóng và mùa giải.');
       return;
     }
     const form = new FormData();
     if (!productId) {
-      form.append('name', draft.name.trim());
       form.append('description', draft.description);
       form.append('categoryId', draft.categoryId);
       form.append('teamId', draft.teamId);
@@ -429,12 +428,12 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
       form.append('shirtType', draft.shirtType);
       form.append('price', String(price));
       if (!newFiles.length) { setError('Cần tải lên ít nhất một ảnh sản phẩm.'); return; }
-      if (!variants.length || variants.length > 20) { setError('Sản phẩm cần từ 1 đến 20 biến thể kích cỡ.'); return; }
+      if (!variants.length || variants.length > 5) { setError('Sản phẩm cần từ 1 đến 5 size.'); return; }
       const normalizedVariants = variants.map((variant) => ({
         size: String(variant.size || '').trim().toUpperCase(),
         stockQuantity: variant.stockQuantity === '' ? Number.NaN : Number(variant.stockQuantity)
       }));
-      if (normalizedVariants.some((variant) => !variant.size || variant.size.length > 10 || !Number.isSafeInteger(variant.stockQuantity) || variant.stockQuantity < 0 || variant.stockQuantity > 2147483647)
+      if (normalizedVariants.some((variant) => !variant.size || !['S', 'M', 'L', 'XL', 'XXL'].includes(variant.size) || !Number.isSafeInteger(variant.stockQuantity) || variant.stockQuantity < 0 || variant.stockQuantity > 2147483647)
         || new Set(normalizedVariants.map((variant) => variant.size)).size !== normalizedVariants.length) {
         setError('Kiểm tra lại kích cỡ (không trùng) và số lượng tồn của từng biến thể.');
         return;
@@ -447,7 +446,6 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
     } else {
       if (!originalProduct) { setError('Chưa tải được dữ liệu sản phẩm để cập nhật.'); return; }
       const changed = [];
-      if (draft.name.trim() !== originalProduct.name) changed.push(['name', draft.name.trim()]);
       if (draft.description !== (originalProduct.description || '')) changed.push(['description', draft.description]);
       if (draft.categoryId !== originalProduct.categoryId) changed.push(['categoryId', draft.categoryId]);
       if (draft.teamId !== originalProduct.teamId) changed.push(['teamId', draft.teamId]);
@@ -481,27 +479,39 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
     }
   }
 
-  const activeCategories = catalogOptions.categories.filter((item) => item.status === 'ACTIVE' || item.id === draft.categoryId);
   const activeTeams = catalogOptions.teams.filter((item) => item.status === 'ACTIVE' || item.id === draft.teamId);
-  const activeSeasons = catalogOptions.seasons.filter((item) => item.status === 'ACTIVE' || item.id === draft.seasonId);
+  const selectedTeam = activeTeams.find((item) => item.id === draft.teamId);
+  const expectedCategoryName = selectedTeam?.teamType === 'NATIONAL' ? 'ĐTQG' : 'CLB';
+  const activeCategories = catalogOptions.categories.filter((item) =>
+    (item.status === 'ACTIVE' || item.id === draft.categoryId)
+    && (!selectedTeam || item.name.trim().toLocaleUpperCase('vi') === expectedCategoryName)
+  );
+  const activeSeasons = catalogOptions.seasons.filter((item) =>
+    (item.status === 'ACTIVE' || item.id === draft.seasonId)
+    && (!selectedTeam || item.seasonType === selectedTeam.teamType)
+  );
+  const selectedSeason = activeSeasons.find((item) => item.id === draft.seasonId);
+  const generatedProductName = selectedTeam && selectedSeason
+    ? `${selectedTeam.name} ${selectedSeason.name} ${draft.shirtType}`
+    : '';
   return (
     <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && onClose()}>
       <section className="catalog-dialog product-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="product-editor-title" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-heading"><div><span className="dashboard-overline">PRODUCT MANAGEMENT</span><h2 id="product-editor-title">{productId ? 'Chỉnh sửa sản phẩm' : 'Tạo sản phẩm mới'}</h2></div><button type="button" className="btn-close" aria-label="Đóng" disabled={saving} onClick={onClose} /></div>
         {loading ? <div className="dashboard-loading">Đang tải dữ liệu sản phẩm…</div> : <form onSubmit={submit}>
           <div className="product-editor-grid">
-            <div className="product-editor-wide"><label htmlFor="product-edit-name">Tên sản phẩm</label><input id="product-edit-name" className="form-control" maxLength="200" required value={draft.name} onChange={(e) => setField('name', e.target.value)} /></div>
+            <div className="product-editor-wide"><label htmlFor="product-edit-name">Tên sản phẩm (tự động)</label><input id="product-edit-name" className="form-control" value={generatedProductName} readOnly /><small className="product-editor-note">Tên được tạo từ đội bóng + mùa giải + loại áo.</small></div>
             <div><label htmlFor="product-edit-category">Danh mục</label><select id="product-edit-category" className="form-select" required value={draft.categoryId} onChange={(e) => setField('categoryId', e.target.value)}><option value="">Chọn danh mục</option>{activeCategories.map((item) => <option key={item.id} value={item.id}>{item.name}{item.status === 'INACTIVE' ? ' (đã ngừng)' : ''}</option>)}</select></div>
-            <div><label htmlFor="product-edit-team">Đội bóng</label><select id="product-edit-team" className="form-select" required value={draft.teamId} onChange={(e) => setField('teamId', e.target.value)}><option value="">Chọn đội bóng</option>{activeTeams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
-            <div><label htmlFor="product-edit-season">Mùa giải</label><select id="product-edit-season" className="form-select" value={draft.seasonId} onChange={(e) => setField('seasonId', e.target.value)}><option value="">Không chọn</option>{activeSeasons.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
-            <div><label htmlFor="product-edit-shirt">Loại áo</label><select id="product-edit-shirt" className="form-select" value={draft.shirtType} onChange={(e) => setField('shirtType', e.target.value)}><option value="HOME">Sân nhà</option><option value="AWAY">Sân khách</option><option value="THIRD">Áo thứ ba</option><option value="GOALKEEPER">Thủ môn</option><option value="TRAINING">Tập luyện</option></select></div>
+            <div><label htmlFor="product-edit-team">Đội bóng</label><select id="product-edit-team" className="form-select" required value={draft.teamId} onChange={(e) => { const teamId = e.target.value; const team = activeTeams.find((item) => item.id === teamId); const category = catalogOptions.categories.find((item) => item.name.trim().toLocaleUpperCase('vi') === (team?.teamType === 'NATIONAL' ? 'ĐTQG' : 'CLB')); setDraft((current) => ({ ...current, teamId, categoryId: category?.id || '', seasonId: '' })); }}><option value="">Chọn đội bóng</option>{activeTeams.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.teamType === 'NATIONAL' ? 'ĐTQG' : 'CLB'}</option>)}</select></div>
+            <div><label htmlFor="product-edit-season">Mùa giải</label><select id="product-edit-season" className="form-select" required value={draft.seasonId} onChange={(e) => setField('seasonId', e.target.value)}><option value="">Chọn mùa giải</option>{activeSeasons.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+            <div><label htmlFor="product-edit-shirt">Loại áo</label><select id="product-edit-shirt" className="form-select" value={draft.shirtType} onChange={(e) => setField('shirtType', e.target.value)}><option value="HOME">Sân nhà</option><option value="AWAY">Sân khách</option><option value="THIRD">Áo thứ ba</option></select></div>
             <div><label htmlFor="product-edit-price">Giá bán (VND)</label><input id="product-edit-price" className="form-control" type="number" min="0" max="2147483647" step={VND_INPUT_STEP} required value={draft.price} onChange={(e) => setField('price', e.target.value)} /><small className="product-editor-note">Nhập theo bội số 1.000 VND (ví dụ: 150000).</small></div>
             <div className="product-editor-wide"><label htmlFor="product-edit-description">Mô tả</label><textarea id="product-edit-description" className="form-control" rows="3" maxLength="2000" value={draft.description} onChange={(e) => setField('description', e.target.value)} /></div>
           </div>
-          {!productId && <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Biến thể kích cỡ và tồn kho</h3><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variants.length >= 20} onClick={addVariant}>＋ Thêm kích cỡ</button></div>
-            {variants.map((variant, index) => <div className="product-variant-row" key={index}><input className="form-control" aria-label="Kích cỡ" maxLength="10" placeholder="Size" value={variant.size} onChange={(e) => updateVariant(index, 'size', e.target.value)} /><input className="form-control" aria-label="Số lượng tồn" type="number" min="0" max="2147483647" step="1" value={variant.stockQuantity} onChange={(e) => updateVariant(index, 'stockQuantity', e.target.value)} /><button className="btn btn-sm btn-outline-danger" type="button" disabled={variants.length <= 1} onClick={() => removeVariant(index)}>Xóa</button></div>)}
+          {!productId && <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Biến thể kích cỡ và tồn kho</h3><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variants.length >= 5} onClick={addVariant}>＋ Thêm kích cỡ</button></div>
+            {variants.map((variant, index) => <div className="product-variant-row" key={index}><select className="form-select" aria-label="Kích cỡ" value={variant.size} onChange={(e) => updateVariant(index, 'size', e.target.value)}><option value="">Chọn size</option>{['S', 'M', 'L', 'XL', 'XXL'].filter((size) => size === variant.size || !variants.some((item, itemIndex) => itemIndex !== index && item.size === size)).map((size) => <option key={size} value={size}>{size}</option>)}</select><input className="form-control" aria-label="Số lượng tồn" type="number" min="0" max="2147483647" step="1" value={variant.stockQuantity} onChange={(e) => updateVariant(index, 'stockQuantity', e.target.value)} /><button className="btn btn-sm btn-outline-danger" type="button" disabled={variants.length <= 1} onClick={() => removeVariant(index)}>Xóa</button></div>)}
           </div>}
-          {productId && <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Biến thể hiện có</h3><span className="product-editor-note">{variants.length}/20 biến thể</span></div><p className="product-editor-note">Có thể thêm size mới. Chỉ xóa cứng biến thể chưa có đơn hàng, giỏ hàng hoặc lịch sử tồn kho và đang có tồn kho bằng 0; biến thể đã phát sinh dữ liệu chỉ có thể tắt để bảo toàn lịch sử.</p><div className="product-variant-row"><input className="form-control" maxLength="10" value={newVariantSize} onChange={(e) => setNewVariantSize(e.target.value)} placeholder="Size mới (VD: XXL)" aria-label="Kích cỡ mới" disabled={variantBusyId==='create' || variants.length>=20} /><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variantBusyId==='create' || variants.length>=20 || !newVariantSize.trim()} onClick={addExistingProductVariant}>{variantBusyId==='create'?'Đang thêm…':'＋ Thêm size'}</button></div><div className="product-variant-management">{variants.map((variant) => <div className="product-variant-manage-row" key={variant.id}><strong>{variant.size}</strong><input className="form-control" type="number" min="0" max="2147483647" step="1" aria-label={'Tồn kho '+variant.size} value={stockDrafts[variant.id] ?? String(variant.stockQuantity)} onChange={(e) => setStockDrafts((current) => ({ ...current, [variant.id]: e.target.value }))} /><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variantBusyId===variant.id} onClick={() => saveVariantStock(variant)}>Lưu tồn</button><button className={'btn btn-sm '+(variant.status==='ACTIVE'?'btn-outline-danger':'btn-outline-success')} type="button" disabled={variantBusyId===variant.id} onClick={() => toggleVariantStatus(variant)}>{variant.status==='ACTIVE'?'Tắt':'Bật'}</button><button className="btn btn-sm btn-outline-danger" type="button" disabled={variantBusyId===variant.id} onClick={() => removeExistingProductVariant(variant)}>Xóa</button></div>)}</div></div>}
+          {productId && <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Biến thể hiện có</h3><span className="product-editor-note">{variants.length}/5 size</span></div><p className="product-editor-note">Có thể thêm size mới trong danh sách S, M, L, XL, XXL. Chỉ xóa cứng biến thể chưa có đơn hàng, giỏ hàng hoặc lịch sử tồn kho và đang có tồn kho bằng 0; biến thể đã phát sinh dữ liệu chỉ có thể tắt để bảo toàn lịch sử.</p><div className="product-variant-row"><select className="form-select" value={newVariantSize} onChange={(e) => setNewVariantSize(e.target.value)} aria-label="Kích cỡ mới" disabled={variantBusyId==='create' || variants.length>=5}><option value="">Chọn size mới</option>{['S', 'M', 'L', 'XL', 'XXL'].filter((size) => !variants.some((item) => item.size === size)).map((size) => <option key={size} value={size}>{size}</option>)}</select><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variantBusyId==='create' || variants.length>=5 || !newVariantSize.trim()} onClick={addExistingProductVariant}>{variantBusyId==='create'?'Đang thêm…':'＋ Thêm size'}</button></div><div className="product-variant-management">{variants.map((variant) => <div className="product-variant-manage-row" key={variant.id}><strong>{variant.size}</strong><input className="form-control" type="number" min="0" max="2147483647" step="1" aria-label={'Tồn kho '+variant.size} value={stockDrafts[variant.id] ?? String(variant.stockQuantity)} onChange={(e) => setStockDrafts((current) => ({ ...current, [variant.id]: e.target.value }))} /><button className="btn btn-sm btn-outline-secondary" type="button" disabled={variantBusyId===variant.id} onClick={() => saveVariantStock(variant)}>Lưu tồn</button><button className={'btn btn-sm '+(variant.status==='ACTIVE'?'btn-outline-danger':'btn-outline-success')} type="button" disabled={variantBusyId===variant.id} onClick={() => toggleVariantStatus(variant)}>{variant.status==='ACTIVE'?'Tắt':'Bật'}</button><button className="btn btn-sm btn-outline-danger" type="button" disabled={variantBusyId===variant.id} onClick={() => removeExistingProductVariant(variant)}>Xóa</button></div>)}</div></div>}
           <div className="product-editor-section"><div className="product-editor-section-heading"><h3>Hình ảnh sản phẩm</h3><label className="btn btn-sm btn-outline-secondary product-file-label">＋ Thêm ảnh<input type="file" accept="image/jpeg,image/png" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} /></label></div>
             <p className="product-editor-note">JPG/PNG, tối đa 10 MB mỗi ảnh và tối đa 10 ảnh/sản phẩm. Ảnh mới sẽ được tạo embedding tự động sau khi lưu.</p>
             <div className="product-image-editor-grid">
@@ -642,20 +652,6 @@ function ProductWorkspace({ account, onLogout }) {
     catch (e) { setError(e.message); }
     finally { setOperationBusy(false); }
   }
-  async function handleCopyProduct(product) {
-    setOperationBusy(true); setError(''); setOperationMessage('');
-    try { await copyAdminProduct(product.id); adminProductCache.clear(); setOperationMessage('Đã tạo bản sao sản phẩm ' + product.productCode + '. Bản sao ở trạng thái ngừng bán, tồn kho bằng 0.'); setRefreshKey((value) => value + 1); }
-    catch (e) { setError(e.message); }
-    finally { setOperationBusy(false); }
-  }
-  async function handleBulkCopy() {
-    if (selectedIds.length > 100) { setError('Chỉ có thể sao chép tối đa 100 sản phẩm mỗi lần.'); return; }
-    if (!selectedIds.length || !window.confirm('Sao chép ' + selectedIds.length + ' sản phẩm đã chọn?')) return;
-    setOperationBusy(true); setError(''); setOperationMessage('');
-    try { const data = await bulkCopyAdminProducts(selectedIds); setOperationMessage('Sao chép hoàn tất: ' + data.summary.copiedCount + ' thành công, ' + data.summary.failedCount + ' thất bại.'); setSelectedIds([]); adminProductCache.clear(); setRefreshKey((value) => value + 1); }
-    catch (e) { setError(e.message); }
-    finally { setOperationBusy(false); }
-  }
   async function handleBulkDelete() {
     if (selectedIds.length > 100) { setError('Chỉ có thể xóa tối đa 100 sản phẩm mỗi lần.'); return; }
     if (!selectedIds.length || !window.confirm('Xóa ' + selectedIds.length + ' sản phẩm? Sản phẩm có lịch sử đơn hàng hoặc điều chỉnh kho sẽ bị từ chối xóa.')) return;
@@ -757,7 +753,7 @@ function ProductWorkspace({ account, onLogout }) {
               <select className="form-select filter-select" value={categoryId} onChange={(event) => { setCategoryId(event.target.value); setPage(1); }} aria-label="Lọc danh mục"><option value="">Mọi danh mục</option>{catalogOptions.categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
               <select className="form-select filter-select" value={teamId} onChange={(event) => { setTeamId(event.target.value); setPage(1); }} aria-label="Lọc đội bóng"><option value="">Mọi đội bóng</option>{catalogOptions.teams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
               <select className="form-select filter-select" value={seasonId} onChange={(event) => { setSeasonId(event.target.value); setPage(1); }} aria-label="Lọc mùa giải"><option value="">Mọi mùa giải</option>{catalogOptions.seasons.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-              <select className="form-select filter-select" value={shirtType} onChange={(event) => { setShirtType(event.target.value); setPage(1); }} aria-label="Lọc loại áo"><option value="">Mọi loại áo</option><option value="HOME">Sân nhà</option><option value="AWAY">Sân khách</option><option value="THIRD">Áo thứ ba</option><option value="GOALKEEPER">Thủ môn</option><option value="TRAINING">Tập luyện</option></select>
+              <select className="form-select filter-select" value={shirtType} onChange={(event) => { setShirtType(event.target.value); setPage(1); }} aria-label="Lọc loại áo"><option value="">Mọi loại áo</option><option value="HOME">Sân nhà</option><option value="AWAY">Sân khách</option><option value="THIRD">Áo thứ ba</option></select>
               <select className="form-select filter-select" value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sắp xếp theo">
                 <option value="createdAt">Ngày tạo</option><option value="name">Tên sản phẩm</option><option value="productCode">Mã sản phẩm</option><option value="price">Giá bán</option><option value="updatedAt">Ngày cập nhật</option>
               </select>
@@ -772,7 +768,7 @@ function ProductWorkspace({ account, onLogout }) {
             </div>
             {operationMessage && <div className="alert alert-info m-3" role="status">{operationMessage}</div>}
             {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
-            {selectedIds.length > 0 && <div className="product-bulk-toolbar"><strong>Đã chọn {selectedIds.length} sản phẩm</strong><button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={handleBulkCopy}>Sao chép đã chọn</button><button className="btn btn-sm btn-outline-danger" type="button" disabled={operationBusy} onClick={handleBulkDelete}>Xóa hàng loạt</button><button className="btn btn-sm btn-link" type="button" onClick={() => setSelectedIds([])}>Bỏ chọn</button></div>}
+            {selectedIds.length > 0 && <div className="product-bulk-toolbar"><strong>Đã chọn {selectedIds.length} sản phẩm</strong><button className="btn btn-sm btn-outline-danger" type="button" disabled={operationBusy} onClick={handleBulkDelete}>Xóa hàng loạt</button><button className="btn btn-sm btn-link" type="button" onClick={() => setSelectedIds([])}>Bỏ chọn</button></div>}
             <div className="table-responsive">
               <table className="table product-table align-middle mb-0">
                 <thead><tr><th><input type="checkbox" aria-label="Chọn tất cả sản phẩm trên trang" checked={result.items.length > 0 && result.items.every((item) => selectedIds.includes(item.id))} onChange={(event) => setSelectedIds((current) => event.target.checked ? Array.from(new Set([...current, ...result.items.map((item) => item.id)])) : current.filter((id) => !result.items.some((item) => item.id === id)))} /></th>{visibleColumns.map((column) => <th key={column.key}>{column.label}</th>)}<th className="text-end">THAO TÁC</th></tr></thead>
@@ -782,7 +778,7 @@ function ProductWorkspace({ account, onLogout }) {
                   {result.items.map((product) => <tr key={product.id}>
                     <td><input type="checkbox" aria-label={'Chọn ' + product.name} checked={selectedIds.includes(product.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, product.id] : current.filter((id) => id !== product.id))} /></td>
                     {visibleColumns.map((column) => <td key={column.key}>{renderCell(product, column.key)}</td>)}
-                    <td><div className="product-row-actions"><button className="btn btn-sm btn-outline-secondary" type="button" onClick={() => { setEditorProductId(product.id); setEditorOpen(true); }}>Sửa</button><button className="btn btn-sm btn-outline-secondary" type="button" disabled={operationBusy} onClick={() => handleCopyProduct(product)}>Sao chép</button><button className={'btn btn-sm ' + (product.status === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success')} type="button" disabled={operationBusy} onClick={() => handleProductStatus(product)}>{product.status === 'ACTIVE' ? 'Ngừng bán' : 'Kích hoạt'}</button></div></td>
+                    <td><div className="product-row-actions"><button className="btn btn-sm btn-outline-secondary" type="button" onClick={() => { setEditorProductId(product.id); setEditorOpen(true); }}>Sửa</button><button className={'btn btn-sm ' + (product.status === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success')} type="button" disabled={operationBusy} onClick={() => handleProductStatus(product)}>{product.status === 'ACTIVE' ? 'Ngừng bán' : 'Kích hoạt'}</button></div></td>
                   </tr>)}
                 </tbody>
               </table>
@@ -827,8 +823,17 @@ function AdminCatalogWorkspace({ account, onLogout }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ name: '', description: '', startYear: '', endYear: '' });
+  const [form, setForm] = useState({ name: '', description: '', teamType: 'CLUB', seasonType: 'CLUB', startYear: '', endYear: '' });
   const [formError, setFormError] = useState('');
+
+  const isCategory = entity === 'categories';
+  const isTeam = entity === 'teams';
+  const isSeason = entity === 'seasons';
+  const title = isCategory ? 'Danh mục áo' : isTeam ? 'Đội bóng' : 'Mùa giải';
+  const columnCount = isSeason || isTeam ? 6 : 5;
+  const seasonPreview = form.seasonType === 'CLUB'
+    ? (form.startYear && form.endYear ? `${form.startYear}/${String(form.endYear).slice(-2)}` : '')
+    : form.startYear;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -857,7 +862,7 @@ function AdminCatalogWorkspace({ account, onLogout }) {
 
   function openCreate() {
     setEditing({ id: null });
-    setForm({ name: '', description: '', startYear: '', endYear: '' });
+    setForm({ name: '', description: '', teamType: 'CLUB', seasonType: 'CLUB', startYear: '', endYear: '' });
     setFormError('');
   }
 
@@ -866,6 +871,8 @@ function AdminCatalogWorkspace({ account, onLogout }) {
     setForm({
       name: item.name,
       description: item.description || '',
+      teamType: item.teamType || 'CLUB',
+      seasonType: item.seasonType || 'CLUB',
       startYear: item.startYear === undefined ? '' : String(item.startYear),
       endYear: item.endYear === undefined ? '' : String(item.endYear),
     });
@@ -874,25 +881,33 @@ function AdminCatalogWorkspace({ account, onLogout }) {
 
   async function saveEntry(event) {
     event.preventDefault();
-    if (!form.name.trim()) { setFormError('Vui lòng nhập tên.'); return; }
+    const payload = { description: form.description.trim() || null };
 
-    const payload = {
-      name: form.name.trim(),
-      description: form.description.trim() || null,
-    };
     if (isSeason) {
       const startYear = Number(form.startYear);
-      const endYear = Number(form.endYear);
-      if (!form.startYear.trim() || !form.endYear.trim() || !Number.isInteger(startYear) || !Number.isInteger(endYear)) {
-        setFormError('Vui lòng nhập năm bắt đầu và năm kết thúc hợp lệ.');
+      const endYear = form.seasonType === 'NATIONAL' ? startYear : Number(form.endYear);
+      if (!form.startYear.trim() || !Number.isInteger(startYear) || !Number.isInteger(endYear)) {
+        setFormError('Vui lòng nhập năm hợp lệ.');
         return;
       }
-      if (startYear > endYear) {
-        setFormError('Năm kết thúc phải lớn hơn hoặc bằng năm bắt đầu.');
+      if (form.seasonType === 'CLUB' && endYear !== startYear + 1) {
+        setFormError('Mùa giải CLB phải kéo dài qua hai năm liên tiếp, ví dụ 2025/26.');
         return;
       }
+      if (form.seasonType === 'NATIONAL' && endYear !== startYear) {
+        setFormError('Mùa giải đội tuyển quốc gia chỉ dùng một năm, ví dụ 2026.');
+        return;
+      }
+      payload.seasonType = form.seasonType;
       payload.startYear = startYear;
       payload.endYear = endYear;
+    } else {
+      if (!form.name.trim()) {
+        setFormError(isCategory ? 'Vui lòng chọn danh mục.' : 'Vui lòng nhập tên đội bóng.');
+        return;
+      }
+      payload.name = form.name.trim();
+      if (isTeam) payload.teamType = form.teamType;
     }
 
     setSaving(true);
@@ -919,12 +934,6 @@ function AdminCatalogWorkspace({ account, onLogout }) {
     }
   }
 
-  const isCategory = entity === 'categories';
-  const isTeam = entity === 'teams';
-  const isSeason = entity === 'seasons';
-  const title = isCategory ? 'Danh mục áo' : isTeam ? 'Đội bóng' : 'Mùa giải';
-  const columnCount = isSeason ? 6 : 5;
-
   return (
     <div className="admin-shell">
       <AdminSidebar account={account} />
@@ -941,17 +950,19 @@ function AdminCatalogWorkspace({ account, onLogout }) {
           <section className="table-panel">
             <div className="toolbar catalog-toolbar"><div className="search-wrap"><span aria-hidden="true">⌕</span><input value={keyword} onChange={(event) => { setKeyword(event.target.value); setPage(1); }} placeholder={isCategory ? 'Tìm tên danh mục…' : isTeam ? 'Tìm tên đội bóng…' : 'Tìm tên mùa giải…'} aria-label="Tìm kiếm" /></div><select className="form-select filter-select" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Lọc trạng thái"><option value="">Tất cả trạng thái</option><option value="ACTIVE">Đang hoạt động</option><option value="INACTIVE">Ngừng hoạt động</option></select></div>
             {error && <div className="alert alert-danger m-3" role="alert">{error}</div>}
-            <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>TÊN</th>{isSeason && <th>GIAI ĐOẠN</th>}<th>MÔ TẢ</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th className="text-end">THAO TÁC</th></tr></thead><tbody>
+            <div className="table-responsive"><table className="table product-table align-middle mb-0"><thead><tr><th>TÊN</th>{isTeam && <th>PHÂN LOẠI</th>}{isSeason && <th>LOẠI</th>}<th>MÔ TẢ</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th className="text-end">THAO TÁC</th></tr></thead><tbody>
               {loading && result.items.length === 0 && <tr><td colSpan={columnCount} className="empty-state">Đang tải dữ liệu…</td></tr>}
               {!loading && result.items.length === 0 && <tr><td colSpan={columnCount} className="empty-state">Chưa có dữ liệu phù hợp.</td></tr>}
-              {result.items.map((item) => <tr key={item.id}><td><span className="product-name">{item.name}</span></td>{isSeason && <td><span className="season-year-range">{item.startYear} — {item.endYear}</span></td>}<td className="catalog-description">{item.description || '—'}</td><td><span className={`status-pill ${item.status === 'ACTIVE' ? 'is-active' : 'is-inactive'}`}>{item.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}</span></td><td>{formatDate(item.updatedAt)}</td><td><div className="catalog-row-actions"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openEdit(item)}>Sửa</button><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => toggleStatus(item)}>{item.status === 'ACTIVE' ? 'Ngừng' : 'Kích hoạt'}</button></div></td></tr>)}
+              {result.items.map((item) => <tr key={item.id}><td><span className="product-name">{item.name}</span></td>{isTeam && <td>{item.teamType === 'NATIONAL' ? 'Đội tuyển quốc gia' : 'Câu lạc bộ'}</td>}{isSeason && <td>{item.seasonType === 'NATIONAL' ? 'Đội tuyển quốc gia' : 'Câu lạc bộ'}</td>}<td className="catalog-description">{item.description || '—'}</td><td><span className={`status-pill ${item.status === 'ACTIVE' ? 'is-active' : 'is-inactive'}`}>{item.status === 'ACTIVE' ? 'Đang hoạt động' : 'Ngừng hoạt động'}</span></td><td>{formatDate(item.updatedAt)}</td><td><div className="catalog-row-actions"><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => openEdit(item)}>Sửa</button><button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => toggleStatus(item)}>{item.status === 'ACTIVE' ? 'Ngừng' : 'Kích hoạt'}</button></div></td></tr>)}
             </tbody></table></div>
             <footer className="table-footer"><span>Hiển thị {result.items.length} / {result.pagination.totalItems} bản ghi</span><div className="pagination-controls"><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>Trước</button><span className="page-number">{page}</span><button className="btn btn-sm btn-outline-secondary" type="button" disabled={page >= result.pagination.totalPages || loading} onClick={() => setPage((value) => value + 1)}>Sau</button></div></footer>
           </section>
         </section>
       </main>
-      {editing && <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && setEditing(null)}><section className="catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalog-dialog-title" onClick={(event) => event.stopPropagation()}><div className="dialog-heading"><h2 id="catalog-dialog-title">{editing.id ? 'Chỉnh sửa' : 'Thêm'} {isCategory ? 'danh mục' : isTeam ? 'đội bóng' : 'mùa giải'}</h2><button type="button" className="btn-close" onClick={() => setEditing(null)} aria-label="Đóng" disabled={saving} /></div><form onSubmit={saveEntry}><label htmlFor="catalog-name">Tên</label><input id="catalog-name" className="form-control" maxLength="100" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} autoFocus required />
-        {isSeason && <div className="season-year-fields"><div><label htmlFor="season-start-year">Năm bắt đầu</label><input id="season-start-year" className="form-control" type="number" step="1" value={form.startYear} onChange={(event) => setForm((current) => ({ ...current, startYear: event.target.value }))} required /></div><div><label htmlFor="season-end-year">Năm kết thúc</label><input id="season-end-year" className="form-control" type="number" step="1" value={form.endYear} onChange={(event) => setForm((current) => ({ ...current, endYear: event.target.value }))} required /></div></div>}
+      {editing && <div className="modal-backdrop-custom" role="presentation" onClick={() => !saving && setEditing(null)}><section className="catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalog-dialog-title" onClick={(event) => event.stopPropagation()}><div className="dialog-heading"><h2 id="catalog-dialog-title">{editing.id ? 'Chỉnh sửa' : 'Thêm'} {isCategory ? 'danh mục' : isTeam ? 'đội bóng' : 'mùa giải'}</h2><button type="button" className="btn-close" onClick={() => setEditing(null)} aria-label="Đóng" disabled={saving} /></div><form onSubmit={saveEntry}>
+        {isCategory && <><label htmlFor="catalog-name">Danh mục</label><select id="catalog-name" className="form-select" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} required><option value="">Chọn danh mục</option><option value="CLB">CLB</option><option value="ĐTQG">ĐTQG</option></select></>}
+        {isTeam && <><label htmlFor="catalog-name">Tên đội bóng</label><input id="catalog-name" className="form-control" maxLength="100" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} autoFocus required /><label htmlFor="team-type">Phân loại đội bóng</label><select id="team-type" className="form-select" value={form.teamType} onChange={(event) => setForm((current) => ({ ...current, teamType: event.target.value }))}><option value="CLUB">Câu lạc bộ</option><option value="NATIONAL">Đội tuyển quốc gia</option></select></>}
+        {isSeason && <><label htmlFor="season-type">Loại mùa giải</label><select id="season-type" className="form-select" value={form.seasonType} onChange={(event) => setForm((current) => ({ ...current, seasonType: event.target.value, endYear: event.target.value === 'NATIONAL' ? current.startYear : String(Number(current.startYear || 0) + 1) }))}><option value="CLUB">Câu lạc bộ</option><option value="NATIONAL">Đội tuyển quốc gia</option></select><div className="season-year-fields"><div><label htmlFor="season-start-year">{form.seasonType === 'CLUB' ? 'Năm bắt đầu' : 'Năm'}</label><input id="season-start-year" className="form-control" type="number" min="1900" max="2200" step="1" value={form.startYear} onChange={(event) => setForm((current) => ({ ...current, startYear: event.target.value, endYear: current.seasonType === 'NATIONAL' ? event.target.value : String(Number(event.target.value || 0) + 1) }))} required /></div>{form.seasonType === 'CLUB' && <div><label htmlFor="season-end-year">Năm kết thúc</label><input id="season-end-year" className="form-control" type="number" min="1900" max="2200" step="1" value={form.endYear} onChange={(event) => setForm((current) => ({ ...current, endYear: event.target.value }))} required /></div>}</div><label htmlFor="season-name-preview">Tên mùa giải</label><input id="season-name-preview" className="form-control" value={seasonPreview} readOnly /></>}
         <label htmlFor="catalog-description">Mô tả</label><textarea id="catalog-description" className="form-control" rows="4" maxLength="2000" value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />{formError && <div className="alert alert-danger mt-3" role="alert">{formError}</div>}<div className="catalog-dialog-actions"><button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)} disabled={saving}>Hủy</button><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button></div></form></section></div>}
     </div>
   );
@@ -2232,7 +2243,7 @@ function PublicHomePage() {
 }
 
 const PRODUCT_PAGE_SIZE = 12;
-const SHIRT_TYPE_LABELS = { HOME: 'Sân nhà', AWAY: 'Sân khách', THIRD: 'Áo thứ ba', GOALKEEPER: 'Thủ môn', TRAINING: 'Tập luyện' };
+const SHIRT_TYPE_LABELS = { HOME: 'Sân nhà', AWAY: 'Sân khách', THIRD: 'Áo thứ ba' };
 function formatStorePrice(value) {
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(value || 0));
 }

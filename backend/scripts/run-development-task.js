@@ -173,7 +173,9 @@ if (
       console.log(`\n=== Running ${currentTaskName} ===\n`);
       const result = spawnSync(
         process.execPath,
-        tasks[currentTaskName],
+        tasks[currentTaskName].includes('--test')
+          ? [tasks[currentTaskName][0], '--test-concurrency=1', ...tasks[currentTaskName].slice(1)]
+          : tasks[currentTaskName],
         {
           cwd: backendDirectory,
           env: process.env,

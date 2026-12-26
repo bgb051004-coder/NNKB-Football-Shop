@@ -170,6 +170,9 @@ async function finalizeUploads(uploads) {
       );
     }
 
+    if (error?.code === 'P2002') {
+      throw new AppError(409, 'PRODUCT_COMBINATION_EXISTS', 'Sản phẩm của đội bóng, mùa giải và loại áo này đã tồn tại.');
+    }
     throw error;
   }
 }
@@ -659,21 +662,22 @@ export async function createAdminProductWithImages(
     }
 
     const createdProduct = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM categories WHERE id = ${data.categoryId}::uuid FOR SHARE`;
+      await tx.$queryRaw`SELECT id FROM teams WHERE id = ${data.teamId}::uuid FOR SHARE`;
+      await tx.$queryRaw`SELECT id FROM seasons WHERE id = ${data.seasonId}::uuid FOR SHARE`;
       const [category, team, season] = await Promise.all([
         tx.category.findFirst({
           where: { id: data.categoryId, status: 'ACTIVE' },
-          select: { id: true },
+          select: { id: true, normalizedName: true },
         }),
         tx.team.findFirst({
           where: { id: data.teamId, status: 'ACTIVE' },
-          select: { id: true },
+          select: { id: true, name: true, teamType: true },
         }),
-        data.seasonId
-          ? tx.season.findFirst({
-              where: { id: data.seasonId, status: 'ACTIVE' },
-              select: { id: true },
-            })
-          : Promise.resolve(null),
+        tx.season.findFirst({
+          where: { id: data.seasonId, status: 'ACTIVE' },
+          select: { id: true, name: true, seasonType: true },
+        }),
       ]);
 
       if (!category) {
@@ -682,17 +686,24 @@ export async function createAdminProductWithImages(
       if (!team) {
         throw new AppError(404, 'TEAM_NOT_FOUND', 'Active team not found.');
       }
-      if (data.seasonId && !season) {
+      if (!season) {
         throw new AppError(404, 'SEASON_NOT_FOUND', 'Active season not found.');
       }
+      if (category.normalizedName !== (team.teamType === 'CLUB' ? 'clb' : 'dtqg')) {
+        throw new AppError(422, 'PRODUCT_CATEGORY_TEAM_TYPE_MISMATCH', 'Danh mục sản phẩm phải khớp với loại đội bóng (CLB hoặc ĐTQG).');
+      }
+      if (season.seasonType !== team.teamType) {
+        throw new AppError(422, 'PRODUCT_SEASON_TEAM_TYPE_MISMATCH', 'Loại mùa giải phải khớp với loại đội bóng.');
+      }
 
+      const generatedName = `${team.name} ${season.name} ${data.shirtType}`;
       const product = await tx.product.create({
         data: {
-          name: data.name,
+          name: generatedName,
           description: data.description ?? null,
           categoryId: data.categoryId,
           teamId: data.teamId,
-          seasonId: data.seasonId ?? null,
+          seasonId: data.seasonId,
           shirtType: data.shirtType,
           price: data.price,
           status: 'ACTIVE',
@@ -748,7 +759,7 @@ export async function createAdminProductWithImages(
       return {
         productId: product.id,
         productCode: product.productCode,
-        name: data.name,
+        name: generatedName,
         variantCount: product.variants.length,
         imageCount: images.length,
       };
@@ -803,6 +814,9 @@ export async function createAdminProductWithImages(
   } catch (error) {
     if (!committed) {
       await cleanupFinalizedUploads(finalized, stagedKeys);
+    }
+    if (error?.code === 'P2002') {
+      throw new AppError(409, 'PRODUCT_COMBINATION_EXISTS', 'Sản phẩm của đội bóng, mùa giải và loại áo này đã tồn tại.');
     }
     throw error;
   }

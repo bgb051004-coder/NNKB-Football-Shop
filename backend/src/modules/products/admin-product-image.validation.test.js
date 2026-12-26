@@ -40,12 +40,12 @@ test('image and history list pagination accepts only the designed limits', () =>
 
 test('JSON product patch remains metadata-only', async () => {
   const req = {
-    body: { name: 'Updated shirt' },
+    body: { description: 'Updated shirt description' },
     is: () => false,
   };
 
   assert.equal(await runValidation(req), undefined);
-  assert.deepEqual(req.validatedBody, { name: 'Updated shirt' });
+  assert.deepEqual(req.validatedBody, { description: 'Updated shirt description' });
   assert.equal(req.validatedImageMutation, null);
 });
 
@@ -141,7 +141,7 @@ test('multipart Product create requires image and validates JSON variant/image m
   const noImage = await new Promise((resolve) => {
     validateAdminProductCreateRequest({
       body: {
-        name: 'Test shirt',
+        seasonId: 'a4b1d64a-45e7-4d68-b0cf-36ec7e671ad1',
         categoryId: 'c71b1d83-60f2-4c0f-a0de-46e7a1a1d1b3',
         teamId: '1968cb03-885f-4811-b508-fc93d2dc9e72',
         shirtType: 'HOME',
@@ -158,7 +158,7 @@ test('multipart Product create requires image and validates JSON variant/image m
     new URL('../../../scripts/fixtures/test-shirt.jpg', import.meta.url)
   );
   const req = multipartRequest({
-    name: 'Test shirt',
+    seasonId: 'a4b1d64a-45e7-4d68-b0cf-36ec7e671ad1',
     categoryId: 'c71b1d83-60f2-4c0f-a0de-46e7a1a1d1b3',
     teamId: '1968cb03-885f-4811-b508-fc93d2dc9e72',
     shirtType: 'HOME',
