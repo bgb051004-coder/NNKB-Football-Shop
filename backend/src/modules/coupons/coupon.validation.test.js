@@ -16,6 +16,9 @@ test('Coupon request schemas apply pagination defaults and normalize input', () 
   assert.deepEqual(couponListQuerySchema.parse({}), { page: 1, limit: 10 });
   assert.equal(adminCouponListQuerySchema.parse({ status: 'ACTIVE', limit: '15' }).limit, 15);
   assert.equal(validateCouponSchema.parse({ code: ' NNKB10 ' }).code, 'NNKB10');
+  assert.deepEqual(validateCouponSchema.parse({ code: 'NNKB10', cartItemIds: ['d2719a5b-5a2e-4b71-9b0c-3a7dbe4b89f3'] }).cartItemIds, ['d2719a5b-5a2e-4b71-9b0c-3a7dbe4b89f3']);
+  assert.equal(validateCouponSchema.safeParse({ code: 'NNKB10', cartItemIds: [] }).success, false);
+  assert.equal(validateCouponSchema.safeParse({ code: 'NNKB10', cartItemIds: ['d2719a5b-5a2e-4b71-9b0c-3a7dbe4b89f3', 'd2719a5b-5a2e-4b71-9b0c-3a7dbe4b89f3'] }).success, false);
 });
 
 test('Coupon create accepts a valid percentage coupon and rejects invalid ranges', () => {
