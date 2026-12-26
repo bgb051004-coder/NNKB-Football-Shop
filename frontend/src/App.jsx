@@ -2857,6 +2857,17 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
   const pagination = result.pagination || { page, limit, totalItems: result.items?.length || 0, totalPages: 1 };
   const items = result.items || [];
   const typeLabels = {};
+  const allVisibleSelected = items.length > 0 && items.every((item) => selectedIds.includes(item.id));
+  const someVisibleSelected = items.some((item) => selectedIds.includes(item.id));
+
+  function toggleSelectAllVisible(checked) {
+    setSelectedIds((current) => {
+      const visibleIds = items.map((item) => item.id);
+      return checked
+        ? [...new Set([...current, ...visibleIds])]
+        : current.filter((id) => !visibleIds.includes(id));
+    });
+  }
 
   return <div className="admin-shell">
     <AdminSidebar account={account} />
@@ -2867,7 +2878,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
         <div className="summary-strip"><div><span>TỔNG THÔNG BÁO</span><strong>{Number(pagination.totalItems || 0).toLocaleString('vi-VN')}</strong><small>Theo bộ lọc hiện tại</small></div><div><span>CHƯA ĐỌC</span><strong>{Number(result.unreadCount || 0).toLocaleString('vi-VN')}</strong><small>Thông báo cần theo dõi</small></div><div><span>ĐANG HIỂN THỊ</span><strong>{items.length}</strong><small>Trên trang hiện tại</small></div></div>
         <section className="table-panel">
           <div className="toolbar admin-notification-toolbar">
-            <div className="admin-notification-selection-actions"><span>{selectedIds.length} đã chọn</span><button className="btn btn-primary btn-sm" type="button" disabled={!selectedIds.some((id) => items.some((item) => item.id === id && !item.isRead)) || busy} onClick={markSelectedRead}>Đánh dấu đã đọc</button><button className="btn btn-outline-secondary btn-sm" type="button" disabled={!selectedIds.length || busy} onClick={() => setSelectedIds([])}>Bỏ chọn</button></div>
+            <div className="admin-notification-selection-actions"><label className="admin-notification-select-all"><input type="checkbox" checked={allVisibleSelected} ref={(element) => { if (element) element.indeterminate = someVisibleSelected && !allVisibleSelected; }} onChange={(event) => toggleSelectAllVisible(event.target.checked)} disabled={!items.length || loading || busy} /><span>Chọn tất cả</span></label><span>{selectedIds.length} đã chọn</span><button className="btn btn-primary btn-sm" type="button" disabled={!selectedIds.some((id) => items.some((item) => item.id === id && !item.isRead)) || busy} onClick={markSelectedRead}>Đánh dấu đã đọc</button><button className="btn btn-outline-secondary btn-sm" type="button" disabled={!selectedIds.length || busy} onClick={() => setSelectedIds([])}>Bỏ chọn</button></div>
             <label className="notification-filter"><span>MÃ LOẠI THÔNG BÁO</span><input className="form-control" value={filters.type} maxLength={50} placeholder="Ví dụ: ORDER_CREATED" onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, type: e.target.value.trim() })); }} /></label>
             <label className="notification-filter"><span>TRẠNG THÁI</span><select className="form-select filter-select" value={filters.isRead} onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, isRead: e.target.value })); }}><option value="">Tất cả</option><option value="false">Chưa đọc</option><option value="true">Đã đọc</option></select></label>
           </div>
