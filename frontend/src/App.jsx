@@ -2763,6 +2763,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [notice, setNotice] = useState('');
   const loadRef = useRef(false);
 
@@ -2801,16 +2802,34 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
       } catch (e) { setError(e.message || 'Không thể cập nhật trạng thái đã đọc.'); }
     }
   }
-  async function markAllRead() {
-    if (!result.unreadCount || busy) return;
+  async function markSelectedRead() {
+    const targets = items.filter((item) => selectedIds.includes(item.id) && !item.isRead);
+    if (!targets.length || busy) return;
     setBusy(true); setError('');
     try {
-      await markAdminNotificationsRead();
+      const outcomes = await Promise.allSettled(targets.map((item) => markAdminNotificationRead(item.id)));
+      const succeededIds = targets.filter((item, index) => outcomes[index].status === 'fulfilled').map((item) => item.id);
+      if (!succeededIds.length) throw outcomes.find((outcome) => outcome.status === 'rejected')?.reason || new Error('Không thể cập nhật thông báo.');
       window.dispatchEvent(new Event('12sport:admin-notifications-updated'));
-      setResult((current) => ({ ...current, unreadCount: 0, items: current.items.map((item) => ({ ...item, isRead: true })) }));
-      setSelected((current) => current ? { ...current, isRead: true } : current);
-      setNotice('Đã đánh dấu tất cả thông báo là đã đọc.');
+      setResult((current) => ({ ...current, unreadCount: Math.max(0, current.unreadCount - succeededIds.length), items: current.items.map((item) => succeededIds.includes(item.id) ? { ...item, isRead: true } : item) }));
+      setSelected((current) => current && succeededIds.includes(current.id) ? { ...current, isRead: true } : current);
+      setSelectedIds((current) => current.filter((id) => !succeededIds.includes(id)));
+      setNotice('Đã đánh dấu ' + succeededIds.length + ' thông báo được chọn là đã đọc.');
+      if (succeededIds.length < targets.length) setError('Một số thông báo chưa thể cập nhật. Vui lòng thử lại.');
     } catch (e) { setError(e.message || 'Không thể cập nhật thông báo.'); }
+    finally { setBusy(false); }
+  }
+  async function markSelectedReadForItem(item) {
+    if (item.isRead || busy) return;
+    setBusy(true); setError('');
+    try {
+      await markAdminNotificationRead(item.id);
+      window.dispatchEvent(new Event('12sport:admin-notifications-updated'));
+      setResult((current) => ({ ...current, unreadCount: Math.max(0, current.unreadCount - 1), items: current.items.map((row) => row.id === item.id ? { ...row, isRead: true } : row) }));
+      setSelected((current) => current?.id === item.id ? { ...current, isRead: true } : current);
+      setSelectedIds((current) => current.filter((id) => id !== item.id));
+      setNotice('Đã đánh dấu thông báo là đã đọc.');
+    } catch (e) { setError(e.message || 'Không thể cập nhật trạng thái đã đọc.'); }
     finally { setBusy(false); }
   }
   async function removeNotification(item) {
@@ -2827,8 +2846,9 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
         pagination: { ...current.pagination, totalItems: Math.max(0, current.pagination.totalItems - 1) },
       }));
       setSelected((current) => current?.id === item.id ? null : current);
+      setSelectedIds((current) => current.filter((id) => id !== item.id));
       if (remainingItems.length === 0 && page > 1) setPage((current) => current - 1);
-      setNotice('Đã xóa thông báo.');
+      setNotice('Đã xóa thông báo thành công.');
     } catch (e) { setError(e.message || 'Không thể xóa thông báo.'); }
     finally { setBusy(false); }
   }
@@ -2841,22 +2861,25 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
     <main className="workspace">
       <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Thông báo</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
       <section className="page-content admin-notifications-page">
-        <div className="page-heading"><div><p className="eyebrow">12SPORT / NOTIFICATIONS</p><h1>Thông báo</h1><p className="muted">Theo dõi cập nhật đơn hàng, sản phẩm và hoạt động hệ thống.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={refresh} /><button className="btn btn-primary" type="button" disabled={!result.unreadCount || busy} onClick={markAllRead}>Đánh dấu tất cả đã đọc</button></div></div>
+        <div className="page-heading"><div><p className="eyebrow">12SPORT / NOTIFICATIONS</p><h1>Thông báo</h1><p className="muted">Theo dõi cập nhật đơn hàng, sản phẩm và hoạt động hệ thống.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={refresh} /></div></div>
         <div className="summary-strip"><div><span>TỔNG THÔNG BÁO</span><strong>{Number(pagination.totalItems || 0).toLocaleString('vi-VN')}</strong><small>Theo bộ lọc hiện tại</small></div><div><span>CHƯA ĐỌC</span><strong>{Number(result.unreadCount || 0).toLocaleString('vi-VN')}</strong><small>Thông báo cần theo dõi</small></div><div><span>ĐANG HIỂN THỊ</span><strong>{items.length}</strong><small>Trên trang hiện tại</small></div></div>
         <section className="table-panel">
           <div className="toolbar admin-notification-toolbar">
+            <div className="admin-notification-selection-actions"><span>{selectedIds.length} đã chọn</span><button className="btn btn-primary btn-sm" type="button" disabled={!selectedIds.some((id) => items.some((item) => item.id === id && !item.isRead)) || busy} onClick={markSelectedRead}>Đánh dấu đã đọc</button><button className="btn btn-outline-secondary btn-sm" type="button" disabled={!selectedIds.length || busy} onClick={() => setSelectedIds([])}>Bỏ chọn</button></div>
             <label className="notification-filter"><span>MÃ LOẠI THÔNG BÁO</span><input className="form-control" value={filters.type} maxLength={50} placeholder="Ví dụ: ORDER_CREATED" onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, type: e.target.value.trim() })); }} /></label>
             <label className="notification-filter"><span>TRẠNG THÁI</span><select className="form-select filter-select" value={filters.isRead} onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, isRead: e.target.value })); }}><option value="">Tất cả</option><option value="false">Chưa đọc</option><option value="true">Đã đọc</option></select></label>
           </div>
           {error && <div className="alert alert-danger mx-3" role="alert">{error}</div>}
           {notice && <div className="alert alert-success mx-3" role="status">{notice}<button type="button" className="btn-close ms-2" aria-label="Đóng" onClick={() => setNotice('')} /></div>}
           {loading ? <div className="dashboard-loading">Đang tải thông báo…</div> : items.length === 0 ? <div className="empty-state"><strong>Chưa có thông báo</strong><p>Thông báo phù hợp sẽ xuất hiện tại đây.</p></div> : <div className="admin-notification-list">
-            {items.map((item) => <article className={'admin-notification-item' + (item.isRead ? '' : ' is-unread')} key={item.id}>
+            {items.map((item) => <article className={'admin-notification-item' + (item.isRead ? '' : ' is-unread') + (selectedIds.includes(item.id) ? ' is-selected' : '')} key={item.id}>
+              <label className="admin-notification-select"><input type="checkbox" aria-label="Chọn thông báo" checked={selectedIds.includes(item.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} /></label>
               <button type="button" className="admin-notification-main" onClick={() => openNotification(item)}>
                 <span className="admin-notification-dot" aria-hidden="true" />
                 <span className="admin-notification-copy"><strong>{item.title || 'Thông báo'}</strong><span>{item.content || 'Không có nội dung.'}</span><small>{typeLabels[item.type] || item.type || 'Hệ thống'} · {formatDate(item.createdAt)}</small></span>
                 {!item.isRead && <span className="admin-notification-unread">CHƯA ĐỌC</span>}
               </button>
+              {!item.isRead && <button type="button" className="admin-notification-mark-read" onClick={() => markSelectedReadForItem(item)} disabled={busy}>Đánh dấu đã đọc</button>}
               <button type="button" className="admin-notification-delete" onClick={() => removeNotification(item)} disabled={busy} aria-label="Xóa thông báo">×</button>
             </article>)}
           </div>}
