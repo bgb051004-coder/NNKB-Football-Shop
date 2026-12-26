@@ -27,3 +27,15 @@ CREATE UNIQUE INDEX "seasons_season_type_name_key"
 CREATE UNIQUE INDEX "products_team_id_season_id_shirt_type_key"
   ON "products" ("team_id", "season_id", "shirt_type");
 
+
+-- Replace the legacy shirt-type whitelist and constrain the official size catalog.
+ALTER TABLE "products"
+  DROP CONSTRAINT IF EXISTS "chk_products_shirt_type";
+
+ALTER TABLE "products"
+  ADD CONSTRAINT "chk_products_shirt_type"
+  CHECK ("shirt_type" IN ('HOME', 'AWAY', 'THIRD')) NOT VALID;
+
+ALTER TABLE "product_variants"
+  ADD CONSTRAINT "chk_product_variants_size"
+  CHECK ("size" IN ('S', 'M', 'L', 'XL', 'XXL')) NOT VALID;
