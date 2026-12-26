@@ -53,11 +53,12 @@ export default function CheckoutPage() {
           if (selectedItems.length !== selectedIds.size) {
             setError('Một số sản phẩm đã chọn không còn trong giỏ hàng. Vui lòng quay lại giỏ hàng và chọn lại.');
           }
+          const validSelection = selectedItems.length === selectedIds.size;
           setCart({
             ...snapshot,
-            items: selectedItems,
-            subtotal: selectedItems.reduce((sum, item) => sum + Number(item.lineTotal || 0), 0),
-            warnings: selectedItems.filter((item) => !item.canCheckout),
+            items: validSelection ? selectedItems : [],
+            subtotal: validSelection ? selectedItems.reduce((sum, item) => sum + Number(item.lineTotal || 0), 0) : 0,
+            warnings: validSelection ? selectedItems.filter((item) => !item.canCheckout) : [],
           });
         } else {
           setCart(snapshot);
