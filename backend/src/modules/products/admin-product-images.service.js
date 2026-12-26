@@ -668,7 +668,7 @@ export async function createAdminProductWithImages(
       const [category, team, season] = await Promise.all([
         tx.category.findFirst({
           where: { id: data.categoryId, status: 'ACTIVE' },
-          select: { id: true, normalizedName: true },
+          select: { id: true },
         }),
         tx.team.findFirst({
           where: { id: data.teamId, status: 'ACTIVE' },
@@ -688,9 +688,6 @@ export async function createAdminProductWithImages(
       }
       if (!season) {
         throw new AppError(404, 'SEASON_NOT_FOUND', 'Active season not found.');
-      }
-      if (category.normalizedName !== (team.teamType === 'CLUB' ? 'clb' : 'dtqg')) {
-        throw new AppError(422, 'PRODUCT_CATEGORY_TEAM_TYPE_MISMATCH', 'Danh mục sản phẩm phải khớp với loại đội bóng (CLB hoặc ĐTQG).');
       }
       if (season.seasonType !== team.teamType) {
         throw new AppError(422, 'PRODUCT_SEASON_TEAM_TYPE_MISMATCH', 'Loại mùa giải phải khớp với loại đội bóng.');
