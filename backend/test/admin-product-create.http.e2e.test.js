@@ -108,7 +108,7 @@ test('Admin Product create stores product, variants, initial stock history and p
       teamType: 'CLUB',
       status: 'ACTIVE',
     },
-    select: { id: true },
+    select: { id: true, name: true },
   });
   ids.team = team.id;
   const seasonYear = 2000;
