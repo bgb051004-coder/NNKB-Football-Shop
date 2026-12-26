@@ -20,12 +20,14 @@ async function ensureCatalog(model, entries) {
       update: {
         name: entry.name,
         description: entry.description,
+        ...(entry.teamType ? { teamType: entry.teamType } : {}),
         status: 'ACTIVE',
       },
       create: {
         name: entry.name,
         normalizedName,
         description: entry.description,
+        ...(entry.teamType ? { teamType: entry.teamType } : {}),
         status: 'ACTIVE',
       },
     });
@@ -34,16 +36,16 @@ async function ensureCatalog(model, entries) {
   return records;
 }
 
-async function ensureSeason(tx, name, startYear, endYear) {
-  const existing = await tx.season.findFirst({ where: { name } });
+async function ensureSeason(tx, name, startYear, endYear, seasonType = 'CLUB') {
+  const existing = await tx.season.findFirst({ where: { name, seasonType } });
   if (existing) {
     return tx.season.update({
       where: { id: existing.id },
-      data: { description: 'DEMO - dữ liệu mẫu quản trị', startYear, endYear, status: 'ACTIVE' },
+      data: { description: 'DEMO - dữ liệu mẫu quản trị', seasonType, startYear, endYear, status: 'ACTIVE' },
     });
   }
   return tx.season.create({
-    data: { name, description: 'DEMO - dữ liệu mẫu quản trị', startYear, endYear, status: 'ACTIVE' },
+    data: { name, description: 'DEMO - dữ liệu mẫu quản trị', seasonType, startYear, endYear, status: 'ACTIVE' },
   });
 }
 
@@ -75,44 +77,52 @@ async function main() {
   const passwordHash = await bcrypt.hash(randomUUID(), 10);
   const result = await prisma.$transaction(async (tx) => {
     const categories = await ensureCatalog(tx.category, [
-      { name: 'DEMO - Áo câu lạc bộ', description: 'Nhóm danh mục mẫu cho quản trị.' },
-      { name: 'DEMO - Áo đội tuyển', description: 'Nhóm danh mục mẫu cho quản trị.' },
-      { name: 'DEMO - Áo tập luyện', description: 'Nhóm danh mục mẫu cho quản trị.' },
+      { name: 'CLB', description: 'Danh mục áo câu lạc bộ.' },
+      { name: 'ĐTQG', description: 'Danh mục áo đội tuyển quốc gia.' },
     ]);
     const teams = await ensureCatalog(tx.team, [
-      { name: 'DEMO - Manchester City', description: 'Đội bóng mẫu.' },
-      { name: 'DEMO - Real Madrid', description: 'Đội bóng mẫu.' },
-      { name: 'DEMO - Việt Nam', description: 'Đội bóng mẫu.' },
+      { name: 'Manchester City', description: 'Đội bóng mẫu.', teamType: 'CLUB' },
+      { name: 'Real Madrid', description: 'Đội bóng mẫu.', teamType: 'CLUB' },
+      { name: 'Việt Nam', description: 'Đội tuyển mẫu.', teamType: 'NATIONAL' },
     ]);
     const seasons = [];
-    seasons.push(await ensureSeason(tx, 'DEMO - Mùa giải 2024/2025', 2024, 2025));
-    seasons.push(await ensureSeason(tx, 'DEMO - Mùa giải 2025/2026', 2025, 2026));
-    seasons.push(await ensureSeason(tx, 'DEMO - Mùa giải 2026/2027', 2026, 2027));
+    seasons.push(await ensureSeason(tx, '2025/26', 2025, 2026, 'CLUB'));
+    seasons.push(await ensureSeason(tx, '2026/27', 2026, 2027, 'CLUB'));
+    seasons.push(await ensureSeason(tx, '2026', 2026, 2026, 'NATIONAL'));
 
     const productsInput = [
-      ['DEMO-001', 'DEMO - Manchester City sân nhà 2026', 890000, 'HOME'],
-      ['DEMO-002', 'DEMO - Real Madrid sân khách 2026', 920000, 'AWAY'],
-      ['DEMO-003', 'DEMO - Việt Nam sân nhà 2026', 650000, 'HOME'],
-      ['DEMO-004', 'DEMO - Manchester City áo tập 2026', 590000, 'TRAINING'],
-      ['DEMO-005', 'DEMO - Real Madrid sân nhà 2025', 850000, 'HOME'],
+      { productCode: 'DEMO-001', price: 890000, shirtType: 'HOME', categoryIndex: 0, teamIndex: 0, seasonIndex: 0 },
+      { productCode: 'DEMO-002', price: 920000, shirtType: 'AWAY', categoryIndex: 0, teamIndex: 1, seasonIndex: 0 },
+      { productCode: 'DEMO-003', price: 650000, shirtType: 'HOME', categoryIndex: 1, teamIndex: 2, seasonIndex: 2 },
+      { productCode: 'DEMO-004', price: 590000, shirtType: 'AWAY', categoryIndex: 0, teamIndex: 0, seasonIndex: 0 },
+      { productCode: 'DEMO-005', price: 850000, shirtType: 'HOME', categoryIndex: 0, teamIndex: 1, seasonIndex: 1 },
     ];
     const products = [];
-    for (let i = 0; i < productsInput.length; i += 1) {
-      const [productCode, name, price, shirtType] = productsInput[i];
+    for (const input of productsInput) {
+      const team = teams[input.teamIndex];
+      const season = seasons[input.seasonIndex];
+      const name = `${team.name} ${season.name} ${input.shirtType}`;
       const product = await tx.product.upsert({
-        where: { productCode },
+        where: { productCode: input.productCode },
         update: {
-          name, price, shirtType, status: 'ACTIVE',
-          categoryId: categories[i % categories.length].id,
-          teamId: teams[i % teams.length].id,
-          seasonId: seasons[i % seasons.length].id,
+          name,
+          price: input.price,
+          shirtType: input.shirtType,
+          status: 'ACTIVE',
+          categoryId: categories[input.categoryIndex].id,
+          teamId: team.id,
+          seasonId: season.id,
           description: 'Sản phẩm DEMO phục vụ kiểm thử giao diện quản trị.',
         },
         create: {
-          productCode, name, price, shirtType, status: 'ACTIVE',
-          categoryId: categories[i % categories.length].id,
-          teamId: teams[i % teams.length].id,
-          seasonId: seasons[i % seasons.length].id,
+          productCode: input.productCode,
+          name,
+          price: input.price,
+          shirtType: input.shirtType,
+          status: 'ACTIVE',
+          categoryId: categories[input.categoryIndex].id,
+          teamId: team.id,
+          seasonId: season.id,
           description: 'Sản phẩm DEMO phục vụ kiểm thử giao diện quản trị.',
         },
       });
