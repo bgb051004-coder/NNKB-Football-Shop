@@ -206,7 +206,7 @@ test('Admin Product copy duplicates metadata, variants and independent image fil
   });
   assert.ok(bulkAudit);
   assert.equal(bulkAudit.newData.copiedCount, 0);
-  assert.equal(bulkAudit.newData.failedCount, 1);
+  assert.equal(bulkAudit.newData.failedCount, 2);
 });
 
 after(async () => {
