@@ -22,7 +22,7 @@
 | 4 | ProductVariant – CartItem | Variant 1 : 0..N CartItem | CartItem.variantId NOT NULL |
 | 5 | Category – Product | Category 1 : 0..N Product | Product.categoryId NOT NULL |
 | 6 | Team – Product | Team 1 : 0..N Product | Product.teamId NOT NULL |
-| 7 | Season – Product | Season 1 : 0..N Product | Product.seasonId NULL |
+| 7 | Season – Product | Season 1 : 0..N Product | Product.seasonId nullable for legacy rows; required by API for new Products |
 | 8 | Product – ProductVariant | Product 1 : 1..N Variant | ProductVariant.productId NOT NULL |
 | 9 | Product – ProductImage | Product 1 : 1..N Image | ProductImage.productId NOT NULL |
 | 10 | ProductVariant – InventoryAdjustment | Variant 1 : 0..N Adjustment | variantId NOT NULL |
@@ -121,7 +121,7 @@ Admin không bị hard-delete trong MVP; chỉ chuyển status LOCKED. Các FK l
 
 Không xóa cứng nếu còn Product tham chiếu. Có thể chuyển INACTIVE; Product đang tồn tại vẫn giữ liên kết. Chỉ xóa cứng khi không còn Product tham chiếu.
 
-Category và Team giữ `name` gốc để hiển thị và có `normalizedName` UNIQUE riêng theo từng bảng. Backend sinh giá trị chuẩn hóa bằng Unicode NFD, bỏ combining mark, ánh xạ `đ/Đ` thành `d`, chuyển chữ thường, trim và gộp khoảng trắng; Client không gửi trường này. Season có `startYear` và `endYear` bắt buộc kiểu số nguyên, với `startYear <= endYear`. Các thuộc tính này không làm thay đổi cardinality hoặc FK của ERD.
+Category chỉ cho phép hai tên chuẩn `CLB` và `ĐTQG`. Team có `teamType` (`CLUB`/`NATIONAL`); Season có `seasonType` (`CLUB`/`NATIONAL`). Team giữ `name` gốc và `normalizedName` UNIQUE do Backend sinh. Season có `startYear` và `endYear` bắt buộc: CLB dùng hai năm liên tiếp với tên `YYYY/YY`, đội tuyển dùng cùng một năm với tên `YYYY`. Product mới bắt buộc Season qua API; cột FK nullable chỉ để tương thích bản ghi cũ. Các thuộc tính này không làm thay đổi cardinality hoặc FK của ERD.
 
 ### 4.5. Coupon
 
