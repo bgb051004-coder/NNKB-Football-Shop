@@ -8,6 +8,11 @@ export const rejectAdminOrderSchema = z.object({
   reason: z.string().trim().min(1).max(1000),
 }).strict();
 
+export const confirmAdminBankTransferSchema = z.object({
+  confirmedAmount: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  transferReference: z.string().trim().max(100).optional(),
+}).strict();
+
 export const adminDeliveryFailureSchema = z.object({
   reason: z.string().trim().min(1).max(1000),
 }).strict();
