@@ -133,6 +133,49 @@ test('Coupon public, customer validation and admin management APIs enforce acces
   assert.equal(result.response.status, 422);
   assert.equal(result.data.error.code, 'CART_EMPTY');
 
+  const category = await prisma.category.create({
+    data: { name: 'Coupon E2E ' + suffix, normalizedName: 'coupon-e2e-' + suffix, status: 'ACTIVE' },
+    select: { id: true },
+  });
+  ids.category = category.id;
+  const team = await prisma.team.create({
+    data: { name: 'Coupon E2E ' + suffix, normalizedName: 'coupon-team-e2e-' + suffix, status: 'ACTIVE' },
+    select: { id: true },
+  });
+  ids.team = team.id;
+  const product = await prisma.product.create({
+    data: {
+      name: 'Coupon selection ' + suffix, categoryId: category.id, teamId: team.id,
+      shirtType: 'HOME', price: 100000, status: 'ACTIVE',
+      variants: { create: [
+        { size: 'S', stockQuantity: 5, status: 'ACTIVE' },
+        { size: 'M', stockQuantity: 5, status: 'ACTIVE' },
+      ] },
+    },
+    select: { id: true, variants: { select: { id: true, size: true } } },
+  });
+  ids.product = product.id;
+  const cart = await prisma.cart.create({
+    data: {
+      customerId: customer.id,
+      items: { create: product.variants.map((variant) => ({ variantId: variant.id, quantity: variant.size === 'S' ? 1 : 2 })) },
+    },
+    include: { items: true },
+  });
+  const selectedCartItem = cart.items.find((item) => item.variantId === product.variants.find((variant) => variant.size === 'S').id);
+  result = await request(customerSession, '/api/v1/coupons/validate', {
+    method: 'POST', body: { code: payload.code, cartItemIds: [selectedCartItem.id] },
+  });
+  assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(result.data.data.subtotal, '100000');
+  assert.equal(result.data.data.coupon.discountAmount, '10000');
+
+  result = await request(customerSession, '/api/v1/coupons/validate', {
+    method: 'POST', body: { code: payload.code, cartItemIds: [randomUUID()] },
+  });
+  assert.equal(result.response.status, 422);
+  assert.equal(result.data.error.code, 'CART_SELECTION_INVALID');
+
   result = await request(adminSession, '/api/v1/admin/coupons/' + coupon.id, {
     method: 'PATCH', body: { description: 'Updated by HTTP E2E' },
   });
@@ -168,6 +211,10 @@ after(async () => {
       await querySessionStore('DELETE FROM public.user_sessions WHERE sid = ANY($1::text[])', [ids.sessions]);
     }
     if (ids.coupon || ids.couponCode) await prisma.coupon.deleteMany({ where: ids.coupon ? { id: ids.coupon } : { code: ids.couponCode } });
+    if (ids.customer) await prisma.cartItem.deleteMany({ where: { cart: { customerId: ids.customer } } });
+    if (ids.product) await prisma.product.deleteMany({ where: { id: ids.product } });
+    if (ids.category) await prisma.category.deleteMany({ where: { id: ids.category } });
+    if (ids.team) await prisma.team.deleteMany({ where: { id: ids.team } });
     if (ids.customer) await prisma.account.deleteMany({ where: { id: ids.customer } });
     if (ids.admin) await prisma.account.deleteMany({ where: { id: ids.admin } });
   } finally {
