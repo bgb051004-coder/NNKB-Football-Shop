@@ -416,120 +416,86 @@ export async function getAdminProductById(productId) {
 export async function updateProductMetadataInTransaction(tx, productId, data) {
   const existingProduct = await tx.product.findUnique({
     where: { id: productId },
-    select: { id: true },
-  });
-
-  if (!existingProduct) {
-    throw new AppError(
-      404,
-      'PRODUCT_NOT_FOUND',
-      'Product not found.'
-    );
-  }
-
-  if (data.categoryId !== undefined) {
-    const category = await tx.category.findFirst({
-      where: {
-        id: data.categoryId,
-        status: 'ACTIVE',
-      },
-      select: { id: true },
-    });
-
-    if (!category) {
-      throw new AppError(
-        404,
-        'CATEGORY_NOT_FOUND',
-        'Active category not found.'
-      );
-    }
-  }
-
-  if (data.teamId !== undefined) {
-    const team = await tx.team.findFirst({
-      where: {
-        id: data.teamId,
-        status: 'ACTIVE',
-      },
-      select: { id: true },
-    });
-
-    if (!team) {
-      throw new AppError(
-        404,
-        'TEAM_NOT_FOUND',
-        'Active team not found.'
-      );
-    }
-  }
-
-  if (data.seasonId !== undefined && data.seasonId !== null) {
-    const season = await tx.season.findFirst({
-      where: {
-        id: data.seasonId,
-        status: 'ACTIVE',
-      },
-      select: { id: true },
-    });
-
-    if (!season) {
-      throw new AppError(
-        404,
-        'SEASON_NOT_FOUND',
-        'Active season not found.'
-      );
-    }
-  }
-
-  const product = await tx.product.update({
-    where: { id: productId },
-    data,
-
     select: {
       id: true,
-      productCode: true,
-      name: true,
-      description: true,
-
       categoryId: true,
       teamId: true,
       seasonId: true,
-
-      category: {
-        select: {
-          id: true,
-          name: true,
-          status: true,
-        },
-      },
-
-      team: {
-        select: {
-          id: true,
-          name: true,
-          status: true,
-        },
-      },
-
-      season: {
-        select: {
-          id: true,
-          name: true,
-          startYear: true,
-          endYear: true,
-          status: true,
-        },
-      },
-
       shirtType: true,
-      price: true,
-      status: true,
-      createdAt: true,
-      updatedAt: true,
+      name: true,
     },
   });
+  if (!existingProduct) {
+    throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+  }
 
-  return { product };
+  const categoryId = data.categoryId ?? existingProduct.categoryId;
+  const teamId = data.teamId ?? existingProduct.teamId;
+  const seasonId = data.seasonId ?? existingProduct.seasonId;
+  const shirtType = data.shirtType ?? existingProduct.shirtType;
+
+  const [category, team, season] = await Promise.all([
+    tx.category.findUnique({ where: { id: categoryId }, select: { id: true, normalizedName: true, status: true } }),
+    tx.team.findUnique({ where: { id: teamId }, select: { id: true, name: true, teamType: true, status: true } }),
+    tx.season.findUnique({ where: { id: seasonId }, select: { id: true, name: true, seasonType: true, status: true } }),
+  ]);
+
+  if (!category || (data.categoryId !== undefined && category.status !== 'ACTIVE')) {
+    throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Active category not found.');
+  }
+  if (!team || (data.teamId !== undefined && team.status !== 'ACTIVE')) {
+    throw new AppError(404, 'TEAM_NOT_FOUND', 'Active team not found.');
+  }
+  if (!season || (data.seasonId !== undefined && season.status !== 'ACTIVE')) {
+    throw new AppError(404, 'SEASON_NOT_FOUND', 'Active season not found.');
+  }
+
+  const expectedCategory = team.teamType === 'CLUB' ? 'clb' : 'dtqg';
+  if (category.normalizedName !== expectedCategory) {
+    throw new AppError(
+      422,
+      'PRODUCT_CATEGORY_TEAM_TYPE_MISMATCH',
+      'Danh mục sản phẩm phải khớp với loại đội bóng (CLB hoặc ĐTQG).'
+    );
+  }
+  if (season.seasonType !== team.teamType) {
+    throw new AppError(
+      422,
+      'PRODUCT_SEASON_TEAM_TYPE_MISMATCH',
+      'Loại mùa giải phải khớp với loại đội bóng.'
+    );
+  }
+
+  const name = `${team.name} ${season.name} ${shirtType}`;
+  try {
+    const product = await tx.product.update({
+      where: { id: productId },
+      data: { ...data, name, seasonId },
+      select: {
+        id: true,
+        productCode: true,
+        name: true,
+        description: true,
+        categoryId: true,
+        teamId: true,
+        seasonId: true,
+        category: { select: { id: true, name: true, status: true } },
+        team: { select: { id: true, name: true, status: true, teamType: true } },
+        season: { select: { id: true, name: true, seasonType: true, startYear: true, endYear: true, status: true } },
+        shirtType: true,
+        price: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+    return { product };
+  } catch (error) {
+    if (error?.code === 'P2002') {
+      throw new AppError(409, 'PRODUCT_COMBINATION_EXISTS', 'Sản phẩm của đội bóng, mùa giải và loại áo này đã tồn tại.');
+    }
+    throw error;
+  }
 }
 
 export async function updateAdminProduct(productId, data, adminId) {
