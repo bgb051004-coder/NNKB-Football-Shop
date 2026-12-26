@@ -8,7 +8,7 @@ export async function listPublicCouponsController(req, res) {
   return res.status(200).json({ success: true, data: result, message: 'Coupons retrieved successfully.' });
 }
 export async function validateCustomerCouponController(req, res) {
-  const result = await validateCustomerCoupon(req.account.id, req.validatedBody.code);
+  const result = await validateCustomerCoupon(req.account.id, req.validatedBody.code, req.validatedBody.cartItemIds);
   return res.status(200).json({ success: true, data: result, message: 'Coupon validated successfully.' });
 }
 export async function listAdminCouponsController(req, res) {
