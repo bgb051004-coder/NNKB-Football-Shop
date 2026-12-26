@@ -2260,6 +2260,8 @@ function PublicHomePage() {
 
 const PRODUCT_PAGE_SIZE = 12;
 const SHIRT_TYPE_LABELS = { HOME: 'Sân nhà', AWAY: 'Sân khách', THIRD: 'Áo thứ ba' };
+// Keep the uploaded file, preview URL and results alive while ShopPage is temporarily unmounted.
+const visualSearchSession = { file: null, preview: '', results: null, error: '' };
 function formatStorePrice(value) {
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(value || 0));
 }
@@ -2278,14 +2280,11 @@ function ShopPage() {
   const [catalogError, setCatalogError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
   const visualInputRef = useRef(null);
-  const [visualFile, setVisualFile] = useState(null);
-  const [visualPreview, setVisualPreview] = useState('');
-  const [visualResults, setVisualResults] = useState(null);
+  const [visualFile, setVisualFile] = useState(() => visualSearchSession.file);
+  const [visualPreview, setVisualPreview] = useState(() => visualSearchSession.preview);
+  const [visualResults, setVisualResults] = useState(() => visualSearchSession.results);
   const [visualLoading, setVisualLoading] = useState(false);
-  const [visualError, setVisualError] = useState('');
-  useEffect(() => () => {
-    if (visualPreview) URL.revokeObjectURL(visualPreview);
-  }, [visualPreview]);
+  const [visualError, setVisualError] = useState(() => visualSearchSession.error);
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
@@ -2330,8 +2329,13 @@ function ShopPage() {
       setVisualError('Ảnh vượt quá dung lượng tối đa 10 MB.');
       return;
     }
+    if (visualSearchSession.preview) URL.revokeObjectURL(visualSearchSession.preview);
+    const preview = URL.createObjectURL(file);
+    visualSearchSession.file = file;
+    visualSearchSession.preview = preview;
+    visualSearchSession.error = '';
     setVisualFile(file);
-    setVisualPreview(URL.createObjectURL(file));
+    setVisualPreview(preview);
     setVisualError('');
   }
   async function handleVisualSearch(event) {
@@ -2339,17 +2343,26 @@ function ShopPage() {
     if (!visualFile || visualLoading) return;
     setVisualLoading(true);
     setVisualError('');
-    setVisualResults(null);
+    visualSearchSession.error = '';
     try {
       const result = await searchPublicProductsByImage(visualFile);
-      setVisualResults(Array.isArray(result.products) ? result.products : []);
+      const products = Array.isArray(result.products) ? result.products : [];
+      visualSearchSession.results = products;
+      setVisualResults(products);
     } catch (requestError) {
-      setVisualError(requestError.message || 'Không thể tìm kiếm bằng hình ảnh. Vui lòng thử lại.');
+      const message = requestError.message || 'Không thể tìm kiếm bằng hình ảnh. Vui lòng thử lại.';
+      visualSearchSession.error = message;
+      setVisualError(message);
     } finally {
       setVisualLoading(false);
     }
   }
   function clearVisualImage() {
+    if (visualSearchSession.preview) URL.revokeObjectURL(visualSearchSession.preview);
+    visualSearchSession.file = null;
+    visualSearchSession.preview = '';
+    visualSearchSession.results = null;
+    visualSearchSession.error = '';
     setVisualFile(null);
     setVisualPreview('');
     setVisualResults(null);
@@ -2371,7 +2384,7 @@ function ShopPage() {
         </form>
       </div>
       {visualLoading && <div className="visual-search-status" role="status"><span className="visual-search-spinner"/> AI đang phân tích hình ảnh và đối chiếu với sản phẩm 12SPORT. Vui lòng chờ, tối đa 30 giây.</div>}
-      {visualResults !== null && <section className="visual-search-results" aria-live="polite"><div className="shop-heading"><div><span className="section-kicker">VISUAL MATCH RESULTS</span><h2>KẾT QUẢ TÌM KIẾM BẰNG ẢNH</h2></div><span className="shop-result-count">{visualResults.length} SẢN PHẨM</span></div>{visualResults.length ? <div className="shop-product-grid">{visualResults.map((product) => <Link className="shop-product-card" key={product.id} to={`/products/${product.id}`}><div className="shop-product-visual"><div className="shop-product-placeholder"><span>12SPORT</span><small>VISUAL MATCH</small></div><span className="shop-product-arrow">↗</span></div><div className="shop-product-meta"><span>AI VISUAL SEARCH</span><small>{product.productCode}</small></div><h3>{product.name}</h3><div className="shop-product-bottom"><strong>{formatStorePrice(product.price)}</strong><span>XEM CHI TIẾT</span></div></Link>)}</div> : <div className="shop-empty"><strong>CHƯA TÌM THẤY SẢN PHẨM PHÙ HỢP</strong><p>Thử một ảnh khác có chiếc áo rõ nét hơn hoặc thay đổi góc chụp.</p><button type="button" onClick={() => visualInputRef.current?.click()}>CHỌN ẢNH KHÁC</button></div>}</section>}
+      {visualResults !== null && <section className="visual-search-results" aria-live="polite"><div className="shop-heading"><div><span className="section-kicker">VISUAL MATCH RESULTS</span><h2>KẾT QUẢ TÌM KIẾM BẰNG ẢNH</h2></div><span className="shop-result-count">{visualResults.length} SẢN PHẨM</span></div>{visualResults.length ? <div className="shop-product-grid">{visualResults.map((product) => { const imageUrl = product.primaryImage?.imageUrl || product.imageUrl ? resolveApiAssetUrl(product.primaryImage?.imageUrl || product.imageUrl) : ''; return <Link className="shop-product-card" key={product.id} to={`/products/${product.id}`}><div className="shop-product-visual">{imageUrl ? <img src={imageUrl} alt={product.name} loading="lazy" /> : <div className="shop-product-placeholder"><span>12SPORT</span><small>VISUAL MATCH</small></div>}<span className="shop-product-arrow">↗</span></div><div className="shop-product-meta"><span>AI VISUAL SEARCH</span><small>{product.productCode}</small></div><h3>{product.name}</h3><div className="shop-product-bottom"><strong>{formatStorePrice(product.price)}</strong><span>XEM CHI TIẾT</span></div></Link>; })}</div> : <div className="shop-empty"><strong>CHƯA TÌM THẤY SẢN PHẨM PHÙ HỢP</strong><p>Thử một ảnh khác có chiếc áo rõ nét hơn hoặc thay đổi góc chụp.</p><button type="button" onClick={() => visualInputRef.current?.click()}>CHỌN ẢNH KHÁC</button></div>}</section>}
     </section>
     <section className="shop-main">
       <div className="shop-heading"><div><span className="section-kicker">THE LINEUP</span><h2>TẤT CẢ SẢN PHẨM</h2></div><span className="shop-result-count">{loading ? 'ĐANG TẢI…' : `${pagination.totalItems.toLocaleString('vi-VN')} SẢN PHẨM`}</span></div>
@@ -2690,7 +2703,7 @@ function CartPage() {
           <div className="cart-items-heading"><strong>SẢN PHẨM TRONG GIỎ</strong><span>{itemCount} MÓN · ĐÃ CHỌN {selectedItems.length}/{cart.items.length}</span><button type="button" onClick={() => { setNotice(''); setConfirmClearOpen(true); }} disabled={clearing || Boolean(busyItemId)}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div>
           {cart.items.map((item) => {
             const itemId = item.cartItemId || item.variantId;
-            const image = item.imageUrl || '';
+            const image = item.imageUrl ? resolveApiAssetUrl(item.imageUrl) : '';
             const productPath = item.productId ? '/products/' + item.productId : '/shop';
             return <article className="cart-item" key={itemId}>
               <Link className="cart-item-art" to={productPath} aria-label={'Xem ' + item.productName}>{image ? <img src={image} alt={item.productName} /> : <><strong>12</strong><span>SPORT</span></>}</Link>
