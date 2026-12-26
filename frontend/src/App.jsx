@@ -2870,7 +2870,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
             <label className="notification-filter"><span>TRẠNG THÁI</span><select className="form-select filter-select" value={filters.isRead} onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, isRead: e.target.value })); }}><option value="">Tất cả</option><option value="false">Chưa đọc</option><option value="true">Đã đọc</option></select></label>
           </div>
           {error && <div className="alert alert-danger mx-3" role="alert">{error}</div>}
-          {notice && <div className="alert alert-success mx-3" role="status">{notice}<button type="button" className="btn-close ms-2" aria-label="Đóng" onClick={() => setNotice('')} /></div>}
+          {notice && <div className="admin-notification-toast" role="status" aria-live="polite">{notice}<button type="button" className="btn-close ms-2" aria-label="Đóng" onClick={() => setNotice('')} /></div>}
           {loading ? <div className="dashboard-loading">Đang tải thông báo…</div> : items.length === 0 ? <div className="empty-state"><strong>Chưa có thông báo</strong><p>Thông báo phù hợp sẽ xuất hiện tại đây.</p></div> : <div className="admin-notification-list">
             {items.map((item) => <article className={'admin-notification-item' + (item.isRead ? '' : ' is-unread') + (selectedIds.includes(item.id) ? ' is-selected' : '')} key={item.id}>
               <label className="admin-notification-select"><input type="checkbox" aria-label="Chọn thông báo" checked={selectedIds.includes(item.id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} /></label>
