@@ -1656,7 +1656,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .admin-shell .admin-sidebar-bell{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 19px;width:19px;height:19px;margin:0!important;color:#888}
 .admin-shell .admin-sidebar-bell svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .admin-shell .admin-notification-nav-label{flex:1;min-width:0}
-.admin-shell .admin-notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:var(--admin-red);color:#fff;font-size:9px;font-weight:900;line-height:1;letter-spacing:0};color:#fff!important;-webkit-text-fill-color:#fff
+.admin-shell .admin-notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:var(--admin-red);color:#fff!important;-webkit-text-fill-color:#fff;font-size:9px;font-weight:900;line-height:1;letter-spacing:0}
 .admin-shell .admin-notification-nav-link.active .admin-sidebar-bell{color:var(--admin-red)}
 .admin-shell .admin-notifications-page .heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .admin-shell .admin-notifications-page .heading-actions .btn-primary{background:var(--admin-red);border-color:var(--admin-red);border-radius:3px;color:#fff;font-size:10px;font-weight:800;padding:10px 13px}
