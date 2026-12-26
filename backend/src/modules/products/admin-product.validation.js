@@ -2,6 +2,8 @@
 import { z } from 'zod';
 
 const uuidSchema = z.uuid();
+const shirtTypeSchema = z.enum(['HOME', 'AWAY', 'THIRD']);
+const sizeSchema = z.enum(['S', 'M', 'L', 'XL', 'XXL']);
 
 export const adminProductListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -21,13 +23,7 @@ export const adminProductListQuerySchema = z.object({
   teamId: uuidSchema.optional(),
   seasonId: uuidSchema.optional(),
 
-  shirtType: z.enum([
-    'HOME',
-    'AWAY',
-    'THIRD',
-    'GOALKEEPER',
-    'TRAINING',
-  ]).optional(),
+  shirtType: shirtTypeSchema.optional(),
 
   sortBy: z.enum([
     'name',
@@ -49,7 +45,7 @@ export const adminProductVariantParamsSchema = z.object({
   variantId: uuidSchema,
 }).strict();
 
-export const adminProductVariantCreateSchema = z.object({ size: z.string().trim().min(1).max(10).transform((value) => value.toUpperCase()) }).strict();
+export const adminProductVariantCreateSchema = z.object({ size: z.string().trim().toUpperCase().pipe(sizeSchema) }).strict();
 
 export const adminProductStockSchema = z.object({
   stockQuantity: z.number()
@@ -61,11 +57,6 @@ export const adminProductStockSchema = z.object({
 export const adminProductStatusSchema = z.object({
   status: z.enum(['ACTIVE', 'INACTIVE']),
 }).strict();
-const productNameSchema = z.string()
-  .trim()
-  .min(1, 'Product name is required.')
-  .max(200, 'Product name must not exceed 200 characters.');
-
 const productDescriptionSchema = z.string()
   .max(2000, 'Description must not exceed 2000 characters.')
   .nullable()
@@ -77,20 +68,13 @@ const productPriceSchema = z.number()
   .max(2_147_483_647, 'Price exceeds the maximum allowed value.');
 
 export const adminProductMetadataSchema = z.object({
-  name: productNameSchema.optional(),
   description: productDescriptionSchema,
 
   categoryId: uuidSchema.optional(),
   teamId: uuidSchema.optional(),
-  seasonId: uuidSchema.nullable().optional(),
+  seasonId: uuidSchema.optional(),
 
-  shirtType: z.enum([
-    'HOME',
-    'AWAY',
-    'THIRD',
-    'GOALKEEPER',
-    'TRAINING',
-  ]).optional(),
+  shirtType: shirtTypeSchema.optional(),
 
   price: productPriceSchema.optional(),
 }).strict();
@@ -111,7 +95,7 @@ export const adminProductBulkDeleteSchema = z.object({
 
 
 const productVariantCreateSchema = z.object({
-  size: z.string().trim().min(1).max(10),
+  size: z.string().trim().toUpperCase().pipe(sizeSchema),
   stockQuantity: z.number()
     .min(0)
     .max(2_147_483_647)
@@ -119,18 +103,11 @@ const productVariantCreateSchema = z.object({
 }).strict();
 
 export const adminProductCreateSchema = z.object({
-  name: productNameSchema,
   description: productDescriptionSchema,
   categoryId: uuidSchema,
   teamId: uuidSchema,
-  seasonId: uuidSchema.nullable().optional(),
-  shirtType: z.enum([
-    'HOME',
-    'AWAY',
-    'THIRD',
-    'GOALKEEPER',
-    'TRAINING',
-  ]),
+  seasonId: uuidSchema.optional(),
+  shirtType: shirtTypeSchema,
   price: z.number()
     .min(0)
     .max(2_147_483_647)
