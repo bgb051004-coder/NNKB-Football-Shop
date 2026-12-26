@@ -34,6 +34,7 @@ router.post('/:orderId/ship', csrfProtection, params, shipAdminOrderController);
 router.post('/:orderId/deliver', csrfProtection, params, deliverAdminOrderController);
 router.post('/:orderId/delivery-failures', csrfProtection, params, validateBody(adminDeliveryFailureSchema), recordAdminDeliveryFailureController);
 router.post('/:orderId/cancel', csrfProtection, params, validateBody(adminCancelOrderSchema), cancelAdminOrderController);
-router.post('/:orderId/confirm-payment', csrfProtection, params, confirmAdminCODPaymentController);\nrouter.post('/:orderId/confirm-bank-transfer', csrfProtection, params, validateBody(confirmAdminBankTransferSchema), confirmAdminBankTransferPaymentController);
+router.post('/:orderId/confirm-payment', csrfProtection, params, confirmAdminCODPaymentController);
+router.post('/:orderId/confirm-bank-transfer', csrfProtection, params, validateBody(confirmAdminBankTransferSchema), confirmAdminBankTransferPaymentController);
 
 export default router;
