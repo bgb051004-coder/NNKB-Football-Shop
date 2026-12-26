@@ -5,6 +5,7 @@ import {
   adminCancelOrderSchema,
   adminDeliveryFailureSchema,
   adminOrderIdParamsSchema,
+  confirmAdminBankTransferSchema,
   listAdminOrdersQuerySchema,
   rejectAdminOrderSchema,
 } from './admin-order.validation.js';
@@ -13,6 +14,7 @@ import {
   getAdminOrderController,
   listAdminOrdersController,
   confirmAdminCODPaymentController,
+  confirmAdminBankTransferPaymentController,
   confirmAdminOrderController,
   deliverAdminOrderController,
   recordAdminDeliveryFailureController,
@@ -32,6 +34,6 @@ router.post('/:orderId/ship', csrfProtection, params, shipAdminOrderController);
 router.post('/:orderId/deliver', csrfProtection, params, deliverAdminOrderController);
 router.post('/:orderId/delivery-failures', csrfProtection, params, validateBody(adminDeliveryFailureSchema), recordAdminDeliveryFailureController);
 router.post('/:orderId/cancel', csrfProtection, params, validateBody(adminCancelOrderSchema), cancelAdminOrderController);
-router.post('/:orderId/confirm-payment', csrfProtection, params, confirmAdminCODPaymentController);
+router.post('/:orderId/confirm-payment', csrfProtection, params, confirmAdminCODPaymentController);\nrouter.post('/:orderId/confirm-bank-transfer', csrfProtection, params, validateBody(confirmAdminBankTransferSchema), confirmAdminBankTransferPaymentController);
 
 export default router;
