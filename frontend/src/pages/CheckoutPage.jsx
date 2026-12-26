@@ -196,9 +196,9 @@ export default function CheckoutPage() {
     {error && <div className="checkout-feedback error" role="alert">{error}<button type="button" onClick={() => window.location.reload()}>TẢI LẠI</button></div>}
     {notice && <div className="checkout-feedback success" role="status">{notice}</div>}
     {!cart.items.length ? <section className="checkout-no-address">
-      <h2>GIỎ HÀNG ĐANG TRỐNG.</h2>
-      <p>Không có sản phẩm được chọn để thanh toán. Hãy quay lại giỏ hàng và chọn ít nhất một sản phẩm.</p>
-      <Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link>
+      <h2>CHƯA CÓ SẢN PHẨM ĐƯỢC CHỌN.</h2>
+      <p>Hãy quay lại giỏ hàng và chọn ít nhất một sản phẩm trước khi thanh toán.</p>
+      <Link to="/cart">QUAY LẠI GIỎ HÀNG ↗</Link>
     </section> : !addresses.length ? <section className="checkout-no-address">
       <h2>BẠN CHƯA CÓ ĐỊA CHỈ GIAO HÀNG.</h2>
       <p>Hãy thêm địa chỉ trong khu vực Tài khoản trước khi đặt hàng.</p>
