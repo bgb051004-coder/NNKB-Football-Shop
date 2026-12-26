@@ -21,6 +21,7 @@ import {
   getCustomerOrderController,
   getCustomerOrderStatusHistoryController,
   listCustomerOrdersController,
+  reportCustomerBankTransferController,
 } from './customer-order.controller.js';
 
 const router = express.Router();
@@ -59,6 +60,8 @@ router.post(
   validateBody(createCustomerOrderSchema),
   createCustomerOrderController
 );
+
+router.post('/:orderId/report-transfer', csrfProtection, validateParams(customerOrderIdParamsSchema), reportCustomerBankTransferController);
 
 router.post(
   '/:orderId/cancel',
