@@ -3,6 +3,7 @@ import {
   listAdminOrders,
   cancelAdminOrder,
   confirmAdminCODPayment,
+  confirmAdminBankTransferPayment,
   confirmAdminOrder,
   deliverAdminOrder,
   recordAdminDeliveryFailure,
@@ -70,4 +71,9 @@ export async function getAdminOrderController(req, res) {
     data: { order },
     message: 'Order retrieved successfully.',
   });
+}
+
+export async function confirmAdminBankTransferPaymentController(req, res) {
+  const payment = await confirmAdminBankTransferPayment(req.validatedParams.orderId, req.account.id, req.validatedBody);
+  return res.status(200).json({ success: true, data: payment, message: 'Bank transfer payment confirmed successfully.' });
 }
