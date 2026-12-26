@@ -442,7 +442,7 @@ export async function updateProductMetadataInTransaction(tx, productId, data) {
   await tx.$queryRaw`SELECT id FROM seasons WHERE id = ${seasonId}::uuid FOR SHARE`;
 
   const [category, team, season] = await Promise.all([
-    tx.category.findUnique({ where: { id: categoryId }, select: { id: true, normalizedName: true, status: true } }),
+    tx.category.findUnique({ where: { id: categoryId }, select: { id: true, status: true } }),
     tx.team.findUnique({ where: { id: teamId }, select: { id: true, name: true, teamType: true, status: true } }),
     tx.season.findUnique({ where: { id: seasonId }, select: { id: true, name: true, seasonType: true, status: true } }),
   ]);
@@ -457,14 +457,6 @@ export async function updateProductMetadataInTransaction(tx, productId, data) {
     throw new AppError(404, 'SEASON_NOT_FOUND', 'Active season not found.');
   }
 
-  const expectedCategory = team.teamType === 'CLUB' ? 'clb' : 'dtqg';
-  if (category.normalizedName !== expectedCategory) {
-    throw new AppError(
-      422,
-      'PRODUCT_CATEGORY_TEAM_TYPE_MISMATCH',
-      'Danh mục sản phẩm phải khớp với loại đội bóng (CLB hoặc ĐTQG).'
-    );
-  }
   if (season.seasonType !== team.teamType) {
     throw new AppError(
       422,
