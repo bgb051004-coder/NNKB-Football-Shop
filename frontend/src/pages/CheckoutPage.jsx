@@ -195,6 +195,8 @@ export default function CheckoutPage() {
 
   if (createdOrder) return <main className="checkout-page checkout-page-success">
     <section className="checkout-success">
+      {error && <div className="checkout-feedback error" role="alert">{error}</div>}
+      {notice && <div className="checkout-feedback success" role="status">{notice}</div>}
       <span className="section-kicker">12SPORT / ORDER CONFIRMED</span>
       <div className="checkout-success-mark">✓</div>
       <h1>ĐẶT HÀNG<br /><em>THÀNH CÔNG.</em></h1>
