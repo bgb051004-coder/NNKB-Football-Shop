@@ -1249,7 +1249,7 @@ export async function createAdminProductVariant(productId, size, adminId) {
   const result = await prisma.$transaction(async (tx) => {
     const products = await tx.$queryRaw`SELECT id, product_code AS "productCode" FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
     if (!products.length) throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
-    if (await tx.productVariant.count({ where: { productId } }) >= 20) throw new AppError(409, 'PRODUCT_VARIANT_LIMIT_REACHED', 'A product can have at most 20 variants.');
+    if (await tx.productVariant.count({ where: { productId } }) >= 5) throw new AppError(409, 'PRODUCT_VARIANT_LIMIT_REACHED', 'A product can have at most 5 sizes.');
     if (await tx.productVariant.findFirst({ where: { productId, size: normalizedSize }, select: { id: true } })) throw new AppError(409, 'PRODUCT_VARIANT_SIZE_EXISTS', 'This size already exists for the product.');
     const admin = await tx.account.findFirst({ where: { id: adminId, role: 'ADMIN', status: 'ACTIVE' }, select: { id: true, fullName: true } });
     if (!admin) throw new AppError(403, 'ADMIN_ACCOUNT_INVALID', 'Active Admin account is required.');
