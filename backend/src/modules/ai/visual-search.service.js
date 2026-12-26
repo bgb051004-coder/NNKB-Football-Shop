@@ -96,7 +96,10 @@ async function rankCandidateImages(candidateImages, queryHistogram) {
   return rankedProducts
     .filter((product) => product.combinedSimilarity >= bestScore - MAX_SCORE_GAP)
     .slice(0, MAX_RESULTS)
-    .map(({ similarity, colorSimilarity, combinedSimilarity, imageUrl, ...product }) => product);
+    .map(({ similarity, colorSimilarity, combinedSimilarity, imageUrl, ...product }) => ({
+      ...product,
+      primaryImage: imageUrl ? { imageUrl } : null,
+    }));
 }
 
 /**
