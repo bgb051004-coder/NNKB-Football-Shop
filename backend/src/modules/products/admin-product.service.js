@@ -437,6 +437,10 @@ export async function updateProductMetadataInTransaction(tx, productId, data) {
   }
   const shirtType = data.shirtType ?? existingProduct.shirtType;
 
+  await tx.$queryRaw`SELECT id FROM categories WHERE id = ${categoryId}::uuid FOR SHARE`;
+  await tx.$queryRaw`SELECT id FROM teams WHERE id = ${teamId}::uuid FOR SHARE`;
+  await tx.$queryRaw`SELECT id FROM seasons WHERE id = ${seasonId}::uuid FOR SHARE`;
+
   const [category, team, season] = await Promise.all([
     tx.category.findUnique({ where: { id: categoryId }, select: { id: true, normalizedName: true, status: true } }),
     tx.team.findUnique({ where: { id: teamId }, select: { id: true, name: true, teamType: true, status: true } }),
