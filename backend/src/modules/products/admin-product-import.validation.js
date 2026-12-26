@@ -23,7 +23,7 @@ export const adminProductImportRecordSchema = z.object({
     status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
   }).strict())
     .min(1)
-    .max(20)
+    .max(5)
     .refine((variants) =>
       new Set(variants.map((variant) => variant.size.toUpperCase())).size === variants.length,
     { message: 'Variant sizes must be unique.' }),
