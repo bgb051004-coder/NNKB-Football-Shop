@@ -125,11 +125,11 @@ export async function updateSeason(id, input) {
       const endYear = input.endYear ?? current.endYear;
       assertSeasonRange(seasonType, startYear, endYear);
 
-      if (seasonType !== current.seasonType && current._count.products > 0) {
-        throw new AppError(409, 'SEASON_TYPE_IN_USE', 'Không thể đổi loại mùa giải khi đã có sản phẩm sử dụng.');
+      const name = buildSeasonName(seasonType, startYear, endYear);
+      if ((seasonType !== current.seasonType || name !== current.name) && current._count.products > 0) {
+        throw new AppError(409, 'SEASON_IN_USE', 'Không thể đổi loại hoặc năm mùa giải khi đã có sản phẩm sử dụng.');
       }
 
-      const name = buildSeasonName(seasonType, startYear, endYear);
       const updated = await tx.season.update({
         where: { id },
         data: {
@@ -141,19 +141,6 @@ export async function updateSeason(id, input) {
         },
         select: seasonSelect,
       });
-
-      if (name !== current.name) {
-        const products = await tx.product.findMany({
-          where: { seasonId: id },
-          select: { id: true, shirtType: true, team: { select: { name: true } } },
-        });
-        for (const product of products) {
-          await tx.product.update({
-            where: { id: product.id },
-            data: { name: `${product.team.name} ${name} ${product.shirtType}` },
-          });
-        }
-      }
       return updated;
     });
   } catch (error) {
