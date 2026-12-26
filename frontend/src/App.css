@@ -1061,7 +1061,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .cart-item-warning{color:#ff928c;font-size:9px;line-height:1.6;margin:9px 0 0}
 .cart-item-remove{background:none;border:0;color:#a66b69;font-size:8px;font-weight:900;letter-spacing:.1em;margin-top:auto;padding:12px 0 0}
 .cart-item-remove:hover{color:#ff8b85}
-.cart-item-controls{align-items:center;display:flex;flex-direction:row;justify-content:space-between;min-width:0}.cart-item-values{align-items:flex-end;display:flex;flex-direction:column;gap:16px;min-width:0}
+.cart-item-controls{align-items:center;display:flex;flex-direction:row;gap:20px;justify-content:flex-end;min-width:0}.cart-item-values{align-items:flex-end;display:flex;flex-direction:column;gap:16px;min-width:0}
 .cart-item-price,.cart-line-total{color:#eee;font-size:11px;font-weight:800}
 .cart-quantity{align-items:center;border:1px solid #383838;display:flex;height:34px;justify-content:space-between;width:112px}
 .cart-quantity button{align-self:stretch;background:none;border:0;color:#ddd;font-size:17px;width:34px}
@@ -1097,7 +1097,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .cart-alert button{background:none;border:0;color:inherit;font-size:8px;font-weight:900}
 .cart-page .store-footer{margin-top:75px}
 @media(max-width:900px){.cart-content-grid{gap:30px;grid-template-columns:minmax(0,1fr) 300px}.cart-item{grid-template-columns:92px minmax(0,1fr) 230px}.cart-item-art strong{font-size:36px}}
-@media(max-width:700px){.customer-account{gap:10px}.customer-account>span{display:none}.customer-account-link{display:none}.cart-page{padding:38px 18px 0}.cart-page-top{align-items:flex-start;flex-direction:column;gap:20px}.cart-page-top h1{font-size:clamp(44px,13vw,68px)}.cart-page-rule{margin:25px auto 18px}.cart-content-grid{grid-template-columns:1fr;gap:24px}.cart-item{gap:12px;grid-template-columns:76px minmax(0,1fr);padding:17px 0}.cart-item-art{grid-row:span 2}.cart-item-info{grid-column:2;grid-row:1}.cart-item-controls{align-items:center;flex-direction:row;grid-column:2;grid-row:2;justify-content:space-between}.cart-item-price{display:none}.cart-item-remove{margin-top:8px}.cart-item-name{font-size:13px}.cart-summary{position:static}.cart-items-heading{gap:10px}.cart-items-heading strong{font-size:9px}.cart-page .store-footer{margin-top:45px}}
+@media(max-width:700px){.customer-account{gap:10px}.customer-account>span{display:none}.customer-account-link{display:none}.cart-page{padding:38px 18px 0}.cart-page-top{align-items:flex-start;flex-direction:column;gap:20px}.cart-page-top h1{font-size:clamp(44px,13vw,68px)}.cart-page-rule{margin:25px auto 18px}.cart-content-grid{grid-template-columns:1fr;gap:24px}.cart-item{gap:12px;grid-template-columns:76px minmax(0,1fr);padding:17px 0}.cart-item-art{grid-row:span 2}.cart-item-info{grid-column:2;grid-row:1}.cart-item-controls{align-items:center;flex-direction:row;gap:16px;grid-column:2;grid-row:2;justify-content:flex-end}.cart-item-price{display:none}.cart-item-remove{margin-top:8px}.cart-item-name{font-size:13px}.cart-summary{position:static}.cart-items-heading{gap:10px}.cart-items-heading strong{font-size:9px}.cart-page .store-footer{margin-top:45px}}
 @media(max-width:390px){.customer-cart-link{font-size:8px}.cart-item{grid-template-columns:64px minmax(0,1fr)}.cart-item-art strong{font-size:29px}.cart-quantity{width:96px}.cart-quantity button{width:28px}.cart-line-total{font-size:10px}}
 
 /* 12SPORT shared public/customer navigation and unified story section */
@@ -1585,7 +1585,7 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 
 
 /* Cart line selection: standalone red dot after quantity controls. */
-.cart-item-select{align-self:center;display:flex;align-items:center;justify-content:center;margin-left:auto;cursor:pointer;flex:0 0 16px}
+.cart-item-select{align-self:center;display:flex;align-items:center;justify-content:center;margin:0;cursor:pointer;flex:0 0 16px}
 .cart-item-select input{appearance:none;background:transparent;border:1.5px solid #e53935;border-radius:50%;cursor:pointer;height:16px;margin:0;position:relative;width:16px;flex:0 0 16px}
 .cart-item-select input:checked{background:#e53935;border-color:#e53935;box-shadow:inset 0 0 0 3.5px #171717}
 .cart-item-select input:focus-visible{outline:2px solid #fff;outline-offset:3px}
