@@ -1127,6 +1127,7 @@ const ORDER_ACTIONS = {
   failure: { label: 'Ghi nhận giao thất bại', endpoint: 'delivery-failures', reason: true },
   cancel: { label: 'Hủy đơn', endpoint: 'cancel', reason: true },
   payment: { label: 'Xác nhận đã thu COD', endpoint: 'confirm-payment', reason: false },
+  bankPayment: { label: 'Xác nhận đã nhận chuyển khoản', endpoint: 'confirm-bank-transfer', bankTransfer: true },
 };
 function orderStatusClass(status) {
   if (status === 'DELIVERED' || status === 'CONFIRMED') return 'is-active';
@@ -1152,6 +1153,8 @@ function AdminOrdersWorkspace({ account, onLogout }) {
   const [detailError, setDetailError] = useState('');
   const [actionDraft, setActionDraft] = useState(null);
   const [actionReason, setActionReason] = useState('');
+  const [bankConfirmedAmount, setBankConfirmedAmount] = useState('');
+  const [bankTransferReference, setBankTransferReference] = useState('');
   const [actionError, setActionError] = useState('');
   const [actionBusy, setActionBusy] = useState(false);
 
@@ -1191,7 +1194,7 @@ function AdminOrdersWorkspace({ account, onLogout }) {
   }
 
   function openAction(key) {
-    setActionDraft({ key, orderId: selectedOrder.id }); setActionReason(''); setActionError('');
+    setActionDraft({ key, orderId: selectedOrder.id }); setActionReason(''); setBankConfirmedAmount(String(selectedOrder.totalAmount || '')); setBankTransferReference(''); setActionError('');
   }
 
   async function submitAction(event) {
@@ -1201,7 +1204,10 @@ function AdminOrdersWorkspace({ account, onLogout }) {
     if (action.reason && !actionReason.trim()) { setActionError('Vui lòng nhập lý do xử lý.'); return; }
     setActionBusy(true); setActionError('');
     try {
-      await performAdminOrderAction(actionDraft.orderId, action.endpoint, action.reason ? { reason: actionReason.trim() } : undefined);
+      const body = action.bankTransfer
+        ? { confirmedAmount: Number(bankConfirmedAmount), ...(bankTransferReference.trim() ? { transferReference: bankTransferReference.trim() } : {}) }
+        : action.reason ? { reason: actionReason.trim() } : undefined;
+      await performAdminOrderAction(actionDraft.orderId, action.endpoint, body);
       const id = actionDraft.orderId;
       setActionDraft(null); setActionReason('');
       await openOrder(id);
@@ -1270,7 +1276,7 @@ function AdminOrdersWorkspace({ account, onLogout }) {
           </div>
         </>}
       </section></div>}
-      {actionDraft && <div className="modal-backdrop-custom order-action-overlay" role="presentation"><section className="catalog-dialog order-action-dialog" role="dialog" aria-modal="true" aria-labelledby="order-action-title"><div className="dialog-heading"><h2 id="order-action-title">{ORDER_ACTIONS[actionDraft.key].label}</h2></div><form onSubmit={submitAction}>{ORDER_ACTIONS[actionDraft.key].reason ? <><label htmlFor="order-action-reason">Lý do xử lý</label><textarea id="order-action-reason" className="form-control" rows="4" maxLength="1000" value={actionReason} onChange={event => setActionReason(event.target.value)} placeholder="Nhập lý do (tối đa 1.000 ký tự)…" required /></> : <p className="muted">Xác nhận thực hiện thao tác này cho đơn hàng {order?.orderCode}?</p>}{actionError && <div className="alert alert-danger mt-3" role="alert">{actionError}</div>}<div className="catalog-dialog-actions"><button type="button" className="btn btn-outline-secondary" onClick={() => !actionBusy && setActionDraft(null)} disabled={actionBusy}>Quay lại</button><button type="submit" className="btn btn-primary" disabled={actionBusy}>{actionBusy ? 'Đang xử lý…' : 'Xác nhận'}</button></div></form></section></div>}
+      {actionDraft && <div className="modal-backdrop-custom order-action-overlay" role="presentation"><section className="catalog-dialog order-action-dialog" role="dialog" aria-modal="true" aria-labelledby="order-action-title"><div className="dialog-heading"><h2 id="order-action-title">{ORDER_ACTIONS[actionDraft.key].label}</h2></div><form onSubmit={submitAction}>{ORDER_ACTIONS[actionDraft.key].bankTransfer ? <><p className="muted">Đối chiếu sao kê ngân hàng trước khi xác nhận. Số tiền phải khớp tổng thanh toán của đơn.</p><label htmlFor="bank-confirmed-amount">Số tiền thực nhận (VND)</label><input id="bank-confirmed-amount" className="form-control" type="number" min="0" step="1" value={bankConfirmedAmount} onChange={event => setBankConfirmedAmount(event.target.value)} required /><label htmlFor="bank-transfer-reference" className="mt-3">Mã tham chiếu giao dịch (không bắt buộc)</label><input id="bank-transfer-reference" className="form-control" maxLength="100" value={bankTransferReference} onChange={event => setBankTransferReference(event.target.value)} /></> : ORDER_ACTIONS[actionDraft.key].reason ? <><label htmlFor="order-action-reason">Lý do xử lý</label><textarea id="order-action-reason" className="form-control" rows="4" maxLength="1000" value={actionReason} onChange={event => setActionReason(event.target.value)} placeholder="Nhập lý do (tối đa 1.000 ký tự)…" required /></> : <p className="muted">Xác nhận thực hiện thao tác này cho đơn hàng {order?.orderCode}?</p>}{actionError && <div className="alert alert-danger mt-3" role="alert">{actionError}</div>}<div className="catalog-dialog-actions"><button type="button" className="btn btn-outline-secondary" onClick={() => !actionBusy && setActionDraft(null)} disabled={actionBusy}>Quay lại</button><button type="submit" className="btn btn-primary" disabled={actionBusy}>{actionBusy ? 'Đang xử lý…' : 'Xác nhận'}</button></div></form></section></div>}
     </div>
   );
 }
