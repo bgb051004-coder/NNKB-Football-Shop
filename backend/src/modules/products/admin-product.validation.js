@@ -114,7 +114,7 @@ export const adminProductCreateSchema = z.object({
     .refine(Number.isInteger, 'Price must be an integer.'),
   variants: z.array(productVariantCreateSchema)
     .min(1, 'At least one size variant is required.')
-    .max(20, 'At most 20 size variants are allowed.')
+    .max(5, 'At most 5 size variants are allowed.')
     .refine((variants) =>
       new Set(variants.map((variant) => variant.size.toUpperCase())).size === variants.length,
     { message: 'Variant sizes must be unique.' }),
