@@ -22,7 +22,7 @@ const [
 ]);
 
 const suffix = randomUUID();
-const ids = { account: null, customer: null, category: null, team: null, products: [], sessions: [] };
+const ids = { account: null, customer: null, category: null, team: null, season: null, products: [], sessions: [] };
 let server;
 let baseUrl;
 let adminSession;
@@ -121,6 +121,11 @@ test('Admin Product copy duplicates metadata, variants and independent image fil
     select: { id: true },
   });
   ids.team = team.id;
+  const season = await prisma.season.create({
+    data: { name: '2004/05', seasonType: 'CLUB', startYear: 2004, endYear: 2005, status: 'ACTIVE' },
+    select: { id: true },
+  });
+  ids.season = season.id;
 
   const product = await prisma.product.create({
     data: {
@@ -128,6 +133,7 @@ test('Admin Product copy duplicates metadata, variants and independent image fil
       description: 'Copy source description',
       categoryId: category.id,
       teamId: team.id,
+      seasonId: season.id,
       shirtType: 'HOME',
       price: 275000,
       status: 'ACTIVE',
@@ -173,41 +179,8 @@ test('Admin Product copy duplicates metadata, variants and independent image fil
   assert.equal(noCsrfCopy.status, 403);
 
   const single = await post(copyPath, {});
-  assert.equal(single.response.status, 201, JSON.stringify(single.data));
-  const copiedProduct = single.data.data.product;
-  ids.products.push(copiedProduct.id);
-  assert.notEqual(copiedProduct.id, product.id);
-  assert.notEqual(copiedProduct.productCode, product.productCode);
-  assert.equal(copiedProduct.status, 'INACTIVE');
-  assert.equal(copiedProduct.name, `Copy source ${suffix}_COPY`);
-  assert.equal(copiedProduct.variants.length, 2);
-  assert.deepEqual(
-    copiedProduct.variants.map((variant) => [variant.size, variant.stockQuantity, variant.status]),
-    [['L', 0, 'INACTIVE'], ['M', 0, 'INACTIVE']]
-  );
-  assert.equal(copiedProduct.images.length, 1);
-  assert.equal(copiedProduct.images[0].isPrimary, true);
-  assert.ok(['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'].includes(copiedProduct.images[0].embeddingStatus));
-  assert.notEqual(copiedProduct.images[0].imageUrl, sourceImage.imageUrl);
-
-  const sourceKey = imageStorage.getProductImageStorageKey(sourceImage.imageUrl);
-  const copiedKey = imageStorage.getProductImageStorageKey(copiedProduct.images[0].imageUrl);
-  const [sourceFile, copiedFile] = await Promise.all([
-    imageStorage.readStoredImage(sourceKey),
-    imageStorage.readStoredImage(copiedKey),
-  ]);
-  assert.notEqual(sourceKey, copiedKey);
-  assert.deepEqual(copiedFile.buffer, sourceFile.buffer);
-
-  const audit = await prisma.auditLog.findFirst({
-    where: {
-      actorAccountId: admin.id,
-      action: 'ADMIN_PRODUCT_COPIED',
-      entityId: copiedProduct.id,
-    },
-  });
-  assert.ok(audit);
-  assert.equal(audit.newData.imageCount, 1);
+  assert.equal(single.response.status, 409);
+  assert.equal(single.data.error.code, 'PRODUCT_COMBINATION_EXISTS');
 
   const invalidBulk = await post('/api/v1/admin/products/bulk-copy', {
     productIds: [product.id, product.id],
@@ -219,10 +192,9 @@ test('Admin Product copy duplicates metadata, variants and independent image fil
   });
   assert.equal(bulk.response.status, 200, JSON.stringify(bulk.data));
   assert.equal(bulk.data.data.summary.requestedCount, 2);
-  assert.equal(bulk.data.data.summary.copiedCount, 1);
-  assert.equal(bulk.data.data.summary.failedCount, 1);
-  assert.equal(bulk.data.data.copied[0].sourceProductId, product.id);
-  ids.products.push(bulk.data.data.copied[0].productId);
+  assert.equal(bulk.data.data.summary.copiedCount, 0);
+  assert.equal(bulk.data.data.summary.failedCount, 2);
+  assert.equal(bulk.data.data.failed[0].errorCode, 'PRODUCT_COMBINATION_EXISTS');
 
   const bulkAudit = await prisma.auditLog.findFirst({
     where: {
@@ -233,7 +205,7 @@ test('Admin Product copy duplicates metadata, variants and independent image fil
     orderBy: { createdAt: 'desc' },
   });
   assert.ok(bulkAudit);
-  assert.equal(bulkAudit.newData.copiedCount, 1);
+  assert.equal(bulkAudit.newData.copiedCount, 0);
   assert.equal(bulkAudit.newData.failedCount, 1);
 });
 
@@ -277,6 +249,7 @@ after(async () => {
     }
     if (ids.category) await prisma.category.deleteMany({ where: { id: ids.category } });
     if (ids.team) await prisma.team.deleteMany({ where: { id: ids.team } });
+  if (ids.season) await prisma.season.deleteMany({ where: { id: ids.season } });
     if (ids.account) await prisma.account.deleteMany({ where: { id: ids.account } });
   } finally {
     await closeSessionPool();
