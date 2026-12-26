@@ -7,12 +7,6 @@ const descriptionSchema = z.string()
 
 const yearSchema = z.number().int('Year must be an integer.').min(1900).max(2200);
 
-function expectedSeasonName(seasonType, startYear, endYear) {
-  return seasonType === 'CLUB'
-    ? `${startYear}/${String(endYear).slice(-2)}`
-    : String(startYear);
-}
-
 const seasonFields = {
   seasonType: z.enum(['CLUB', 'NATIONAL']).default('CLUB'),
   startYear: yearSchema,
