@@ -231,6 +231,28 @@ function AdminRefreshButton({ loading, onRefresh }) {
 
 function AdminSidebar({ account }) {
   const location = useLocation();
+  const [unreadCount, setUnreadCount] = useState(0);
+  const refreshNotificationCount = useCallback(async () => {
+    try {
+      const result = await listAdminNotifications({ page: 1, limit: 1 });
+      setUnreadCount(Number(result.unreadCount || 0));
+    } catch {
+      // Keep the last known count if notifications are temporarily unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(refreshNotificationCount, 0);
+    const interval = window.setInterval(refreshNotificationCount, 60000);
+    const handleUpdated = () => refreshNotificationCount();
+    window.addEventListener('12sport:admin-notifications-updated', handleUpdated);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearInterval(interval);
+      window.removeEventListener('12sport:admin-notifications-updated', handleUpdated);
+    };
+  }, [refreshNotificationCount]);
+
   const isActive = (path) => path === '/admin'
     ? location.pathname === path
     : location.pathname.startsWith(path);
@@ -246,7 +268,11 @@ function AdminSidebar({ account }) {
       <Link className={'sidebar-link ' + (isActive('/admin/orders') ? 'active' : '')} to="/admin/orders"><span aria-hidden="true">▣</span> Đơn hàng</Link>
       <Link className={'sidebar-link ' + (isActive('/admin/customers') ? 'active' : '')} to="/admin/customers"><span aria-hidden="true">♙</span> Khách hàng</Link>
       <Link className={'sidebar-link ' + (isActive('/admin/coupons') ? 'active' : '')} to="/admin/coupons"><span aria-hidden="true">％</span> Mã giảm giá</Link>
-      <Link className={'sidebar-link ' + (isActive('/admin/notifications') ? 'active' : '')} to="/admin/notifications"><span aria-hidden="true">♢</span> Thông báo</Link>
+      <Link className={'sidebar-link admin-notification-nav-link ' + (isActive('/admin/notifications') ? 'active' : '')} to="/admin/notifications">
+        <span className="admin-sidebar-bell" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg></span>
+        <span className="admin-notification-nav-label">Thông báo</span>
+        {unreadCount > 0 && <span className="admin-notification-count" aria-label={unreadCount + ' thông báo chưa đọc'}>{unreadCount > 99 ? '99+' : unreadCount}</span>}
+      </Link>
       <Link className={'sidebar-link ' + (isActive('/admin/audit-logs') ? 'active' : '')} to="/admin/audit-logs"><span aria-hidden="true">≡</span> Nhật ký hoạt động</Link>
       <Link className={'sidebar-link ' + (isActive('/admin/settings') ? 'active' : '')} to="/admin/settings"><span aria-hidden="true">⚙</span> Cài đặt</Link>
       <div className="sidebar-foot">
@@ -2767,6 +2793,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
     if (!item.isRead) {
       try {
         const response = await markAdminNotificationRead(item.id);
+        window.dispatchEvent(new Event('12sport:admin-notifications-updated'));
         const updated = response.data?.notification || response.notification;
         setResult((current) => ({ ...current, unreadCount: Math.max(0, current.unreadCount - 1), items: current.items.map((row) => row.id === item.id ? { ...row, ...(updated || {}), isRead: true } : row) }));
         setSelected((current) => current?.id === item.id ? { ...current, ...(updated || {}), isRead: true } : current);
@@ -2778,6 +2805,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
     setBusy(true); setError('');
     try {
       await markAdminNotificationsRead();
+      window.dispatchEvent(new Event('12sport:admin-notifications-updated'));
       setResult((current) => ({ ...current, unreadCount: 0, items: current.items.map((item) => ({ ...item, isRead: true })) }));
       setSelected((current) => current ? { ...current, isRead: true } : current);
       setNotice('Đã đánh dấu tất cả thông báo là đã đọc.');
@@ -2789,6 +2817,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
     setBusy(true); setError('');
     try {
       await deleteAdminNotification(item.id);
+      window.dispatchEvent(new Event('12sport:admin-notifications-updated'));
       const remainingItems = result.items.filter((row) => row.id !== item.id);
       setResult((current) => ({
         ...current,
@@ -2810,8 +2839,8 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
     <AdminSidebar account={account} />
     <main className="workspace">
       <header className="topbar"><div className="admin-breadcrumb"><span className="breadcrumb-muted">12SPORT CONTROL</span><span className="breadcrumb-separator">/</span><strong>Thông báo</strong></div><div className="topbar-actions"><span className="admin-tag">ADMIN</span><button className="btn btn-sm btn-outline-secondary" type="button" onClick={onLogout}>Đăng xuất</button></div></header>
-      <section className="page-content">
-        <div className="page-heading"><div><p className="eyebrow">SYSTEM / NOTIFICATIONS</p><h1>Thông báo</h1><p className="muted">Theo dõi cập nhật đơn hàng, sản phẩm và hoạt động hệ thống.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={refresh} /><button className="btn btn-primary" type="button" disabled={!result.unreadCount || busy} onClick={markAllRead}>Đánh dấu tất cả đã đọc</button></div></div>
+      <section className="page-content admin-notifications-page">
+        <div className="page-heading"><div><p className="eyebrow">12SPORT / NOTIFICATIONS</p><h1>Thông báo</h1><p className="muted">Theo dõi cập nhật đơn hàng, sản phẩm và hoạt động hệ thống.</p></div><div className="heading-actions"><AdminRefreshButton loading={loading} onRefresh={refresh} /><button className="btn btn-primary" type="button" disabled={!result.unreadCount || busy} onClick={markAllRead}>Đánh dấu tất cả đã đọc</button></div></div>
         <div className="summary-strip"><div><span>TỔNG THÔNG BÁO</span><strong>{Number(pagination.totalItems || 0).toLocaleString('vi-VN')}</strong><small>Theo bộ lọc hiện tại</small></div><div><span>CHƯA ĐỌC</span><strong>{Number(result.unreadCount || 0).toLocaleString('vi-VN')}</strong><small>Thông báo cần theo dõi</small></div><div><span>ĐANG HIỂN THỊ</span><strong>{items.length}</strong><small>Trên trang hiện tại</small></div></div>
         <section className="table-panel">
           <div className="toolbar admin-notification-toolbar">
