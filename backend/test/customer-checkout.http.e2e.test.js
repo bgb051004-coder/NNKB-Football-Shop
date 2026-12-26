@@ -130,6 +130,8 @@ test('checkout creates an order once, checks price and deducts inventory', async
   const selectedCheckout = await send(session, selectedCheckoutBody, 'checkout-selected-' + suffix);
   assert.equal(selectedCheckout.response.status, 201, JSON.stringify(selectedCheckout.data));
   ids.selectionOrder = selectedCheckout.data.data.order.id;
+  const selectedOrderItems = await prisma.orderItem.findMany({ where: { orderId: ids.selectionOrder }, select: { variantId: true } });
+  assert.deepEqual(selectedOrderItems.map((item) => item.variantId), [selectedCartItem.variantId]);
   const remainingCartItems = await prisma.cartItem.findMany({ where: { cartId: selectionCart.id } });
   assert.deepEqual(remainingCartItems.map((item) => item.id), [unselectedCartItem.id]);
   assert.equal(remainingCartItems[0].variantId, unselectedCartItem.variantId);
