@@ -555,7 +555,6 @@ function ProductWorkspace({ account, onLogout }) {
   const [columns, setColumns] = useState(readColumns);
   const [showColumns, setShowColumns] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [selectedItemIds, setSelectedItemIds] = useState([]);
   const initialQueryKey = JSON.stringify({ page: 1, limit: 10, keyword: '', status: '', categoryId: '', teamId: '', seasonId: '', shirtType: '', sortBy: 'createdAt', sortOrder: 'desc' });
   const [result, setResult] = useState(() => adminProductCache.get(initialQueryKey) || { items: [], pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 0 } });
   const [loading, setLoading] = useState(() => !adminProductCache.has(initialQueryKey));
@@ -2527,6 +2526,7 @@ function CartPage() {
   const [clearing, setClearing] = useState(false);
   const [notice, setNotice] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selectedItemIds, setSelectedItemIds] = useState([]);
 
   useEffect(() => {
     if (checkingSession) return undefined;
@@ -2649,7 +2649,7 @@ function CartPage() {
     {loading ? <div className="cart-loading" role="status"><span/> ĐANG TẢI GIỎ HÀNG…</div> : cart.items.length === 0 ? <section className="cart-empty"><span className="cart-empty-mark">12</span><span className="section-kicker">NOTHING IN YOUR LINEUP</span><h2>GIỎ HÀNG ĐANG TRỐNG.</h2><p>Hãy khám phá bộ sưu tập và chọn chiếc áo tiếp theo của bạn.</p><Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link></section> : <>
       <div className="cart-content-grid">
         <section className="cart-items-panel" aria-label="Sản phẩm trong giỏ hàng">
-          <div className="cart-items-heading"><strong>SẢN PHẨM TRONG GIỎ</strong><span>{itemCount} MÓN · ĐÃ CHỌN {selectedItems.length}/{cart.items.length}<button type="button" onClick={emptyCart} disabled={clearing || Boolean(busyItemId)}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div>
+          <div className="cart-items-heading"><strong>SẢN PHẨM TRONG GIỎ</strong><span>{itemCount} MÓN · ĐÃ CHỌN {selectedItems.length}/{cart.items.length}</span><button type="button" onClick={emptyCart} disabled={clearing || Boolean(busyItemId)}>{clearing ? 'ĐANG XÓA…' : 'XÓA TẤT CẢ'}</button></div>
           {cart.items.map((item) => {
             const itemId = item.cartItemId || item.variantId;
             const image = item.imageUrl || '';
