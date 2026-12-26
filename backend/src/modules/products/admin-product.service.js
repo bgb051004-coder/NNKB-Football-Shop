@@ -1048,6 +1048,9 @@ async function createCopiedProduct(tx, sourceProductId, copiedImages) {
   if (!source) {
     throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
   }
+  if (!source.seasonId) {
+    throw new AppError(422, 'PRODUCT_SEASON_REQUIRED', 'Vui lòng gán mùa giải cho sản phẩm trước khi sao chép.');
+  }
 
   if (
     source.images.length !== copiedImages.length
@@ -1187,6 +1190,9 @@ async function performProductCopy(sourceProductId, admin, { writeAuditLog = true
     };
   } catch (error) {
     if (!committed) await cleanupCopiedImageFiles(finalized, stagedKeys);
+    if (error?.code === 'P2002') {
+      throw new AppError(409, 'PRODUCT_COMBINATION_EXISTS', 'Không thể sao chép vì tổ hợp đội bóng + mùa giải + loại áo đã có sản phẩm.');
+    }
     throw error;
   }
 }
