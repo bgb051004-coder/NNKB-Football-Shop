@@ -2794,7 +2794,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
   }
   const pagination = result.pagination || { page, limit, totalItems: result.items?.length || 0, totalPages: 1 };
   const items = result.items || [];
-  const typeLabels = { ORDER: 'Đơn hàng', PRODUCT: 'Sản phẩm', INVENTORY: 'Kho hàng', SYSTEM: 'Hệ thống', PROMOTION: 'Khuyến mãi' };
+  const typeLabels = {};
 
   return <div className="admin-shell">
     <AdminSidebar account={account} />
@@ -2805,7 +2805,7 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
         <div className="summary-strip"><div><span>TỔNG THÔNG BÁO</span><strong>{Number(pagination.totalItems || 0).toLocaleString('vi-VN')}</strong><small>Theo bộ lọc hiện tại</small></div><div><span>CHƯA ĐỌC</span><strong>{Number(result.unreadCount || 0).toLocaleString('vi-VN')}</strong><small>Thông báo cần theo dõi</small></div><div><span>ĐANG HIỂN THỊ</span><strong>{items.length}</strong><small>Trên trang hiện tại</small></div></div>
         <section className="table-panel">
           <div className="toolbar admin-notification-toolbar">
-            <label className="notification-filter"><span>LOẠI THÔNG BÁO</span><select className="form-select filter-select" value={filters.type} onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, type: e.target.value })); }}><option value="">Tất cả loại</option>{Object.entries(typeLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+            <label className="notification-filter"><span>MÃ LOẠI THÔNG BÁO</span><input className="form-control" value={filters.type} maxLength={50} placeholder="Ví dụ: ORDER_CREATED" onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, type: e.target.value.trim() })); }} /></label>
             <label className="notification-filter"><span>TRẠNG THÁI</span><select className="form-select filter-select" value={filters.isRead} onChange={(e) => { setPage(1); setFilters((v) => ({ ...v, isRead: e.target.value })); }}><option value="">Tất cả</option><option value="false">Chưa đọc</option><option value="true">Đã đọc</option></select></label>
           </div>
           {error && <div className="alert alert-danger mx-3" role="alert">{error}</div>}
