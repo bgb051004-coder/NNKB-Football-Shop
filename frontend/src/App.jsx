@@ -2786,8 +2786,15 @@ function AdminNotificationsWorkspace({ account, onLogout }) {
     setBusy(true); setError('');
     try {
       await deleteAdminNotification(item.id);
-      setResult((current) => ({ ...current, unreadCount: current.unreadCount - (item.isRead ? 0 : 1), items: current.items.filter((row) => row.id !== item.id), pagination: { ...current.pagination, totalItems: Math.max(0, current.pagination.totalItems - 1) } }));
+      const remainingItems = result.items.filter((row) => row.id !== item.id);
+      setResult((current) => ({
+        ...current,
+        unreadCount: Math.max(0, current.unreadCount - (item.isRead ? 0 : 1)),
+        items: current.items.filter((row) => row.id !== item.id),
+        pagination: { ...current.pagination, totalItems: Math.max(0, current.pagination.totalItems - 1) },
+      }));
       setSelected((current) => current?.id === item.id ? null : current);
+      if (remainingItems.length === 0 && page > 1) setPage((current) => current - 1);
       setNotice('Đã xóa thông báo.');
     } catch (e) { setError(e.message || 'Không thể xóa thông báo.'); }
     finally { setBusy(false); }
