@@ -53,15 +53,22 @@ export async function listPublicCoupons(query) {
   return { items: rows.map(serializeCoupon), pagination: pagination(query, count[0].total) };
 }
 
-export async function validateCustomerCoupon(customerId, rawCode) {
+export async function validateCustomerCoupon(customerId, rawCode, cartItemIds) {
   const code = rawCode.trim().toUpperCase();
   const cart = await prisma.cart.findUnique({
     where: { customerId },
     include: { items: { include: { variant: { include: { product: { select: { price: true, status: true } } } } } } },
   });
   if (!cart || cart.items.length === 0) throw new AppError(422, 'CART_EMPTY', 'Add products to your cart before applying a coupon.');
+  const selectedItems = Array.isArray(cartItemIds)
+    ? cart.items.filter((item) => cartItemIds.includes(item.id))
+    : cart.items;
+  if (selectedItems.length === 0) throw new AppError(422, 'CART_EMPTY', 'Select products before applying a coupon.');
+  if (Array.isArray(cartItemIds) && selectedItems.length !== cartItemIds.length) {
+    throw new AppError(422, 'CART_SELECTION_INVALID', 'One or more selected cart items are no longer available.');
+  }
   let subtotal = 0n;
-  for (const item of cart.items) {
+  for (const item of selectedItems) {
     if (item.variant.status !== 'ACTIVE' || item.variant.product.status !== 'ACTIVE' || item.quantity > item.variant.stockQuantity) {
       throw new AppError(422, 'CART_NOT_CHECKOUT_READY', 'Cart contains unavailable or out-of-stock items.');
     }
