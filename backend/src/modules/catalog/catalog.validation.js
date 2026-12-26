@@ -13,13 +13,17 @@ const descriptionSchema = z.string()
 export const createCatalogEntrySchema = z.object({
   name: nameSchema,
   description: descriptionSchema,
+  teamType: z.enum(['CLUB', 'NATIONAL']).default('CLUB'),
 }).strict();
 
 export const updateCatalogEntrySchema = z.object({
   name: nameSchema.optional(),
   description: descriptionSchema,
+  teamType: z.enum(['CLUB', 'NATIONAL']).optional(),
 }).strict().refine(
-  (value) => value.name !== undefined || value.description !== undefined,
+  (value) => value.name !== undefined
+    || value.description !== undefined
+    || value.teamType !== undefined,
   { message: 'At least one field must be provided.' }
 );
 
