@@ -110,7 +110,7 @@ test('Season PATCH validates merged years before updating', async () => {
   createdSeasonIds.push(season.id);
 
   await assert.rejects(
-    updateSeason(season.id, { startYear: 2027, endYear: 2028 }),
+    updateSeason(season.id, { startYear: 2027, endYear: 2027 }),
     (error) => error instanceof AppError
       && error.status === 422
       && error.code === 'VALIDATION_ERROR'
