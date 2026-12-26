@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import StoreFooter from '../components/StoreFooter';
 import {
   createCustomerOrder,
@@ -20,6 +20,8 @@ function createIdempotencyKey() {
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const selectedCartItemIds = location.state?.selectedCartItemIds;
   const [cart, setCart] = useState({ items: [], subtotal: 0, warnings: [] });
   const [addresses, setAddresses] = useState([]);
   const [addressId, setAddressId] = useState('');
@@ -44,7 +46,22 @@ export default function CheckoutPage() {
       if (controller.signal.aborted) return;
       const [cartResult, addressResult, configResult] = results;
       if (cartResult.status === 'fulfilled') {
-        setCart(cartResult.value || { items: [], subtotal: 0, warnings: [] });
+        const snapshot = cartResult.value || { items: [], subtotal: 0, warnings: [] };
+        if (Array.isArray(selectedCartItemIds)) {
+          const selectedIds = new Set(selectedCartItemIds);
+          const selectedItems = snapshot.items.filter((item) => selectedIds.has(item.cartItemId));
+          if (selectedItems.length !== selectedIds.size) {
+            setError('Một số sản phẩm đã chọn không còn trong giỏ hàng. Vui lòng quay lại giỏ hàng và chọn lại.');
+          }
+          setCart({
+            ...snapshot,
+            items: selectedItems,
+            subtotal: selectedItems.reduce((sum, item) => sum + Number(item.lineTotal || 0), 0),
+            warnings: selectedItems.filter((item) => !item.canCheckout),
+          });
+        } else {
+          setCart(snapshot);
+        }
       } else if (cartResult.reason?.name !== 'AbortError') {
         setError(cartResult.reason?.message || 'Không thể tải giỏ hàng.');
       }
@@ -64,7 +81,7 @@ export default function CheckoutPage() {
       if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
-  }, []);
+  }, [selectedCartItemIds]);
 
   const subtotal = Number(cart.subtotal || 0);
   const discount = Number(appliedCoupon?.discountAmount || 0);
@@ -111,7 +128,7 @@ export default function CheckoutPage() {
       return;
     }
     if (!cart.items.length) {
-      setError('Giỏ hàng đang trống.');
+      setError('Không có sản phẩm được chọn để thanh toán. Vui lòng quay lại giỏ hàng.');
       return;
     }
     if (blockedItems.length || missingCartSnapshot) {
@@ -178,7 +195,7 @@ export default function CheckoutPage() {
     {notice && <div className="checkout-feedback success" role="status">{notice}</div>}
     {!cart.items.length ? <section className="checkout-no-address">
       <h2>GIỎ HÀNG ĐANG TRỐNG.</h2>
-      <p>Hãy chọn sản phẩm trước khi bắt đầu Checkout.</p>
+      <p>Không có sản phẩm được chọn để thanh toán. Hãy quay lại giỏ hàng và chọn ít nhất một sản phẩm.</p>
       <Link to="/shop">KHÁM PHÁ CỬA HÀNG ↗</Link>
     </section> : !addresses.length ? <section className="checkout-no-address">
       <h2>BẠN CHƯA CÓ ĐỊA CHỈ GIAO HÀNG.</h2>
@@ -226,7 +243,7 @@ export default function CheckoutPage() {
         <button className="checkout-submit" type="submit" disabled={submitting || !cart.items.length || !addressId || blockedItems.length > 0 || missingCartSnapshot || !Number.isSafeInteger(shippingFee)}>
           {submitting ? 'ĐANG TẠO ĐƠN HÀNG…' : 'XÁC NHẬN ĐẶT HÀNG'}
         </button>
-        <p className="checkout-summary-note">Khi xác nhận, tồn kho sẽ được giữ cho đơn hàng. Đơn hàng sẽ ở trạng thái chờ xác nhận và thanh toán bằng COD.</p>
+        <p className="checkout-summary-note">Chỉ các sản phẩm được chọn từ giỏ hàng mới được đưa vào đơn. Những sản phẩm khác vẫn được giữ nguyên trong giỏ.</p>
       </aside>
     </form>}
     <StoreFooter />
