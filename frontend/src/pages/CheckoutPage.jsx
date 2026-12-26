@@ -61,7 +61,8 @@ export default function CheckoutPage() {
             warnings: validSelection ? selectedItems.filter((item) => !item.canCheckout) : [],
           });
         } else {
-          setCart(snapshot);
+          setCart({ ...snapshot, items: [], subtotal: 0, warnings: [] });
+          setError('Vui lòng quay lại giỏ hàng và chọn sản phẩm cần thanh toán.');
         }
       } else if (cartResult.reason?.name !== 'AbortError') {
         setError(cartResult.reason?.message || 'Không thể tải giỏ hàng.');
