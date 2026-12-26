@@ -1721,3 +1721,18 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
  .admin-shell .admin-notification-mark-read{margin-left:30px}
  .admin-shell .admin-notification-toast{right:12px;bottom:12px}
 }
+
+
+/* Full-width notification rows: no dark side gutters or fading background. */
+.admin-shell .admin-notification-list{padding:0!important}
+.admin-shell .admin-notification-item{box-sizing:border-box;width:100%;margin:0;padding:17px 20px;background:#151515;border-left:0!important}
+.admin-shell .admin-notification-item.is-unread{background:#211515!important;border-left:0!important;padding-left:20px}
+.admin-shell .admin-notification-item.is-selected{background:#3a1717!important}
+.admin-shell .admin-notification-item.is-selected.is-unread{background:#3a1717!important}
+.admin-shell .admin-notification-item:hover{background:#202020}
+.admin-shell .admin-notification-item.is-selected:hover{background:#451b1b!important}
+@media(max-width:640px){
+ .admin-shell .admin-notification-list{padding:0!important}
+ .admin-shell .admin-notification-item{padding:15px 12px}
+ .admin-shell .admin-notification-item.is-unread{padding-left:12px}
+}
