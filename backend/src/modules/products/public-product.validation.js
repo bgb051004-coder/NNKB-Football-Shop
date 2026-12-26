@@ -41,13 +41,7 @@ export const publicProductListQuerySchema = z.object({
   teamId: uuidSchema.optional(),
   seasonId: uuidSchema.optional(),
 
-  shirtType: z.enum([
-    'HOME',
-    'AWAY',
-    'THIRD',
-    'GOALKEEPER',
-    'TRAINING',
-  ]).optional(),
+  shirtType: z.enum(['HOME', 'AWAY', 'THIRD']).optional(),
 
   minPrice: priceSchema.optional(),
   maxPrice: priceSchema.optional(),
