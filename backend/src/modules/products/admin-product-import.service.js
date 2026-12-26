@@ -28,7 +28,7 @@ async function importOneProduct(record, admin) {
     const [category, team, season] = await Promise.all([
       tx.category.findFirst({
         where: { id: data.categoryId, status: 'ACTIVE' },
-        select: { id: true, normalizedName: true },
+        select: { id: true },
       }),
       tx.team.findFirst({
         where: { id: data.teamId, status: 'ACTIVE' },
@@ -42,9 +42,6 @@ async function importOneProduct(record, admin) {
     if (!category) throw new AppError(422, 'IMPORT_CATEGORY_INVALID', 'categoryId must reference an ACTIVE Category.');
     if (!team) throw new AppError(422, 'IMPORT_TEAM_INVALID', 'teamId must reference an ACTIVE Team.');
     if (!season) throw new AppError(422, 'IMPORT_SEASON_INVALID', 'seasonId must reference an ACTIVE Season.');
-    if (category.normalizedName !== (team.teamType === 'CLUB' ? 'clb' : 'dtqg')) {
-      throw new AppError(422, 'IMPORT_CATEGORY_TEAM_TYPE_MISMATCH', 'Category must match the selected team type.');
-    }
     if (season.seasonType !== team.teamType) {
       throw new AppError(422, 'IMPORT_SEASON_TEAM_TYPE_MISMATCH', 'Season type must match the selected team type.');
     }
