@@ -1543,3 +1543,37 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 .global-shortcut-dialog .shortcut-row span:first-child{flex:1}
 .global-shortcut-backdrop{z-index:1000}
 @media(max-width:640px){.global-shortcut-trigger{right:10px;bottom:10px}.global-shortcut-dialog{max-width:calc(100vw - 28px)}}
+
+/* Role-aware shortcut guide */
+.global-shortcut-trigger{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.admin-shortcut-trigger{background:#17191d;border-color:#34383f;color:#f1f3f5;box-shadow:0 5px 18px #0003}
+.admin-shortcut-trigger:hover{background:#252930;border-color:#555d68;color:#fff}
+.admin-shortcut-trigger kbd{background:#292d34;border-color:#444b55;color:#fff}
+.customer-shortcut-trigger{background:#fff;border-color:#e5e7eb;color:#343b48}
+.customer-shortcut-dialog{border:1px solid #e8ebf0;border-radius:18px;padding:26px;max-width:500px;box-shadow:0 24px 80px #1018282b}
+.customer-shortcut-dialog .shortcut-dialog-eyebrow{color:#8b95a5;font-size:10px;font-weight:750;letter-spacing:.16em;margin-bottom:8px}
+.customer-shortcut-dialog .dialog-heading{align-items:flex-start;margin-bottom:12px}
+.customer-shortcut-dialog .dialog-heading h2{color:#161b25;font-size:23px;font-weight:750;margin:0}
+.customer-shortcut-dialog .dialog-heading p{color:#7b8493;font-size:12px;margin:5px 0 0}
+.customer-shortcut-dialog .shortcut-group-title{color:#8b95a5;font-size:9px;font-weight:750;letter-spacing:.13em;margin:20px 0 3px}
+.customer-shortcut-dialog .shortcut-row{border-color:#eef0f4;color:#414958;font-size:13px;padding:11px 0}
+.customer-shortcut-dialog .shortcut-row span:first-child{flex:1}
+.customer-shortcut-dialog kbd{background:#f5f6f8;border:1px solid #dfe3e9;border-radius:5px;color:#303846;font:600 11px/1.6 inherit;min-width:25px;padding:2px 7px;text-align:center}
+.shortcut-dialog-note{background:#f7f8fa;border-radius:9px;color:#778091;font-size:11px;line-height:1.6;margin:18px 0 0;padding:10px 12px}
+.admin-shortcut-backdrop{background:#050608c9;backdrop-filter:blur(7px)}
+.admin-shortcut-dialog{background:#17191d;border:1px solid #34383f;border-radius:9px;box-shadow:0 28px 90px #0009;color:#e9edf2;max-width:510px;padding:25px}
+.admin-shortcut-dialog .shortcut-dialog-eyebrow{color:#9ca3af;font-size:9px;font-weight:750;letter-spacing:.18em;margin-bottom:8px}
+.admin-shortcut-dialog .dialog-heading{align-items:flex-start;margin-bottom:12px}
+.admin-shortcut-dialog .dialog-heading h2{color:#fff;font-size:22px;font-weight:700;margin:0}
+.admin-shortcut-dialog .dialog-heading p{color:#969da8;font-size:11px;margin:5px 0 0}
+.admin-shortcut-dialog .btn-close{filter:invert(1);opacity:.7}
+.admin-shortcut-dialog .shortcut-group-title{color:#8e96a2;font-size:9px;font-weight:750;letter-spacing:.14em;margin:18px 0 3px}
+.admin-shortcut-dialog .shortcut-row{border-color:#30343b;color:#d1d5db;font-size:12px;padding:9px 0}
+.admin-shortcut-dialog .shortcut-row span:first-child{flex:1}
+.admin-shortcut-dialog kbd{background:#272b32;border:1px solid #454b55;border-radius:4px;color:#f4f5f7;font:600 10px/1.6 inherit;min-width:24px;padding:2px 7px;text-align:center}
+.admin-shortcut-dialog .shortcut-dialog-note{background:#20242a;color:#a5acb7}
+.admin-shortcut-dialog .shortcut-dialog-note kbd{margin:0 2px}
+@media(max-width:640px){
+ .customer-shortcut-dialog,.admin-shortcut-dialog{max-height:calc(100vh - 36px);overflow:auto;padding:19px}
+ .customer-shortcut-dialog .shortcut-row,.admin-shortcut-dialog .shortcut-row{padding:8px 0}
+}
