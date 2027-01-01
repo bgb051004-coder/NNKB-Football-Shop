@@ -108,7 +108,7 @@ export async function replaceAdminProductTryOnAssets(productId, assets) {
     if (assetIds.length > 0) {
       const foundAssets = await tx.tryOnAsset.findMany({
         where: { id: { in: assetIds } },
-        select: { id: true },
+        select: { id: true, isActive: true },
       });
 
       if (foundAssets.length !== assetIds.length) {
@@ -116,6 +116,18 @@ export async function replaceAdminProductTryOnAssets(productId, assets) {
           404,
           'TRY_ON_ASSET_NOT_FOUND',
           'One or more Try-On assets were not found.'
+        );
+      }
+
+      const defaultAsset = assets.find(({ isDefault }) => isDefault);
+      if (
+        defaultAsset
+        && !foundAssets.find(({ id }) => id === defaultAsset.assetId)?.isActive
+      ) {
+        throw new AppError(
+          409,
+          'TRY_ON_DEFAULT_ASSET_INACTIVE',
+          'The default Try-On asset must be active.'
         );
       }
     }
