@@ -132,6 +132,9 @@ const tasks = {
   'seed:admin-demo': [
     'scripts/seed-admin-demo.js',
   ],
+  'sync:try-on-assets': [
+    'scripts/sync-try-on-assets.js',
+  ],
 };
 
 const regressionTaskNames = [
