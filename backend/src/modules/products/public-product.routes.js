@@ -1,5 +1,6 @@
 
 import express from 'express';
+import { listPublicProductTryOnAssetsController } from '../try-on-assets/try-on-asset.controller.js';
 
 import {
   listPublicProductsController,
@@ -16,12 +17,20 @@ import {
   validateParams,
 } from '../../middlewares/validate.middleware.js';
 
+import { tryOnProductParamsSchema } from '../try-on-assets/try-on-asset.validation.js';
+
 const router = express.Router();
 
 router.get(
   '/',
   validateQuery(publicProductListQuerySchema),
   listPublicProductsController
+);
+
+router.get(
+  '/:productId/try-on-assets',
+  validateParams(tryOnProductParamsSchema),
+  listPublicProductTryOnAssetsController
 );
 
 router.get(
