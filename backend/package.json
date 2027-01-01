@@ -40,7 +40,8 @@
     "seed:admin-demo": "node scripts/run-development-task.js seed:admin-demo",
     "diagnose:visual-search": "node scripts/run-development-task.js diagnose:visual-search",
     "evaluate:visual-search": "node scripts/run-development-task.js evaluate:visual-search",
-    "evaluate:visual-search:fixtures": "node scripts/run-development-task.js evaluate:visual-search:fixtures"
+    "evaluate:visual-search:fixtures": "node scripts/run-development-task.js evaluate:visual-search:fixtures",
+    "sync:try-on-assets": "node scripts/run-development-task.js sync:try-on-assets"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
