@@ -48,6 +48,15 @@ import {
   bulkCopyAdminProductsController,
 } from './admin-product.controller.js';
 
+import {
+  listAdminProductTryOnAssetsController,
+  replaceAdminProductTryOnAssetsController,
+} from '../try-on-assets/try-on-asset.controller.js';
+import {
+  tryOnProductParamsSchema,
+  replaceProductTryOnAssetsSchema,
+} from '../try-on-assets/try-on-asset.validation.js';
+
 const router = express.Router();
 
 router.post(
@@ -145,6 +154,20 @@ router.post(
   csrfProtection,
   validateParams(adminProductImageParamsSchema),
   retryAdminProductImageEmbeddingController
+);
+
+router.get(
+  '/:productId/try-on-assets',
+  validateParams(tryOnProductParamsSchema),
+  listAdminProductTryOnAssetsController
+);
+
+router.put(
+  '/:productId/try-on-assets',
+  csrfProtection,
+  validateParams(tryOnProductParamsSchema),
+  validateBody(replaceProductTryOnAssetsSchema),
+  replaceAdminProductTryOnAssetsController
 );
 
 router.get(
