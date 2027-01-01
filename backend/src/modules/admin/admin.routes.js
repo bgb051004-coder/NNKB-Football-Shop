@@ -20,6 +20,7 @@ import { validateQuery } from '../../middlewares/validate.middleware.js';
 import { adminNotificationRoutes } from '../notifications/notification.routes.js';
 import auditLogRoutes from '../audit-logs/audit-log.routes.js';
 import adminSettingsRoutes from '../system-config/admin-settings.routes.js';
+import adminTryOnAssetRoutes from '../try-on-assets/admin-try-on-asset.routes.js';
 
 const router = express.Router();
 
@@ -41,5 +42,6 @@ router.use('/coupons', adminCouponRoutes);
 router.use('/notifications', adminNotificationRoutes);
 router.use('/audit-logs', auditLogRoutes);
 router.use('/settings', adminSettingsRoutes);
+router.use('/try-on-assets', adminTryOnAssetRoutes);
 
 export default router;
