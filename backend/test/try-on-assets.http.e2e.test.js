@@ -233,6 +233,16 @@ test('Try-On asset APIs enforce access, validation, linking and public filtering
   });
   assert.equal(duplicateAsset.response.status, 422);
 
+  const inactiveDefault = await request(linkPath, {
+    method: 'PUT',
+    body: {
+      assets: [{ assetId: inactiveAssetId, isDefault: true, displayOrder: 0 }],
+    },
+    session: adminSession,
+    csrfToken: adminSession.csrfToken,
+  });
+  assert.equal(inactiveDefault.response.status, 409);
+
   const missingAsset = await request(linkPath, {
     method: 'PUT',
     body: {
