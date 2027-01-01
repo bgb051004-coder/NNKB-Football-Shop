@@ -31,14 +31,6 @@ function serializeAsset(asset) {
   };
 }
 
-const assetOrder = [
-  { displayOrder: 'asc' },
-  { asset: { clubCode: 'asc' } },
-  { asset: { kitType: 'asc' } },
-  { asset: { viewType: 'asc' } },
-  { asset: { assetCode: 'asc' } },
-];
-
 export async function listTryOnAssets(query) {
   const where = {
     ...(query.clubCode ? { clubCode: query.clubCode } : {}),
