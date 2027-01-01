@@ -135,6 +135,10 @@ const tasks = {
   'sync:try-on-assets': [
     'scripts/sync-try-on-assets.js',
   ],
+  'test:try-on-assets': [
+    '--test',
+    'test/try-on-assets.http.e2e.test.js',
+  ],
 };
 
 const regressionTaskNames = [
@@ -154,6 +158,7 @@ const regressionTaskNames = [
   'test:notifications',
   'test:audit-logs',
   'test:admin-settings',
+  'test:try-on-assets',
 ];
 
 const taskName = process.argv[2];
