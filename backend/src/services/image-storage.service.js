@@ -23,6 +23,12 @@ export const PRODUCT_IMAGE_DIRECTORY = resolve(
   'products'
 );
 
+export const TRY_ON_ASSET_DIRECTORY = resolve(
+  STORAGE_DIRECTORY,
+  'try-on',
+  'assets'
+);
+
 const STAGING_DIRECTORY = resolve(STORAGE_DIRECTORY, '.staging');
 const PENDING_DIRECTORY = resolve(STORAGE_DIRECTORY, 'pending');
 
