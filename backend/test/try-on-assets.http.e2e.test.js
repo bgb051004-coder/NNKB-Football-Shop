@@ -102,12 +102,15 @@ async function request(path, {
   return { response, data: text ? JSON.parse(text) : null };
 }
 
-async function createAsset(assetCode, {
-  clubCode = 'MCI',
+const testClubCode = `MCI${suffix.slice(0, 4).toUpperCase()}`;
+
+async function createAsset(sequence, {
+  clubCode = testClubCode,
   kitType = 'HOME',
   viewType = 'FRONT',
   isActive = true,
 } = {}) {
+  const assetCode = `${clubCode}_${kitType}_${viewType}_${sequence}`;
   const fileName = `${assetCode}.jpg`;
   const asset = await prisma.tryOnAsset.create({
     data: {
@@ -171,17 +174,11 @@ test('Try-On asset APIs enforce access, validation, linking and public filtering
   });
   ids.products.push(product.id);
 
-  const activeAssetId = await createAsset(`MCI_HOME_FRONT_901_${suffix.slice(0, 4)}`);
-  const activeBackAssetId = await createAsset(
-    `MCI_HOME_BACK_902_${suffix.slice(0, 4)}`,
-    { viewType: 'BACK' }
-  );
-  const inactiveAssetId = await createAsset(
-    `MCI_AWAY_FRONT_903_${suffix.slice(0, 4)}`,
-    { kitType: 'AWAY', isActive: false }
-  );
+  const activeAssetId = await createAsset('901');
+  const activeBackAssetId = await createAsset('902', { viewType: 'BACK' });
+  const inactiveAssetId = await createAsset('903', { kitType: 'AWAY', isActive: false });
 
-  const adminListPath = '/api/v1/admin/try-on-assets?clubCode=mci&limit=100';
+  const adminListPath = `/api/v1/admin/try-on-assets?clubCode=${testClubCode.toLowerCase()}&limit=100`;
   const guestList = await request(adminListPath);
   assert.equal(guestList.response.status, 401);
 
