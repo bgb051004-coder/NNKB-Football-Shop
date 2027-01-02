@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import './Jersey3DPreview.css';
 
 export default function Jersey3DPreview() {
   const hostRef = useRef(null);
