@@ -1791,3 +1791,31 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
 @media(max-width:640px){
  .admin-shell .admin-notification-select-all{margin-right:4px}
 }
+
+/* Product Try-On assets */
+.product-try-on{margin-top:28px;padding-top:20px;border-top:1px solid #303030}
+.product-try-on-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:13px}
+.product-try-on-heading>div{display:grid;gap:6px}
+.product-try-on-heading span{color:var(--sport-red);font-size:8px;font-weight:900;letter-spacing:.16em}
+.product-try-on-heading h2{margin:0;color:#fff;font-family:'Manrope',sans-serif;font-size:17px;font-weight:900;letter-spacing:-.035em}
+.product-try-on-heading>small{color:#aaa;font-size:8px;font-weight:900;letter-spacing:.12em}
+.product-try-on-preview{display:flex;align-items:center;justify-content:center;gap:18px;min-height:190px;padding:14px 20px;background:radial-gradient(ellipse at 35% 45%,#292929 0%,#171717 58%,#111 100%);border:1px solid #292929}
+.product-try-on-preview>img{display:block;width:58%;height:220px;max-height:34vw;object-fit:contain}
+.product-try-on-preview>div{display:grid;gap:8px;min-width:0}
+.product-try-on-preview>div>span{color:#aaa;font-size:8px;font-weight:900;letter-spacing:.13em}
+.product-try-on-preview>div>strong{color:#fff;font-size:12px;font-weight:900;letter-spacing:.08em}
+.product-try-on-preview>div>small{color:#666;font-size:8px;letter-spacing:.08em;overflow-wrap:anywhere}
+.product-try-on-options{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:3px}
+.product-try-on-options button{display:grid;gap:5px;flex:0 0 auto;min-width:104px;padding:10px 12px;border:1px solid #333;background:#171717;color:#bbb;text-align:left;cursor:pointer;transition:border-color .18s,background .18s}
+.product-try-on-options button:hover,.product-try-on-options button.is-active{border-color:var(--sport-red);background:#241515;color:#fff}
+.product-try-on-options button span{font-size:8px;font-weight:900;letter-spacing:.08em}
+.product-try-on-options button small{color:#888;font-size:7px;font-weight:800;letter-spacing:.1em}
+.product-try-on-options button.is-active small{color:#e88b87}
+@media(max-width:700px){
+ .product-try-on{margin-top:22px;padding-top:17px}
+ .product-try-on-heading h2{font-size:15px}
+ .product-try-on-preview{min-height:165px;gap:12px;padding:10px}
+ .product-try-on-preview>img{width:58%;height:190px;max-height:58vw}
+ .product-try-on-preview>div>strong{font-size:10px}
+ .product-try-on-options button{min-width:96px;padding:9px 10px}
+}
