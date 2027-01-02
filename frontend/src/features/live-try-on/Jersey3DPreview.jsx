@@ -308,17 +308,20 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
               const dy = shoulder.y - elbow.y;
               if (Math.hypot(dx, dy) < 8) return;
 
-              // Match the sleeve's unrotated mesh direction, then rotate it onto the upper arm.
+              // Compare the upper-arm vector with the sleeve's actual rest direction.
+              // Wrap the delta to [-PI, PI] so crossing the horizontal line cannot cause a snap.
               const armAngle = Math.atan2(dy, dx);
-              const sleeveBaseAngle = side === 1
-                ? Math.atan2(-0.44, 0.38)
-                : Math.atan2(-0.44, -0.38);
-              const targetAngle = THREE.MathUtils.clamp(
-                armAngle - sleeveBaseAngle,
-                -1.65,
-                1.65
+              const sleeveBaseAngle = Math.atan2(-0.44, side * 0.38);
+              const rawDelta = armAngle - sleeveBaseAngle;
+              const wrappedDelta = Math.atan2(Math.sin(rawDelta), Math.cos(rawDelta));
+
+              // A small outward bias prevents the resting sleeves from folding against the torso.
+              const targetAngle = wrappedDelta + side * 0.14;
+              const angleDelta = Math.atan2(
+                Math.sin(targetAngle - pivot.rotation.z),
+                Math.cos(targetAngle - pivot.rotation.z)
               );
-              pivot.rotation.z += (targetAngle - pivot.rotation.z) * 0.32;
+              pivot.rotation.z += angleDelta * 0.24;
             };
             // MediaPipe 13/14 are anatomical left/right elbows respectively.
             updateSleeve(leftSleeve, leftElbow, leftShoulder, 13, -1);
