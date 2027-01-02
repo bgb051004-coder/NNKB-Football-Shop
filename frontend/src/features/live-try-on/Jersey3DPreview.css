@@ -6,3 +6,11 @@
 .jersey-model-stage canvas:active { cursor: grabbing; }
 .jersey-model-hint { position: absolute; z-index: 1; right: 12px; bottom: 10px; color: #cbd5e1; font-size: 11px; pointer-events: none; }
 .jersey-model-panel > p { margin: 10px 0 0; }
+
+.jersey-texture-controls { display: grid; gap: 10px; margin-top: 14px; }
+.jersey-texture-upload { display: grid; gap: 7px; color: #cbd5e1; font-size: 12px; font-weight: 700; }
+.jersey-texture-upload input { width: 100%; padding: 9px; border: 1px dashed #64748b; border-radius: 8px; background: #17263b; color: #e2e8f0; font-size: 12px; }
+.jersey-texture-selected { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #a7f3d0; font-size: 12px; }
+.jersey-texture-selected span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jersey-texture-selected button { flex: 0 0 auto; padding: 5px 9px; border: 1px solid #64748b; border-radius: 6px; background: transparent; color: #e2e8f0; font-size: 11px; }
+.jersey-texture-error { margin: 0; color: #fca5a5 !important; font-size: 12px !important; }
