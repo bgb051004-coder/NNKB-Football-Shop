@@ -70,20 +70,13 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
     scene.add(jersey);
 
     const outline = new THREE.Shape();
+    // Torso is separated from sleeves so each sleeve can rotate with its arm.
     outline.moveTo(-0.43, 0.72);
-    outline.lineTo(-0.72, 0.56);
-    outline.lineTo(-0.9, 0.12);
-    outline.lineTo(-0.65, -0.02);
-    outline.lineTo(-0.48, 0.34);
-    outline.lineTo(-0.46, -0.82);
-    outline.lineTo(0.46, -0.82);
-    outline.lineTo(0.48, 0.34);
-    outline.lineTo(0.65, -0.02);
-    outline.lineTo(0.9, 0.12);
-    outline.lineTo(0.72, 0.56);
-    outline.lineTo(0.43, 0.72);
-    outline.lineTo(0.25, 0.59);
     outline.lineTo(-0.25, 0.59);
+    outline.lineTo(0.25, 0.59);
+    outline.lineTo(0.43, 0.72);
+    outline.lineTo(0.46, -0.82);
+    outline.lineTo(-0.46, -0.82);
     outline.closePath();
 
     const neckOpening = new THREE.Path();
@@ -108,6 +101,36 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
     });
     const body = new THREE.Mesh(bodyGeometry, fabric);
     jersey.add(body);
+
+    const sleeveMaterial = fabric.clone();
+    const createSleeve = (side) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(side * 0.43, 0.66, 0.025);
+      const sleeveShape = new THREE.Shape();
+      sleeveShape.moveTo(0, 0.06);
+      sleeveShape.lineTo(side * 0.29, -0.10);
+      sleeveShape.lineTo(side * 0.47, -0.54);
+      sleeveShape.lineTo(side * 0.22, -0.68);
+      sleeveShape.lineTo(side * 0.05, -0.29);
+      sleeveShape.lineTo(0, -0.12);
+      sleeveShape.closePath();
+      const sleeveGeometry = new THREE.ExtrudeGeometry(sleeveShape, {
+        depth: 0.14,
+        bevelEnabled: true,
+        bevelSegments: 3,
+        steps: 1,
+        bevelSize: 0.025,
+        bevelThickness: 0.025,
+        curveSegments: 12,
+      });
+      sleeveGeometry.computeVertexNormals();
+      pivot.add(new THREE.Mesh(sleeveGeometry, sleeveMaterial));
+      jersey.add(pivot);
+      return pivot;
+    };
+    // MediaPipe's left arm appears on the viewer's right in the mirrored preview.
+    const leftSleeve = createSleeve(1);
+    const rightSleeve = createSleeve(-1);
 
     let uploadedTexture;
     let textureDecal;
@@ -234,6 +257,8 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
           const rightShoulder = toPixel(points[12]);
           const leftHip = toPixel(points[23]);
           const rightHip = toPixel(points[24]);
+          const leftElbow = points[13] ? toPixel(points[13]) : null;
+          const rightElbow = points[14] ? toPixel(points[14]) : null;
           const shoulderCenter = {
             x: (leftShoulder.x + rightShoulder.x) / 2,
             y: (leftShoulder.y + rightShoulder.y) / 2,
@@ -272,6 +297,22 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
             jersey.scale.lerp(targetScale, 0.28);
             jersey.rotation.z += (shoulderAngle - jersey.rotation.z) * 0.28;
             jersey.rotation.y += (targetYaw - jersey.rotation.y) * 0.18;
+
+            // Rotate each sleeve around its shoulder using the upper-arm direction.
+            // The mesh remains a simple rigid sleeve; this is pose-driven geometry, not cloth simulation.
+            const updateSleeve = (pivot, elbow, shoulder, side) => {
+              const elbowVisible = elbow && (points[side === 1 ? 13 : 14]?.visibility ?? 1) > 0.4;
+              if (!elbowVisible) return;
+              const dx = elbow.x - shoulder.x;
+              const dy = shoulder.y - elbow.y;
+              if (Math.hypot(dx, dy) < 8) return;
+              const armAngle = Math.atan2(dy, dx);
+              const restAngle = side === 1 ? -1.12 : -2.02;
+              const targetAngle = THREE.MathUtils.clamp(armAngle - restAngle, -1.45, 1.45);
+              pivot.rotation.z += (targetAngle - pivot.rotation.z) * 0.32;
+            };
+            updateSleeve(leftSleeve, leftElbow, leftShoulder, 1);
+            updateSleeve(rightSleeve, rightElbow, rightShoulder, -1);
           } else {
             jersey.visible = false;
           }
