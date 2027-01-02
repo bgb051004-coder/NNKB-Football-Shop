@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import './Jersey3DPreview.css';
 
-export default function Jersey3DPreview() {
+export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
   const hostRef = useRef(null);
   const dragRef = useRef({ active: false, x: 0, rotation: 0 });
   const [textureUrl, setTextureUrl] = useState('');
@@ -41,17 +41,21 @@ export default function Jersey3DPreview() {
   }
 
   useEffect(() => {
-    const host = hostRef.current;
+    const host = overlayHostRef?.current || hostRef.current;
     if (!host) return undefined;
+    const followsBody = Boolean(overlayHostRef?.current);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(0, 0.1, 5.2);
+    const camera = followsBody
+      ? new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200)
+      : new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(0, 0, followsBody ? 100 : 5.2);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
+    if (followsBody) renderer.domElement.className = 'jersey-live-overlay-canvas';
     host.appendChild(renderer.domElement);
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0x24334a, 2.1));
@@ -186,12 +190,20 @@ export default function Jersey3DPreview() {
 
     jersey.position.y = -0.02;
     jersey.rotation.y = -0.12;
+    jersey.visible = !followsBody;
 
     const resize = () => {
       const width = Math.max(host.clientWidth, 1);
       const height = Math.max(host.clientHeight, 1);
       renderer.setSize(width, height, false);
-      camera.aspect = width / height;
+      if (camera.isOrthographicCamera) {
+        camera.left = -width / 2;
+        camera.right = width / 2;
+        camera.top = height / 2;
+        camera.bottom = -height / 2;
+      } else {
+        camera.aspect = width / height;
+      }
       camera.updateProjectionMatrix();
     };
     const observer = new ResizeObserver(resize);
@@ -200,34 +212,108 @@ export default function Jersey3DPreview() {
 
     let frame = 0;
     const render = () => {
-      if (!dragRef.current.active) jersey.rotation.y += 0.002;
+      if (followsBody) {
+        const pose = poseRef?.current;
+        const points = pose?.landmarks;
+        const width = host.clientWidth;
+        const height = host.clientHeight;
+        const valid = points &&
+          [11, 12, 23, 24].every((index) => points[index] && (points[index].visibility ?? 1) > 0.45);
+
+        if (valid && width > 0 && height > 0) {
+          const sourceWidth = pose.width || width;
+          const sourceHeight = pose.height || height;
+          const fitScale = Math.min(width / sourceWidth, height / sourceHeight);
+          const offsetX = (width - sourceWidth * fitScale) / 2;
+          const offsetY = (height - sourceHeight * fitScale) / 2;
+          const toPixel = (point) => ({
+            x: offsetX + point.x * sourceWidth * fitScale,
+            y: offsetY + point.y * sourceHeight * fitScale,
+          });
+          const leftShoulder = toPixel(points[11]);
+          const rightShoulder = toPixel(points[12]);
+          const leftHip = toPixel(points[23]);
+          const rightHip = toPixel(points[24]);
+          const shoulderCenter = {
+            x: (leftShoulder.x + rightShoulder.x) / 2,
+            y: (leftShoulder.y + rightShoulder.y) / 2,
+          };
+          const hipCenter = {
+            x: (leftHip.x + rightHip.x) / 2,
+            y: (leftHip.y + rightHip.y) / 2,
+          };
+          const shoulderWidth = Math.hypot(
+            rightShoulder.x - leftShoulder.x,
+            rightShoulder.y - leftShoulder.y
+          );
+          const torsoLength = Math.hypot(
+            hipCenter.x - shoulderCenter.x,
+            hipCenter.y - shoulderCenter.y
+          );
+
+          if (shoulderWidth > 12 && torsoLength > 18) {
+            const centerX = (shoulderCenter.x + hipCenter.x) / 2;
+            const centerY = (shoulderCenter.y + hipCenter.y) / 2;
+            const targetPosition = new THREE.Vector3(centerX - width / 2, height / 2 - centerY, 0);
+            const targetScale = new THREE.Vector3(
+              (shoulderWidth * 1.42) / 1.8,
+              (torsoLength * 1.22) / 1.54,
+              1
+            );
+            const shoulderAngle = -Math.atan2(
+              rightShoulder.y - leftShoulder.y,
+              rightShoulder.x - leftShoulder.x
+            );
+            const depthDifference = (points[11].z || 0) - (points[12].z || 0);
+            const targetYaw = THREE.MathUtils.clamp(depthDifference * 2.2, -0.5, 0.5);
+
+            jersey.visible = true;
+            jersey.position.lerp(targetPosition, 0.28);
+            jersey.scale.lerp(targetScale, 0.28);
+            jersey.rotation.z += (shoulderAngle - jersey.rotation.z) * 0.28;
+            jersey.rotation.y += (targetYaw - jersey.rotation.y) * 0.18;
+          } else {
+            jersey.visible = false;
+          }
+        } else {
+          jersey.visible = false;
+        }
+      } else if (!dragRef.current.active) {
+        jersey.rotation.y += 0.002;
+      }
+
       renderer.render(scene, camera);
       frame = requestAnimationFrame(render);
     };
     render();
 
     const onPointerDown = (event) => {
+      if (followsBody) return;
       dragRef.current = { active: true, x: event.clientX, rotation: jersey.rotation.y };
       renderer.domElement.setPointerCapture?.(event.pointerId);
     };
     const onPointerMove = (event) => {
-      if (!dragRef.current.active) return;
+      if (followsBody || !dragRef.current.active) return;
       jersey.rotation.y = dragRef.current.rotation + (event.clientX - dragRef.current.x) * 0.009;
     };
     const onPointerUp = () => { dragRef.current.active = false; };
 
-    renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    renderer.domElement.addEventListener('pointermove', onPointerMove);
-    renderer.domElement.addEventListener('pointerup', onPointerUp);
-    renderer.domElement.addEventListener('pointercancel', onPointerUp);
+    if (!followsBody) {
+      renderer.domElement.addEventListener('pointerdown', onPointerDown);
+      renderer.domElement.addEventListener('pointermove', onPointerMove);
+      renderer.domElement.addEventListener('pointerup', onPointerUp);
+      renderer.domElement.addEventListener('pointercancel', onPointerUp);
+    }
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-      renderer.domElement.removeEventListener('pointermove', onPointerMove);
-      renderer.domElement.removeEventListener('pointerup', onPointerUp);
-      renderer.domElement.removeEventListener('pointercancel', onPointerUp);
+      if (!followsBody) {
+        renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+        renderer.domElement.removeEventListener('pointermove', onPointerMove);
+        renderer.domElement.removeEventListener('pointerup', onPointerUp);
+        renderer.domElement.removeEventListener('pointercancel', onPointerUp);
+      }
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose();
         if (object.material) {
@@ -244,7 +330,7 @@ export default function Jersey3DPreview() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [textureUrl]);
+  }, [textureUrl, poseRef, overlayHostRef]);
 
   return (
     <section className="try-on-next jersey-model-panel">
@@ -252,8 +338,8 @@ export default function Jersey3DPreview() {
         <strong>Mô hình áo 3D cơ sở</strong>
         <span>Prototype</span>
       </div>
-      <div className="jersey-model-stage" ref={hostRef} aria-label="Mô hình áo bóng đá 3D có thể xoay">
-        <span className="jersey-model-hint">Kéo ngang để xoay áo</span>
+      <div className="jersey-model-tracking" role="status">
+        Áo 3D hiển thị trực tiếp trên camera và tự căn theo vai, hông khi nhận diện được cơ thể.
       </div>
       <div className="jersey-texture-controls">
         <label className="jersey-texture-upload">
@@ -268,7 +354,7 @@ export default function Jersey3DPreview() {
         )}
         {textureError && <p className="jersey-texture-error" role="alert">{textureError}</p>}
       </div>
-      <p>Ảnh được áp như lớp phủ cong ở mặt trước mesh để kiểm tra bố cục. Đây chưa phải UV texture may đo chuẩn trên toàn bộ áo.</p>
+      <p>Mesh hiện được định vị và co giãn theo vai, hông; đây là bước thử nghiệm bám dáng 2D, chưa mô phỏng vải hoặc che khuất cơ thể chính xác.</p>
     </section>
   );
 }
