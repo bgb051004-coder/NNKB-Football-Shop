@@ -105,6 +105,46 @@ export default function Jersey3DPreview() {
     const body = new THREE.Mesh(bodyGeometry, fabric);
     jersey.add(body);
 
+    let uploadedTexture;
+    let textureDecal;
+    let textureLoadActive = true;
+    if (textureUrl) {
+      new THREE.TextureLoader().load(
+        textureUrl,
+        (texture) => {
+          if (!textureLoadActive) {
+            texture.dispose();
+            return;
+          }
+          uploadedTexture = texture;
+          uploadedTexture.colorSpace = THREE.SRGBColorSpace;
+          uploadedTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+          const decalGeometry = new THREE.PlaneGeometry(1.52, 1.55, 32, 32);
+          const positions = decalGeometry.attributes.position;
+          for (let i = 0; i < positions.count; i += 1) {
+            const x = positions.getX(i);
+            positions.setZ(i, 0.045 * (1 - (x / 0.76) ** 2));
+          }
+          decalGeometry.computeVertexNormals();
+          const decalMaterial = new THREE.MeshBasicMaterial({
+            map: uploadedTexture,
+            transparent: true,
+            alphaTest: 0.025,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          });
+          textureDecal = new THREE.Mesh(decalGeometry, decalMaterial);
+          textureDecal.position.set(0, -0.02, 0.215);
+          textureDecal.renderOrder = 2;
+          jersey.add(textureDecal);
+        },
+        undefined,
+        () => {
+          if (textureLoadActive) setTextureError('Không thể đọc ảnh. Hãy thử một file PNG khác.');
+        }
+      );
+    }
+
     const trimMaterial = new THREE.MeshStandardMaterial({ color: 0xe8f1ff, roughness: 0.55 });
     const darkTrim = new THREE.MeshStandardMaterial({ color: 0x062e70, roughness: 0.72 });
 
@@ -195,6 +235,7 @@ export default function Jersey3DPreview() {
           materials.forEach((material) => material.dispose());
         }
       });
+      textureLoadActive = false;
       if (uploadedTexture) uploadedTexture.dispose();
       if (textureDecal) {
         textureDecal.geometry.dispose();
