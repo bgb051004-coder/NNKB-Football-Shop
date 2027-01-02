@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
+import Jersey3DPreview from './Jersey3DPreview';
 import './LiveTryOnPrototype.css';
 
 export default function LiveTryOnPrototype() {
@@ -242,6 +243,7 @@ export default function LiveTryOnPrototype() {
             <strong>Bước tiếp theo</strong>
             <p>Ổn định điểm vai và hông trước khi đưa mô hình áo 3D vào khung hình.</p>
           </div>
+          <Jersey3DPreview />
         </aside>
       </section>
     </main>
