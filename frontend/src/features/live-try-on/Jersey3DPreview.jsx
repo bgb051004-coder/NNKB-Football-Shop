@@ -1,10 +1,44 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import './Jersey3DPreview.css';
 
 export default function Jersey3DPreview() {
   const hostRef = useRef(null);
   const dragRef = useRef({ active: false, x: 0, rotation: 0 });
+  const [textureUrl, setTextureUrl] = useState('');
+  const [textureName, setTextureName] = useState('');
+  const [textureError, setTextureError] = useState('');
+
+  function handleTextureChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setTextureError('Chỉ hỗ trợ ảnh PNG, JPG hoặc WebP.');
+      event.target.value = '';
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setTextureError('Ảnh tối đa 8 MB để thử nghiệm trên trình duyệt.');
+      event.target.value = '';
+      return;
+    }
+    const nextUrl = URL.createObjectURL(file);
+    setTextureUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return nextUrl;
+    });
+    setTextureName(file.name);
+    setTextureError('');
+  }
+
+  function clearTexture() {
+    setTextureUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return '';
+    });
+    setTextureName('');
+    setTextureError('');
+  }
 
   useEffect(() => {
     const host = hostRef.current;
@@ -161,10 +195,15 @@ export default function Jersey3DPreview() {
           materials.forEach((material) => material.dispose());
         }
       });
+      if (uploadedTexture) uploadedTexture.dispose();
+      if (textureDecal) {
+        textureDecal.geometry.dispose();
+        textureDecal.material.dispose();
+      }
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [textureUrl]);
 
   return (
     <section className="try-on-next jersey-model-panel">
@@ -175,7 +214,20 @@ export default function Jersey3DPreview() {
       <div className="jersey-model-stage" ref={hostRef} aria-label="Mô hình áo bóng đá 3D có thể xoay">
         <span className="jersey-model-hint">Kéo ngang để xoay áo</span>
       </div>
-      <p>Mesh thử nghiệm dùng chung: thân áo, tay áo và cổ áo nằm trong một mô hình. Chưa phải form áo Chelsea chính thức.</p>
+      <div className="jersey-texture-controls">
+        <label className="jersey-texture-upload">
+          <span>Chọn ảnh áo (PNG nền trong suốt)</span>
+          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleTextureChange} />
+        </label>
+        {textureName && (
+          <div className="jersey-texture-selected">
+            <span title={textureName}>{textureName}</span>
+            <button type="button" onClick={clearTexture}>Gỡ ảnh</button>
+          </div>
+        )}
+        {textureError && <p className="jersey-texture-error" role="alert">{textureError}</p>}
+      </div>
+      <p>Ảnh được áp như lớp phủ cong ở mặt trước mesh để kiểm tra bố cục. Đây chưa phải UV texture may đo chuẩn trên toàn bộ áo.</p>
     </section>
   );
 }
