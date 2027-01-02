@@ -6,6 +6,8 @@ import './LiveTryOnPrototype.css';
 export default function LiveTryOnPrototype() {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const cameraOverlayRef = useRef(null);
+  const poseRef = useRef(null);
   const streamRef = useRef(null);
   const landmarkerRef = useRef(null);
   const animationRef = useRef(0);
@@ -64,6 +66,7 @@ export default function LiveTryOnPrototype() {
     const canvas = canvasRef.current;
     if (canvas) canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
     setDetected(false);
+    poseRef.current = null;
     setPoseStatus('idle');
     setPoseError('');
     setCameraStatus('idle');
@@ -134,6 +137,7 @@ export default function LiveTryOnPrototype() {
             context.clearRect(0, 0, width, height);
 
             if (landmarks) {
+              poseRef.current = { landmarks, width, height };
               context.lineWidth = Math.max(3, width * 0.003);
               context.strokeStyle = '#35e0a1';
               context.fillStyle = '#ffffff';
@@ -163,6 +167,7 @@ export default function LiveTryOnPrototype() {
               });
               setDetected(true);
             } else {
+              poseRef.current = null;
               setDetected(false);
             }
           }
@@ -211,6 +216,7 @@ export default function LiveTryOnPrototype() {
         <div className="try-on-camera">
           <video ref={videoRef} autoPlay muted playsInline />
           <canvas ref={canvasRef} className="try-on-pose-canvas" />
+          <div ref={cameraOverlayRef} className="try-on-jersey-overlay" aria-label="Áo 3D bám theo cơ thể" />
           {cameraStatus !== 'ready' && (
             <div className="try-on-camera-placeholder">
               <span>CAMERA PREVIEW</span>
@@ -241,9 +247,9 @@ export default function LiveTryOnPrototype() {
           </div>
           <div className="try-on-next">
             <strong>Bước tiếp theo</strong>
-            <p>Ổn định điểm vai và hông trước khi đưa mô hình áo 3D vào khung hình.</p>
+            <p>Áo 3D sẽ bám theo vai, hông và tư thế đang được camera nhận diện.</p>
           </div>
-          <Jersey3DPreview />
+          <Jersey3DPreview poseRef={poseRef} overlayHostRef={cameraOverlayRef} />
         </aside>
       </section>
     </main>
