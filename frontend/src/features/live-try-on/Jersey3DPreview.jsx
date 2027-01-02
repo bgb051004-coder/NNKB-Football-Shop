@@ -69,76 +69,72 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
     const jersey = new THREE.Group();
     scene.add(jersey);
 
-    const outline = new THREE.Shape();
-    // Torso is separated from sleeves so each sleeve can rotate with its arm.
-    outline.moveTo(-0.43, 0.72);
-    outline.lineTo(-0.25, 0.59);
-    outline.lineTo(0.25, 0.59);
-    outline.lineTo(0.43, 0.72);
-    outline.lineTo(0.46, -0.82);
-    outline.lineTo(-0.46, -0.82);
-    outline.closePath();
+    // Build a closed, ring-based torso shell. Each horizontal ring has a
+    // width and front-to-back radius, so the garment has real side surfaces.
+    const createTorsoGeometry = () => {
+      const profile = [
+        { y: 0.70, width: 0.39, depth: 0.17 },
+        { y: 0.57, width: 0.43, depth: 0.19 },
+        { y: 0.34, width: 0.45, depth: 0.205 },
+        { y: 0.02, width: 0.46, depth: 0.215 },
+        { y: -0.32, width: 0.46, depth: 0.21 },
+        { y: -0.62, width: 0.44, depth: 0.19 },
+        { y: -0.82, width: 0.42, depth: 0.17 },
+      ];
+      const radialSegments = 48;
+      const vertices = [];
+      const uvs = [];
+      const indices = [];
 
-    const neckOpening = new THREE.Path();
-    neckOpening.absellipse(0, 0.68, 0.155, 0.12, 0, Math.PI * 2, true, 0);
-    outline.holes.push(neckOpening);
+      profile.forEach((ring, row) => {
+        for (let segment = 0; segment <= radialSegments; segment += 1) {
+          const angle = (segment / radialSegments) * Math.PI * 2;
+          vertices.push(
+            Math.sin(angle) * ring.width,
+            ring.y,
+            Math.cos(angle) * ring.depth
+          );
+          uvs.push(segment / radialSegments, row / (profile.length - 1));
+        }
+      });
 
-    const bodyGeometry = new THREE.ExtrudeGeometry(outline, {
-      depth: 0.14,
-      bevelEnabled: true,
-      bevelSegments: 3,
-      steps: 1,
-      bevelSize: 0.025,
-      bevelThickness: 0.025,
-      curveSegments: 18,
-    });
-    // Bow the front and back panels across the chest so the jersey has a rounded
-    // torso volume instead of two completely flat faces.
-    const curveAcrossWidth = (geometry, halfWidth, bulge) => {
-      const positions = geometry.attributes.position;
-      for (let i = 0; i < positions.count; i += 1) {
-        const x = positions.getX(i);
-        const normalizedX = THREE.MathUtils.clamp(x / halfWidth, -1, 1);
-        positions.setZ(i, positions.getZ(i) + bulge * (1 - normalizedX * normalizedX));
+      for (let row = 0; row < profile.length - 1; row += 1) {
+        for (let segment = 0; segment < radialSegments; segment += 1) {
+          const a = row * (radialSegments + 1) + segment;
+          const b = a + radialSegments + 1;
+          indices.push(a, b, a + 1, b, b + 1, a + 1);
+        }
       }
-      positions.needsUpdate = true;
+
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setIndex(indices);
       geometry.computeVertexNormals();
       geometry.computeBoundingSphere();
       return geometry;
     };
-    curveAcrossWidth(bodyGeometry, 0.48, 0.10);
+
     const fabric = new THREE.MeshStandardMaterial({
       color: 0x0754bd,
       roughness: 0.76,
       metalness: 0.02,
       side: THREE.DoubleSide,
     });
-    const body = new THREE.Mesh(bodyGeometry, fabric);
+    const body = new THREE.Mesh(createTorsoGeometry(), fabric);
     jersey.add(body);
 
     const sleeveMaterial = fabric.clone();
     const createSleeve = (side) => {
       const pivot = new THREE.Group();
       pivot.position.set(side * 0.43, 0.66, 0.025);
-      const sleeveShape = new THREE.Shape();
-      sleeveShape.moveTo(0, 0.06);
-      sleeveShape.lineTo(side * 0.29, -0.10);
-      sleeveShape.lineTo(side * 0.47, -0.54);
-      sleeveShape.lineTo(side * 0.22, -0.68);
-      sleeveShape.lineTo(side * 0.05, -0.29);
-      sleeveShape.lineTo(0, -0.12);
-      sleeveShape.closePath();
-      const sleeveGeometry = new THREE.ExtrudeGeometry(sleeveShape, {
-        depth: 0.14,
-        bevelEnabled: true,
-        bevelSegments: 3,
-        steps: 1,
-        bevelSize: 0.025,
-        bevelThickness: 0.025,
-        curveSegments: 12,
-      });
-      curveAcrossWidth(sleeveGeometry, 0.49, 0.075);
-      pivot.add(new THREE.Mesh(sleeveGeometry, sleeveMaterial));
+      const sleeveGeometry = new THREE.CylinderGeometry(0.19, 0.135, 0.76, 28, 8, false);
+      sleeveGeometry.computeVertexNormals();
+      const sleeve = new THREE.Mesh(sleeveGeometry, sleeveMaterial);
+      sleeve.position.set(side * 0.20, -0.27, 0);
+      // The sleeve tube rests diagonally outward from the shoulder.
+      sleeve.rotation.z = side * 0.62;
+      pivot.add(sleeve);
       jersey.add(pivot);
       return pivot;
     };
@@ -162,11 +158,11 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
           uploadedTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
           // Keep the uploaded PNG as one complete image, but bend its plane
           // to follow the curved front panel rather than floating as a flat card.
-          const decalGeometry = new THREE.PlaneGeometry(0.91, 1.48, 40, 56);
+          const decalGeometry = new THREE.PlaneGeometry(0.88, 1.42, 40, 56);
           const positions = decalGeometry.attributes.position;
           for (let i = 0; i < positions.count; i += 1) {
             const x = positions.getX(i);
-            positions.setZ(i, 0.10 * (1 - (x / 0.455) ** 2));
+            positions.setZ(i, 0.12 * (1 - (x / 0.44) ** 2));
           }
           decalGeometry.computeVertexNormals();
           const decalMaterial = new THREE.MeshBasicMaterial({
@@ -177,7 +173,7 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
             depthWrite: false,
           });
           textureDecal = new THREE.Mesh(decalGeometry, decalMaterial);
-          textureDecal.position.set(0, -0.02, 0.19);
+          textureDecal.position.set(0, -0.02, 0.205);
           textureDecal.renderOrder = 2;
           jersey.add(textureDecal);
         },
