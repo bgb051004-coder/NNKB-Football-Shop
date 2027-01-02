@@ -128,9 +128,9 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
       jersey.add(pivot);
       return pivot;
     };
-    // MediaPipe's left arm appears on the viewer's right in the mirrored preview.
-    const leftSleeve = createSleeve(1);
-    const rightSleeve = createSleeve(-1);
+    // The camera preview is mirrored, so map anatomical left/right after x is flipped.
+    const leftSleeve = createSleeve(-1);
+    const rightSleeve = createSleeve(1);
 
     let uploadedTexture;
     let textureDecal;
@@ -300,19 +300,29 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
 
             // Rotate each sleeve around its shoulder using the upper-arm direction.
             // The mesh remains a simple rigid sleeve; this is pose-driven geometry, not cloth simulation.
-            const updateSleeve = (pivot, elbow, shoulder, side) => {
-              const elbowVisible = elbow && (points[side === 1 ? 13 : 14]?.visibility ?? 1) > 0.4;
+            const updateSleeve = (pivot, elbow, shoulder, elbowIndex, side) => {
+              const elbowVisible = elbow && (points[elbowIndex]?.visibility ?? 1) > 0.4;
               if (!elbowVisible) return;
+              // Convert screen coordinates to the 3D overlay's y-up coordinate system.
               const dx = elbow.x - shoulder.x;
               const dy = shoulder.y - elbow.y;
               if (Math.hypot(dx, dy) < 8) return;
+
+              // Match the sleeve's unrotated mesh direction, then rotate it onto the upper arm.
               const armAngle = Math.atan2(dy, dx);
-              const restAngle = side === 1 ? -1.12 : -2.02;
-              const targetAngle = THREE.MathUtils.clamp(armAngle - restAngle, -1.45, 1.45);
+              const sleeveBaseAngle = side === 1
+                ? Math.atan2(-0.44, 0.38)
+                : Math.atan2(-0.44, -0.38);
+              const targetAngle = THREE.MathUtils.clamp(
+                armAngle - sleeveBaseAngle,
+                -1.65,
+                1.65
+              );
               pivot.rotation.z += (targetAngle - pivot.rotation.z) * 0.32;
             };
-            updateSleeve(leftSleeve, leftElbow, leftShoulder, 1);
-            updateSleeve(rightSleeve, rightElbow, rightShoulder, -1);
+            // MediaPipe 13/14 are anatomical left/right elbows respectively.
+            updateSleeve(leftSleeve, leftElbow, leftShoulder, 13, -1);
+            updateSleeve(rightSleeve, rightElbow, rightShoulder, 14, 1);
           } else {
             jersey.visible = false;
           }
