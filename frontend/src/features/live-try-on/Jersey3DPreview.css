@@ -1,0 +1,8 @@
+.jersey-model-panel { margin-top: 24px; }
+.jersey-model-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.jersey-model-heading span { color: #93c5fd; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.jersey-model-stage { position: relative; height: 300px; margin-top: 14px; overflow: hidden; border: 1px solid #334155; border-radius: 12px; background: radial-gradient(ellipse at 50% 42%, #263e60 0%, #142238 58%, #0b1423 100%); touch-action: pan-y; }
+.jersey-model-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.jersey-model-stage canvas:active { cursor: grabbing; }
+.jersey-model-hint { position: absolute; z-index: 1; right: 12px; bottom: 10px; color: #cbd5e1; font-size: 11px; pointer-events: none; }
+.jersey-model-panel > p { margin: 10px 0 0; }
