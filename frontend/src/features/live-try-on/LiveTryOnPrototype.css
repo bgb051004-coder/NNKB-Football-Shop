@@ -104,3 +104,16 @@
   .try-on-camera, .try-on-camera video { min-height: 360px; }
   .try-on-header { align-items: flex-start; flex-direction: column; }
 }
+
+.try-on-pose-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+.try-on-camera video {
+  position: relative;
+}
