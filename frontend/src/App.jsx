@@ -7,6 +7,7 @@ import StoreFooter from './components/StoreFooter';
 
 const CustomerAccountPage = lazy(() => import('./pages/CustomerAccountPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const LiveTryOnPrototype = lazy(() => import('./features/live-try-on/LiveTryOnPrototype'));
 
 function emitCartUpdated() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('12sport:cart-updated'));
@@ -3239,6 +3240,7 @@ function AppRoutes() {
   </div>}
   <Suspense fallback={<LazyPageLoading />}>
   <Routes>
+  <Route path="/live-try-on-test" element={<LiveTryOnPrototype />} />
   <Route path="/" element={<Navigate to="/home" replace />} />
   <Route element={<PublicLayout />}><Route path="home" element={<PublicHomePage />} /><Route path="shop" element={<ShopPage />} /><Route path="products/:productId" element={<ProductDetailPage />} /><Route path="cart" element={<CartPage />} /><Route path="login" element={<RoutedLoginPage />} /><Route path="register" element={<RoutedRegisterPage />} /><Route path="admin/login" element={<Navigate to="/login" replace />} />
     <Route element={<RequireAuth roles={['CUSTOMER']} />}><Route path="account" element={<CustomerAccountRoute />} /><Route path="checkout" element={<CheckoutPage />} /></Route>
