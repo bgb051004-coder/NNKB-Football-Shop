@@ -97,6 +97,11 @@ export async function getPublicProductById(productId, { signal } = {}) {
   return request('/v1/products/' + encodeURIComponent(productId), { signal });
 }
 
+export async function getPublicProductTryOnAssets(productId, { signal } = {}) {
+  const payload = await request('/v1/products/' + encodeURIComponent(productId) + '/try-on-assets', { signal });
+  return payload.items || [];
+}
+
 export async function addCustomerCartItem(variantId, quantity) {
   return request('/v1/cart/items', {
     method: 'POST',
