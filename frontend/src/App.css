@@ -1819,3 +1819,31 @@ body{background:var(--sport-black);color:var(--sport-white);font-family:'Manrope
  .product-try-on-preview>div>strong{font-size:10px}
  .product-try-on-options button{min-width:96px;padding:9px 10px}
 }
+
+
+/* Admin product editor: Try-On asset assignment */
+.product-try-on-admin{margin-top:24px}
+.product-try-on-admin .product-editor-section-heading>div{min-width:0}
+.product-try-on-admin-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.product-try-on-admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-height:520px;overflow:auto;padding:2px 3px 8px}
+.product-try-on-admin-card{display:flex;flex-direction:column;min-width:0;padding:8px;background:#171717;border:1px solid #333;border-radius:3px}
+.product-try-on-admin-card.is-selected{border-color:#b83c3c;background:#211616}
+.product-try-on-admin-card.is-inactive{opacity:.72}
+.product-try-on-admin-card>img{display:block;width:100%;height:126px;object-fit:contain;background:#101010}
+.product-try-on-admin-card-info{display:grid;gap:4px;min-width:0;margin:8px 0}
+.product-try-on-admin-card-info strong{overflow-wrap:anywhere;color:#eee;font-size:10px;font-weight:900}
+.product-try-on-admin-card-info small{color:#999;font-size:8px;line-height:1.45;overflow-wrap:anywhere}
+.product-try-on-admin-select,.product-try-on-admin-default{display:flex;align-items:center;gap:6px;margin-top:5px;color:#ccc;font-size:9px;font-weight:700;cursor:pointer}
+.product-try-on-admin-select input,.product-try-on-admin-default input{width:13px;height:13px;margin:0;accent-color:#d93636}
+.product-try-on-admin-default{color:#f0a2a2}
+.product-try-on-admin-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #333}
+.product-try-on-admin-footer>span{color:#999;font-size:9px}
+.product-try-on-admin-footer .btn{white-space:nowrap}
+@media(max-width:900px){.product-try-on-admin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){
+ .product-try-on-admin-filters{grid-template-columns:1fr}
+ .product-try-on-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:420px}
+ .product-try-on-admin-card>img{height:112px}
+ .product-try-on-admin-footer{align-items:stretch;flex-direction:column}
+ .product-try-on-admin-footer .btn{width:100%}
+}
