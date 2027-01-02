@@ -2457,20 +2457,21 @@ function ProductDetailPage() {
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [tryOnAssets, setTryOnAssets] = useState([]);
   const [activeTryOnAssetId, setActiveTryOnAssetId] = useState('');
+  const [loadedTryOnProductId, setLoadedTryOnProductId] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
-    setTryOnAssets([]);
-    setActiveTryOnAssetId('');
     getPublicProductTryOnAssets(productId, { signal: controller.signal }).then((items) => {
       if (controller.signal.aborted) return;
       const availableAssets = Array.isArray(items) ? items : [];
-      setTryOnAssets(availableAssets);
       const defaultAsset = availableAssets.find((asset) => asset.isDefault) || availableAssets[0];
+      setTryOnAssets(availableAssets);
       setActiveTryOnAssetId(defaultAsset?.id || '');
+      setLoadedTryOnProductId(productId);
     }).catch((requestError) => {
       if (requestError.name !== 'AbortError' && !controller.signal.aborted) {
         setTryOnAssets([]);
         setActiveTryOnAssetId('');
+        setLoadedTryOnProductId(productId);
       }
     });
     return () => controller.abort();
@@ -2536,7 +2537,8 @@ function ProductDetailPage() {
   const imageUrl = selectedImage?.imageUrl ? resolveApiAssetUrl(selectedImage.imageUrl) : '';
   const variants = sortProductVariants(product.variants || []);
   const relatedProducts = related;
-  const activeTryOnAsset = tryOnAssets.find((asset) => asset.id === activeTryOnAssetId) || tryOnAssets[0];
+  const currentTryOnAssets = loadedTryOnProductId === productId ? tryOnAssets : [];
+  const activeTryOnAsset = currentTryOnAssets.find((asset) => asset.id === activeTryOnAssetId) || currentTryOnAssets[0];
   const tryOnKitLabels = { HOME: 'HOME KIT', AWAY: 'AWAY KIT', THIRD: 'THIRD KIT', UNKNOWN: 'JERSEY' };
   const tryOnViewLabels = { FRONT: 'MẶT TRƯỚC', BACK: 'MẶT SAU', SIDE: 'GÓC NGHIÊNG', UNKNOWN: 'GÓC KHÁC' };
   return <main className="product-detail-shell">
@@ -2555,8 +2557,8 @@ function ProductDetailPage() {
             <img src={resolveApiAssetUrl(activeTryOnAsset.assetUrl)} alt={`${product.name} - ${tryOnViewLabels[activeTryOnAsset.viewType] || 'GÓC KHÁC'}`} loading="lazy" />
             <div><span>{tryOnViewLabels[activeTryOnAsset.viewType] || 'GÓC KHÁC'}</span><strong>{tryOnKitLabels[activeTryOnAsset.kitType] || 'JERSEY'}</strong><small>{activeTryOnAsset.assetCode}</small></div>
           </div>
-          {tryOnAssets.length > 1 && <div className="product-try-on-options" aria-label="Chọn góc nhìn">
-            {tryOnAssets.map((asset) => <button type="button" key={asset.id} className={asset.id === activeTryOnAsset.id ? 'is-active' : ''} onClick={() => setActiveTryOnAssetId(asset.id)} aria-pressed={asset.id === activeTryOnAsset.id}>
+          {currentTryOnAssets.length > 1 && <div className="product-try-on-options" aria-label="Chọn góc nhìn">
+            {currentTryOnAssets.map((asset) => <button type="button" key={asset.id} className={asset.id === activeTryOnAsset.id ? 'is-active' : ''} onClick={() => setActiveTryOnAssetId(asset.id)} aria-pressed={asset.id === activeTryOnAsset.id}>
               <span>{tryOnViewLabels[asset.viewType] || 'GÓC KHÁC'}</span><small>{tryOnKitLabels[asset.kitType] || 'JERSEY'}</small>
             </button>)}
           </div>}
