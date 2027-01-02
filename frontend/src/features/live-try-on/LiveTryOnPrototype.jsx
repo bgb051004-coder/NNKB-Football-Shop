@@ -81,18 +81,29 @@ export default function LiveTryOnPrototype() {
         const vision = await FilesetResolver.forVisionTasks(
           'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm'
         );
-        landmarker = await PoseLandmarker.createFromOptions(vision, {
+        const poseOptions = {
           baseOptions: {
             modelAssetPath:
               'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
-            delegate: 'GPU',
           },
           runningMode: 'VIDEO',
           numPoses: 1,
           minPoseDetectionConfidence: 0.5,
           minPosePresenceConfidence: 0.5,
           minTrackingConfidence: 0.5,
-        });
+        };
+
+        try {
+          landmarker = await PoseLandmarker.createFromOptions(vision, {
+            ...poseOptions,
+            baseOptions: { ...poseOptions.baseOptions, delegate: 'GPU' },
+          });
+        } catch {
+          landmarker = await PoseLandmarker.createFromOptions(vision, {
+            ...poseOptions,
+            baseOptions: { ...poseOptions.baseOptions, delegate: 'CPU' },
+          });
+        }
 
         if (!active) {
           landmarker.close();
