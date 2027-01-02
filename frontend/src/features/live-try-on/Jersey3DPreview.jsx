@@ -92,7 +92,21 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
       bevelThickness: 0.025,
       curveSegments: 18,
     });
-    bodyGeometry.computeVertexNormals();
+    // Bow the front and back panels across the chest so the jersey has a rounded
+    // torso volume instead of two completely flat faces.
+    const curveAcrossWidth = (geometry, halfWidth, bulge) => {
+      const positions = geometry.attributes.position;
+      for (let i = 0; i < positions.count; i += 1) {
+        const x = positions.getX(i);
+        const normalizedX = THREE.MathUtils.clamp(x / halfWidth, -1, 1);
+        positions.setZ(i, positions.getZ(i) + bulge * (1 - normalizedX * normalizedX));
+      }
+      positions.needsUpdate = true;
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+      return geometry;
+    };
+    curveAcrossWidth(bodyGeometry, 0.48, 0.10);
     const fabric = new THREE.MeshStandardMaterial({
       color: 0x0754bd,
       roughness: 0.76,
@@ -123,7 +137,7 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
         bevelThickness: 0.025,
         curveSegments: 12,
       });
-      sleeveGeometry.computeVertexNormals();
+      curveAcrossWidth(sleeveGeometry, 0.49, 0.075);
       pivot.add(new THREE.Mesh(sleeveGeometry, sleeveMaterial));
       jersey.add(pivot);
       return pivot;
@@ -146,11 +160,13 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
           uploadedTexture = texture;
           uploadedTexture.colorSpace = THREE.SRGBColorSpace;
           uploadedTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-          const decalGeometry = new THREE.PlaneGeometry(1.52, 1.55, 32, 32);
+          // Keep the uploaded PNG as one complete image, but bend its plane
+          // to follow the curved front panel rather than floating as a flat card.
+          const decalGeometry = new THREE.PlaneGeometry(0.91, 1.48, 40, 56);
           const positions = decalGeometry.attributes.position;
           for (let i = 0; i < positions.count; i += 1) {
             const x = positions.getX(i);
-            positions.setZ(i, 0.045 * (1 - (x / 0.76) ** 2));
+            positions.setZ(i, 0.10 * (1 - (x / 0.455) ** 2));
           }
           decalGeometry.computeVertexNormals();
           const decalMaterial = new THREE.MeshBasicMaterial({
@@ -161,7 +177,7 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
             depthWrite: false,
           });
           textureDecal = new THREE.Mesh(decalGeometry, decalMaterial);
-          textureDecal.position.set(0, -0.02, 0.215);
+          textureDecal.position.set(0, -0.02, 0.19);
           textureDecal.renderOrder = 2;
           jersey.add(textureDecal);
         },
