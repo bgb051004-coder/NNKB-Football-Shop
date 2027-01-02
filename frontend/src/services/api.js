@@ -102,6 +102,28 @@ export async function getPublicProductTryOnAssets(productId, { signal } = {}) {
   return payload.items || [];
 }
 
+export async function listAdminTryOnAssets(params = {}, { signal } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  });
+  return request('/v1/admin/try-on-assets?' + query.toString(), { signal });
+}
+
+export async function getAdminProductTryOnAssets(productId, { signal } = {}) {
+  const payload = await request('/v1/admin/products/' + encodeURIComponent(productId) + '/try-on-assets', { signal });
+  return payload.items || [];
+}
+
+export async function replaceAdminProductTryOnAssets(productId, assets) {
+  const payload = await request('/v1/admin/products/' + encodeURIComponent(productId) + '/try-on-assets', {
+    method: 'PUT',
+    csrf: true,
+    body: JSON.stringify({ assets }),
+  });
+  return payload.items || [];
+}
+
 export async function addCustomerCartItem(variantId, quantity) {
   return request('/v1/cart/items', {
     method: 'POST',
