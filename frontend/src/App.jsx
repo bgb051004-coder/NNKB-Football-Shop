@@ -1,6 +1,6 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getCurrentAccount, listAdminNotifications, markAdminNotificationRead, deleteAdminNotification, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkDeleteAdminProducts, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { getCurrentAccount, listAdminNotifications, markAdminNotificationRead, deleteAdminNotification, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, getPublicProductTryOnAssets, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkDeleteAdminProducts, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
 import StoreFooter from './components/StoreFooter';
@@ -2455,6 +2455,26 @@ function ProductDetailPage() {
   const [error, setError] = useState('');
   const [cartMessage, setCartMessage] = useState('');
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [tryOnAssets, setTryOnAssets] = useState([]);
+  const [activeTryOnAssetId, setActiveTryOnAssetId] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    setTryOnAssets([]);
+    setActiveTryOnAssetId('');
+    getPublicProductTryOnAssets(productId, { signal: controller.signal }).then((items) => {
+      if (controller.signal.aborted) return;
+      const availableAssets = Array.isArray(items) ? items : [];
+      setTryOnAssets(availableAssets);
+      const defaultAsset = availableAssets.find((asset) => asset.isDefault) || availableAssets[0];
+      setActiveTryOnAssetId(defaultAsset?.id || '');
+    }).catch((requestError) => {
+      if (requestError.name !== 'AbortError' && !controller.signal.aborted) {
+        setTryOnAssets([]);
+        setActiveTryOnAssetId('');
+      }
+    });
+    return () => controller.abort();
+  }, [productId]);
   useEffect(() => {
     const controller = new AbortController();
     getPublicProductById(productId, { signal: controller.signal }).then(async (result) => {
@@ -2516,6 +2536,9 @@ function ProductDetailPage() {
   const imageUrl = selectedImage?.imageUrl ? resolveApiAssetUrl(selectedImage.imageUrl) : '';
   const variants = sortProductVariants(product.variants || []);
   const relatedProducts = related;
+  const activeTryOnAsset = tryOnAssets.find((asset) => asset.id === activeTryOnAssetId) || tryOnAssets[0];
+  const tryOnKitLabels = { HOME: 'HOME KIT', AWAY: 'AWAY KIT', THIRD: 'THIRD KIT', UNKNOWN: 'JERSEY' };
+  const tryOnViewLabels = { FRONT: 'MẶT TRƯỚC', BACK: 'MẶT SAU', SIDE: 'GÓC NGHIÊNG', UNKNOWN: 'GÓC KHÁC' };
   return <main className="product-detail-shell">
     <div className="product-detail-breadcrumb"><Link to="/home">TRANG CHỦ</Link><span>/</span><Link to="/shop" state={{ restoreShopState: shopState }}>CỬA HÀNG</Link><span>/</span><strong>{product.productCode}</strong></div>
     <div className="product-detail-back"><Link to="/shop" state={{ restoreShopState: shopState }}>← TIẾP TỤC KHÁM PHÁ CỬA HÀNG</Link></div>
@@ -2523,6 +2546,21 @@ function ProductDetailPage() {
       <div className="product-gallery">
         <div className="product-gallery-main">{imageUrl ? <img src={imageUrl} alt={product.name} /> : <div className="product-gallery-placeholder"><strong>12SPORT</strong><span>FOOTBALL APPAREL</span></div>}<span className="product-gallery-mark">12 / MATCHDAY</span></div>
         {images.length > 1 && <div className="product-gallery-thumbs">{images.map((image, index) => <button type="button" key={image.id || image.imageUrl} className={index === activeImage ? 'is-active' : ''} onClick={() => setActiveImage(index)} aria-label={`Xem ảnh ${index + 1}`}><img src={resolveApiAssetUrl(image.imageUrl)} alt={`${product.name} - ảnh ${index + 1}`} /></button>)}</div>}
+        {activeTryOnAsset && <section className="product-try-on" aria-label="Ảnh thử áo">
+          <div className="product-try-on-heading">
+            <div><span>12SPORT / TRY-ON VIEW</span><h2>GÓC NHÌN ÁO ĐẤU</h2></div>
+            <small>{tryOnKitLabels[activeTryOnAsset.kitType] || 'JERSEY'}</small>
+          </div>
+          <div className="product-try-on-preview">
+            <img src={resolveApiAssetUrl(activeTryOnAsset.assetUrl)} alt={`${product.name} - ${tryOnViewLabels[activeTryOnAsset.viewType] || 'GÓC KHÁC'}`} loading="lazy" />
+            <div><span>{tryOnViewLabels[activeTryOnAsset.viewType] || 'GÓC KHÁC'}</span><strong>{tryOnKitLabels[activeTryOnAsset.kitType] || 'JERSEY'}</strong><small>{activeTryOnAsset.assetCode}</small></div>
+          </div>
+          {tryOnAssets.length > 1 && <div className="product-try-on-options" aria-label="Chọn góc nhìn">
+            {tryOnAssets.map((asset) => <button type="button" key={asset.id} className={asset.id === activeTryOnAsset.id ? 'is-active' : ''} onClick={() => setActiveTryOnAssetId(asset.id)} aria-pressed={asset.id === activeTryOnAsset.id}>
+              <span>{tryOnViewLabels[asset.viewType] || 'GÓC KHÁC'}</span><small>{tryOnKitLabels[asset.kitType] || 'JERSEY'}</small>
+            </button>)}
+          </div>}
+        </section>}
       </div>
       <div className="product-detail-info">
         <span className="product-detail-code">PRODUCT / {product.productCode}</span>
