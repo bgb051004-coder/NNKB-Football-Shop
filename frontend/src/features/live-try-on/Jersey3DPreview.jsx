@@ -227,7 +227,7 @@ export default function Jersey3DPreview({ poseRef, overlayHostRef }) {
           const offsetX = (width - sourceWidth * fitScale) / 2;
           const offsetY = (height - sourceHeight * fitScale) / 2;
           const toPixel = (point) => ({
-            x: offsetX + point.x * sourceWidth * fitScale,
+            x: offsetX + (1 - point.x) * sourceWidth * fitScale,
             y: offsetY + point.y * sourceHeight * fitScale,
           });
           const leftShoulder = toPixel(points[11]);
