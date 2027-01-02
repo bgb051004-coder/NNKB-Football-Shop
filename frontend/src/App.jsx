@@ -1,6 +1,6 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getCurrentAccount, listAdminNotifications, markAdminNotificationRead, deleteAdminNotification, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, getPublicProductTryOnAssets, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkDeleteAdminProducts, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
+import { getCurrentAccount, listAdminNotifications, markAdminNotificationRead, deleteAdminNotification, listCustomerNotifications, markCustomerNotificationRead, markCustomerNotificationsRead, getPublicProductById, getPublicProductTryOnAssets, listAdminTryOnAssets, getAdminProductTryOnAssets, replaceAdminProductTryOnAssets, addCustomerCartItem, getCustomerCart, updateCustomerCartItem, deleteCustomerCartItem, clearCustomerCart, syncCustomerCart, searchPublicProductsByImage, adjustAdminVariantStock, bulkDeleteAdminProducts, createAdminCatalogEntry, createAdminCoupon, createAdminProduct, exportAdminAuditLogs, exportAdminProducts, getAdminAuditLog, getAdminCoupon, getAdminCustomer, getAdminDashboard, getAdminOrder, getAdminProduct, getAdminProductImageHistory, getAdminSettings, clearAdminShippingFee, listPublicProducts, listPublicCatalog, importAdminProducts, listAdminAuditLogs, listAdminCatalog, listAdminCoupons, listAdminCustomerOrders, listAdminCustomers, listAdminInventory, listAdminInventoryAdjustments, listAdminOrders, listAdminProducts, login, logout, registerCustomer, performAdminOrderAction, resolveApiAssetUrl, retryAdminProductImageEmbedding, updateAdminCatalogEntry, updateAdminCatalogStatus, updateAdminCoupon, updateAdminCouponStatus, updateAdminCustomerStatus, updateAdminProduct, updateAdminProductStatus, updateAdminSettings, updateAdminVariantStatus, createAdminVariant, deleteAdminVariant } from './services/api';
 import './App.css';
 import { addGuestCartItem, clearGuestCart, getGuestCartSnapshot, readGuestCart, removeGuestCartItem, updateGuestCartItem } from './services/guest-cart';
 import StoreFooter from './components/StoreFooter';
@@ -301,6 +301,16 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
   const [newVariantSize, setNewVariantSize] = useState('');
   const [imageHistory, setImageHistory] = useState(null);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [tryOnCatalog, setTryOnCatalog] = useState([]);
+  const [selectedTryOnAssets, setSelectedTryOnAssets] = useState([]);
+  const [tryOnLoading, setTryOnLoading] = useState(Boolean(productId));
+  const [tryOnSaving, setTryOnSaving] = useState(false);
+  const [tryOnError, setTryOnError] = useState('');
+  const [tryOnSuccess, setTryOnSuccess] = useState('');
+  const [tryOnClubFilter, setTryOnClubFilter] = useState('');
+  const [tryOnKitFilter, setTryOnKitFilter] = useState('');
+  const [tryOnViewFilter, setTryOnViewFilter] = useState('');
+
 
   useEffect(() => {
     if (!productId) return undefined;
@@ -328,6 +338,85 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [productId]);
+
+
+  useEffect(() => {
+    if (!productId) return undefined;
+    let active = true;
+    Promise.all([
+      listAdminTryOnAssets({ page: 1, limit: 100 }),
+      getAdminProductTryOnAssets(productId),
+    ]).then(([catalog, linked]) => {
+      if (!active) return;
+      const linkedItems = linked.map((asset) => ({ ...asset, assetId: asset.id }));
+      const activeDefault = linkedItems.find((asset) => asset.isDefault && asset.isActive)
+        || linkedItems.find((asset) => asset.isActive);
+      setTryOnCatalog(catalog.items || []);
+      setSelectedTryOnAssets(linkedItems.map((asset) => ({
+        ...asset,
+        isDefault: asset.isActive && asset.assetId === activeDefault?.assetId,
+      })));
+    }).catch((loadError) => {
+      if (active) setTryOnError(loadError.message || 'Không thể tải dữ liệu Try-On.');
+    }).finally(() => {
+      if (active) setTryOnLoading(false);
+    });
+    return () => { active = false; };
+  }, [productId]);
+
+  function toggleTryOnAsset(asset) {
+    setTryOnError('');
+    setTryOnSuccess('');
+    setSelectedTryOnAssets((current) => {
+      const exists = current.some((item) => item.assetId === asset.id);
+      if (exists) {
+        const next = current.filter((item) => item.assetId !== asset.id);
+        if (!current.find((item) => item.assetId === asset.id)?.isDefault) return next;
+        const nextDefault = next.find((item) => item.isActive);
+        return next.map((item) => ({ ...item, isDefault: item.assetId === nextDefault?.assetId }));
+      }
+      if (!asset.isActive || current.length >= 20) return current;
+      const hasActiveDefault = current.some((item) => item.isDefault && item.isActive);
+      return [...current, { ...asset, assetId: asset.id, isDefault: !hasActiveDefault, displayOrder: current.length }];
+    });
+  }
+
+  function setTryOnDefault(assetId) {
+    setTryOnError('');
+    setTryOnSuccess('');
+    setSelectedTryOnAssets((current) => current.map((item) => ({
+      ...item,
+      isDefault: item.assetId === assetId && item.isActive,
+    })));
+  }
+
+  async function saveTryOnAssets() {
+    const defaultCount = selectedTryOnAssets.filter((item) => item.isDefault && item.isActive).length;
+    if (selectedTryOnAssets.length > 0 && defaultCount !== 1) {
+      setTryOnError('Cần chọn đúng một ảnh Try-On mặc định đang hoạt động.');
+      return;
+    }
+    setTryOnSaving(true);
+    setTryOnError('');
+    setTryOnSuccess('');
+    try {
+      const saved = await replaceAdminProductTryOnAssets(productId, selectedTryOnAssets.map((item, index) => ({
+        assetId: item.assetId, isDefault: item.isDefault, displayOrder: index,
+      })));
+      setSelectedTryOnAssets(saved.map((asset) => ({ ...asset, assetId: asset.id })));
+      setTryOnSuccess('Đã lưu liên kết ' + saved.length + ' ảnh Try-On cho sản phẩm.');
+    } catch (saveError) {
+      setTryOnError(saveError.message || 'Không thể lưu liên kết Try-On.');
+    } finally {
+      setTryOnSaving(false);
+    }
+  }
+
+  const filteredTryOnCatalog = tryOnCatalog.filter((asset) =>
+    (!tryOnClubFilter || asset.clubCode === tryOnClubFilter)
+    && (!tryOnKitFilter || asset.kitType === tryOnKitFilter)
+    && (!tryOnViewFilter || asset.viewType === tryOnViewFilter)
+  );
 
   function setField(key, value) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -558,6 +647,45 @@ function AdminProductEditorDialog({ productId, catalogOptions, onClose, onSaved 
             {historyLoading && <p className="product-editor-note">Đang tải lịch sử embedding…</p>}
             {imageHistory && <div className="product-embedding-history"><div><strong>LỊCH SỬ EMBEDDING · {imageHistory.image.id.slice(0,8)}…</strong><button type="button" className="btn btn-sm btn-link" onClick={() => setImageHistory(null)}>Đóng</button></div>{imageHistory.items.length ? imageHistory.items.map((entry) => <section key={entry.id}><span>{entry.status} · {entry.source}</span><small>Bắt đầu {formatDate(entry.startedAt)} · Hoàn tất {formatDate(entry.completedAt)}</small>{entry.errorMessage && <p>{entry.errorMessage}</p>}</section>) : <small>Chưa có lịch sử xử lý.</small>}</div>}
           </div>
+
+          {productId && <div className="product-editor-section product-try-on-admin">
+            <div className="product-editor-section-heading">
+              <div><h3>Ảnh Try-On</h3><p className="product-editor-note">Chọn tối đa 20 ảnh phù hợp với sản phẩm. Khách hàng sẽ xem được các ảnh đang hoạt động.</p></div>
+              <span className="product-editor-note">{selectedTryOnAssets.length}/20 đã chọn</span>
+            </div>
+            {tryOnLoading ? <p className="product-editor-note">Đang tải thư viện Try-On…</p> : <>
+              <div className="product-try-on-admin-filters">
+                <select className="form-select form-select-sm" value={tryOnClubFilter} onChange={(event) => setTryOnClubFilter(event.target.value)} aria-label="Lọc câu lạc bộ Try-On">
+                  <option value="">Tất cả CLB</option>{Array.from(new Set(tryOnCatalog.map((asset) => asset.clubCode))).sort().map((code) => <option key={code} value={code}>{code}</option>)}
+                </select>
+                <select className="form-select form-select-sm" value={tryOnKitFilter} onChange={(event) => setTryOnKitFilter(event.target.value)} aria-label="Lọc loại áo Try-On">
+                  <option value="">Tất cả loại áo</option><option value="HOME">HOME · Sân nhà</option><option value="AWAY">AWAY · Sân khách</option><option value="THIRD">THIRD · Áo thứ ba</option><option value="UNKNOWN">UNKNOWN</option>
+                </select>
+                <select className="form-select form-select-sm" value={tryOnViewFilter} onChange={(event) => setTryOnViewFilter(event.target.value)} aria-label="Lọc góc ảnh Try-On">
+                  <option value="">Tất cả góc ảnh</option><option value="FRONT">FRONT · Mặt trước</option><option value="BACK">BACK · Mặt sau</option><option value="SIDE">SIDE · Mặt bên</option><option value="UNKNOWN">UNKNOWN</option>
+                </select>
+              </div>
+              <div className="product-try-on-admin-grid">
+                {filteredTryOnCatalog.map((asset) => {
+                  const selected = selectedTryOnAssets.find((item) => item.assetId === asset.id);
+                  return <article className={'product-try-on-admin-card' + (selected ? ' is-selected' : '') + (!asset.isActive ? ' is-inactive' : '')} key={asset.id}>
+                    <img src={resolveApiAssetUrl(asset.assetUrl)} alt={asset.assetCode} loading="lazy" />
+                    <div className="product-try-on-admin-card-info"><strong>{asset.assetCode}</strong><small>{asset.clubCode} · {asset.kitType} · {asset.viewType}</small><small>{asset.isActive ? 'Đang hoạt động' : 'Đã tắt'}</small></div>
+                    <label className="product-try-on-admin-select"><input type="checkbox" checked={Boolean(selected)} disabled={tryOnSaving || (!asset.isActive && !selected) || (!selected && selectedTryOnAssets.length >= 20)} onChange={() => toggleTryOnAsset(asset)} /> Chọn</label>
+                    {selected && <label className="product-try-on-admin-default"><input type="radio" name="product-try-on-default" checked={selected.isDefault} disabled={tryOnSaving || !asset.isActive} onChange={() => setTryOnDefault(asset.id)} /> Mặc định</label>}
+                  </article>;
+                })}
+                {!filteredTryOnCatalog.length && <p className="product-editor-note">Không có asset phù hợp với bộ lọc.</p>}
+              </div>
+              <div className="product-try-on-admin-footer">
+                <span>{tryOnCatalog.length} asset trong thư viện · {selectedTryOnAssets.length} asset liên kết</span>
+                <button className="btn btn-sm btn-primary" type="button" disabled={tryOnSaving || (selectedTryOnAssets.length > 0 && selectedTryOnAssets.filter((item) => item.isDefault && item.isActive).length !== 1)} onClick={saveTryOnAssets}>{tryOnSaving ? 'Đang lưu…' : 'Lưu ảnh Try-On'}</button>
+              </div>
+            </>}
+            {tryOnError && <div className="alert alert-danger mt-3" role="alert">{tryOnError}</div>}
+            {tryOnSuccess && <div className="alert alert-success mt-3" role="status">{tryOnSuccess}</div>}
+          </div>}
+
           {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
           <div className="catalog-dialog-actions"><button className="btn btn-outline-secondary" type="button" disabled={saving} onClick={onClose}>Hủy</button><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Đang lưu…' : productId ? 'Lưu sản phẩm' : 'Tạo sản phẩm'}</button></div>
         </form>}
